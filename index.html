@@ -133,21 +133,36 @@
     box-shadow:0 3px 0 #1a6e9c, 0 0 14px rgba(110,220,255,.45);font-weight:700;}
   .onlineBtn:active{box-shadow:0 1px 0 #1a6e9c;}
   #online{z-index:5;}
-  .onlinePanel{width:600px;max-width:96%;padding:9px 16px 12px;}
-  .onlineHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;}
-  .onlineHead h2{margin:0;font-size:23px;}
-  .onCloseBtn{font-size:17px;min-height:36px;padding:0 11px;border-radius:10px;}
-  .onSplit{display:flex;gap:12px;align-items:stretch;}
+  .onlinePanel{width:600px;max-width:96%;padding:8px 16px 10px;}
+  .onlineHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
+  .onlineHead h2{margin:0;font-size:21px;}
+  .onCloseBtn{font-size:16px;min-height:32px;padding:0 11px;border-radius:10px;}
+  .onSplit{display:flex;gap:10px;align-items:stretch;}
   .onBox{flex:1;min-width:0;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);border-radius:14px;
-    padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;}
-  .onBoxTitle{font-family:var(--f-pix);font-size:20px;color:#ffe066;text-shadow:1px 1px 0 var(--ink);}
-  .onBoxSub{font-family:var(--f-read);font-size:14px;color:#cfeaff;line-height:1.3;min-height:36px;}
-  .onJoinRow{display:flex;gap:8px;align-items:center;width:100%;justify-content:center;}
-  .onCodeInput{width:118px;min-height:52px;border-radius:12px;border:3px solid var(--ink);background:#fff6dc;color:var(--ink);
-    font-family:var(--f-arc);font-size:26px;text-align:center;letter-spacing:5px;padding:0 4px 0 9px;outline:none;
-    user-select:text;-webkit-user-select:text;touch-action:auto;}
+    padding:8px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;}
+  .onBoxTitle{font-family:var(--f-pix);font-size:19px;color:#ffe066;text-shadow:1px 1px 0 var(--ink);}
+  .onBoxSub{font-family:var(--f-read);font-size:13.5px;color:#cfeaff;line-height:1.25;min-height:18px;}
+  .onJoinRow{display:flex;gap:6px;align-items:center;width:100%;justify-content:center;}
+  .onCodeInput{width:132px;min-height:44px;border-radius:11px;border:3px solid var(--ink);background:#fff6dc;color:var(--ink);
+    font-family:var(--f-arc);font-size:24px;text-align:center;letter-spacing:5px;padding:0 4px 0 9px;outline:none;
+    caret-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    transition:box-shadow .12s, border-color .12s, background .12s;}
+  .onCodeInput:focus{border-color:#9a5a12;box-shadow:0 0 0 3px rgba(255,210,90,.5), 0 0 14px rgba(255,200,80,.45);}
+  .onCodeInput.filled{background:#fff0b8;border-color:#9a5a12;box-shadow:0 0 0 3px rgba(255,210,90,.45), 0 0 14px rgba(255,200,80,.55);}
   .onCodeInput::placeholder{color:#c9b48a;}
-  .onStatus{font-family:var(--f-pix);font-size:15px;min-height:22px;margin-top:8px;color:#bfe9ff;text-align:center;line-height:1.3;}
+  .onJoinBtn{min-height:44px;padding:0 15px;font-size:20px;border-radius:11px;box-shadow:0 4px 0 #9a5a12;transition:transform .06s, box-shadow .08s;}
+  .onJoinBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #9a5a12;}
+  .onJoinBtn.ready{background:linear-gradient(180deg,#fff08a 0%,#ffb02e 100%);box-shadow:0 4px 0 #9a5a12, 0 0 18px rgba(255,210,90,.8);}
+  /* v3.0.1 built-in landscape-safe numeric keypad (readonly inputmode=none → no OS keyboard popup) */
+  .onKeypad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;max-width:236px;margin-top:2px;touch-action:manipulation;}
+  .onKey{min-height:34px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(180deg,#eaf9ff 0%,#b9e6ff 100%);
+    color:var(--ink);font-family:var(--f-pix);font-size:18px;font-weight:700;line-height:1;box-shadow:0 3px 0 #1f6c96;
+    display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;transition:transform .05s, box-shadow .05s;}
+  .onKey:active{transform:translateY(2px);box-shadow:0 1px 0 #1f6c96;}
+  .onKey.zero{grid-column:span 2;}
+  .onKey.del{background:linear-gradient(180deg,#ffe1d6 0%,#ffb199 100%);box-shadow:0 3px 0 #a0432a;font-size:17px;}
+  .onKey.del:active{box-shadow:0 1px 0 #a0432a;}
+  .onStatus{font-family:var(--f-pix);font-size:14px;min-height:20px;margin-top:6px;color:#bfe9ff;text-align:center;line-height:1.3;}
   .onStatus.onErr{color:#ffb3a1;}
   #onRoom{display:flex;flex-direction:column;align-items:center;gap:7px;}
   #onCodeWrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
@@ -304,12 +319,25 @@
                 <div class="onBoxSub" id="onHostSub">4자리 코드로 친구를 초대해요</div>
                 <button id="btnHost" class="btn-arcade">🏠 방 만들기</button>
               </div>
-              <div class="onBox">
+              <div class="onBox onJoinBox" id="onJoinBox">
                 <div class="onBoxTitle" id="onJoinTitle">코드 입장</div>
                 <div class="onBoxSub" id="onJoinSub">친구에게 받은 4자리 코드를 입력</div>
                 <div class="onJoinRow" id="onJoinRow">
-                  <input id="onCodeInput" class="onCodeInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off">
-                  <button id="btnJoin" class="btn-arcade">입장</button>
+                  <input id="onCodeInput" class="onCodeInput" type="text" inputmode="none" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly>
+                  <button id="btnJoin" class="btn-arcade onJoinBtn">입장</button>
+                </div>
+                <div class="onKeypad" id="onKeypad" role="group" aria-label="화면 숫자 키패드">
+                  <button id="onKey-1" class="onKey" data-k="1">1</button>
+                  <button id="onKey-2" class="onKey" data-k="2">2</button>
+                  <button id="onKey-3" class="onKey" data-k="3">3</button>
+                  <button id="onKey-4" class="onKey" data-k="4">4</button>
+                  <button id="onKey-5" class="onKey" data-k="5">5</button>
+                  <button id="onKey-6" class="onKey" data-k="6">6</button>
+                  <button id="onKey-7" class="onKey" data-k="7">7</button>
+                  <button id="onKey-8" class="onKey" data-k="8">8</button>
+                  <button id="onKey-9" class="onKey" data-k="9">9</button>
+                  <button id="onKey-0" class="onKey zero" data-k="0">0</button>
+                  <button id="onKeyDel" class="onKey del" data-k="del" aria-label="한 자리 지우기">⌫</button>
                 </div>
               </div>
             </div>
@@ -387,6 +415,12 @@ function hash01(n) { var x = Math.sin(n * 12.9898 + 4.1414) * 43758.5453; return
 function easeOutBack(t) { var c1 = 1.70158, c3 = c1 + 1; var u = t - 1; return 1 + c3 * u * u * u + c1 * u * u; }
 function easeOutCubic(t) { var u = 1 - t; return 1 - u * u * u; }
 
+/* ---------------- v3.1 ARCADE TEMPO (crisper baseline pace) ---------------- */
+var TEMPO_BALL = 1.12;        // baseline ball gravity + flight / spike speed ×1.12 (snappier arc, no floaty hang-time)
+var TEMPO_MOVE = 1.10;        // baseline jelly run / air / jump / dive ×1.10 (matches the faster ball)
+var TEMPO_WAIT = 0.35;        // dead wait trimmed between points: point banner −0.25s + serve-ready −0.10s
+var READY_T = 0.45;           // serve-ready pause before the toss (was 0.55)
+
 /* ---------------- world constants (virtual pixels, VH tall) ---------------- */
 var VH = 540;
 var GROUNDY = 476;            // sand floor line (ball bounces / players stand here)
@@ -395,10 +429,10 @@ var NETHALF = 10;             // half thickness of net (physics box)
 var BR = 13;                  // ball radius
 var PW = 46, PH = 50;         // mascot body size
 var HITR = 27;                // standing hit circle radius
-var PGRAV = 1500, JUMPV = 600, MOVESPD = 300, AIRSPD = 262;
-var BGRAV = 620;              // ball gravity
+var PGRAV = 1500, JUMPV = 600 * TEMPO_MOVE, MOVESPD = 300 * TEMPO_MOVE, AIRSPD = 262 * TEMPO_MOVE;
+var BGRAV = 620 * TEMPO_BALL; // ball gravity (×1.12 → 694.4, snappier arcs)
 var FIXED = 1 / 120;          // physics fixed step
-var POINT_DUR = 1.8;          // celebration length (scaled time)
+var POINT_DUR = 1.55;         // celebration length (scaled time; was 1.8 → −0.25s dead time)
 var TARGETS = [7, 11, 15];
 
 /* ---------------- mobile spike usability constants (v2.0) ---------------- */
@@ -409,6 +443,39 @@ var SPIKE_ZONE_X = 170;       // spike telegraph: horizontal window around the p
 var SPIKE_ZONE_LO = 292;      // telegraph: ball may be this high above the sand (approaching jump height)
 var SPIKE_IN_TOP = 238;       // in-range zone: highest ball this far above the sand
 var SPIKE_IN_BOT = 60;        // in-range zone: lowest ball this far above the sand
+
+/* ---------------- v3.1 RALLY RUSH (랠리 가속) constants ---------------- */
+// Consecutive net crossings in one rally heat the match up: the ball gets faster, effective
+// gravity nudges up and the receive / spike windows tighten, so stale rallies break naturally.
+var RALLY_POP_MIN = 3;          // "N RALLY!" popup + golden spark trail start at rally 3
+var RALLY_SPEED_STEP = 0.065;   // +6.5% ball speed per rally past 2 (hit / spike velocities)
+var RALLY_SPEED_MAX = 1.52;     // speed multiplier cap (physics safety)
+var RALLY_GRAV_STEP = 0.025;    // +2.5% effective ball gravity per rally past 3
+var RALLY_GRAV_MAX = 1.22;      // gravity multiplier cap
+var RALLY_CATCH_STEP = 0.03;    // -3% receive / spike window per rally past 3
+var RALLY_CATCH_MIN = 0.76;     // catch-scale floor
+var RALLY_CROSS_SURGE = 0.5;    // share of the speed step applied as a surge on each crossing
+var RALLY_POP_DUR = 0.95;       // brief rally popup lifetime (s)
+var RALLY_COUNT_MAX = 99;       // sanity cap on the rally counter
+var BALL_SPD_CAP = 1450;        // ball speed clamp (px/s) — 12.1px per 1/120s step, < ball radius 13px (no tunneling)
+function rallySpeedMul(r) { return Math.min(RALLY_SPEED_MAX, 1 + Math.max(0, (r | 0) - 2) * RALLY_SPEED_STEP); }
+function rallyGravMul(r) { return Math.min(RALLY_GRAV_MAX, 1 + Math.max(0, (r | 0) - 3) * RALLY_GRAV_STEP); }
+function rallyCatchScale(r) { return Math.max(RALLY_CATCH_MIN, 1 - Math.max(0, (r | 0) - 3) * RALLY_CATCH_STEP); }
+function rallyTier(r) { r = r | 0; return r >= 8 ? 3 : (r >= 5 ? 2 : (r >= 3 ? 1 : 0)); }
+function rallyTierCol(tier) { return tier >= 3 ? '#ff5c8a' : (tier >= 2 ? '#ff9a3c' : '#ffe066'); }
+function rallyPopupText(n) {
+  n = n | 0;
+  if (n < RALLY_POP_MIN) return '';
+  if (n >= 8) return '⚡ ' + n + ' RALLY! MAX!';
+  if (n >= 5) return '🔥 ' + n + ' RALLY!';
+  return n + ' RALLY!';
+}
+function rallyBadgeText(r) {
+  r = r | 0;
+  var tier = rallyTier(r);
+  if (tier <= 0) return '';
+  return 'RALLY ×' + r + (tier >= 3 ? ' MAX' : '');
+}
 
 /* ---------------- passive callout constants (v2.1) ---------------- */
 var CALLOUT_DUR = 0.85;       // floating "~~ 발동!" popup lifetime (s)
@@ -500,7 +567,7 @@ function charMods(id) {
     spinRate: rid === 'grape' ? 36 : 0,                                  // grape: strong spin arc on the fiery ball
     recoverMul: rid === 'lemong' ? 0.60 : 1,                             // lemong All-Rounder: quick dive/save recovery
     diveDur: 0.28 * (rid === 'soda' ? 1.12 : (rid === 'berry' ? 0.92 : 1)),   // soda dive distance 1.16×1.12 = +30%
-    diveSpd: 640 * (rid === 'soda' ? 1.16 : (rid === 'berry' ? 0.90 : 1))
+    diveSpd: 640 * TEMPO_MOVE * (rid === 'soda' ? 1.16 : (rid === 'berry' ? 0.90 : 1))
   };
   _charModsCache[r.id] = m;
   return m;
@@ -575,7 +642,8 @@ var I18N = {
     onOfflineToast: '웹 링크(piegame314.github.io/jelly-spike)에서 지원됩니다!',
     onOppLeft: '상대 연결이 끊겼어요', onOppLeftSub: '연결이 끊겨 경기가 일시정지되었어요.', btnBackTitle: '타이틀로',
     netHostPaused: '호스트가 일시정지했어요', btnCancel: '취소',
-    onRematchWait: '상대 대기 중…', onRematchReq: '재경기! (상대 요청)'
+    onRematchWait: '상대 대기 중…', onRematchReq: '재경기! (상대 요청)',
+    onKeypadAria: '화면 숫자 키패드', onKeyDelAria: '한 자리 지우기'
   },
   en: {
     docTitle: 'Jelly Spike',
@@ -634,7 +702,8 @@ var I18N = {
     onOfflineToast: 'Available on the web: piegame314.github.io/jelly-spike!',
     onOppLeft: 'Opponent disconnected', onOppLeftSub: 'The match is paused because the connection dropped.', btnBackTitle: 'Back to Title',
     netHostPaused: 'Host paused', btnCancel: 'Cancel',
-    onRematchWait: 'Waiting for opponent…', onRematchReq: 'Rematch! (requested)'
+    onRematchWait: 'Waiting for opponent…', onRematchReq: 'Rematch! (requested)',
+    onKeypadAria: 'On-screen number pad', onKeyDelAria: 'Delete one digit'
   }
 };
 function curLang() { return (typeof G !== 'undefined' && G && G.lang === 'en') ? 'en' : 'ko'; }
@@ -818,7 +887,8 @@ function selectHitTest(vx, vy, lay) {
 // Simulates the ball forward (gravity, ceiling, walls, net box) and reports when it
 // descends into the strike zone on `side` (-1 left half / +1 right half), into the
 // jump zone, and where it would touch the sand.
-function predictBall(ball, vw, netTop, maxT, side) {
+function predictBall(ball, vw, netTop, maxT, side, grav) {
+  var g = grav || BGRAV;
   var cx = vw / 2, nL = cx - NETHALF, nR = cx + NETHALF;
   var b = { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy };
   var out = { strikeT: null, strikeX: 0, jumpT: null, jumpX: 0, groundT: null, groundX: 0, valid: false };
@@ -829,7 +899,7 @@ function predictBall(ball, vw, netTop, maxT, side) {
   if (b.vy > 0 && mine(b.x) && b.y >= strikeY) { out.strikeT = 0; out.strikeX = b.x; }
   for (i = 0; i < steps; i++) {
     var prevX = b.x;
-    b.vy += BGRAV * dt;
+    b.vy += g * dt;
     b.x += b.vx * dt; b.y += b.vy * dt;
     t += dt;
     if (b.y - r < 4) { b.y = 4 + r; if (b.vy < 0) b.vy = -b.vy * 0.72; }
@@ -1452,19 +1522,86 @@ function drawPlayer(ctx, p, t) {
 }
 
 /* ---------------- ball ---------------- */
+/* v3.1 RALLY RUSH aura: tier 1 = warm golden sparks, tier 2 = orange comet, tier 3 = crimson-purple lightning (MAX) */
+function drawRallyAura(ctx, b, tier, t) {
+  if (tier <= 0) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  var R = tier >= 3 ? BR * 3.5 : (tier >= 2 ? BR * 3.0 : BR * 2.3);
+  var pulse = 0.82 + 0.18 * Math.sin(t * (tier >= 3 ? 22 : 13));
+  var gr = ctx.createRadialGradient(0, 0, 1, 0, 0, R);
+  if (tier >= 3) {
+    gr.addColorStop(0, 'rgba(255,225,240,0.95)');
+    gr.addColorStop(0.35, 'rgba(255,70,120,0.62)');
+    gr.addColorStop(0.72, 'rgba(170,70,255,0.34)');
+    gr.addColorStop(1, 'rgba(120,40,220,0)');
+  } else if (tier === 2) {
+    gr.addColorStop(0, 'rgba(255,246,200,0.95)');
+    gr.addColorStop(0.45, 'rgba(255,140,40,0.58)');
+    gr.addColorStop(1, 'rgba(255,90,20,0)');
+  } else {
+    gr.addColorStop(0, 'rgba(255,250,210,0.85)');
+    gr.addColorStop(0.5, 'rgba(255,210,80,0.44)');
+    gr.addColorStop(1, 'rgba(255,180,40,0)');
+  }
+  ctx.globalAlpha = pulse;
+  ctx.fillStyle = gr;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 1;
+  if (tier === 1) {
+    // warm golden sparks orbiting the ball
+    for (var i = 0; i < 3; i++) {
+      var a = t * 7 + i * TAU / 3;
+      var rr = BR * 1.55 + Math.sin(t * 11 + i) * 2.5;
+      drawStar(ctx, Math.cos(a) * rr, Math.sin(a) * rr, 3.4, 1.5, 4, '#ffe680', null);
+    }
+  } else if (tier === 2) {
+    // bright orange comet sparks trailing behind the velocity vector
+    var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+    var ux = b.vx / sp, uy = b.vy / sp;
+    for (var j = 1; j <= 4; j++) {
+      var d = BR * (1.3 + j * 0.55), wob = Math.sin(t * 20 + j * 1.7) * 5;
+      ctx.globalAlpha = 0.72 - j * 0.14;
+      ctx.fillStyle = j % 2 ? '#ff9a3c' : '#ffd95a';
+      ctx.beginPath(); ctx.arc(-ux * d - uy * wob, -uy * d + ux * wob, 4.4 - j * 0.7, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    // crimson-purple lightning bolts crackling around the ball
+    var seed = Math.floor(t * 24);
+    for (var k = 0; k < 5; k++) {
+      var ang = k * TAU / 5 + t * 1.8 + hash01(seed + k) * 0.5;
+      var r0 = BR * 1.1, r1 = BR * (2.2 + hash01(seed * 3 + k) * 1.3);
+      var mx = Math.cos(ang + 0.35) * (r0 + r1) * 0.5, my = Math.sin(ang + 0.35) * (r0 + r1) * 0.5;
+      ctx.strokeStyle = k % 2 ? '#ff5c8a' : '#c77dff';
+      ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0);
+      ctx.lineTo(mx, my);
+      ctx.lineTo(Math.cos(ang - 0.25) * r1, Math.sin(ang - 0.25) * r1);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0); ctx.lineTo(mx, my); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
 function drawBall(ctx, b, t) {
   var i, k;
   var fl = b.flame || FLAME_GOLD;
+  var tier = G.screen === 'select' ? 0 : rallyTier(G.rally);
   // trail
   var tl = b.trail;
+  var tcol = tier >= 3 ? '255,90,140' : (tier >= 2 ? '255,140,50' : '255,214,90');
   for (i = 0; i < tl.length; i++) {
     var q = tl[i], a = (i + 1) / tl.length;
     ctx.beginPath(); ctx.arc(q.x, q.y, BR * (0.35 + 0.55 * a), 0, TAU);
-    ctx.fillStyle = b.fiery > 0 ? 'rgba(' + fl.b + ',' + (a * 0.46).toFixed(3) + ')' : 'rgba(255,255,255,' + (a * 0.20).toFixed(3) + ')';
+    ctx.fillStyle = b.fiery > 0 ? 'rgba(' + fl.b + ',' + (a * 0.46).toFixed(3) + ')' : (tier > 0 ? 'rgba(' + tcol + ',' + (a * 0.42).toFixed(3) + ')' : 'rgba(255,255,255,' + (a * 0.20).toFixed(3) + ')');
     ctx.fill();
   }
   ctx.save();
   ctx.translate(b.x, b.y);
+  drawRallyAura(ctx, b, tier, t);
   if (b.fiery > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -1789,6 +1926,51 @@ function drawBanners(ctx, t) {
   }
 }
 
+/* ---------------- v3.1 RALLY RUSH badge + escalating popup ---------------- */
+function drawRallyRush(ctx, t) {
+  var inPlay = (G.screen === 'playing' || G.attract);
+  if (!inPlay) return;
+  // small unobtrusive corner badge while the rally is heated (top-left, under the pause button; never over the net or ball path)
+  if (G.screen === 'playing' && G.phase === 'rally') {
+    var n = G.rally | 0, bTier = rallyTier(n);
+    if (bTier > 0) {
+      var txt = rallyBadgeText(n);
+      ctx.save();
+      ctx.font = 'bold 13px Galmuri11, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      var tw = ctx.measureText(txt).width || (txt.length * 8);
+      var bw = tw + 22, bh = 24, bx = 12, by = 76;
+      var bp = bTier >= 3 ? 0.74 + 0.26 * Math.sin(t * 14) : 0.88 + 0.12 * Math.sin(t * 8);
+      ctx.globalAlpha = 0.94;
+      ctx.fillStyle = '#33204a'; roundRect(ctx, bx - 2, by - 2, bw + 4, bh + 4, 9); ctx.fill();
+      ctx.fillStyle = rallyTierCol(bTier); ctx.globalAlpha = 0.94 * bp; roundRect(ctx, bx, by, bw, bh, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#33204a';
+      ctx.fillText(txt, bx + 11, by + bh / 2 + 1);
+      ctx.restore();
+    }
+  }
+  // brief escalating popup: 3 RALLY! → 🔥 5 RALLY! → ⚡ 8 RALLY! MAX!
+  if (G.rallyPopT > 0 && G.rallyPopN >= RALLY_POP_MIN) {
+    var pn = G.rallyPopN | 0, pTier = rallyTier(pn);
+    var age = RALLY_POP_DUR - G.rallyPopT;
+    var sc = lerp(0.62, 1, easeOutBack(clamp(age / 0.16, 0, 1)));
+    var alpha = clamp(G.rallyPopT / 0.28, 0, 1);
+    var cx = G.vw / 2;
+    ctx.save();
+    ctx.translate(cx, 152);
+    ctx.scale(sc, sc);
+    drawArcadeText(ctx, rallyPopupText(pn), 0, 0, curLang() === 'en' ? 40 : 46, rallyTierCol(pTier), alpha);
+    ctx.restore();
+    if (pTier >= 2) {
+      for (var i = 0; i < 4; i++) {
+        var a = t * 5 + i * TAU / 4;
+        drawStar(ctx, cx + Math.cos(a) * 200 * sc, 152 + Math.sin(a) * 26 * sc, 6 + 2 * Math.sin(t * 10 + i), 2.6, 5, pTier >= 3 ? '#ff9ac0' : '#ffc37a', null);
+      }
+    }
+  }
+}
+
 /* ---------------- v2.1 passive trigger callouts (floating "~~ 발동!") ---------------- */
 // Pure pose of a callout at its current age: rises with an ease-out curve while
 // popping in (easeOutBack) and fading out over the last stretch of its 0.85s life.
@@ -2100,6 +2282,7 @@ function drawWorld(ctx, t) {
   if (G.screen === 'select') { drawCharacterSelect(ctx, t); return; }
   drawScoreboard(ctx, t);
   drawBanners(ctx, t);
+  drawRallyRush(ctx, t);
   drawCallouts(ctx, t);
   drawControls(ctx, t);
 }
@@ -2113,7 +2296,7 @@ var G = {
   serveActive: false,     // true from toss until the served ball clears the net
   serveFaults: 0,         // 0 = first serve, 1 = on 2nd serve after a fault
   lastPointKind: 'normal',// normal | doubleFault (drives the point banner)
-  readyT: 0.55,
+  readyT: READY_T,
   attract: true, paused: false,
   mode: '1p', ai: 'normal', pts: 15, target: 15,
   muted: false, landPref: true, hiddenScreen: false, lang: 'ko',
@@ -2126,6 +2309,7 @@ var G = {
   hitSeq: 0, rally: 0, lastHitter: -1,
   parts: [], confettiT: 0, sweatT: 0,
   callouts: [], calloutCd: [0, 0],   // v2.1: floating passive-trigger popups + per-player cooldown
+  rallyPopN: 0, rallyPopT: 0,        // v3.1 RALLY RUSH: escalating rally popup (number + lifetime)
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
   lay: null, s: 1, vw: 960, dpr: 1, winW: 0, winH: 0
 };
@@ -2460,6 +2644,16 @@ function sfx(name) {
   switch (name) {
     case 'ui': tone('square', 660, 880, 0.06, 0.10); break;
     case 'hit': tone('triangle', 340, 720, 0.09, 0.30); tone('sine', 680, 1040, 0.06, 0.10, 0.012); break;
+    case 'hitheat':
+      // v3.1 RALLY RUSH (rally 5–7): brighter, punchier contact
+      tone('triangle', 420, 860, 0.08, 0.34); tone('sine', 820, 1240, 0.06, 0.14, 0.012);
+      noiseBurst(0.05, 0.16, 0, 5200, 2400, true);
+      break;
+    case 'hitmax':
+      // v3.1 RALLY RUSH (rally 8+ MAX): sharp crack + low thump
+      tone('sawtooth', 300, 120, 0.09, 0.18); tone('triangle', 520, 1040, 0.08, 0.38);
+      tone('square', 980, 1560, 0.06, 0.12, 0.012); noiseBurst(0.06, 0.20, 0, 6000, 1500, true);
+      break;
     case 'pow':
       // spike smash: warm thump + soft air burst (peaks trimmed so the phone speaker stays clean)
       noiseBurst(0.20, 0.42, 0, 3000, 240, false);
@@ -2645,6 +2839,15 @@ function spawnHitSpark(x, y) {
   }
   addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.26, max: 0.26, size: 8, grow: 26, color: 'rgba(255,255,255,0.85)' });
 }
+// v3.1 RALLY RUSH: coloured contact sparks at high rally (gold/orange, crimson-purple at MAX)
+function spawnRallySparks(x, y, tier) {
+  var cols = tier >= 3 ? ['#ff5c8a', '#c77dff', '#ffe066'] : ['#ffd95a', '#ff9a3c', '#fff3b0'];
+  var n = tier >= 3 ? 8 : 5;
+  for (var i = 0; i < n; i++) {
+    var a = Math.random() * TAU, sp = rnd(120, 300);
+    addPart({ type: 'spark', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.24, max: 0.24, size: 3.6, color: cols[i % cols.length], drag: 3.5 });
+  }
+}
 function spawnStarburst(x, y, fl) {
   fl = fl || FLAME_GOLD;
   addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.34, max: 0.34, size: 12, grow: 84, color: 'rgba(' + fl.a + ',1)' });
@@ -2760,7 +2963,8 @@ function resetBallForServe() {
 }
 function startServe(serverIdx) {
   G.server = serverIdx;
-  G.phase = 'serve'; G.servePhase = 'ready'; G.readyT = 0.55; G.stateT = 0; G.rally = 0;
+  G.phase = 'serve'; G.servePhase = 'ready'; G.readyT = READY_T; G.stateT = 0; G.rally = 0;
+  G.rallyPopN = 0; G.rallyPopT = 0;
   G.serveActive = false;      // armed again in doToss() when the ball is released
   G.lastPointKind = 'normal';
   for (var i = 0; i < 2; i++) {
@@ -2786,6 +2990,7 @@ function doToss() {
 }
 function resetMatch() {
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.hitSeq = 0; G.rally = 0;
+  G.rallyPopN = 0; G.rallyPopT = 0;
   G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
@@ -2817,6 +3022,7 @@ function scorePoint(scorer, kind) {
   G.phase = 'point'; G.stateT = 0; G.lastScorer = scorer;
   G.lastPointKind = kind === 'doubleFault' ? 'doubleFault' : 'normal';
   G.serveActive = false; G.serveFaults = 0;
+  G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: the rally ends on a point
   if (!G.attract) {
     G.score[scorer]++; G.scorePop[scorer] = 1;
     sfx(G.lastPointKind === 'doubleFault' ? 'doublefault' : 'buzzer');
@@ -2833,6 +3039,7 @@ function scorePoint(scorer, kind) {
 // 2nd consecutive fault → double fault: opponent +1 point and takes over the serve.
 function serveFaultOnFloor() {
   G.serveActive = false;
+  G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: a serve fault resets RALLY RUSH
   if (G.serveFaults === 0) {
     G.serveFaults = 1;
     G.phase = 'serve'; G.servePhase = 'fault'; G.stateT = 0;
@@ -2892,7 +3099,8 @@ function startDive(p, dir) {
 function armSpike(p, toward) {
   var mods = p.mods || charMods(p.char);
   p.spikeT = SPIKE_T;
-  p.spikeBuf = SPIKE_BUF * mods.bufferMul;
+  // v3.1 RALLY RUSH: the spike sweet-spot buffer tightens gently at high rallies
+  p.spikeBuf = SPIKE_BUF * mods.bufferMul * rallyCatchScale(G.rally);
   p.spikeAim = toward > 0 ? 1 : (toward < 0 ? -1 : 0);
   sfx('swish');
 }
@@ -2904,7 +3112,7 @@ function ballOverheadForSpike(p) {
   var onMySide = p.side < 0 ? b.x < cx : b.x > cx;
   if (!onMySide) return false;
   var dx = Math.abs(b.x - p.x);
-  if (dx > 88) return false;
+  if (dx > 88 * rallyCatchScale(G.rally)) return false;      // v3.1: high rallies tighten the auto-spike window
   if (b.y < GROUNDY - 215 || b.y > GROUNDY - 72) return false;
   if (b.vy < -60) return false;        // still rocketing upward
   return true;
@@ -2918,11 +3126,12 @@ function spikeTelegraph(p) {
   var b = ball, cx = G.vw / 2;
   var onMySide = p.side < 0 ? b.x < cx : b.x > cx;
   if (!onMySide) return out;
+  var cs = rallyCatchScale(G.rally);
   var dx = Math.abs(b.x - p.x);
-  if (dx > SPIKE_ZONE_X) return out;
+  if (dx > SPIKE_ZONE_X * cs) return out;
   if (b.y < GROUNDY - SPIKE_ZONE_LO || b.y > GROUNDY - 30) return out;
   if (b.vy < -140) return out;           // fired upward from below – too early
-  var inZone = dx <= 96 && b.y >= GROUNDY - SPIKE_IN_TOP && b.y <= GROUNDY - SPIKE_IN_BOT;
+  var inZone = dx <= 96 * cs && b.y >= GROUNDY - SPIKE_IN_TOP && b.y <= GROUNDY - SPIKE_IN_BOT;
   out.on = true; out.level = inZone ? 2 : 1;
   return out;
 }
@@ -3031,6 +3240,25 @@ function netHitFx(side) {
     addPart({ type: 'spark', x: G.vw / 2 + side * 10, y: netTopY() + 4, vx: side * rnd(40, 160), vy: rnd(-120, 40), life: 0.2, max: 0.2, size: 3, color: '#ffffff', drag: 2 });
   }
 }
+/* ---------------- v3.1 RALLY RUSH: rally counter, popup, physics scaling ---------------- */
+function rallyRushPop(n) {
+  G.rallyPopN = n | 0;
+  G.rallyPopT = RALLY_POP_DUR;
+}
+// Called once per consecutive net crossing during an active rally (collideNet, above the tape).
+// Lengthens the rally, nudges the ball's pace as it crosses, pops the escalating badge text.
+function rallyOnCross() {
+  var before = G.rally | 0;
+  var rs0 = rallySpeedMul(before);
+  G.rally = Math.min(RALLY_COUNT_MAX, before + 1);
+  var rs1 = rallySpeedMul(G.rally);
+  if (rs1 > rs0) {
+    var b = ball, k = 1 + (rs1 - rs0) * RALLY_CROSS_SURGE;
+    b.vx *= k;                          // crossing surge — capped every step by BALL_SPD_CAP
+  }
+  if (G.rally >= RALLY_POP_MIN) rallyRushPop(G.rally);
+  return G.rally;
+}
 function collideNet(prevX, dt) {
   var b = ball, cx = G.vw / 2, nL = cx - NETHALF, nR = cx + NETHALF, nT = netTopY();
   // crossing guard — never tunnel through the net plane
@@ -3043,10 +3271,15 @@ function collideNet(prevX, dt) {
     } else {
       if (b.ownerSide !== 0) b.ownerSide = 0;   // crossed above the net: next hit is free for both sides
       // the served ball cleared the net to the opponent half → live rally, faults wiped
+      var serveClear = false;
       if (G.serveActive && ((G.server === 0 && prevX < cx) || (G.server === 1 && prevX > cx))) {
         G.serveActive = false;
         G.serveFaults = 0;
+        serveClear = true;
       }
+      // v3.1 RALLY RUSH: every consecutive net crossing during an active rally (not the serve's
+      // own clearing crossing) lengthens the rally → faster ball, tighter receive window.
+      if (G.phase === 'rally' && !serveClear) rallyOnCross();
     }
   }
   // circle vs net box
@@ -3082,9 +3315,9 @@ function collideNet(prevX, dt) {
 function stepBall(dt) {
   var b = ball;
   var px0 = b.x;
-  b.vy += BGRAV * dt;
+  b.vy += BGRAV * rallyGravMul(G.rally) * dt;   // v3.1 RALLY RUSH: subtle gravity escalation past rally 3
   var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
-  if (sp > 1150) { b.vx *= 1150 / sp; b.vy *= 1150 / sp; sp = 1150; }
+  if (sp > BALL_SPD_CAP) { b.vx *= BALL_SPD_CAP / sp; b.vy *= BALL_SPD_CAP / sp; sp = BALL_SPD_CAP; }
   b.x += b.vx * dt; b.y += b.vy * dt;
   b.rot += (b.vx / BR) * 0.55 * dt + (b.spin || 0) * dt;
   if (b.spin) { b.spin *= Math.max(0, 1 - 0.9 * dt); if (Math.abs(b.spin) < 0.5) b.spin = 0; }
@@ -3121,8 +3354,9 @@ function stepBall(dt) {
   if (b.y > VH + 40) { b.y = GROUNDY - BR; b.vy = 0; }
   if (b.x < -30 || b.x > G.vw + 30) { b.x = clamp(b.x, BR, G.vw - BR); }
 
-  // trail + flame
-  if (sp > 260) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 7) b.trail.shift(); }
+  // trail + flame (v3.1: comet-length trail at rally 5+)
+  var tmax = rallyTier(G.rally) >= 2 ? 11 : 7;
+  if (sp > 260) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > tmax) b.trail.shift(); }
   else if (b.trail.length) b.trail.shift();
   if (b.fiery > 0 && sp > 180) {
     spawnFlame(b.x - b.vx * 0.018, b.y - b.vy * 0.018, b.flame);
@@ -3135,18 +3369,20 @@ function collidePlayersBall() {
   if (G.phase !== 'serve' && G.phase !== 'rally') return;
   var b = ball;
   if (b.hitCd > 0) return;
+  // v3.1 RALLY RUSH: the receive / dig / spike contact radius tightens gently at high rallies
+  var cs = rallyCatchScale(G.rally);
   for (var i = 0; i < 2; i++) {
     var p = P[i];
     if (b.ownerSide === p.side) continue;
     var mods = p.mods || charMods(p.char);
-    var hx = p.x, hy = p.y - 26, hr = HITR + mods.hitBonus;
-    if (p.diveT > 0) { hx = p.x + p.diveDir * 18; hy = p.y - 19; hr = 31 + mods.digBonus + mods.hitBonus; }
+    var hx = p.x, hy = p.y - 26, hr = (HITR + mods.hitBonus) * cs;
+    if (p.diveT > 0) { hx = p.x + p.diveDir * 18; hy = p.y - 19; hr = (31 + mods.digBonus + mods.hitBonus) * cs; }
     else if (p.spikeT > 0 && !p.onGround) {
-      // active spike: +6 base reach, +18 smart-assist radius while the input buffer is live,
+      // active spike: +6 base reach, +18 smart-assist radius while the input buffer is live (scaled by cs),
       // and taller jellies (JMP) block a little higher.
       // On the serve's first touch the buffer assist is OFF: SPIKE_BUF must never auto-fire
       // the serve toss — a real jump-serve has to jump and meet the ball in the spike reach.
-      hr = HITR + 6 + mods.blockR + mods.hitBonus + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R : 0);
+      hr = (HITR + 6 + mods.blockR + mods.hitBonus) * cs + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R * cs : 0);
     }
     var dx = b.x - hx, dy = b.y - hy, rr = hr + BR;
     if (dx * dx + dy * dy <= rr * rr) { doHit(p); return; }
@@ -3184,9 +3420,20 @@ function doHit(p) {
   p.hitFlash = 0.16;
   G.hitSeq++;
   G.lastHitter = p.idx;
+  // v3.1 RALLY RUSH: the serve touch starts the rally at 1; net crossings (collideNet → rallyOnCross)
+  // then lengthen it (3 RALLY!, 5 RALLY! 🔥, 8 RALLY! ⚡ MAX!)
   if (G.phase === 'serve') { G.phase = 'rally'; G.stateT = 0; G.rally = 1; }
-  else if (G.phase === 'rally') { G.rally++; }
-  if (kind === 'hit') { sfx('hit'); spawnHitSpark(b.x, b.y); p.sq = 0.15; }
+  if (kind === 'hit') {
+    var rtier = rallyTier(G.rally);
+    sfx(rtier >= 3 ? 'hitmax' : (rtier >= 2 ? 'hitheat' : 'hit'));
+    spawnHitSpark(b.x, b.y); p.sq = 0.15;
+    if (rtier >= 2) {
+      // punchier contact feedback at high rally (Rally 5–7 subtle, 8+ heavy crisp shake)
+      G.shake = Math.max(G.shake, rtier >= 3 ? 5.5 : 3);
+      G.shakeT = Math.max(G.shakeT, rtier >= 3 ? 0.2 : 0.13);
+      spawnRallySparks(b.x, b.y, rtier);
+    }
+  }
   else if (kind === 'dig') { sfx('dig'); }
   // v2.1 passive callouts that fire on contact (spike hitters already fired inside powerSpike)
   if (p.char === 'peach' && peachWide) passiveCallout(p, p.x, p.y - 90);      // Peach: 철벽 세이브
@@ -3198,22 +3445,24 @@ function doHit(p) {
 function peachWideSave(p) {
   var b = ball, mods = p.mods || charMods(p.char);
   if (p.diveT > 0) return true;
+  var cs = rallyCatchScale(G.rally);
   var hx = p.x, hy = p.y - 26, base;
   if (p.spikeT > 0 && !p.onGround) base = HITR + 6 + mods.blockR + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R : 0);
   else base = HITR;
   var dx = b.x - hx, dy = b.y - hy;
-  return Math.sqrt(dx * dx + dy * dy) > base + BR + 0.01;
+  return Math.sqrt(dx * dx + dy * dy) > base * cs + BR + 0.01;
 }
 // Highest vertical speed (downward positive) a shot may have and still pass cleanly over the net tape,
 // checked at both the near and far edges of the net box along the shot's direction.
-function netVyLimit(bx, by, out, vxAbs, margin) {
+function netVyLimit(bx, by, out, vxAbs, margin, grav) {
   var cx = G.vw / 2, lim = netTopY() - BR - margin, res = Infinity;
+  var g = grav || BGRAV;
   var ds = [((cx - out * (NETHALF + BR)) - bx) * out, ((cx + out * (NETHALF + BR)) - bx) * out];
   for (var i = 0; i < 2; i++) {
     var d = ds[i];
     if (d <= 0) continue;
     var tn = d / Math.max(40, vxAbs);
-    var vmax = (lim - by - 0.5 * BGRAV * tn * tn) / tn;
+    var vmax = (lim - by - 0.5 * g * tn * tn) / tn;
     if (vmax < res) res = vmax;
   }
   return res;
@@ -3227,19 +3476,23 @@ function normalHit(p, out) {
   var span = clamp(half * 0.48 + 108 * fwd, 92, half - 50);
   var target = cx + out * span;
   var landY = GROUNDY - BR;
-  var speed = 700 - 250 * t;
+  // v3.1 RALLY RUSH: faster ball + effective gravity past rally 2/3 (both 1.0 at rally <= 2)
+  // v3.1 ARCADE TEMPO: the whole baseline arc flies ×1.12 faster (speed × TEMPO_BALL + BGRAV × TEMPO_BALL)
+  var spd = TEMPO_BALL * rallySpeedMul(G.rally);
+  var eg = BGRAV * rallyGravMul(G.rally);
+  var speed = (700 - 250 * t) * spd;
   var T = clamp(Math.abs(target - b.x) / speed, 0.34, 1.25);
   var vx = 0, vy = 0, k, vmax;
   for (k = 0; k < 24; k++) {
     vx = (target - b.x) / T;
-    vy = (landY - b.y - 0.5 * BGRAV * T * T) / T;
-    vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8);
+    vy = (landY - b.y - 0.5 * eg * T * T) / T;
+    vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8, eg);
     if (vy <= vmax) break;
-    if (T >= 1.6) { vy = Math.min(vy, Math.max(vmax, -700)); break; }
+    if (T >= 1.6) { vy = Math.min(vy, Math.max(vmax, -700 * spd)); break; }
     T = Math.min(1.6, T + 0.07);
   }
-  vx = out * clamp(Math.abs(vx), 60, 780);
-  vy = clamp(vy, -700, 560);
+  vx = out * clamp(Math.abs(vx), 60, 780 * spd);
+  vy = clamp(vy, -700 * spd, 560 * spd);
   b.vx = vx + p.vx * 0.12;
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null;
@@ -3264,15 +3517,17 @@ function powerSpike(p, out) {
   var dist = Math.abs(target - b.x);
   var gap = (cx + out * (NETHALF + BR + 3) - b.x) * out;
   // a jump serve is a little softer than a rally spike so the receiver has a fair chance
-  var baseVx = (G.phase === 'serve' ? 760 : 940) * mods.spikeMul * aimSpeed;
+  var spd = TEMPO_BALL * rallySpeedMul(G.rally);
+  var eg = BGRAV * rallyGravMul(G.rally);
+  var baseVx = (G.phase === 'serve' ? 760 : 940) * mods.spikeMul * aimSpeed * spd;
   var T = clamp(dist / baseVx, 0.22, 0.62);
-  var vx = out * baseVx, vy = (landY - b.y - 0.5 * BGRAV * T * T) / T;
+  var vx = out * baseVx, vy = (landY - b.y - 0.5 * eg * T * T) / T;
   var k, vmax, pr;
   // 1) straight blazing spike — arcs just over the tape if the ball sits low
-  vmax = netVyLimit(b.x, b.y, out, baseVx, 8);
+  vmax = netVyLimit(b.x, b.y, out, baseVx, 8, eg);
   if (vy > vmax) vy = vmax;
-  vy = clamp(vy, -620, 480);
-  pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out);
+  vy = clamp(vy, -620 * spd, 480 * spd);
+  pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
   var good = pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24);
   // 2) awkward (low / too close to the net) contact → lift a higher arc to the open spot
   if (!good) {
@@ -3280,10 +3535,10 @@ function powerSpike(p, out) {
     for (k = 0; k < 26; k++) {
       T += 0.05;
       vx = (target - b.x) / T;
-      vy = (landY - b.y - 0.5 * BGRAV * T * T) / T;
-      vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8);
+      vy = (landY - b.y - 0.5 * eg * T * T) / T;
+      vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8, eg);
       if (vy > vmax) continue;
-      pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out);
+      pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
       if (pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24)) { good = true; break; }
       if (T >= 1.5) break;
     }
@@ -3305,8 +3560,9 @@ function powerSpike(p, out) {
 }
 function digHit(p, out) {
   var b = ball, mods = p.mods || charMods(p.char);
-  b.vx = out * 330 + p.diveDir * 100;
-  b.vy = -540;
+  var spd = TEMPO_BALL * rallySpeedMul(G.rally);
+  b.vx = (out * 330 + p.diveDir * 100) * spd;
+  b.vy = -540 * spd;
   b.fiery = 0; b.spin = 0; b.flame = null;
   p.diveT = 0; p.recoverT = 0.20 * (mods.recoverMul || 1); p.sq = 0.3;
   spawnDust(b.x, GROUNDY - 4, 8, p.diveDir);
@@ -3337,7 +3593,7 @@ function updateAI(p, dt) {
   p.aiPredT -= dt;
   if (p.aiPredT <= 0) {
     p.aiPredT = 0.06;
-    p.aiPred = predictBall(b, G.vw, netTopY(), 2.6, side);
+    p.aiPred = predictBall(b, G.vw, netTopY(), 2.6, side, BGRAV * rallyGravMul(G.rally));
   }
   var pred = p.aiPred;
   var incoming = !!(pred && pred.strikeT !== null && pred.groundT !== null && (side < 0 ? pred.strikeX < cx : pred.strikeX > cx));
@@ -3403,7 +3659,7 @@ function updateSweat(p) {
   var cx = G.vw / 2, side = p.side;
   var mine = side < 0 ? ball.x < cx : ball.x > cx;
   if (!mine || ball.vy <= 0) return;
-  var pr = predictBall(ball, G.vw, netTopY(), 0.9, side);
+  var pr = predictBall(ball, G.vw, netTopY(), 0.9, side, BGRAV * rallyGravMul(G.rally));
   if (pr.groundT !== null && pr.groundT < 0.5 && Math.abs(pr.groundX - p.x) > 120) p.sweatT = 0.3;
 }
 
@@ -3412,6 +3668,7 @@ function stepSim(dt) {
   var i;
   G.time += dt;
   G.stateT += dt;
+  if (G.rallyPopT > 0) { G.rallyPopT -= dt; if (G.rallyPopT < 0) G.rallyPopT = 0; }
   if (G.netWobble > 0) G.netWobble -= dt;
   for (i = 0; i < 2; i++) { if (G.scorePop[i] > 0) G.scorePop[i] -= dt * 2.6; }
   if (ball.hitCd > 0) ball.hitCd -= dt;
@@ -3550,6 +3807,7 @@ var ONLINE_IN_DT = 1 / 30;         // guest → host input heartbeat (s)
 var ONLINE_WAIT_TIMEOUT = 10;      // seconds to reach signaling / connect
 var ONLINE_COPY_FEEDBACK = 1.6;    // seconds the "복사됨!" label stays
 var ONLINE_FORCE_CODE = 0;         // test hook (0 = off)
+var ONLINE_CODE_LEN = 4;           // digits in a room code (v3.0.1 built-in keypad)
 
 function onlineSupported() { return (typeof Peer !== 'undefined') && !!Peer; }
 function isOnlineHost() { return !!(G.net && G.net.role === 'host'); }
@@ -3667,6 +3925,7 @@ function onlineCancel() {
   net.leaving = false;
   net.role = null; net.state = 'idle'; net.connected = false; net.tWait = 0; net.errKey = '';
   net.myRematch = false; net.oppRematch = false; net.copied = false; net.copyT = 0; net.rejects = [];
+  onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
   netRestoreTitle();
   sfx('ui');
@@ -3681,6 +3940,7 @@ function netLeaveToTitle() {
   net.role = null; net.state = 'idle'; net.connected = false; net.inMatch = false; net.down = false;
   net.tWait = 0; net.errKey = ''; net.code = ''; net.myRematch = false; net.oppRematch = false;
   net.snapSeen = false; net.copied = false; net.copyT = 0; net.rejects = [];
+  onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
   if (el.netDown) el.netDown.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
@@ -3803,6 +4063,7 @@ function onlineJoinRoom(codeRaw) {
   }
   onlineSaveTitle();
   netTeardownPeer();
+  onlineCodeSet('');
   net.role = 'guest'; net.code = code; net.connected = false; net.inMatch = false; net.down = false;
   net.state = 'joining'; net.tWait = ONLINE_WAIT_TIMEOUT; net.errKey = '';
   net.myRematch = false; net.oppRematch = false;
@@ -3964,6 +4225,7 @@ function netRenderLobby() {
     if (el.onErr.textContent !== et) el.onErr.textContent = et;
     if (el.onErr.classList) el.onErr.classList.toggle('onErr', !!et);
   }
+  onlineCodePaint();
   if (!inRoom) return;
   var isHost = net.role === 'host';
   var connected = !!net.connected;
@@ -4050,9 +4312,10 @@ function onlineGuestApplyMatch(m) {
   applyChars(); updateCharUI();
   // reset the local mirror world (the guest never runs physics — snapshots drive it)
   G.screen = 'playing'; G.phase = 'serve'; G.servePhase = 'ready'; G.serveActive = false; G.serveFaults = 0;
-  G.lastPointKind = 'normal'; G.stateT = 0; G.readyT = 0.55;
+  G.lastPointKind = 'normal'; G.stateT = 0; G.readyT = READY_T;
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.server = 0;
   G.hitSeq = 0; G.rally = 0; G.lastHitter = -1; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
+  G.rallyPopN = 0; G.rallyPopT = 0;
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
   clearFx(); clearInputs();
   for (i = 0; i < 2; i++) {
@@ -4128,7 +4391,7 @@ function netBuildSnapshot() {
     p0: netPackPlayerSnap(P[0]), p1: netPackPlayerSnap(P[1]),
     sc: [G.score[0], G.score[1]], clk: r1(G.stateT), tl: G.target,
     sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : 0, wn: G.winner,
-    w: r1(G.vw)
+    rl: G.rally | 0, w: r1(G.vw)
   };
 }
 function netHostTick(rdt) {
@@ -4172,6 +4435,12 @@ function netApplySnapshot(s) {
   G.lastScorer = s.ls | 0;
   G.lastPointKind = s.lk ? 'doubleFault' : 'normal';
   G.winner = (s.wn === 0 || s.wn === 1) ? s.wn : -1;
+  // v3.1 RALLY RUSH sync: the host's rally count drives the guest's aura, trail & popup identically
+  if (typeof s.rl === 'number') {
+    var prevRally = G.rally | 0;
+    G.rally = s.rl | 0;
+    if (G.rally >= RALLY_POP_MIN && G.rally > prevRally) rallyRushPop(G.rally);
+  }
   if (s.sc) {
     for (i = 0; i < 2; i++) {
       var v = s.sc[i] | 0;
@@ -4219,11 +4488,13 @@ function updateGuest(rdt) {
   }
   var b = ball;
   if (b._tx !== undefined) { b.x = lerp(b.x, b._tx, k); b.y = lerp(b.y, b._ty, k); }
+  if (G.rallyPopT > 0) { G.rallyPopT -= rdt; if (G.rallyPopT < 0) G.rallyPopT = 0; }
   b.rot += (b.vx / BR) * 0.55 * rdt + (b.spin || 0) * rdt;
   if (b.spin) { b.spin *= Math.max(0, 1 - 0.9 * rdt); if (Math.abs(b.spin) < 0.5) b.spin = 0; }
   if (b.fiery > 0) { b.fiery -= rdt; if (b.fiery <= 0) b.fiery = 0; }
   var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
-  if (sp > 260) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 7) b.trail.shift(); }
+  var gtrailMax = rallyTier(G.rally) >= 2 ? 11 : 7;
+  if (sp > 260) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > gtrailMax) b.trail.shift(); }
   else if (b.trail.length) b.trail.shift();
   if (b.fiery > 0 && sp > 180 && b.flame) {
     spawnFlame(b.x - b.vx * 0.018, b.y - b.vy * 0.018, b.flame);
@@ -4250,6 +4521,7 @@ function netApplyPoint(m) {
   G.phase = 'point'; G.stateT = 0; G.lastScorer = s;
   G.lastPointKind = dbl ? 'doubleFault' : 'normal';
   G.serveActive = false; G.serveFaults = 0;
+  G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: the rally ends on a point
   if (m.sc) { G.score[0] = m.sc[0] | 0; G.score[1] = m.sc[1] | 0; }
   G.scorePop[s] = 1;
   spawnConfetti(dbl ? 24 : 16);
@@ -4260,6 +4532,7 @@ function netApplyPoint(m) {
 }
 function netApplyEnd(w) {
   G.screen = 'ended'; G.phase = 'ended'; G.winner = w; G.stateT = 0;
+  G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;
   clearInputs();
   P[w].cheerT = 8; P[1 - w].dizzyT = 8;
   G.confettiT = 0;
@@ -4386,12 +4659,71 @@ function handleNetData(m) {
   }
 }
 
+/* ---------------- v3.0.1 built-in numeric keypad (landscape-safe code entry) ----------------
+   The 4-digit field is readonly + inputmode="none" so tapping it NEVER raises the OS
+   portrait keyboard (which crushed the rotated landscape view).  Instead a compact
+   0–9 + ⌫ pad sits inside the Join box, and physical PC keys (0–9, Backspace, Enter)
+   are routed through onlineCodeKeyEvent whenever the lobby menu is open. */
+function onlineCodeValue() {
+  if (!el || !el.onCodeInput) return '';
+  return String(el.onCodeInput.value || '').replace(/[^0-9]/g, '').slice(0, ONLINE_CODE_LEN);
+}
+function onlineCodeSet(v) {
+  if (!el || !el.onCodeInput) return '';
+  var clean = String(v === undefined || v === null ? '' : v).replace(/[^0-9]/g, '').slice(0, ONLINE_CODE_LEN);
+  if (el.onCodeInput.value !== clean) el.onCodeInput.value = clean;
+  onlineCodePaint();
+  return clean;
+}
+function onlineCodePaint() {
+  var v = onlineCodeValue();
+  var full = v.length === ONLINE_CODE_LEN;
+  if (el.onCodeInput && el.onCodeInput.classList) el.onCodeInput.classList.toggle('filled', full);
+  if (el.btnJoin && el.btnJoin.classList) el.btnJoin.classList.toggle('ready', full);
+}
+function onlineKeypadPress(k) {
+  if (!el || !el.onCodeInput) return false;
+  var v = onlineCodeValue();
+  var s = String(k === undefined || k === null ? '' : k);
+  if (s === 'del' || s === 'back' || s === 'Backspace') {
+    if (!v.length) return false;
+    onlineCodeSet(v.slice(0, -1));
+    sfx('ui');
+    return true;
+  }
+  if (!/^[0-9]$/.test(s) || v.length >= ONLINE_CODE_LEN) return false;
+  onlineCodeSet(v + s);
+  sfx('ui');
+  return true;
+}
+// The lobby Join menu (not the room view) is on screen.
+function onlineMenuOpen() {
+  var net = G.net;
+  if (!el || !el.online || !net) return false;
+  if (el.online.classList && el.online.classList.contains('hidden')) return false;
+  return net.state === 'menu' || net.state === 'idle';
+}
+// Physical keyboard: 0–9 appends (up to 4), Backspace deletes, Enter joins.
+function onlineCodeKeyEvent(ev) {
+  if (!ev) return false;
+  var code = ev.code || '', key = ev.key || '';
+  var handled = false;
+  if (/^[0-9]$/.test(key)) { onlineKeypadPress(key); handled = true; }
+  else if (/^(Digit|Numpad)[0-9]$/.test(code)) { onlineKeypadPress(code.charAt(code.length - 1)); handled = true; }
+  else if (key === 'Backspace' || code === 'Backspace') { onlineKeypadPress('del'); handled = true; }
+  else if (key === 'Enter' || code === 'Enter' || code === 'NumpadEnter' || ev.keyCode === 13) {
+    onlineJoinRoom(onlineCodeValue()); handled = true;
+  }
+  if (handled && ev.preventDefault) ev.preventDefault();
+  return handled;
+}
+
 /* ---------------- DOM bindings for the online lobby ---------------- */
 function initOnlineUI() {
   bindButton('btnOnline', function () { openOnline(); });
   bindButton('onClose', function () { onlineCancel(); });
   bindButton('btnHost', function () { onlineCreateRoom(); });
-  bindButton('btnJoin', function () { onlineJoinRoom(el.onCodeInput ? el.onCodeInput.value : ''); });
+  bindButton('btnJoin', function () { onlineJoinRoom(onlineCodeValue()); });
   bindButton('btnCopyCode', function () { onlineCopyCode(); });
   bindButton('btnOnlineStart', function () { onlineHostStartMatch(); });
   bindButton('btnOnlineCancel', function () { onlineCancel(); });
@@ -4399,16 +4731,29 @@ function initOnlineUI() {
   for (var i = 0; i < ROSTER.length; i++) {
     (function (id) { bindButton('onPick-' + id, function () { onlinePickChar(id); }); })(ROSTER[i].id);
   }
-  if (el.onCodeInput && el.onCodeInput.addEventListener) {
-    el.onCodeInput.addEventListener('input', function () {
-      var v = String(el.onCodeInput.value || '').replace(/[^0-9]/g, '').slice(0, 4);
-      if (el.onCodeInput.value !== v) el.onCodeInput.value = v;
-    });
-    el.onCodeInput.addEventListener('keydown', function (ev) {
-      if (ev && (ev.key === 'Enter' || ev.code === 'Enter' || ev.keyCode === 13)) {
-        if (ev.preventDefault) ev.preventDefault();
-        onlineJoinRoom(el.onCodeInput.value);
-      }
+  // v3.0.1 built-in keypad: 0–9 + ⌫
+  for (var kd = 0; kd <= 9; kd++) {
+    (function (d) { bindButton('onKey-' + d, function () { onlineKeypadPress(String(d)); }); })(kd);
+  }
+  bindButton('onKeyDel', function () { onlineKeypadPress('del'); });
+  if (el.onCodeInput) {
+    // belt-and-braces: readonly + inputmode=none in JS too, so no webview raises the OS keyboard
+    try { el.onCodeInput.readOnly = true; } catch (e) {}
+    try { if (el.onCodeInput.setAttribute) el.onCodeInput.setAttribute('inputmode', 'none'); } catch (e2) {}
+    if (el.onCodeInput.addEventListener) {
+      el.onCodeInput.addEventListener('input', function () { onlineCodeSet(el.onCodeInput.value); });
+      el.onCodeInput.addEventListener('keydown', function (ev) {
+        if (onlineCodeKeyEvent(ev) && ev && ev.stopPropagation) ev.stopPropagation();
+      });
+      el.onCodeInput.addEventListener('click', function () { onlineCodePaint(); });
+    }
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('keydown', function (ev) {
+      if (!ev || !onlineMenuOpen()) return;
+      if (ev.target === el.onCodeInput) return;           // the input's own handler already took it
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      onlineCodeKeyEvent(ev);
     });
   }
 }
@@ -4429,7 +4774,8 @@ function grabEls() {
     'm-1p', 'm-2p', 'ai-easy', 'ai-normal', 'ai-hard', 'pt-7', 'pt-11', 'pt-15',
     // v3.0 online invite-code lobby + disconnect overlay + toast
     'btnOnline', 'online', 'onClose', 'onMenu', 'onRoom', 'onTitle', 'onHostTitle', 'onHostSub', 'btnHost',
-    'onJoinTitle', 'onJoinSub', 'onJoinRow', 'onCodeInput', 'btnJoin', 'onErr', 'onCodeWrap', 'onCodeLbl', 'onCodeBig',
+    'onJoinTitle', 'onJoinSub', 'onJoinRow', 'onJoinBox', 'onCodeInput', 'btnJoin', 'onErr', 'onCodeWrap', 'onCodeLbl', 'onCodeBig',
+    'onKeypad', 'onKey-0', 'onKey-1', 'onKey-2', 'onKey-3', 'onKey-4', 'onKey-5', 'onKey-6', 'onKey-7', 'onKey-8', 'onKey-9', 'onKeyDel',
     'btnCopyCode', 'onWaiting', 'onSlot0', 'onSlot0Tag', 'onSlot0Name', 'onSlot1', 'onSlot1Tag', 'onSlot1Name',
     'onPickRow', 'onRoomStatus', 'btnOnlineStart', 'btnOnlineCancel', 'netDown', 'netDownTitle', 'netDownSub', 'btnNetDownTitle', 'toast',
     'onPick-lemong', 'onPick-soda', 'onPick-berry', 'onPick-matcha', 'onPick-grape', 'onPick-peach'];
@@ -4651,6 +4997,7 @@ function applyLang() {
   setText('onTitle', tr('onTitle'));
   setText('onHostTitle', tr('onHostTitle')); setText('onHostSub', tr('onHostSub')); setText('btnHost', tr('btnHost'));
   setText('onJoinTitle', tr('onJoinTitle')); setText('onJoinSub', tr('onJoinSub')); setText('btnJoin', tr('btnJoin'));
+  setAria('onKeypad', tr('onKeypadAria')); setAria('onKeyDel', tr('onKeyDelAria'));
   setText('onCodeLbl', tr('onCodeLbl'));
   setText('onSlot0Tag', tr('onSlot0Tag')); setText('onSlot1Tag', tr('onSlot1Tag'));
   setText('btnOnlineCancel', tr('btnCancel'));
@@ -4926,7 +5273,18 @@ window.__jv = {
   isOnline: isOnline, isOnlineHost: isOnlineHost, isOnlineGuest: isOnlineGuest, onlineSide: onlineSide,
   keyAction: keyAction, gatherInputs: gatherInputs,
   ONLINE_NS: ONLINE_NS, ONLINE_CODE_MIN: ONLINE_CODE_MIN, ONLINE_CODE_MAX: ONLINE_CODE_MAX,
-  ONLINE_SNAP_DT: ONLINE_SNAP_DT, ONLINE_IN_DT: ONLINE_IN_DT, ONLINE_WAIT_TIMEOUT: ONLINE_WAIT_TIMEOUT
+  ONLINE_SNAP_DT: ONLINE_SNAP_DT, ONLINE_IN_DT: ONLINE_IN_DT, ONLINE_WAIT_TIMEOUT: ONLINE_WAIT_TIMEOUT,
+  // v3.0.1 additions: landscape-safe built-in keypad (readonly input, no OS keyboard)
+  ONLINE_CODE_LEN: ONLINE_CODE_LEN, onlineCodeValue: onlineCodeValue, onlineCodeSet: onlineCodeSet, onlineCodePaint: onlineCodePaint,
+  onlineKeypadPress: onlineKeypadPress, onlineCodeKeyEvent: onlineCodeKeyEvent, onlineMenuOpen: onlineMenuOpen,
+  // v3.1 additions: RALLY RUSH (랠리 가속) — speed / gravity / catch scaling + juice
+  RALLY_POP_MIN: RALLY_POP_MIN, RALLY_POP_DUR: RALLY_POP_DUR, RALLY_SPEED_MAX: RALLY_SPEED_MAX, RALLY_GRAV_MAX: RALLY_GRAV_MAX, RALLY_CATCH_MIN: RALLY_CATCH_MIN,
+  BALL_SPD_CAP: BALL_SPD_CAP, rallySpeedMul: rallySpeedMul, rallyGravMul: rallyGravMul, rallyCatchScale: rallyCatchScale,
+  rallyTier: rallyTier, rallyTierCol: rallyTierCol, rallyPopupText: rallyPopupText, rallyBadgeText: rallyBadgeText,
+  rallyRushPop: rallyRushPop, rallyOnCross: rallyOnCross,
+  // v3.1 ARCADE TEMPO (baseline pace boost) constants
+  TEMPO_BALL: TEMPO_BALL, TEMPO_MOVE: TEMPO_MOVE, TEMPO_WAIT: TEMPO_WAIT, READY_T: READY_T, POINT_DUR: POINT_DUR,
+  BGRAV: BGRAV, JUMPV: JUMPV, MOVESPD: MOVESPD, AIRSPD: AIRSPD, PGRAV: PGRAV
 };
 
 initJelly();
