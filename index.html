@@ -198,12 +198,12 @@
         <div class="panel">
           <h2 id="helpTitle">조작법 &amp; 규칙</h2>
           <div class="helpGrid" id="helpGrid">
-            <div><b class="p1">레몽 (왼쪽 · P1)</b>터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space</div>
-            <div><b class="p2">소다 (오른쪽 · P2)</b>터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift</div>
+            <div><b class="p1">P1 (왼쪽)</b>터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space</div>
+            <div><b class="p2">P2 (오른쪽)</b>터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift</div>
           </div>
           <ul class="helpList" id="helpList">
-            <li>공이 몸에 닿으면 자동으로 받아넘겨요. (1P에서는 화살표 키도 레몽 조작!)</li>
-            <li><b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타!</li>
+            <li>공이 몸에 닿으면 자동으로 받아넘겨요. (1P 모드에선 A/D/W 외에 ←→↑ 키도 함께 쓸 수 있어요!)</li>
+            <li><b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 사거리에 들어오면 스파이크 버튼이 커지며 <b>지금!</b>으로 바뀌어요.</li>
             <li><b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요!</li>
             <li>공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!</li>
             <li>서브는 토스된 공을 치면 시작돼요. 서브 권은 득점한 쪽이 가져가요.</li>
@@ -281,6 +281,13 @@ var SPIKE_ZONE_LO = 292;      // telegraph: ball may be this high above the sand
 var SPIKE_IN_TOP = 238;       // in-range zone: highest ball this far above the sand
 var SPIKE_IN_BOT = 60;        // in-range zone: lowest ball this far above the sand
 
+/* ---------------- passive callout constants (v2.1) ---------------- */
+var CALLOUT_DUR = 0.85;       // floating "~~ 발동!" popup lifetime (s)
+var CALLOUT_CD = 0.65;        // max 1 callout per player per cooldown (s)
+var CALLOUT_RISE = 46;        // px the popup floats up while fading
+var CALLOUT_MAX = 6;          // hard cap on simultaneous callouts (zero clutter)
+var SPIKE_READY_SCALE = 1.09; // v2.1: crisp scale pop on the SPIKE pad when the ball is in range NOW (level 2)
+
 function netTopY() { return GROUNDY - NETH; }
 
 /* ---------------- original 6-jelly roster (v2.0) ---------------- */
@@ -290,36 +297,42 @@ var FLAME_GOLD = { a: '255,211,77', b: '255,122,30', c: '255,87,34' };
 var ROSTER = [
   {
     id: 'lemong', ko: '레몽', en: 'Lemong', tagKo: '밸런스 에이스', tagEn: 'Balanced Ace',
+    passiveKo: '올라운더', passiveEn: 'All-Rounder', calloutKo: '올라운더 발동!', calloutEn: 'ACE SPIKE!',
     stats: { spd: 4, jmp: 4, pwr: 4 }, body: { w: 1.0, h: 1.0 },
     col: { hi: '#fff6a8', main: '#ffd94a', lo: '#ffab2e', deep: '#e07f14', line: '#33204a', cheek: '#ff8f9c', accent: '#7cdc4c', accent2: '#4fae2c' },
     flame: { a: '255,211,77', b: '255,122,30', c: '255,87,34' }
   },
   {
     id: 'soda', ko: '소다', en: 'Soda', tagKo: '스피드스터', tagEn: 'Speedster',
+    passiveKo: '롱 다이빙 +30%', passiveEn: 'Long Dive +30%', calloutKo: '롱 다이빙 발동!', calloutEn: 'LONG DIVE!',
     stats: { spd: 5, jmp: 4, pwr: 3 }, body: { w: 0.94, h: 1.05 },
     col: { hi: '#e3faff', main: '#7ad9f7', lo: '#3fa9e8', deep: '#1f7cc4', line: '#33204a', cheek: '#ff9fb0', accent: '#ffffff', accent2: '#cdefff' },
     flame: { a: '168,240,255', b: '56,190,255', c: '30,120,255' }
   },
   {
     id: 'berry', ko: '베리', en: 'Berry', tagKo: '파워 히터', tagEn: 'Power Hitter',
+    passiveKo: '파워 스파이크', passiveEn: 'Power Spike', calloutKo: '파워 스파이크 발동!', calloutEn: 'POWER SPIKE!',
     stats: { spd: 3, jmp: 3, pwr: 5 }, body: { w: 1.08, h: 0.94 },
     col: { hi: '#ffd0dc', main: '#ff6f95', lo: '#e83a6c', deep: '#b81e52', line: '#33204a', cheek: '#ffe0ea', accent: '#ffd34d', accent2: '#a86a00' },
     flame: { a: '255,170,200', b: '255,74,120', c: '214,20,80' }
   },
   {
     id: 'matcha', ko: '말차', en: 'Matcha', tagKo: '하늘 점퍼', tagEn: 'Sky Jumper',
+    passiveKo: '하늘 점프 +15%', passiveEn: 'Sky Jump +15%', calloutKo: '하늘 점프 발동!', calloutEn: 'SKY JUMP!',
     stats: { spd: 4, jmp: 5, pwr: 3 }, body: { w: 1.03, h: 1.0 },
     col: { hi: '#e6ffd0', main: '#8fe06a', lo: '#3fbf6a', deep: '#1f8f52', line: '#33204a', cheek: '#ffb0a0', accent: '#4fae4a', accent2: '#2c7a34' },
     flame: { a: '190,255,180', b: '64,230,120', c: '10,160,90' }
   },
   {
     id: 'grape', ko: '포도', en: 'Grape', tagKo: '스핀 트릭스터', tagEn: 'Spin Trickster',
+    passiveKo: '급낙하 스핀', passiveEn: 'Drop Spin', calloutKo: '급낙하 스핀 발동!', calloutEn: 'DROP SPIN!',
     stats: { spd: 4, jmp: 4, pwr: 4 }, body: { w: 0.93, h: 1.0 },
     col: { hi: '#f0dcff', main: '#b07be8', lo: '#7a45c9', deep: '#55289c', line: '#33204a', cheek: '#ff9fd0', accent: '#e6c8ff', accent2: '#8a52d6' },
     flame: { a: '226,190,255', b: '150,92,255', c: '96,40,220' }
   },
   {
     id: 'peach', ko: '피치', en: 'Peach', tagKo: '철벽 디펜더', tagEn: 'Iron Defender',
+    passiveKo: '철벽 세이브', passiveEn: 'Wide Save', calloutKo: '철벽 세이브 발동!', calloutEn: 'WIDE SAVE!',
     stats: { spd: 4, jmp: 3, pwr: 4 }, body: { w: 1.05, h: 0.95 },
     col: { hi: '#ffe6d0', main: '#ffb08a', lo: '#ff7f7a', deep: '#e0586a', line: '#33204a', cheek: '#ff8fa0', accent: '#ff6f8a', accent2: '#ffd0dc' },
     flame: { a: '255,214,170', b: '255,130,120', c: '255,70,110' }
@@ -332,27 +345,33 @@ function rosterIdOr(id, fb) { return ROSTER_BY_ID[id] ? id : fb; }
 function rosterOf(id) { return ROSTER_BY_ID[id] || ROSTER_BY_ID[DEFAULT_P1]; }
 function charName(id) { var r = rosterOf(id); return curLang() === 'en' ? r.en : r.ko; }
 function charTag(id) { var r = rosterOf(id); return curLang() === 'en' ? r.tagEn : r.tagKo; }
+// v2.1: unique passive badge label (character select card) + in-game trigger callout.
+function charPassive(id) { var r = rosterOf(id); return curLang() === 'en' ? r.passiveEn : r.passiveKo; }
+function charCallout(id) { var r = rosterOf(id); return curLang() === 'en' ? r.calloutEn : r.calloutKo; }
 // display name with an AI marker: short ('소다 AI' / 'Soda AI') or parenthesised ('소다(AI)' / 'Soda (AI)')
 function charNameAiShort(id) { return charName(id) + ' AI'; }
 function charNameAiParen(id) { return curLang() === 'en' ? charName(id) + ' (AI)' : charName(id) + '(AI)'; }
 var _charModsCache = {};
-// Real gameplay stats derived from the 3 stat points (3..5).  Balanced = 4 → ×1.00.
+// Real gameplay stats derived from the character's stat points + signature passive.
+// v2.1 golden-playtest tuning: differences must be clearly FELT, not subtle 8% tweaks!
 function charMods(id) {
   var r = rosterOf(id);
   if (_charModsCache[r.id]) return _charModsCache[r.id];
-  var s = r.stats;
+  var s = r.stats, rid = r.id;
   var m = {
-    spdMul: 1 + (s.spd - 4) * 0.10,        // 3 → 0.90, 4 → 1.00, 5 → 1.10
-    jumpMul: 1 + (s.jmp - 4) * 0.08,        // 3 → 0.92, 4 → 1.00, 5 → 1.08
-    spikeMul: 1 + (s.pwr - 4) * 0.09,       // 3 → 0.91, 4 → 1.00, 5 → 1.09
-    blockR: (s.jmp - 4) * 3,                // extra reach while airborne (block height)
-    hitBonus: r.id === 'peach' ? 6 : 0,     // Iron Defender: wider save radius
-    digBonus: r.id === 'peach' ? 6 : 0,     // Iron Defender: wider dive radius
-    bufferMul: r.id === 'peach' ? 1.5 : 1,  // Iron Defender: forgiving spike buffer (0.16 → 0.24s)
-    steep: r.id === 'grape' ? 0.80 : 1,     // Spin Trickster: sharper downward spike angle
-    spin: r.id === 'grape' ? 1 : 0,         // Spin Trickster: extra ball spin on a spike
-    diveDur: 0.28 * (1 + (s.spd - 4) * 0.10),  // faster jellies dive further
-    diveSpd: 640 * (1 + (s.spd - 4) * 0.10)
+    spdMul: rid === 'soda' ? 1.16 : (rid === 'berry' ? 0.90 : 1.00),      // soda fast run ×1.16, berry slower walk ×0.90
+    jumpMul: rid === 'matcha' ? 1.15 : (s.jmp === 3 ? 0.92 : 1.00),      // matcha jump height +15%
+    spikeMul: rid === 'berry' ? 1.16 : (s.pwr === 3 ? 0.91 : 1.00),      // berry fiery spike ×1.16 (~1090 px/s)
+    blockR: rid === 'matcha' ? 6 : ((s.jmp - 4) * 3),                    // matcha: +6px block height reach
+    hitBonus: rid === 'peach' ? 12 : 0,                                  // peach Wide Save: +12px save radius
+    digBonus: rid === 'peach' ? 12 : 0,                                  // peach Wide Save: +12px dive reach
+    bufferMul: rid === 'peach' ? 0.26 / SPIKE_BUF : 1,                   // peach: forgiving spike buffer (0.16 → 0.26s)
+    steep: rid === 'grape' ? 0.70 : 1,                                   // grape Drop Spin: 30% sharper drop toward the net
+    spin: rid === 'grape' ? 1 : 0,                                       // grape Drop Spin: extra ball spin on a spike
+    spinRate: rid === 'grape' ? 36 : 0,                                  // grape: strong spin arc on the fiery ball
+    recoverMul: rid === 'lemong' ? 0.60 : 1,                             // lemong All-Rounder: quick dive/save recovery
+    diveDur: 0.28 * (rid === 'soda' ? 1.12 : (rid === 'berry' ? 0.92 : 1)),   // soda dive distance 1.16×1.12 = +30%
+    diveSpd: 640 * (rid === 'soda' ? 1.16 : (rid === 'berry' ? 0.90 : 1))
   };
   _charModsCache[r.id] = m;
   return m;
@@ -386,10 +405,10 @@ var I18N = {
     titleFootTail: '한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!',
     ariaPause: '일시정지', ariaHelp: '조작법', ariaMute: '소리', ariaRot: '가로 세로 전환', ariaLang: '언어 바꾸기 (한국어/English)',
     helpTitle: '조작법 & 규칙',
-    helpP1: '레몽 (왼쪽 · P1)', helpP1Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space',
-    helpP2: '소다 (오른쪽 · P2)', helpP2Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift',
-    helpLi1: '공이 몸에 닿으면 자동으로 받아넘겨요. (1P에서는 화살표 키도 레몽 조작!)',
-    helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 오면 스파이크 버튼이 금빛으로 빛나요. 조금 일찍 눌러도 0.16초까지 자동으로 이어져요!',
+    helpP1: 'P1 (왼쪽)', helpP1Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space',
+    helpP2: 'P2 (오른쪽)', helpP2Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift',
+    helpLi1: '공이 몸에 닿으면 자동으로 받아넘겨요. (1P 모드에선 A/D/W 외에 ←→↑ 키도 함께 쓸 수 있어요!)',
+    helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 사거리에 들어오면 스파이크 버튼이 커지며 <b>지금!</b>으로 바뀌어요. 조금 일찍 눌러도 0.16초까지 자동으로 이어져요!',
     helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요! 공중에서 방향을 안 누르고 스파이크를 치면 정면 대각선 강타, 방향을 누르면 더 깎거나 더 깊게!',
     helpLi4: '공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
     helpLi5: '서브는 토스된 공을 쳐서 넣어요. 실패하면 <b>폴트</b> — 한 번 더! 두 번째도 실패하면 <b>더블 폴트</b>: 상대가 1점을 얻고 서브 권을 가져가요.',
@@ -408,7 +427,7 @@ var I18N = {
     loseAi: '{name} AI에게 패배… 최고 연승 {n}. 다시 도전!',
     win2pRemon: '레몽의 승리! 소다야, 다음엔 꼭 복수하자!', win2pSoda: '소다의 승리! 레몽아, 다음엔 꼭 복수하자!',
     win2p: '{w}의 승리! {l}, 다음엔 꼭 복수하자!',
-    ctrlJump: '점프', ctrlSpike: '스파이크',
+    ctrlJump: '점프', ctrlSpike: '스파이크', ctrlSpikeNow: '지금!',
     sbTarget: '{n}점 경기',
     deuce: '듀스! {n}점 · 2점차 승부', matchPoint: '{name} 매치 포인트!',
     bannerPoint: '{name} 득점!', bannerServe: '{name} 서브!', bannerReserve: '다시 서브!', bannerTossHint: '공을 쳐서 서브!',
@@ -430,10 +449,10 @@ var I18N = {
     titleFootTail: 'Two players, one phone — thumbs on each side!',
     ariaPause: 'Pause', ariaHelp: 'Controls', ariaMute: 'Sound', ariaRot: 'Toggle wide / tall', ariaLang: 'Switch language (English/한국어)',
     helpTitle: 'Controls & Rules',
-    helpP1: 'Lemong (Left · P1)', helpP1Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: A D · W · F / Space',
-    helpP2: 'Soda (Right · P2)', helpP2Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: ← → · ↑ · Enter / Shift',
-    helpLi1: 'The ball bounces off your body automatically. (In 1P, the arrow keys also control Lemong!)',
-    helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash! The SPIKE button glows gold when the ball is in range, and an early tap buffers up to 0.16s!',
+    helpP1: 'P1 (Left)', helpP1Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: A D · W · F / Space',
+    helpP2: 'P2 (Right)', helpP2Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: ← → · ↑ · Enter / Shift',
+    helpLi1: 'The ball bounces off your body automatically. (In 1P mode, arrow keys ←→↑ work alongside A/D/W!)',
+    helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash! When the ball is in range the SPIKE button pops gold and says <b>HIT!</b>, and an early tap buffers up to 0.16s!',
     helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball! In the air, no direction = a clean diagonal spike; hold a direction to aim steeper or deeper.',
     helpLi4: 'Ball on the opponent\'s sand = 1 point. Reach the target first and lead by <b>2</b> to win!',
     helpLi5: 'Hit the tossed ball over the net to serve. Miss it and that\'s a <b>fault</b> — one more try. Fail twice and it\'s a <b>double fault</b>: the opponent gets the point and the serve.',
@@ -452,7 +471,7 @@ var I18N = {
     loseAi: 'Lost to {name} AI… Best streak {n}. Try again!',
     win2pRemon: 'Lemong wins! Soda, get your revenge next time!', win2pSoda: 'Soda wins! Lemong, get your revenge next time!',
     win2p: '{w} wins! {l}, get your revenge next time!',
-    ctrlJump: 'JUMP', ctrlSpike: 'SPIKE',
+    ctrlJump: 'JUMP', ctrlSpike: 'SPIKE', ctrlSpikeNow: 'HIT!',
     sbTarget: '{n}-pt match',
     deuce: 'DEUCE! {n} pts · win by 2', matchPoint: '{name} MATCH PT!',
     bannerPoint: '{name} POINT!', bannerServe: '{name} SERVE!', bannerReserve: 'RE-SERVE!', bannerTossHint: 'Hit the ball to serve!',
@@ -606,6 +625,14 @@ function selectLayout(vw) {
   var back = { x: cx - 12 - btnW, y: btnY, w: btnW, h: btnH };
   var go = { x: cx + 12, y: btnY, w: btnW, h: btnH };
   return { cx: cx, panels: panels, cards: cards, back: back, go: go, btnY: btnY, btnH: btnH, hintY: btnY + btnH + 14, cardW: cardW, cardH: cardH };
+}
+// v2.1: where the passive badge pill sits inside a character card (pure, testable).
+// Sits in the gap between the tagline and the stat bars, right of the mini portrait.
+function selectPassiveRect(card) {
+  return { x: card.x + 82, y: card.y + 60, w: card.w - 82 - 12, h: 19 };
+}
+function selectStatRowY(card, i) {
+  return card.y + 92 + i * 20;
 }
 function selectHitTest(vx, vy, lay) {
   lay = lay || selectLayout(G.vw);
@@ -1592,6 +1619,43 @@ function drawBanners(ctx, t) {
   }
 }
 
+/* ---------------- v2.1 passive trigger callouts (floating "~~ 발동!") ---------------- */
+// Pure pose of a callout at its current age: rises with an ease-out curve while
+// popping in (easeOutBack) and fading out over the last stretch of its 0.85s life.
+function calloutPose(c) {
+  var k = clamp(c.t / c.dur, 0, 1);
+  var rise = 1 - (1 - k) * (1 - k);
+  var alpha = k < 0.12 ? k / 0.12 : (k > 0.62 ? clamp(1 - (k - 0.62) / 0.38, 0, 1) : 1);
+  var scale = k < 0.14 ? lerp(0.72, 1, easeOutBack(k / 0.14)) : 1;
+  return { k: k, x: c.x, y: c.y - CALLOUT_RISE * rise, alpha: alpha, scale: scale };
+}
+function drawCallouts(ctx, t) {
+  var arr = G.callouts;
+  if (!arr || !arr.length) return;
+  for (var i = 0; i < arr.length; i++) {
+    var c = arr[i];
+    var po = calloutPose(c);
+    if (po.alpha <= 0.001) continue;
+    var size = c.size || 22;
+    ctx.save();
+    ctx.font = 'bold ' + size + 'px Galmuri11, "Press Start 2P", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var tw = ctx.measureText(c.text).width || (c.text.length * size * 0.8);
+    var px = clamp(po.x, tw / 2 + 10, G.vw - tw / 2 - 10);
+    ctx.translate(px, po.y);
+    ctx.scale(po.scale, po.scale);
+    ctx.globalAlpha = po.alpha;
+    ctx.lineJoin = 'round';
+    // soft drop shadow → thick dark ink outline → thin white inner ring → accent fill
+    ctx.fillStyle = 'rgba(30,16,48,0.35)';
+    ctx.fillText(c.text, 2, 4);
+    ctx.lineWidth = size * 0.30; ctx.strokeStyle = '#33204a'; ctx.strokeText(c.text, 0, 0);
+    ctx.lineWidth = size * 0.15; ctx.strokeStyle = '#ffffff'; ctx.strokeText(c.text, 0, 0);
+    ctx.fillStyle = c.col; ctx.fillText(c.text, 0, 0);
+    ctx.restore();
+  }
+}
+
 /* ---------------- touch buttons (canvas) ---------------- */
 // Set a bold label font that shrinks (only when needed) to stay inside a round button.
 function setFitFont(ctx, text, maxW, base) {
@@ -1618,19 +1682,33 @@ function drawControls(ctx, t) {
     // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range
     var tele = (c.id === 'spike' && !fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
     var teleOn = !!(tele && tele.on);
+    var teleReady = !!(teleOn && tele.level === 2);   // v2.1: ball in range RIGHT NOW → press this!
     var pulse = 0.5 + 0.5 * Math.sin(t * 13);
-    if (teleOn && !pressed) r *= 1 + 0.035 * pulse;
+    if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
+    else if (teleOn && !pressed) r *= 1 + 0.035 * pulse;
     ctx.globalAlpha = fades ? 0.28 : (pressed ? 1 : 0.82);
     // drop shadow
     ctx.beginPath(); ctx.arc(c.x, c.y + 5, r, 0, TAU);
     ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
     // spike telegraph glow rings (pulsing golden-orange halo)
     if (teleOn) {
-      var lv = tele.level === 2 ? 1 : 0.62;
+      var lv = teleReady ? 1 : 0.62;
       ctx.beginPath(); ctx.arc(c.x, c.y, r + 14 + pulse * 8, 0, TAU);
       ctx.fillStyle = 'rgba(255,176,46,' + (lv * (0.16 + 0.24 * pulse)).toFixed(3) + ')'; ctx.fill();
       ctx.beginPath(); ctx.arc(c.x, c.y, r + 6 + pulse * 4, 0, TAU);
       ctx.fillStyle = 'rgba(255,214,80,' + (lv * (0.20 + 0.28 * pulse)).toFixed(3) + ')'; ctx.fill();
+    }
+    // v2.1 "NOW!" cue: bold bright pulsing golden outer ring when level 2 is live
+    if (teleReady) {
+      var ringR = r + 6 + pulse * 4;
+      ctx.beginPath(); ctx.arc(c.x, c.y, ringR, 0, TAU);
+      ctx.lineWidth = 6 + pulse * 3;
+      ctx.strokeStyle = 'rgba(255,196,24,' + (0.80 + 0.20 * pulse).toFixed(3) + ')';
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(c.x, c.y, ringR, 0, TAU);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(255,250,190,0.95)';
+      ctx.stroke();
     }
     // pressed halo + glow
     if (pressed) {
@@ -1677,8 +1755,9 @@ function drawControls(ctx, t) {
       ctx.fillText(c.sub, c.x, c.y + r - 14);
     } else {
       drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
-      var sl = tr('ctrlSpike');
-      setFitFont(ctx, sl, r * (curLang() === 'en' ? 1.62 : 2.4), 19);
+      // v2.1: label flips to an urgent "지금!" / "HIT!" while the ball is in spike range
+      var sl = teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike');
+      setFitFont(ctx, sl, r * (curLang() === 'en' ? 1.62 : 2.4), teleReady ? 23 : 19);
       ctx.lineWidth = 4; ctx.strokeStyle = INK;
       ctx.strokeText(sl, c.x, c.y + r * 0.22);
       ctx.fillStyle = labelCol;
@@ -1737,6 +1816,20 @@ function drawStatBar(ctx, x, y, w, frac, col) {
   var fw = Math.max(10, w * frac);
   roundRect(ctx, x + 1.5, y + 1.5, fw - 3, 7, 3.5); ctx.fillStyle = col; ctx.fill();
 }
+function drawPassivePill(ctx, x, y, w, h, text, bg) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  roundRect(ctx, x, y + 2, w, h, h / 2); ctx.fill();
+  ctx.fillStyle = bg;
+  roundRect(ctx, x, y, w, h, h / 2); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#33204a';
+  roundRect(ctx, x, y, w, h, h / 2); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setFitFont(ctx, text, w - 12, 12);
+  ctx.fillStyle = '#33204a';
+  ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+  ctx.restore();
+}
 function drawSelectCard(ctx, card, R, t) {
   var x = card.x, y = card.y, w = card.w, h = card.h;
   var isP1 = G.p1Char === R.id, isP2 = G.p2Char === R.id;
@@ -1758,6 +1851,9 @@ function drawSelectCard(ctx, card, R, t) {
   ctx.font = 'bold 13px Galmuri11, sans-serif';
   ctx.fillStyle = 'rgba(' + R.flame.a + ',1)';
   ctx.fillText(charTag(R.id), x + 82, y + 49);
+  // v2.1 unique passive badge pill (signature accent colour, fits inside the card)
+  var pf = selectPassiveRect(card);
+  drawPassivePill(ctx, pf.x, pf.y, pf.w, pf.h, charPassive(R.id), R.col.accent);
   // selection pills
   if (isP2) drawSelectPill(ctx, x + w - 40, y + 8, 30, 18, tr('charSlotP2'), '#7ad9f7');
   if (isP1) drawSelectPill(ctx, x + w - (isP2 ? 76 : 40), y + 8, 30, 18, tr('charSlotP1'), '#ffd94a');
@@ -1769,7 +1865,7 @@ function drawSelectCard(ctx, card, R, t) {
   ];
   var bx0 = x + 54, bx1 = x + w - 40;
   for (var i = 0; i < 3; i++) {
-    var ry = y + 88 + i * 21;
+    var ry = selectStatRowY(card, i);
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 13px Galmuri11, sans-serif';
     ctx.fillStyle = '#e9f6ff';
@@ -1830,6 +1926,7 @@ function drawWorld(ctx, t) {
   if (G.screen === 'select') { drawCharacterSelect(ctx, t); return; }
   drawScoreboard(ctx, t);
   drawBanners(ctx, t);
+  drawCallouts(ctx, t);
   drawControls(ctx, t);
 }
 /* ============================================================
@@ -1854,6 +1951,7 @@ var G = {
   hitstop: 0, flash: 0, shake: 0, shakeT: 0, netWobble: 0,
   hitSeq: 0, rally: 0, lastHitter: -1,
   parts: [], confettiT: 0, sweatT: 0,
+  callouts: [], calloutCd: [0, 0],   // v2.1: floating passive-trigger popups + per-player cooldown
   lay: null, s: 1, vw: 960, dpr: 1, winW: 0, winH: 0
 };
 
@@ -2357,6 +2455,43 @@ function spawnFlame(x, y, fl) {
   addPart({ type: 'flame', x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: rnd(-30, 30), vy: rnd(-70, 10), drag: 2, life: rnd(0.16, 0.34), max: 0.34, size: rnd(5, 10), grow: false, color: Math.random() < 0.5 ? 'rgba(' + fl.a + ',0.8)' : 'rgba(' + fl.b + ',0.75)' });
 }
 function clearFx() { G.parts.length = 0; }
+/* ---------------- v2.1 passive trigger callouts ---------------- */
+// Lightweight floating text queue: each callout rises & fades over 0.85s in the
+// character's signature accent colour.  At most one callout per player per 0.65s
+// cooldown so the feedback stays punchy and never turns into spam.
+function spawnCallout(idx, text, col, x, y, size) {
+  if (!text) return null;
+  if (!G.callouts) G.callouts = [];
+  if (!G.calloutCd) G.calloutCd = [0, 0];
+  if ((G.calloutCd[idx] || 0) > 0) return null;
+  while (G.callouts.length >= CALLOUT_MAX) G.callouts.shift();
+  var c = { idx: idx, text: text, col: col || '#ffd34d', x: x, y: y, t: 0, dur: CALLOUT_DUR, size: size || 22 };
+  G.callouts.push(c);
+  G.calloutCd[idx] = CALLOUT_CD;
+  return c;
+}
+// Fire the callout for player `p`'s unique passive (KR/EN text in its accent colour).
+function passiveCallout(p, x, y) {
+  if (!p || G.attract || G.screen !== 'playing') return null;
+  var R = rosterOf(p.char);
+  var en = curLang() === 'en';
+  return spawnCallout(p.idx, en ? R.calloutEn : R.calloutKo, R.col.accent,
+    x === undefined ? p.x : x, y === undefined ? p.y - 92 : y, en ? 20 : 22);
+}
+function updateCallouts(rdt) {
+  var i;
+  if (G.calloutCd) {
+    for (i = 0; i < G.calloutCd.length; i++) {
+      if (G.calloutCd[i] > 0) { G.calloutCd[i] -= rdt; if (G.calloutCd[i] < 0) G.calloutCd[i] = 0; }
+    }
+  }
+  if (!G.callouts) return;
+  for (i = G.callouts.length - 1; i >= 0; i--) {
+    var c = G.callouts[i];
+    c.t += rdt;
+    if (c.t >= c.dur) G.callouts.splice(i, 1);
+  }
+}
 function updateParticles(dt) {
   var arr = G.parts;
   for (var i = arr.length - 1; i >= 0; i--) {
@@ -2423,6 +2558,7 @@ function resetMatch() {
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.hitSeq = 0; G.rally = 0;
   G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
+  G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
   clearFx(); clearInputs();
   startServe(0);
 }
@@ -2511,6 +2647,7 @@ function startDive(p, dir) {
   sfx('dive');
   spawnDust(p.x, GROUNDY - 2, 6, d);
   G.shake = Math.max(G.shake, 2.5); G.shakeT = 0.12;
+  if (p.char === 'soda') passiveCallout(p, p.x + d * 40, p.y - 90);   // Soda: 롱 다이빙
 }
 // Arm a mid-air spike: the swing lasts SPIKE_T, and for the first SPIKE_BUF seconds the
 // contact radius is widened by SPIKE_ASSIST_R so an early tap still fires on contact.
@@ -2582,6 +2719,7 @@ function updatePlayer(p, dt) {
         // smart auto-assist: no direction under a hanging ball → jump + buffered spike
         p.vy = -JUMPV * mods.jumpMul; p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.28;
         sfx('jump'); spawnDust(p.x, GROUNDY - 2, 3, 0);
+        if (p.char === 'matcha') passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프
         armSpike(p, 0);
       } else {
         startDive(p, dir);
@@ -2593,7 +2731,7 @@ function updatePlayer(p, dt) {
   if (p.diveT > 0) {
     p.diveT -= dt;
     p.vx = p.diveDir * mods.diveSpd;
-    if (p.diveT <= 0) { p.diveT = 0; p.recoverT = 0.18; }
+    if (p.diveT <= 0) { p.diveT = 0; p.recoverT = 0.18 * (mods.recoverMul || 1); }
   } else if (p.recoverT > 0) {
     p.recoverT -= dt; if (p.recoverT < 0) p.recoverT = 0; p.vx = 0;
   } else {
@@ -2605,8 +2743,8 @@ function updatePlayer(p, dt) {
   // horizontal move + bounds
   var bnd = playerBounds(p.idx);
   var nx = p.x + p.vx * dt;
-  if (nx < bnd.lo) { nx = bnd.lo; if (p.diveT > 0) { p.diveT = 0; p.recoverT = 0.18; } }
-  if (nx > bnd.hi) { nx = bnd.hi; if (p.diveT > 0) { p.diveT = 0; p.recoverT = 0.18; } }
+  if (nx < bnd.lo) { nx = bnd.lo; if (p.diveT > 0) { p.diveT = 0; p.recoverT = 0.18 * (mods.recoverMul || 1); } }
+  if (nx > bnd.hi) { nx = bnd.hi; if (p.diveT > 0) { p.diveT = 0; p.recoverT = 0.18 * (mods.recoverMul || 1); } }
   p.x = nx;
 
   // jump (buffer + coyote)
@@ -2614,6 +2752,7 @@ function updatePlayer(p, dt) {
     p.vy = -JUMPV * mods.jumpMul; p.onGround = false; p.coyote = 0; p.jumpBuf = 0;
     p.sq = -0.28; sfx('jump');
     spawnDust(p.x, GROUNDY - 2, 3, 0);
+    if (p.char === 'matcha') passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프
   }
 
   // gravity
@@ -2778,6 +2917,8 @@ function doHit(p) {
   var out = p.idx === 0 ? 1 : -1;
   var b = ball;
   var kind = 'hit';
+  // v2.1: did Peach just save/dig a ball ONLY her +6px extended reach could get?
+  var peachWide = p.char === 'peach' && peachWideSave(p);
   // power spikes only happen in a live rally — the serve toss is always a friendly serve
   if (p.spikeT > 0 && !p.onGround && G.phase === 'rally') {
     if (powerSpike(p, out)) kind = 'spike';
@@ -2794,6 +2935,21 @@ function doHit(p) {
   else if (G.phase === 'rally') { G.rally++; }
   if (kind === 'hit') { sfx('hit'); spawnHitSpark(b.x, b.y); p.sq = 0.15; }
   else if (kind === 'dig') { sfx('dig'); }
+  // v2.1 passive callouts that fire on contact (spike hitters already fired inside powerSpike)
+  if (p.char === 'peach' && peachWide) passiveCallout(p, p.x, p.y - 90);      // Peach: 철벽 세이브
+  else if (p.char === 'matcha' && !p.onGround) passiveCallout(p, p.x, p.y - 92); // Matcha: air block
+}
+// True when the ball is within Peach's contact range but outside the base reach a
+// non-Peach jelly would have (her +6px hitBonus / digBonus actually made the save),
+// or on any dive dig (her extended dig is the signature move).
+function peachWideSave(p) {
+  var b = ball, mods = p.mods || charMods(p.char);
+  if (p.diveT > 0) return true;
+  var hx = p.x, hy = p.y - 26, base;
+  if (p.spikeT > 0 && !p.onGround) base = HITR + 6 + mods.blockR + (p.spikeBuf > 0 ? SPIKE_ASSIST_R : 0);
+  else base = HITR;
+  var dx = b.x - hx, dy = b.y - hy;
+  return Math.sqrt(dx * dx + dy * dy) > base + BR + 0.01;
 }
 // Highest vertical speed (downward positive) a shot may have and still pass cleanly over the net tape,
 // checked at both the near and far edges of the net box along the shot's direction.
@@ -2883,21 +3039,23 @@ function powerSpike(p, out) {
   b.vx = vx; b.vy = vy;
   b.fiery = 1.1;
   b.flame = fl;
-  b.spin = mods.spin ? out * 26 : 0;   // grape: extra spin on the fiery ball
+  b.spin = mods.spin ? out * (mods.spinRate || 26) : 0;   // grape: strong spin on the fiery drop-spin ball
   G.hitstop = 0.075; G.flash = 0.22;
   G.shake = Math.max(G.shake, 14); G.shakeT = 0.34;
   spawnStarburst(b.x, b.y, fl);
   sfx('pow');
   p.spikeT = 0; p.spikeBuf = 0; p.sq = -0.22;
   for (var i = 0; i < 8; i++) spawnFlame(b.x, b.y, fl);
+  // v2.1: Berry / Grape / Lemong fire their passive callout on a successful power spike
+  if (p.char === 'berry' || p.char === 'grape' || p.char === 'lemong') passiveCallout(p, b.x, b.y - 42);
   return true;
 }
 function digHit(p, out) {
-  var b = ball;
+  var b = ball, mods = p.mods || charMods(p.char);
   b.vx = out * 330 + p.diveDir * 100;
   b.vy = -540;
   b.fiery = 0; b.spin = 0; b.flame = null;
-  p.diveT = 0; p.recoverT = 0.20; p.sq = 0.3;
+  p.diveT = 0; p.recoverT = 0.20 * (mods.recoverMul || 1); p.sq = 0.3;
   spawnDust(b.x, GROUNDY - 4, 8, p.diveDir);
   spawnHitSpark(b.x, b.y);
   G.shake = Math.max(G.shake, 4); G.shakeT = 0.16;
@@ -3056,6 +3214,7 @@ function update(rdt) {
   if (G.flash > 0) { G.flash -= rdt; if (G.flash < 0) G.flash = 0; }
   if (G.paused) return;
   gatherInputs();
+  updateCallouts(rdt);
   if (G.hitstop > 0) { G.hitstop -= rdt; updateParticles(rdt * 0.2); return; }
   var tscale = 1;
   if (G.phase === 'point') tscale = G.stateT < 0.28 ? 0.45 : 1;
@@ -3570,7 +3729,11 @@ window.__jv = {
   selectLayout: selectLayout, selectHitTest: selectHitTest, updateCharUI: updateCharUI, charMatchupText: charMatchupText,
   SPIKE_BUF: SPIKE_BUF, SPIKE_T: SPIKE_T, SPIKE_ASSIST_R: SPIKE_ASSIST_R, spikeTelegraph: spikeTelegraph,
   armSpike: armSpike, ballOverheadForSpike: ballOverheadForSpike, updatePlayer: updatePlayer, startDive: startDive,
-  powerSpike: powerSpike, collidePlayersBall: collidePlayersBall, spawnStarburst: spawnStarburst, spawnFlame: spawnFlame
+  powerSpike: powerSpike, collidePlayersBall: collidePlayersBall, spawnStarburst: spawnStarburst, spawnFlame: spawnFlame,
+  // v2.1 additions
+  charPassive: charPassive, charCallout: charCallout, selectPassiveRect: selectPassiveRect, selectStatRowY: selectStatRowY,
+  spawnCallout: spawnCallout, passiveCallout: passiveCallout, updateCallouts: updateCallouts, calloutPose: calloutPose,
+  CALLOUT_DUR: CALLOUT_DUR, CALLOUT_CD: CALLOUT_CD, CALLOUT_RISE: CALLOUT_RISE, SPIKE_READY_SCALE: SPIKE_READY_SCALE
 };
 
 initJelly();
