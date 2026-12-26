@@ -84,6 +84,12 @@
   .langChip .lg.on{opacity:1;background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 2px 0 #9a5a12;}
   #btnLangH{font-size:16px;letter-spacing:-1px;}
   #btnLangH.en{color:#ffe066;border-color:#9a7a2a;background:rgba(60,46,10,.72);}
+  .charRow{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;}
+  .charNow{font-family:var(--f-pix);font-size:15px;color:#fff3c4;text-shadow:1px 1px 0 rgba(0,0,0,.55);white-space:nowrap;
+    background:rgba(10,36,64,.62);border:2px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 13px;}
+  .charBtn{background:linear-gradient(180deg,#c8f3ff 0%,#66c9f2 100%);color:var(--ink);border-color:var(--ink);
+    box-shadow:0 3px 0 #1f6c96, 0 0 14px rgba(120,220,255,.35);font-weight:700;}
+  .charBtn:active{box-shadow:0 1px 0 #1f6c96;}
   .titleFoot{font-family:var(--f-pix);font-size:14px;color:#d9f0ff;text-shadow:1px 1px 0 rgba(0,0,0,.6);text-align:center;line-height:1.35;}
   .titleFoot b{color:#ffe066;}
 
@@ -170,6 +176,10 @@
                 <button id="pt-15" data-v="15" class="on">15점</button>
               </div>
             </div>
+          </div>
+          <div class="charRow">
+            <span class="charNow" id="charNow">P1 레몽  vs  P2 소다</span>
+            <button id="btnChars" class="chip charBtn">🧬 캐릭터 선택</button>
           </div>
           <div class="titleActions">
             <button id="btnStart" class="btn-arcade big">▶ 시작!</button>
@@ -262,10 +272,94 @@ var FIXED = 1 / 120;          // physics fixed step
 var POINT_DUR = 1.8;          // celebration length (scaled time)
 var TARGETS = [7, 11, 15];
 
+/* ---------------- mobile spike usability constants (v2.0) ---------------- */
+var SPIKE_T = 0.30;           // spike swing window once armed (s)
+var SPIKE_BUF = 0.16;         // forgiving input buffer: an early tap still fires on contact (s)
+var SPIKE_ASSIST_R = 18;      // extra contact radius while the spike buffer is live (px)
+var SPIKE_ZONE_X = 170;       // spike telegraph: horizontal window around the player (px)
+var SPIKE_ZONE_LO = 292;      // telegraph: ball may be this high above the sand (approaching jump height)
+var SPIKE_IN_TOP = 238;       // in-range zone: highest ball this far above the sand
+var SPIKE_IN_BOT = 60;        // in-range zone: lowest ball this far above the sand
+
 function netTopY() { return GROUNDY - NETH; }
 
+/* ---------------- original 6-jelly roster (v2.0) ---------------- */
+// 100% original jelly mascots.  stats: SPD (run + dive) / JMP (jump + air reach) / PWR (spike power).
+// col = body palette, flame = spike flame colours as "r,g,b" triplets (used inside rgba()).
+var FLAME_GOLD = { a: '255,211,77', b: '255,122,30', c: '255,87,34' };
+var ROSTER = [
+  {
+    id: 'lemong', ko: '레몽', en: 'Lemong', tagKo: '밸런스 에이스', tagEn: 'Balanced Ace',
+    stats: { spd: 4, jmp: 4, pwr: 4 }, body: { w: 1.0, h: 1.0 },
+    col: { hi: '#fff6a8', main: '#ffd94a', lo: '#ffab2e', deep: '#e07f14', line: '#33204a', cheek: '#ff8f9c', accent: '#7cdc4c', accent2: '#4fae2c' },
+    flame: { a: '255,211,77', b: '255,122,30', c: '255,87,34' }
+  },
+  {
+    id: 'soda', ko: '소다', en: 'Soda', tagKo: '스피드스터', tagEn: 'Speedster',
+    stats: { spd: 5, jmp: 4, pwr: 3 }, body: { w: 0.94, h: 1.05 },
+    col: { hi: '#e3faff', main: '#7ad9f7', lo: '#3fa9e8', deep: '#1f7cc4', line: '#33204a', cheek: '#ff9fb0', accent: '#ffffff', accent2: '#cdefff' },
+    flame: { a: '168,240,255', b: '56,190,255', c: '30,120,255' }
+  },
+  {
+    id: 'berry', ko: '베리', en: 'Berry', tagKo: '파워 히터', tagEn: 'Power Hitter',
+    stats: { spd: 3, jmp: 3, pwr: 5 }, body: { w: 1.08, h: 0.94 },
+    col: { hi: '#ffd0dc', main: '#ff6f95', lo: '#e83a6c', deep: '#b81e52', line: '#33204a', cheek: '#ffe0ea', accent: '#ffd34d', accent2: '#a86a00' },
+    flame: { a: '255,170,200', b: '255,74,120', c: '214,20,80' }
+  },
+  {
+    id: 'matcha', ko: '말차', en: 'Matcha', tagKo: '하늘 점퍼', tagEn: 'Sky Jumper',
+    stats: { spd: 4, jmp: 5, pwr: 3 }, body: { w: 1.03, h: 1.0 },
+    col: { hi: '#e6ffd0', main: '#8fe06a', lo: '#3fbf6a', deep: '#1f8f52', line: '#33204a', cheek: '#ffb0a0', accent: '#4fae4a', accent2: '#2c7a34' },
+    flame: { a: '190,255,180', b: '64,230,120', c: '10,160,90' }
+  },
+  {
+    id: 'grape', ko: '포도', en: 'Grape', tagKo: '스핀 트릭스터', tagEn: 'Spin Trickster',
+    stats: { spd: 4, jmp: 4, pwr: 4 }, body: { w: 0.93, h: 1.0 },
+    col: { hi: '#f0dcff', main: '#b07be8', lo: '#7a45c9', deep: '#55289c', line: '#33204a', cheek: '#ff9fd0', accent: '#e6c8ff', accent2: '#8a52d6' },
+    flame: { a: '226,190,255', b: '150,92,255', c: '96,40,220' }
+  },
+  {
+    id: 'peach', ko: '피치', en: 'Peach', tagKo: '철벽 디펜더', tagEn: 'Iron Defender',
+    stats: { spd: 4, jmp: 3, pwr: 4 }, body: { w: 1.05, h: 0.95 },
+    col: { hi: '#ffe6d0', main: '#ffb08a', lo: '#ff7f7a', deep: '#e0586a', line: '#33204a', cheek: '#ff8fa0', accent: '#ff6f8a', accent2: '#ffd0dc' },
+    flame: { a: '255,214,170', b: '255,130,120', c: '255,70,110' }
+  }
+];
+var ROSTER_BY_ID = {};
+(function () { for (var i = 0; i < ROSTER.length; i++) ROSTER_BY_ID[ROSTER[i].id] = ROSTER[i]; })();
+var DEFAULT_P1 = 'lemong', DEFAULT_P2 = 'soda';
+function rosterIdOr(id, fb) { return ROSTER_BY_ID[id] ? id : fb; }
+function rosterOf(id) { return ROSTER_BY_ID[id] || ROSTER_BY_ID[DEFAULT_P1]; }
+function charName(id) { var r = rosterOf(id); return curLang() === 'en' ? r.en : r.ko; }
+function charTag(id) { var r = rosterOf(id); return curLang() === 'en' ? r.tagEn : r.tagKo; }
+// display name with an AI marker: short ('소다 AI' / 'Soda AI') or parenthesised ('소다(AI)' / 'Soda (AI)')
+function charNameAiShort(id) { return charName(id) + ' AI'; }
+function charNameAiParen(id) { return curLang() === 'en' ? charName(id) + ' (AI)' : charName(id) + '(AI)'; }
+var _charModsCache = {};
+// Real gameplay stats derived from the 3 stat points (3..5).  Balanced = 4 → ×1.00.
+function charMods(id) {
+  var r = rosterOf(id);
+  if (_charModsCache[r.id]) return _charModsCache[r.id];
+  var s = r.stats;
+  var m = {
+    spdMul: 1 + (s.spd - 4) * 0.10,        // 3 → 0.90, 4 → 1.00, 5 → 1.10
+    jumpMul: 1 + (s.jmp - 4) * 0.08,        // 3 → 0.92, 4 → 1.00, 5 → 1.08
+    spikeMul: 1 + (s.pwr - 4) * 0.09,       // 3 → 0.91, 4 → 1.00, 5 → 1.09
+    blockR: (s.jmp - 4) * 3,                // extra reach while airborne (block height)
+    hitBonus: r.id === 'peach' ? 6 : 0,     // Iron Defender: wider save radius
+    digBonus: r.id === 'peach' ? 6 : 0,     // Iron Defender: wider dive radius
+    bufferMul: r.id === 'peach' ? 1.5 : 1,  // Iron Defender: forgiving spike buffer (0.16 → 0.24s)
+    steep: r.id === 'grape' ? 0.80 : 1,     // Spin Trickster: sharper downward spike angle
+    spin: r.id === 'grape' ? 1 : 0,         // Spin Trickster: extra ball spin on a spike
+    diveDur: 0.28 * (1 + (s.spd - 4) * 0.10),  // faster jellies dive further
+    diveSpd: 640 * (1 + (s.spd - 4) * 0.10)
+  };
+  _charModsCache[r.id] = m;
+  return m;
+}
+
 /* ---------------- storage (per key) ---------------- */
-var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape', lang: 'jv_lang' };
+var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape', lang: 'jv_lang', p1: 'jv_p1', p2: 'jv_p2' };
 var store = {
   get: function (k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
   set: function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) { /* storage unavailable */ } }
@@ -295,17 +389,25 @@ var I18N = {
     helpP1: '레몽 (왼쪽 · P1)', helpP1Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space',
     helpP2: '소다 (오른쪽 · P2)', helpP2Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift',
     helpLi1: '공이 몸에 닿으면 자동으로 받아넘겨요. (1P에서는 화살표 키도 레몽 조작!)',
-    helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타!',
-    helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요!',
+    helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 오면 스파이크 버튼이 금빛으로 빛나요. 조금 일찍 눌러도 0.16초까지 자동으로 이어져요!',
+    helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요! 공중에서 방향을 안 누르고 스파이크를 치면 정면 대각선 강타, 방향을 누르면 더 깎거나 더 깊게!',
     helpLi4: '공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
     helpLi5: '서브는 토스된 공을 쳐서 넣어요. 실패하면 <b>폴트</b> — 한 번 더! 두 번째도 실패하면 <b>더블 폴트</b>: 상대가 1점을 얻고 서브 권을 가져가요.',
+    btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택',
+    charCurrently: '지금: ', charPick0: 'P1 선택 중', charPick1: 'P2 선택 중',
+    charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
+    charTapSwitch: '눌러서 바꾸기', charTapPick: '카드를 눌러 선택',
+    charBack: '◀ 돌아가기', charGo: '▶ 이 캐릭터로 시작!',
+    charHint: '카드를 눌러 P1 · P2 캐릭터를 고르세요 (같은 캐릭터끼리도 대전 가능!)',
+    charVs: 'vs', statSpd: '속도', statJmp: '점프', statPwr: '파워',
     pauseTitle: '일시정지', btnResume: '계속하기', btnQuit: '메인으로',
     btnRematch: '다시 한 판', btnHome: '메인으로',
     name_remon: '레몽', name_soda: '소다', nameSodaAi: '소다 AI', nameSodaAiP: '소다(AI)',
     winSuffix: ' 승리!',
     streakWin: '{n}연승 달성!', bestStreakN: '최고 연승 {n}', beatHard: '고수 AI 격파!',
-    loseAi: '소다 AI에게 패배… 최고 연승 {n}. 다시 도전!',
+    loseAi: '{name} AI에게 패배… 최고 연승 {n}. 다시 도전!',
     win2pRemon: '레몽의 승리! 소다야, 다음엔 꼭 복수하자!', win2pSoda: '소다의 승리! 레몽아, 다음엔 꼭 복수하자!',
+    win2p: '{w}의 승리! {l}, 다음엔 꼭 복수하자!',
     ctrlJump: '점프', ctrlSpike: '스파이크',
     sbTarget: '{n}점 경기',
     deuce: '듀스! {n}점 · 2점차 승부', matchPoint: '{name} 매치 포인트!',
@@ -331,17 +433,25 @@ var I18N = {
     helpP1: 'Lemong (Left · P1)', helpP1Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: A D · W · F / Space',
     helpP2: 'Soda (Right · P2)', helpP2Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: ← → · ↑ · Enter / Shift',
     helpLi1: 'The ball bounces off your body automatically. (In 1P, the arrow keys also control Lemong!)',
-    helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash!',
-    helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball!',
+    helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash! The SPIKE button glows gold when the ball is in range, and an early tap buffers up to 0.16s!',
+    helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball! In the air, no direction = a clean diagonal spike; hold a direction to aim steeper or deeper.',
     helpLi4: 'Ball on the opponent\'s sand = 1 point. Reach the target first and lead by <b>2</b> to win!',
     helpLi5: 'Hit the tossed ball over the net to serve. Miss it and that\'s a <b>fault</b> — one more try. Fail twice and it\'s a <b>double fault</b>: the opponent gets the point and the serve.',
+    btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY',
+    charCurrently: 'Now: ', charPick0: 'Picking P1', charPick1: 'Picking P2',
+    charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
+    charTapSwitch: 'Tap to switch', charTapPick: 'Tap a card to pick',
+    charBack: '◀ Back', charGo: '▶ PLAY!',
+    charHint: 'Tap a card to pick for P1 · P2 (mirror matches are allowed!)',
+    charVs: 'vs', statSpd: 'SPD', statJmp: 'JMP', statPwr: 'PWR',
     pauseTitle: 'Paused', btnResume: 'Resume', btnQuit: 'Title',
     btnRematch: 'Rematch', btnHome: 'Title',
     name_remon: 'Lemong', name_soda: 'Soda', nameSodaAi: 'Soda AI', nameSodaAiP: 'Soda (AI)',
     winSuffix: ' Wins!',
     streakWin: '{n}-win streak!', bestStreakN: 'Best Streak {n}', beatHard: 'Beat Hard AI!',
-    loseAi: 'Lost to Soda AI… Best streak {n}. Try again!',
+    loseAi: 'Lost to {name} AI… Best streak {n}. Try again!',
     win2pRemon: 'Lemong wins! Soda, get your revenge next time!', win2pSoda: 'Soda wins! Lemong, get your revenge next time!',
+    win2p: '{w} wins! {l}, get your revenge next time!',
     ctrlJump: 'JUMP', ctrlSpike: 'SPIKE',
     sbTarget: '{n}-pt match',
     deuce: 'DEUCE! {n} pts · win by 2', matchPoint: '{name} MATCH PT!',
@@ -417,30 +527,44 @@ function clientToStage(cx, cy, rect, lay) {
 // ◀ to ▶ never crosses a dead gap.
 var CTRL_EDGE = 24;            // drawn-circle gap to the bottom / outer screen edge (cs = 1)
 var CTRL_HIT_PAD = 16;         // invisible hit radius beyond the drawn circle (cs = 1)
+var CTRL_SPIKE_HIT_PAD = 24;   // v2.0: the SPIKE pad gets an even bigger thumb target (cs = 1)
 var CTRL_SPAN = 418;           // x of the inner-most drawn edge of one side's cluster (cs = 1)
-function controlLayout(vw) {
-  vw = vw || G.vw || 1000;
+function controlLayout(vw, mode) {
+  vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
+  mode = mode || (typeof G !== 'undefined' && G && G.mode) || '2p';
   var cs = Math.max(0.62, Math.min(1, vw / 900));
   var list = [];
-  function add(side, id, dx, dy, r, label, sub) {
+  function add(side, id, dx, dy, r, label, sub, fromRight) {
+    var pad = (id === 'spike' ? CTRL_SPIKE_HIT_PAD : CTRL_HIT_PAD);
     list.push({
       side: side, id: id,
-      x: side === 0 ? dx * cs : vw - dx * cs,
+      x: fromRight ? vw - dx * cs : dx * cs,
       y: VH - dy * cs,
       r: r * cs,
-      hit: (r + CTRL_HIT_PAD) * cs,
+      hit: (r + pad) * cs,
       label: label, sub: sub
     });
   }
+  if (mode === '1p') {
+    // v2.0 classic one-thumb-each-hand ergonomics (1P vs AI):
+    // LEFT  = only ◀ ▶ (large, wide spacing, huge forgiving hitboxes)
+    // RIGHT = JUMP + SPIKE side-by-side / slight diagonal under the right thumb (SPIKE largest)
+    add(0, 'left',  96, 80, 58, '◀', 'A');
+    add(0, 'right', 240, 80, 58, '▶', 'D');
+    add(0, 'jump',  268, 96, 52, tr('ctrlJump'), 'W', true);
+    add(0, 'spike', 124, 88, 64, tr('ctrlSpike'), 'F', true);
+    return list;
+  }
+  // 2P same-phone: compact mirrored cluster on each player's own half
   // dy = centre height above the bottom edge = CTRL_EDGE + radius (bottom inset is exact)
   add(0, 'left',  72, 72, 48, '◀', 'A');
   add(0, 'right', 172, 72, 48, '▶', 'D');
   add(0, 'jump',  267, 67, 43, tr('ctrlJump'), 'W');
   add(0, 'spike', 366, 76, 52, tr('ctrlSpike'), 'F');
-  add(1, 'left',  172, 72, 48, '◀', '←');
-  add(1, 'right', 72, 72, 48, '▶', '→');
-  add(1, 'jump',  267, 67, 43, tr('ctrlJump'), '↑');
-  add(1, 'spike', 366, 76, 52, tr('ctrlSpike'), 'Enter');
+  add(1, 'left',  172, 72, 48, '◀', '←', true);
+  add(1, 'right', 72, 72, 48, '▶', '→', true);
+  add(1, 'jump',  267, 67, 43, tr('ctrlJump'), '↑', true);
+  add(1, 'spike', 366, 76, 52, tr('ctrlSpike'), 'Enter', true);
   return list;
 }
 
@@ -458,6 +582,39 @@ function controlAt(vx, vy, list, sideOnly) {
     if (d2 <= hr * hr && d2 < bestD) { bestD = d2; best = c; }
   }
   return best;
+}
+
+/* ---------------- character select layout (pure, unit-testable) ---------------- */
+function inRect(x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+function selectLayout(vw) {
+  vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
+  var cx = vw / 2;
+  var panelW = Math.min(300, Math.floor(vw * 0.36)), panelH = 62, panelY = 52, gap = 16;
+  var panels = [
+    { x: cx - gap / 2 - panelW, y: panelY, w: panelW, h: panelH, slot: 0 },
+    { x: cx + gap / 2, y: panelY, w: panelW, h: panelH, slot: 1 }
+  ];
+  var gridW = Math.min(vw - 28, 760), gx = cx - gridW / 2;
+  var cardGap = 12, cardW = Math.floor((gridW - cardGap * 2) / 3), cardH = 150, gridY = 122;
+  var cards = [];
+  for (var i = 0; i < ROSTER.length; i++) {
+    var col = i % 3, row = Math.floor(i / 3);
+    cards.push({ id: ROSTER[i].id, x: gx + col * (cardW + cardGap), y: gridY + row * (cardH + 10), w: cardW, h: cardH });
+  }
+  var btnY = gridY + cardH * 2 + 10 + 12;
+  var btnH = 52, btnW = Math.min(240, Math.floor((gridW - 24) / 2));
+  var back = { x: cx - 12 - btnW, y: btnY, w: btnW, h: btnH };
+  var go = { x: cx + 12, y: btnY, w: btnW, h: btnH };
+  return { cx: cx, panels: panels, cards: cards, back: back, go: go, btnY: btnY, btnH: btnH, hintY: btnY + btnH + 14, cardW: cardW, cardH: cardH };
+}
+function selectHitTest(vx, vy, lay) {
+  lay = lay || selectLayout(G.vw);
+  var i;
+  for (i = 0; i < lay.cards.length; i++) if (inRect(vx, vy, lay.cards[i])) return { type: 'card', id: lay.cards[i].id, index: i };
+  for (i = 0; i < lay.panels.length; i++) if (inRect(vx, vy, lay.panels[i])) return { type: 'panel', slot: lay.panels[i].slot };
+  if (inRect(vx, vy, lay.go)) return { type: 'go' };
+  if (inRect(vx, vy, lay.back)) return { type: 'back' };
+  return null;
 }
 
 /* ---------------- pure ball predictor (used by AI + visual hints) ---------------- */
@@ -548,6 +705,16 @@ function drawStar(ctx, x, y, R, r, n, fill, line) {
   ctx.closePath();
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
   if (line) { ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+function drawHeart(ctx, x, y, s, fill, line) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.95);
+  ctx.bezierCurveTo(x - s * 1.35, y + s * 0.05, x - s * 0.86, y - s * 0.98, x, y - s * 0.36);
+  ctx.bezierCurveTo(x + s * 0.86, y - s * 0.98, x + s * 1.35, y + s * 0.05, x, y + s * 0.95);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (line) { ctx.strokeStyle = line; ctx.lineWidth = 2.4; ctx.stroke(); }
 }
 
 /* ---------------- background ---------------- */
@@ -791,11 +958,14 @@ function mascotExpr(p) {
 }
 
 function drawPlayer(ctx, p, t) {
-  var C = p.idx === 0 ? COL_P1 : COL_P2;
+  var chId = p.char || (p.idx === 0 ? DEFAULT_P1 : DEFAULT_P2);
+  var C = p.col || rosterOf(chId).col;
+  var fl = p.flame || rosterOf(chId).flame || FLAME_GOLD;
+  var body = p.body || rosterOf(chId).body || { w: 1, h: 1 };
   var expr = mascotExpr(p);
   var sq = p.sq;
-  var bw = PW * (1 + sq * 0.26);
-  var bh = PH * (1 - sq * 0.24);
+  var bw = PW * (1 + sq * 0.26) * body.w;
+  var bh = PH * (1 - sq * 0.24) * body.h;
   var hop = (p.onGround && p.diveT <= 0) ? Math.sin(t * 4.2 + p.idx * 1.9) * 1.1 : 0;
   var hw = bw / 2;
   var eyeY = -bh * 0.56;
@@ -805,7 +975,8 @@ function drawPlayer(ctx, p, t) {
   ctx.save();
   ctx.translate(Math.round(p.x), Math.round(p.y));
   if (p.diveT > 0) {
-    var prog = clamp((0.28 - p.diveT) / 0.07, 0, 1);
+    var diveDur = (p.mods && p.mods.diveDur) ? p.mods.diveDur : 0.28;
+    var prog = clamp((diveDur - p.diveT) / 0.07, 0, 1);
     ctx.translate(0, -15);
     ctx.rotate(p.diveDir * 1.12 * prog);
   } else if (p.recoverT > 0) {
@@ -833,8 +1004,16 @@ function drawPlayer(ctx, p, t) {
       ctx.beginPath();
       ctx.moveTo(fx - 6, -bh * 0.5); ctx.lineTo(fx, -bh - fh); ctx.lineTo(fx + 6, -bh * 0.5);
       ctx.closePath();
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,211,77,0.92)' : 'rgba(255,122,30,0.92)';
+      ctx.fillStyle = 'rgba(' + (i % 2 === 0 ? fl.a : fl.b) + ',0.92)';
       ctx.fill();
+    }
+    // grape: crackling violet lightning over the flames
+    if (chId === 'grape') {
+      ctx.strokeStyle = 'rgba(' + fl.a + ',0.95)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (i = -1; i <= 1; i += 2) {
+        var zx = i * hw * 0.72, zy = -bh - 10 - Math.abs(Math.sin(t * 22 + i)) * 8;
+        ctx.beginPath(); ctx.moveTo(zx, zy); ctx.lineTo(zx + i * 7, zy - 10); ctx.lineTo(zx - i * 2, zy - 14); ctx.lineTo(zx + i * 8, zy - 25); ctx.stroke();
+      }
     }
   }
 
@@ -868,21 +1047,29 @@ function drawPlayer(ctx, p, t) {
   ctx.beginPath(); ctx.ellipse(-hw * 0.42, -bh * 0.76, 8.5, 5, -0.55, 0, TAU); ctx.fill();
   ctx.beginPath(); ctx.ellipse(-hw * 0.60, -bh * 0.58, 2.6, 2.6, 0, 0, TAU); ctx.fill();
   ctx.restore();
-  // soda bubbles inside
-  if (p.idx === 1) {
+  // inside-body decor by character
+  if (chId === 'soda') {
+    // soda bubbles inside
     ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.6; ctx.fillStyle = 'rgba(255,255,255,0.22)';
     var bubs = [[12, -bh * 0.30, 3.2], [-13, -bh * 0.24, 2.4], [2, -bh * 0.16, 2.8]];
     for (i = 0; i < bubs.length; i++) {
       ctx.beginPath(); ctx.arc(bubs[i][0], bubs[i][1], bubs[i][2], 0, TAU); ctx.fill(); ctx.stroke();
     }
+  } else if (chId === 'berry') {
+    // berry seeds
+    ctx.fillStyle = 'rgba(150,24,66,0.55)';
+    var seeds = [[13, -bh * 0.30, 1.3], [-14, -bh * 0.24, 1.2], [5, -bh * 0.14, 1.0], [-4, -bh * 0.34, 0.9]];
+    for (i = 0; i < seeds.length; i++) { ctx.beginPath(); ctx.ellipse(seeds[i][0], seeds[i][1], seeds[i][2], seeds[i][2] * 1.5, 0.3, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,0.38)';
+    ctx.beginPath(); ctx.ellipse(hw * 0.42, -bh * 0.32, 4, 2.4, 0.5, 0, TAU); ctx.fill();
   } else {
-    // remon translucent jelly shine dot
+    // translucent jelly shine dot
     ctx.fillStyle = 'rgba(255,255,255,0.4)';
     ctx.beginPath(); ctx.ellipse(hw * 0.42, -bh * 0.32, 4, 2.4, 0.5, 0, TAU); ctx.fill();
   }
 
-  // top accessory
-  if (p.idx === 0) {
+  // top accessory (unique per jelly)
+  if (chId === 'lemong') {
     // lemon sprout
     var wig = Math.sin(t * 3.2 + p.idx) * 0.14;
     ctx.strokeStyle = C.accent2; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
@@ -893,19 +1080,73 @@ function drawPlayer(ctx, p, t) {
       ctx.fillStyle = C.accent; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = C.line; ctx.stroke();
       ctx.restore();
     }
-  } else {
+  } else if (chId === 'soda') {
+    // cute headband across the forehead (outlined arc)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(0, -bh * 0.80, hw * 0.84, bh * 0.17, 0, PI * 1.08, PI * 1.92);
+    ctx.lineWidth = 10; ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.lineWidth = 5.5; ctx.strokeStyle = '#ff6f91'; ctx.stroke();
+    ctx.restore();
     // soda foam tuft
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = C.line; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(-7.5, -bh + 2, 7, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(0, -bh - 3, 8.5, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(7.5, -bh + 2, 7, 0, TAU); ctx.fill(); ctx.stroke();
-    // fizz bubbles rising
+    // bubble droplets rising
     for (i = 0; i < 2; i++) {
       var by = -bh - 12 - ((t * 16 + i * 11) % 20);
       ctx.globalAlpha = 0.75 * (1 - ((-bh - 12 - by) / 22));
       ctx.fillStyle = '#e9fbff'; ctx.beginPath(); ctx.arc((i === 0 ? -10 : 11), by, 2.3, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
     }
+  } else if (chId === 'berry') {
+    // tiny gold crown
+    ctx.save();
+    ctx.translate(Math.sin(t * 2.6 + p.idx) * 0.9, 0);
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.56, -bh + 2);
+    ctx.lineTo(-hw * 0.66, -bh - 15);
+    ctx.lineTo(-hw * 0.24, -bh - 5);
+    ctx.lineTo(0, -bh - 19);
+    ctx.lineTo(hw * 0.24, -bh - 5);
+    ctx.lineTo(hw * 0.66, -bh - 15);
+    ctx.lineTo(hw * 0.56, -bh + 2);
+    ctx.closePath();
+    ctx.fillStyle = C.accent; ctx.fill(); ctx.lineWidth = 2.8; ctx.lineJoin = 'round'; ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.fillStyle = C.accent2;
+    ctx.beginPath(); ctx.arc(0, -bh - 10, 2.3, 0, TAU); ctx.fill();
+    ctx.restore();
+  } else if (chId === 'matcha') {
+    // round leaf hat
+    ctx.save();
+    ctx.translate(0, Math.sin(t * 2.2 + p.idx) * 0.8);
+    ctx.beginPath(); ctx.ellipse(0, -bh - 1, hw * 0.92, 11, -0.06, 0, TAU);
+    ctx.fillStyle = C.accent; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.strokeStyle = C.accent2; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-hw * 0.62, -bh - 1); ctx.quadraticCurveTo(0, -bh + 4, hw * 0.62, -bh - 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -bh - 10); ctx.lineTo(2, -bh - 18); ctx.stroke();
+    ctx.fillStyle = C.accent2; ctx.beginPath(); ctx.ellipse(5, -bh - 18, 5.5, 2.8, -0.5, 0, TAU); ctx.fill();
+    ctx.restore();
+  } else if (chId === 'grape') {
+    // twin grape curls
+    for (i = -1; i <= 1; i += 2) {
+      var cxx = i * hw * 0.56, cyy = -bh - 1;
+      ctx.beginPath(); ctx.arc(cxx, cyy, 10, 0, TAU);
+      ctx.fillStyle = C.main; ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = C.line; ctx.stroke();
+      ctx.strokeStyle = C.hi; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cxx, cyy, 5, i * 0.6 + t * 3, i * 0.6 + t * 3 + PI * 1.2); ctx.stroke();
+    }
+  } else if (chId === 'peach') {
+    // heart bow
+    ctx.save();
+    ctx.translate(hw * 0.34, -bh - 5 + Math.sin(t * 2.8 + p.idx) * 0.9);
+    drawHeart(ctx, 0, 0, 8.5, C.accent, C.line);
+    drawHeart(ctx, 7, 2, 6.5, C.accent2, C.line);
+    drawHeart(ctx, -6, 2, 6.5, C.accent2, C.line);
+    ctx.fillStyle = C.accent;
+    ctx.beginPath(); ctx.arc(0, 1, 4, 0, TAU); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.restore();
   }
 
   // cheeks
@@ -1016,12 +1257,13 @@ function drawPlayer(ctx, p, t) {
 /* ---------------- ball ---------------- */
 function drawBall(ctx, b, t) {
   var i, k;
+  var fl = b.flame || FLAME_GOLD;
   // trail
   var tl = b.trail;
   for (i = 0; i < tl.length; i++) {
     var q = tl[i], a = (i + 1) / tl.length;
     ctx.beginPath(); ctx.arc(q.x, q.y, BR * (0.35 + 0.55 * a), 0, TAU);
-    ctx.fillStyle = b.fiery > 0 ? 'rgba(255,150,40,' + (a * 0.42).toFixed(3) + ')' : 'rgba(255,255,255,' + (a * 0.20).toFixed(3) + ')';
+    ctx.fillStyle = b.fiery > 0 ? 'rgba(' + fl.b + ',' + (a * 0.46).toFixed(3) + ')' : 'rgba(255,255,255,' + (a * 0.20).toFixed(3) + ')';
     ctx.fill();
   }
   ctx.save();
@@ -1030,9 +1272,9 @@ function drawBall(ctx, b, t) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     var gr = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 2.8);
-    gr.addColorStop(0, 'rgba(255,242,178,0.95)');
-    gr.addColorStop(0.42, 'rgba(255,138,40,0.55)');
-    gr.addColorStop(1, 'rgba(255,60,0,0)');
+    gr.addColorStop(0, 'rgba(' + fl.a + ',0.95)');
+    gr.addColorStop(0.42, 'rgba(' + fl.b + ',0.55)');
+    gr.addColorStop(1, 'rgba(' + fl.c + ',0)');
     ctx.fillStyle = gr;
     ctx.beginPath(); ctx.arc(0, 0, BR * 2.8, 0, TAU); ctx.fill();
     ctx.restore();
@@ -1040,12 +1282,12 @@ function drawBall(ctx, b, t) {
   ctx.rotate(b.rot);
   ctx.beginPath(); ctx.arc(0, 0, BR, 0, TAU);
   var rg = ctx.createRadialGradient(-4, -5, 1, 0, 0, BR);
-  if (b.fiery > 0) { rg.addColorStop(0, '#fffbe0'); rg.addColorStop(0.55, '#ffd166'); rg.addColorStop(1, '#ff7a1e'); }
+  if (b.fiery > 0) { rg.addColorStop(0, '#fffbe0'); rg.addColorStop(0.55, 'rgba(' + fl.a + ',1)'); rg.addColorStop(1, 'rgba(' + fl.b + ',1)'); }
   else { rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.6, '#fff3cf'); rg.addColorStop(1, '#f4cf86'); }
   ctx.fillStyle = rg; ctx.fill();
   // curved panel stripes
   ctx.lineWidth = 4.4; ctx.lineCap = 'round';
-  var cols = b.fiery > 0 ? ['#ff5722', '#ffd24a', '#ff5722'] : ['#3fb6f0', '#ff9a3c', '#3fb6f0'];
+  var cols = b.fiery > 0 ? ['rgba(' + fl.c + ',1)', 'rgba(' + fl.a + ',1)', 'rgba(' + fl.c + ',1)'] : ['#3fb6f0', '#ff9a3c', '#3fb6f0'];
   for (k = 0; k < 3; k++) {
     ctx.strokeStyle = cols[k];
     ctx.beginPath(); ctx.arc(0, 0, BR * 0.62, k * TAU / 3 + 0.25, k * TAU / 3 + 1.25); ctx.stroke();
@@ -1061,7 +1303,7 @@ function drawBall(ctx, b, t) {
   var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
   if (sp > 620) {
     var ux = b.vx / sp, uy = b.vy / sp, len = clamp(sp * 0.05, 18, 64);
-    ctx.strokeStyle = b.fiery > 0 ? 'rgba(255,160,60,0.8)' : 'rgba(255,255,255,0.55)';
+    ctx.strokeStyle = b.fiery > 0 ? 'rgba(' + fl.b + ',0.8)' : 'rgba(255,255,255,0.55)';
     ctx.lineWidth = 3; ctx.lineCap = 'round';
     for (k = -1; k <= 1; k++) {
       var ox = -uy * k * 8, oy = ux * k * 8;
@@ -1104,45 +1346,104 @@ function drawParticles(ctx) {
   ctx.globalAlpha = 1;
 }
 
-/* ---------------- scoreboard ---------------- */
+/* ---------------- jelly portrait badge (scoreboard + character select) ---------------- */
 function drawMiniJelly(ctx, x, y, idx, r, t, expr) {
-  var C = idx === 0 ? COL_P1 : COL_P2;
-  var bob = Math.sin(t * 4.4 + idx * 1.7) * 1.2;
+  var id = (P[idx] && P[idx].char) ? P[idx].char : (idx === 0 ? DEFAULT_P1 : DEFAULT_P2);
+  drawJellyFace(ctx, x, y, r, rosterOf(id), t, expr, idx + 1);
+}
+function drawJellyFace(ctx, x, y, r, R, t, expr, phase) {
+  var C = R.col, id = R.id;
+  var s = r / 15;
+  var bob = Math.sin(t * 4.4 + (phase || 1) * 1.7) * 1.1;
   ctx.save();
   ctx.translate(x, Math.round(y + bob));
+  // flame-tinted halo ring so every jelly has its own signature glow
+  ctx.beginPath(); ctx.arc(0, 0, r + 3.5 * s, 0, TAU);
+  ctx.fillStyle = 'rgba(' + R.flame.b + ',0.40)'; ctx.fill();
+  // badge body
   ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU);
   var g = ctx.createLinearGradient(0, -r, 0, r);
   g.addColorStop(0, C.hi); g.addColorStop(0.5, C.main); g.addColorStop(1, C.lo);
   ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = C.line; ctx.stroke();
-  // top sprout / foam hint
-  if (idx === 0) {
-    ctx.fillStyle = C.accent; ctx.strokeStyle = C.line; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(-4, -r - 2, 4.6, 2.4, -0.6, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(4, -r - 2, 4.6, 2.4, 0.6, 0, TAU); ctx.fill(); ctx.stroke();
-  } else {
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = C.line; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(-4, -r + 1, 3.6, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(3, -r - 1, 4.2, 0, TAU); ctx.fill(); ctx.stroke();
-  }
-  // face
-  if (expr === 'happy' || expr === 'dizzy') {
-    ctx.strokeStyle = C.line; ctx.lineWidth = 2.2;
+  ctx.lineWidth = Math.max(2.4, 3 * s); ctx.strokeStyle = C.line; ctx.stroke();
+
+  // unique top accessory
+  if (id === 'lemong') {
+    ctx.fillStyle = C.accent; ctx.strokeStyle = C.line; ctx.lineWidth = Math.max(1.6, 2 * s);
+    ctx.beginPath(); ctx.ellipse(-4 * s, -r - 2 * s, 4.8 * s, 2.5 * s, -0.6, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(4 * s, -r - 2 * s, 4.8 * s, 2.5 * s, 0.6, 0, TAU); ctx.fill(); ctx.stroke();
+  } else if (id === 'soda') {
+    // cute headband
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.66, r * 0.84, r * 0.24, 0, PI * 1.10, PI * 1.90);
+    ctx.lineWidth = Math.max(3, 7 * s); ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.lineWidth = Math.max(2, 4 * s); ctx.strokeStyle = '#ff6f91'; ctx.stroke();
+    ctx.restore();
+    // foam droplets
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = C.line; ctx.lineWidth = Math.max(1.5, 2 * s);
+    ctx.beginPath(); ctx.arc(-4 * s, -r + 1 * s, 3.4 * s, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(2 * s, -r - 1.5 * s, 4.2 * s, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(7 * s, -r + 1.5 * s, 2.8 * s, 0, TAU); ctx.fill(); ctx.stroke();
+  } else if (id === 'berry') {
+    // gold crown
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.54, -r * 0.80); ctx.lineTo(-r * 0.64, -r * 1.24); ctx.lineTo(-r * 0.22, -r * 0.98);
+    ctx.lineTo(0, -r * 1.36); ctx.lineTo(r * 0.22, -r * 0.98); ctx.lineTo(r * 0.64, -r * 1.24); ctx.lineTo(r * 0.54, -r * 0.80);
+    ctx.closePath();
+    ctx.fillStyle = C.accent; ctx.fill(); ctx.lineWidth = Math.max(1.8, 2.4 * s); ctx.lineJoin = 'round'; ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.fillStyle = C.accent2; ctx.beginPath(); ctx.arc(0, -r * 0.98, 1.8 * s, 0, TAU); ctx.fill();
+  } else if (id === 'matcha') {
+    // round leaf hat
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.98, r * 0.74, r * 0.28, -0.05, 0, TAU);
+    ctx.fillStyle = C.accent; ctx.fill(); ctx.lineWidth = Math.max(1.8, 2.4 * s); ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.strokeStyle = C.accent2; ctx.lineWidth = Math.max(1.3, 1.8 * s);
+    ctx.beginPath(); ctx.moveTo(-r * 0.45, -r * 0.96); ctx.quadraticCurveTo(0, -r * 0.86, r * 0.45, -r * 0.98); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -r * 1.20); ctx.lineTo(2 * s, -r * 1.44); ctx.stroke();
+  } else if (id === 'grape') {
+    // twin grape curls
     for (var i = -1; i <= 1; i += 2) {
-      if (expr === 'happy') { ctx.beginPath(); ctx.arc(i * 5, -0.5, 3, PI * 1.1, PI * 1.9); ctx.stroke(); }
-      else { ctx.beginPath(); ctx.moveTo(i * 5 - 2.6, -3); ctx.lineTo(i * 5 + 2.6, 2); ctx.moveTo(i * 5 + 2.6, -3); ctx.lineTo(i * 5 - 2.6, 2); ctx.stroke(); }
+      var cxx = i * r * 0.52, cyy = -r * 0.96;
+      ctx.beginPath(); ctx.arc(cxx, cyy, r * 0.30, 0, TAU);
+      ctx.fillStyle = C.main; ctx.fill(); ctx.lineWidth = Math.max(1.8, 2.2 * s); ctx.strokeStyle = C.line; ctx.stroke();
+      ctx.strokeStyle = C.hi; ctx.lineWidth = Math.max(1.3, 1.7 * s); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cxx, cyy, r * 0.15, i * 0.6, i * 0.6 + PI * 1.2); ctx.stroke();
+    }
+  } else if (id === 'peach') {
+    // heart bow
+    drawHeart(ctx, r * 0.36, -r * 0.98, r * 0.30, C.accent, C.line);
+    drawHeart(ctx, r * 0.66, -r * 0.88, r * 0.21, C.accent2, C.line);
+    drawHeart(ctx, -r * 0.50, -r * 0.92, r * 0.20, C.accent2, C.line);
+  }
+
+  // face
+  var eyeY = -r * 0.06, eyeDX = r * 0.36;
+  if (expr === 'happy' || expr === 'dizzy') {
+    ctx.strokeStyle = C.line; ctx.lineWidth = Math.max(1.8, 2.2 * s); ctx.lineCap = 'round';
+    for (var j = -1; j <= 1; j += 2) {
+      if (expr === 'happy') { ctx.beginPath(); ctx.arc(j * eyeDX, eyeY + 1, r * 0.20, PI * 1.1, PI * 1.9); ctx.stroke(); }
+      else {
+        ctx.beginPath(); ctx.moveTo(j * eyeDX - r * 0.17, eyeY - r * 0.17); ctx.lineTo(j * eyeDX + r * 0.17, eyeY + r * 0.14);
+        ctx.moveTo(j * eyeDX + r * 0.17, eyeY - r * 0.17); ctx.lineTo(j * eyeDX - r * 0.17, eyeY + r * 0.14); ctx.stroke();
+      }
     }
   } else {
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = C.line; ctx.lineWidth = 2;
-    for (var j = -1; j <= 1; j += 2) {
-      ctx.beginPath(); ctx.ellipse(j * 5, -1, 3, 4, 0, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#2a1b3d'; ctx.beginPath(); ctx.arc(j * 5, 0, 1.6, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#ffffff';
+    for (var k = -1; k <= 1; k += 2) {
+      ctx.beginPath(); ctx.ellipse(k * eyeDX, eyeY, r * 0.19, r * 0.26, 0, 0, TAU);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = Math.max(1.5, 2 * s); ctx.stroke();
+      ctx.fillStyle = '#2a1b3d'; ctx.beginPath(); ctx.arc(k * eyeDX, eyeY + r * 0.03, r * 0.105, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(k * eyeDX - r * 0.04, eyeY - r * 0.04, r * 0.035, 0, TAU); ctx.fill();
     }
   }
+  // cheeks (+ extra soft blush for peach)
   ctx.fillStyle = C.cheek;
-  ctx.beginPath(); ctx.ellipse(-8.5, 4.5, 2.8, 1.8, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(8.5, 4.5, 2.8, 1.8, 0, 0, TAU); ctx.fill();
+  var chR = r * (id === 'peach' ? 0.26 : 0.20), chY = r * (id === 'peach' ? 0.36 : 0.31);
+  ctx.beginPath(); ctx.ellipse(-r * 0.58, chY, chR, chR * 0.58, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(r * 0.58, chY, chR, chR * 0.58, 0, 0, TAU); ctx.fill();
+  // smile
+  if (expr !== 'happy') {
+    ctx.strokeStyle = C.line; ctx.lineWidth = Math.max(1.6, r * 0.085); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, r * 0.26, r * 0.21, PI * 0.18, PI * 0.82); ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -1156,7 +1457,7 @@ function matchPointSide() {
 }
 
 function drawScoreboard(ctx, t) {
-  if (G.screen === 'title') return;
+  if (G.screen === 'title' || G.screen === 'select') return;
   var cx = G.vw / 2, w = Math.min(336, Math.round(G.vw * 0.43)), h = 64, x = Math.round(cx - w / 2), y = 6;
   ctx.fillStyle = 'rgba(0,0,0,0.28)'; roundRect(ctx, x + 4, y + 6, w, h, 14); ctx.fill();
   ctx.fillStyle = '#33204a'; roundRect(ctx, x - 3, y - 3, w + 6, h + 6, 16); ctx.fill();
@@ -1187,7 +1488,7 @@ function drawScoreboard(ctx, t) {
     ctx.fillStyle = i === 0 ? '#e08a00' : '#1273bd'; ctx.fillText(String(G.score[i]), sx, sy);
     ctx.font = 'bold 14px Galmuri11, sans-serif';
     ctx.fillStyle = i === 0 ? '#b06a00' : '#0f5f9e';
-    ctx.fillText(i === 0 ? tr('name_remon') : (G.mode === '1p' && i === 1 && G.screen === 'playing' ? tr('nameSodaAi') : tr('name_soda')), sx, y + 53);
+    ctx.fillText(i === 0 ? charName(G.p1Char) : (G.mode === '1p' && i === 1 && G.screen === 'playing' ? charNameAiShort(G.p2Char) : charName(G.p2Char)), sx, y + 53);
   }
   ctx.font = 'bold 30px Galmuri11, sans-serif';
   ctx.fillStyle = '#33204a';
@@ -1199,7 +1500,7 @@ function drawScoreboard(ctx, t) {
   var mp = matchPointSide();
   if (mp >= 0 || (G.screen === 'playing' && G.phase !== 'ended' && G.score[0] >= G.target - 1 && G.score[1] >= G.target - 1 && Math.abs(G.score[0] - G.score[1]) < 2)) {
     var both = G.score[0] >= G.target - 1 && G.score[1] >= G.target - 1;
-    var txt = both ? trf('deuce', { n: G.target }) : trf('matchPoint', { name: mp === 0 ? tr('name_remon') : tr('name_soda') });
+    var txt = both ? trf('deuce', { n: G.target }) : trf('matchPoint', { name: mp === 0 ? charName(G.p1Char) : charName(G.p2Char) });
     if (both) ctx.font = 'bold ' + (curLang() === 'en' ? 13 : 15) + 'px Galmuri11, sans-serif'; else ctx.font = 'bold 16px Galmuri11, sans-serif';
     var tw = ctx.measureText(txt).width;
     var pw = tw + 26, phh = 25, py = y + h + 9, pxo = Math.round(cx - pw / 2);
@@ -1253,7 +1554,7 @@ function drawBanners(ctx, t) {
     var pr = clamp(G.stateT / 0.24, 0, 1);
     var sc = lerp(0.55, 1, easeOutBack(pr));
     var scorer = G.lastScorer;
-    var name = scorer === 0 ? tr('name_remon') : tr('name_soda');
+    var name = scorer === 0 ? charName(G.p1Char) : charName(G.p2Char);
     var dbl = G.lastPointKind === 'doubleFault';
     var col = dbl ? '#ff7a59' : (scorer === 0 ? '#ffd94a' : '#8fe3ff');
     ctx.save();
@@ -1269,11 +1570,11 @@ function drawBanners(ctx, t) {
     var s0 = G.score[0], s1 = G.score[1];
     var sub = dbl ? trf('bannerPoint', { name: name }) : '';
     if (s0 >= G.target - 1 && s1 >= G.target - 1 && Math.abs(s0 - s1) < 2) sub = trf('deuce', { n: G.target });
-    else if (Math.max(s0, s1) >= G.target - 1 && Math.max(s0, s1) < G.target) sub = trf('matchPoint', { name: s0 > s1 ? tr('name_remon') : tr('name_soda') });
+    else if (Math.max(s0, s1) >= G.target - 1 && Math.max(s0, s1) < G.target) sub = trf('matchPoint', { name: s0 > s1 ? charName(G.p1Char) : charName(G.p2Char) });
     if (sub) drawArcadeText(ctx, sub, cx, 256, 22, '#ffffff', clamp((G.stateT - 0.2) * 5, 0, 1));
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'ready') {
     var sv = P[G.server];
-    var nm = G.server === 0 ? tr('name_remon') : (G.mode === '1p' ? tr('nameSodaAiP') : tr('name_soda'));
+    var nm = G.server === 0 ? charName(G.p1Char) : (G.mode === '1p' ? charNameAiParen(G.p2Char) : charName(G.p2Char));
     var bx = clamp(sv.x, 110, G.vw - 110);
     var bounce = Math.abs(Math.sin(t * 9)) * 5;
     drawArcadeText(ctx, trf('bannerServe', { name: nm }), bx, sv.y - 150 - bounce, 24, G.server === 0 ? '#ffd94a' : '#8fe3ff', 1);
@@ -1314,10 +1615,23 @@ function drawControls(ctx, t) {
     var pressed = controlPressed(c.side, c.id);
     var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
     var r = c.r * (pressed ? 1.08 : 1);
+    // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range
+    var tele = (c.id === 'spike' && !fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
+    var teleOn = !!(tele && tele.on);
+    var pulse = 0.5 + 0.5 * Math.sin(t * 13);
+    if (teleOn && !pressed) r *= 1 + 0.035 * pulse;
     ctx.globalAlpha = fades ? 0.28 : (pressed ? 1 : 0.82);
     // drop shadow
     ctx.beginPath(); ctx.arc(c.x, c.y + 5, r, 0, TAU);
     ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
+    // spike telegraph glow rings (pulsing golden-orange halo)
+    if (teleOn) {
+      var lv = tele.level === 2 ? 1 : 0.62;
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 14 + pulse * 8, 0, TAU);
+      ctx.fillStyle = 'rgba(255,176,46,' + (lv * (0.16 + 0.24 * pulse)).toFixed(3) + ')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 6 + pulse * 4, 0, TAU);
+      ctx.fillStyle = 'rgba(255,214,80,' + (lv * (0.20 + 0.28 * pulse)).toFixed(3) + ')'; ctx.fill();
+    }
     // pressed halo + glow
     if (pressed) {
       ctx.beginPath(); ctx.arc(c.x, c.y, r + 7, 0, TAU);
@@ -1325,18 +1639,20 @@ function drawControls(ctx, t) {
     }
     // body + thick dark ink outline so it pops against the pale sand
     ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU);
-    ctx.fillStyle = pressed ? col : 'rgba(14,34,62,0.86)';
+    if (pressed) ctx.fillStyle = col;
+    else if (teleOn) ctx.fillStyle = 'rgba(255,' + Math.round(146 + 72 * pulse) + ',42,0.96)';
+    else ctx.fillStyle = 'rgba(14,34,62,0.86)';
     ctx.fill();
-    ctx.lineWidth = pressed ? 6 : 5;
+    ctx.lineWidth = (pressed || teleOn) ? 6 : 5;
     ctx.strokeStyle = INK; ctx.stroke();
     // bright inner ring
     ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, 0, TAU);
-    ctx.lineWidth = pressed ? 4 : 3.5;
-    ctx.strokeStyle = pressed ? INK : col; ctx.stroke();
+    ctx.lineWidth = (pressed || teleOn) ? 4 : 3.5;
+    ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : col); ctx.stroke();
     // icon + label
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var labelCol = pressed ? INK : '#ffffff';
-    var subCol = pressed ? INK : 'rgba(255,255,255,0.88)';
+    var labelCol = (pressed || teleOn) ? INK : '#ffffff';
+    var subCol = (pressed || teleOn) ? INK : 'rgba(255,255,255,0.88)';
     if (c.id === 'left' || c.id === 'right') {
       var dir = c.id === 'left' ? -1 : 1;
       ctx.beginPath();
@@ -1360,7 +1676,7 @@ function drawControls(ctx, t) {
       ctx.fillStyle = subCol;
       ctx.fillText(c.sub, c.x, c.y + r - 14);
     } else {
-      drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, pressed ? INK : '#ffd34d', pressed ? INK : 'rgba(70,36,10,0.6)');
+      drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
       var sl = tr('ctrlSpike');
       setFitFont(ctx, sl, r * (curLang() === 'en' ? 1.62 : 2.4), 19);
       ctx.lineWidth = 4; ctx.strokeStyle = INK;
@@ -1373,6 +1689,125 @@ function drawControls(ctx, t) {
     }
   }
   ctx.restore();
+}
+
+/* ---------------- character select screen (v2.0) ---------------- */
+function drawSelectPill(ctx, x, y, w, h, text, bg) {
+  ctx.fillStyle = '#33204a'; roundRect(ctx, x - 2, y - 2, w + 4, h + 4, 8); ctx.fill();
+  ctx.fillStyle = bg; roundRect(ctx, x, y, w, h, 6); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 12px Galmuri11, sans-serif';
+  ctx.fillStyle = '#33204a'; ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+}
+function drawSelectPanel(ctx, pan, t) {
+  var slot = pan.slot;
+  var id = slot === 0 ? G.p1Char : G.p2Char;
+  var R = rosterOf(id);
+  var active = G.pickSlot === slot;
+  var col = slot === 0 ? '#ffd94a' : '#7ad9f7';
+  var x = pan.x, y = pan.y, w = pan.w, h = pan.h;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.30)'; roundRect(ctx, x + 3, y + 5, w, h, 14); ctx.fill();
+  ctx.fillStyle = active ? 'rgba(22,62,102,0.97)' : 'rgba(10,34,62,0.90)'; roundRect(ctx, x, y, w, h, 14); ctx.fill();
+  ctx.lineWidth = active ? 5 : 3; ctx.strokeStyle = active ? col : 'rgba(255,255,255,0.22)'; roundRect(ctx, x, y, w, h, 14); ctx.stroke();
+  if (active) {
+    var pulse = 0.5 + 0.5 * Math.sin(t * 8);
+    ctx.globalAlpha = 0.28 + 0.34 * pulse;
+    ctx.lineWidth = 9; ctx.strokeStyle = col; roundRect(ctx, x - 2, y - 2, w + 4, h + 4, 16); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  drawJellyFace(ctx, x + 40, y + h / 2 + 2, 23, R, t, active ? 'happy' : 'normal', slot + 1);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 15px Galmuri11, sans-serif';
+  ctx.fillStyle = col;
+  var slotTxt = slot === 0 ? tr('charSlotP1') : (G.mode === '1p' ? tr('charSlotP2Ai') : tr('charSlotP2'));
+  ctx.fillText(slotTxt + (active ? '  ◀ ' + (slot === 0 ? tr('charPick0') : tr('charPick1')) : ''), x + 74, y + 18);
+  ctx.font = 'bold 21px Galmuri11, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(charName(id), x + 74, y + 42);
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 12px Galmuri11, sans-serif';
+  ctx.fillStyle = active ? '#fff3b0' : 'rgba(190,230,255,0.80)';
+  ctx.fillText(active ? tr('charTapPick') : tr('charTapSwitch'), x + w - 12, y + h - 14);
+  ctx.restore();
+}
+function drawStatBar(ctx, x, y, w, frac, col) {
+  roundRect(ctx, x, y, w, 10, 5); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; roundRect(ctx, x, y, w, 10, 5); ctx.stroke();
+  var fw = Math.max(10, w * frac);
+  roundRect(ctx, x + 1.5, y + 1.5, fw - 3, 7, 3.5); ctx.fillStyle = col; ctx.fill();
+}
+function drawSelectCard(ctx, card, R, t) {
+  var x = card.x, y = card.y, w = card.w, h = card.h;
+  var isP1 = G.p1Char === R.id, isP2 = G.p2Char === R.id;
+  var any = isP1 || isP2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.30)'; roundRect(ctx, x + 3, y + 5, w, h, 14); ctx.fill();
+  ctx.fillStyle = any ? 'rgba(22,60,100,0.98)' : 'rgba(11,38,68,0.94)'; roundRect(ctx, x, y, w, h, 14); ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = any ? (isP1 ? '#ffd94a' : '#7ad9f7') : 'rgba(255,255,255,0.20)';
+  roundRect(ctx, x, y, w, h, 14); ctx.stroke();
+  if (isP1 && isP2) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#7ad9f7'; roundRect(ctx, x + 5, y + 5, w - 10, h - 10, 10); ctx.stroke(); }
+  // mini portrait (canvas)
+  drawJellyFace(ctx, x + 42, y + 48, 30, R, t, 'normal', card.index !== undefined ? card.index : 1);
+  // name + tagline
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold ' + (curLang() === 'en' ? 19 : 24) + 'px Galmuri11, sans-serif';
+  ctx.fillStyle = '#fff6dc';
+  ctx.fillText(charName(R.id), x + 82, y + 25);
+  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  ctx.fillStyle = 'rgba(' + R.flame.a + ',1)';
+  ctx.fillText(charTag(R.id), x + 82, y + 49);
+  // selection pills
+  if (isP2) drawSelectPill(ctx, x + w - 40, y + 8, 30, 18, tr('charSlotP2'), '#7ad9f7');
+  if (isP1) drawSelectPill(ctx, x + w - (isP2 ? 76 : 40), y + 8, 30, 18, tr('charSlotP1'), '#ffd94a');
+  // 3 stat bars
+  var rows = [
+    { v: R.stats.spd, label: tr('statSpd'), col: '#7ad9f7' },
+    { v: R.stats.jmp, label: tr('statJmp'), col: '#8fe06a' },
+    { v: R.stats.pwr, label: tr('statPwr'), col: '#ff8a5a' }
+  ];
+  var bx0 = x + 54, bx1 = x + w - 40;
+  for (var i = 0; i < 3; i++) {
+    var ry = y + 88 + i * 21;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 13px Galmuri11, sans-serif';
+    ctx.fillStyle = '#e9f6ff';
+    ctx.fillText(rows[i].label, x + 12, ry);
+    drawStatBar(ctx, bx0, ry - 5, bx1 - bx0, rows[i].v / 5, rows[i].col);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 15px Galmuri11, sans-serif';
+    ctx.fillStyle = rows[i].col;
+    ctx.fillText(String(rows[i].v), x + w - 10, ry);
+  }
+  ctx.restore();
+}
+function drawSelectButton(ctx, b, label, primary) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.32)'; roundRect(ctx, b.x + 2, b.y + 5, b.w, b.h, 14); ctx.fill();
+  ctx.fillStyle = primary ? '#ffd94a' : 'rgba(255,255,255,0.16)';
+  roundRect(ctx, b.x, b.y, b.w, b.h, 14); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = primary ? '#33204a' : 'rgba(255,255,255,0.42)';
+  roundRect(ctx, b.x, b.y, b.w, b.h, 14); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setFitFont(ctx, label, b.w - 24, curLang() === 'en' ? 21 : 20);
+  ctx.fillStyle = primary ? '#33204a' : '#f3fbff';
+  ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 1);
+  ctx.restore();
+}
+function drawCharacterSelect(ctx, t) {
+  var lay = selectLayout(G.vw), cx = lay.cx, i;
+  // dim veil over the attract rally
+  ctx.fillStyle = 'rgba(6,22,44,0.80)'; ctx.fillRect(0, 0, G.vw, VH);
+  drawArcadeText(ctx, tr('charTitle'), cx, 27, curLang() === 'en' ? 28 : 32, '#ffe066', 1);
+  for (i = 0; i < lay.panels.length; i++) drawSelectPanel(ctx, lay.panels[i], t);
+  for (i = 0; i < ROSTER.length; i++) drawSelectCard(ctx, lay.cards[i], ROSTER[i], t);
+  drawSelectButton(ctx, lay.back, tr('charBack'), false);
+  drawSelectButton(ctx, lay.go, tr('charGo'), true);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  ctx.fillStyle = 'rgba(235,248,255,0.88)';
+  ctx.fillText(tr('charHint'), cx, lay.hintY);
 }
 
 /* ---------------- whole world ---------------- */
@@ -1392,6 +1827,7 @@ function drawWorld(ctx, t) {
     ctx.fillStyle = 'rgba(255,242,205,' + clamp(G.flash * 1.5, 0, 0.75).toFixed(3) + ')';
     ctx.fillRect(0, 0, vw, VH);
   }
+  if (G.screen === 'select') { drawCharacterSelect(ctx, t); return; }
   drawScoreboard(ctx, t);
   drawBanners(ctx, t);
   drawControls(ctx, t);
@@ -1400,7 +1836,7 @@ function drawWorld(ctx, t) {
    젤리 스파이크 — part 4: game state, physics, AI, audio, input
    ============================================================ */
 var G = {
-  screen: 'title',        // title (attract demo) | playing | ended
+  screen: 'title',        // title (attract demo) | select (character select) | playing | ended
   phase: 'serve',         // serve | rally | point | ended
   servePhase: 'ready',    // ready | toss | fault
   serveActive: false,     // true from toss until the served ball clears the net
@@ -1410,6 +1846,8 @@ var G = {
   attract: true, paused: false,
   mode: '1p', ai: 'normal', pts: 15, target: 15,
   muted: false, landPref: true, hiddenScreen: false, lang: 'ko',
+  p1Char: DEFAULT_P1, p2Char: DEFAULT_P2, pickSlot: 0,
+  spikeTele: [{ on: false, level: 0 }, { on: false, level: 0 }],
   score: [0, 0], scorePop: [0, 0], server: 0, lastScorer: 0, winner: -1,
   streak: 0, bestWin: 0,
   stateT: 0, time: 0, uiTime: 0,
@@ -1420,18 +1858,27 @@ var G = {
 };
 
 function makePlayer(idx) {
+  var cid = idx === 0 ? G.p1Char : G.p2Char;
+  var R = rosterOf(cid);
   return {
-    idx: idx, side: idx === 0 ? -1 : 1, name: idx === 0 ? '레몽' : '소다',
+    idx: idx, side: idx === 0 ? -1 : 1, name: R.ko, char: R.id, col: R.col, flame: R.flame, body: R.body, mods: charMods(R.id),
     x: 100, y: GROUNDY, vx: 0, vy: 0, onGround: true,
     holdL: false, holdR: false, jumpEdge: false, spikeEdge: false, pendingSpike: false,
-    jumpBuf: 0, coyote: 0, spikeT: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
+    jumpBuf: 0, coyote: 0, spikeT: 0, spikeBuf: 0, spikeAim: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
     hitFlash: 0, sq: 0, walkPhase: 0, blink: 0, blinkT: 2, cheerT: 0, dizzyT: 0, sweatT: 0,
     aiPred: null, aiPredT: 0, aiWait: 0, aiErr: 0, aiHitSeq: -1, aiSeen: false,
     aiWillSpike: false, aiSpiked: false, aiCanJump: true, aiDiveCd: 0
   };
 }
 var P = [makePlayer(0), makePlayer(1)];
-var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, ownerSide: 0, hitCd: 0, fiery: 0, trail: [], netTouch: 0, hold: true };
+// Copy the picked characters (palette, flame colour, body shape, stat modifiers) onto both players.
+function applyChars() {
+  for (var i = 0; i < 2; i++) {
+    var R = rosterOf(i === 0 ? G.p1Char : G.p2Char);
+    P[i].char = R.id; P[i].name = R.ko; P[i].col = R.col; P[i].flame = R.flame; P[i].body = R.body; P[i].mods = charMods(R.id);
+  }
+}
+var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null };
 G.ball = ball;
 
 /* ---------------- audio ---------------- */
@@ -1811,6 +2258,13 @@ function clientToVirtual(cx, cy) {
 }
 function onPointerDown(e) {
   unlockAudio();
+  if (G.screen === 'select') {
+    if (e.preventDefault) e.preventDefault();
+    try { if (el.canvas.setPointerCapture) el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    var ptS = clientToVirtual(e.clientX, e.clientY);
+    handleSelectTap(ptS.x, ptS.y);
+    return;
+  }
   if (G.screen !== 'playing' || G.paused) return;
   if (G.phase !== 'serve' && G.phase !== 'rally') return;
   var pt = clientToVirtual(e.clientX, e.clientY);
@@ -1844,6 +2298,13 @@ function onKeyDown(e) {
   }
   unlockAudio();
   if (code === 'KeyM') { toggleMute(); return; }
+  if (G.screen === 'select') {
+    if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); goTitle(); }
+    else if (code === 'Enter' || code === 'NumpadEnter') { if (e.preventDefault) e.preventDefault(); startMatch(); }
+    else if (code === 'ArrowLeft') { if (e.preventDefault) e.preventDefault(); selectPickSlot(0); }
+    else if (code === 'ArrowRight') { if (e.preventDefault) e.preventDefault(); selectPickSlot(1); }
+    return;
+  }
   if (code === 'KeyP' || code === 'Escape') { if (G.screen === 'playing') togglePause(); return; }
   var a = keyAction(code);
   if (!a) return;
@@ -1866,17 +2327,18 @@ function spawnHitSpark(x, y) {
   }
   addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.26, max: 0.26, size: 8, grow: 26, color: 'rgba(255,255,255,0.85)' });
 }
-function spawnStarburst(x, y) {
-  addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.34, max: 0.34, size: 12, grow: 84, color: '#ffd34d' });
+function spawnStarburst(x, y, fl) {
+  fl = fl || FLAME_GOLD;
+  addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.34, max: 0.34, size: 12, grow: 84, color: 'rgba(' + fl.a + ',1)' });
   addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.24, max: 0.24, size: 6, grow: 48, color: '#ffffff' });
-  var cols = ['#ffd34d', '#ff8a2a', '#ff5722', '#fff3b0'];
+  var cols = ['rgba(' + fl.a + ',1)', 'rgba(' + fl.b + ',1)', 'rgba(' + fl.c + ',1)', '#fff3b0'];
   for (var i = 0; i < 18; i++) {
     var a = i * TAU / 18 + rnd(-0.1, 0.1), sp = rnd(240, 520);
     addPart({ type: 'spark', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rnd(0.22, 0.42), max: 0.42, size: 5, color: cols[i % cols.length], drag: 4 });
   }
   for (var k = 0; k < 6; k++) {
     var a2 = Math.random() * TAU, sp2 = rnd(60, 260);
-    addPart({ type: 'star', x: x, y: y, vx: Math.cos(a2) * sp2, vy: Math.sin(a2) * sp2 - 60, g: 300, life: rnd(0.35, 0.6), max: 0.6, size: rnd(5, 9), rot: Math.random() * TAU, vr: rnd(-8, 8), color: k % 2 ? '#ffe066' : '#ff9a3c', line: '#7a2a10' });
+    addPart({ type: 'star', x: x, y: y, vx: Math.cos(a2) * sp2, vy: Math.sin(a2) * sp2 - 60, g: 300, life: rnd(0.35, 0.6), max: 0.6, size: rnd(5, 9), rot: Math.random() * TAU, vr: rnd(-8, 8), color: k % 2 ? 'rgba(' + fl.a + ',1)' : 'rgba(' + fl.b + ',1)', line: '#7a2a10' });
   }
 }
 function spawnDust(x, y, n, dir) {
@@ -1890,8 +2352,9 @@ function spawnConfetti(n) {
     addPart({ type: 'conf', x: rnd(0, G.vw), y: rnd(-40, 20), vx: rnd(-60, 60), vy: rnd(60, 170), g: 60, drag: 0.4, life: rnd(1.6, 2.7), max: 2.7, size: rnd(3.5, 6.5), rot: Math.random() * TAU, vr: rnd(-7, 7), color: cols[Math.floor(Math.random() * cols.length)] });
   }
 }
-function spawnFlame(x, y) {
-  addPart({ type: 'flame', x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: rnd(-30, 30), vy: rnd(-70, 10), drag: 2, life: rnd(0.16, 0.34), max: 0.34, size: rnd(5, 10), grow: false, color: Math.random() < 0.5 ? 'rgba(255,190,60,0.8)' : 'rgba(255,110,30,0.75)' });
+function spawnFlame(x, y, fl) {
+  fl = fl || FLAME_GOLD;
+  addPart({ type: 'flame', x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: rnd(-30, 30), vy: rnd(-70, 10), drag: 2, life: rnd(0.16, 0.34), max: 0.34, size: rnd(5, 10), grow: false, color: Math.random() < 0.5 ? 'rgba(' + fl.a + ',0.8)' : 'rgba(' + fl.b + ',0.75)' });
 }
 function clearFx() { G.parts.length = 0; }
 function updateParticles(dt) {
@@ -1927,7 +2390,7 @@ function serverHome(idx) {
 /* ---------------- match flow ---------------- */
 function resetBallForServe() {
   var b = ball, s = P[G.server];
-  b.x = s.x; b.y = s.y - 88; b.vx = 0; b.vy = 0; b.rot = 0;
+  b.x = s.x; b.y = s.y - 88; b.vx = 0; b.vy = 0; b.rot = 0; b.spin = 0; b.flame = null;
   b.ownerSide = 0; b.hitCd = 0; b.fiery = 0; b.trail.length = 0; b.netTouch = 0; b.hold = true;
 }
 function startServe(serverIdx) {
@@ -1940,7 +2403,7 @@ function startServe(serverIdx) {
     var b2 = playerBounds(i);
     p.x = clamp(serverHome(i), b2.lo, b2.hi);
     p.y = GROUNDY; p.vx = 0; p.vy = 0; p.onGround = true;
-    p.spikeT = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
+    p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
     p.jumpEdge = false; p.spikeEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
     p.aiPred = null; p.aiPredT = 0; p.aiWait = 0; p.aiHitSeq = -1; p.aiSeen = false; p.aiSpiked = false;
     p.holdL = false; p.holdR = false;
@@ -1952,7 +2415,7 @@ function doToss() {
   G.servePhase = 'toss'; G.stateT = 0;
   G.serveActive = true;       // serve is live: it must clear the net or it is a fault
   b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.ownerSide = 0;
-  b.rot = 0; b.fiery = 0; b.trail.length = 0;
+  b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0;
   G.hitSeq++;
   sfx('toss');
 }
@@ -2043,12 +2506,54 @@ function startDive(p, dir) {
     var bx = ball.x;
     d = Math.abs(bx - p.x) > 24 ? (bx > p.x ? 1 : -1) : p.side;
   }
-  p.diveDir = d; p.diveT = 0.28; p.spikeT = 0; p.sq = -0.1;
+  var mods = p.mods || charMods(p.char);
+  p.diveDir = d; p.diveT = mods.diveDur; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = -0.1;
   sfx('dive');
   spawnDust(p.x, GROUNDY - 2, 6, d);
   G.shake = Math.max(G.shake, 2.5); G.shakeT = 0.12;
 }
+// Arm a mid-air spike: the swing lasts SPIKE_T, and for the first SPIKE_BUF seconds the
+// contact radius is widened by SPIKE_ASSIST_R so an early tap still fires on contact.
+// toward: +1 = holding toward the net (steep), -1 = away from the net (deep), 0 = no direction (clean diagonal).
+function armSpike(p, toward) {
+  var mods = p.mods || charMods(p.char);
+  p.spikeT = SPIKE_T;
+  p.spikeBuf = SPIKE_BUF * mods.bufferMul;
+  p.spikeAim = toward > 0 ? 1 : (toward < 0 ? -1 : 0);
+  sfx('swish');
+}
+// Smart spike auto-assist: on the ground, with NO direction held, a ball hanging right above
+// the player in the jump-spike zone → one tap of SPIKE jumps and buffers the spike.
+function ballOverheadForSpike(p) {
+  var b = ball, cx = G.vw / 2;
+  if (G.phase !== 'rally') return false;
+  var onMySide = p.side < 0 ? b.x < cx : b.x > cx;
+  if (!onMySide) return false;
+  var dx = Math.abs(b.x - p.x);
+  if (dx > 88) return false;
+  if (b.y < GROUNDY - 215 || b.y > GROUNDY - 72) return false;
+  if (b.vy < -60) return false;        // still rocketing upward
+  return true;
+}
+// Pure telegraph readout (also used by the renderer to pulse the SPIKE button).
+// level 2 = ball is in real spike range right now; level 1 = approaching (high / off to the side).
+function spikeTelegraph(p) {
+  var out = { on: false, level: 0 };
+  if (!p || G.screen !== 'playing' || G.paused) return out;
+  if (G.phase !== 'rally') return out;
+  var b = ball, cx = G.vw / 2;
+  var onMySide = p.side < 0 ? b.x < cx : b.x > cx;
+  if (!onMySide) return out;
+  var dx = Math.abs(b.x - p.x);
+  if (dx > SPIKE_ZONE_X) return out;
+  if (b.y < GROUNDY - SPIKE_ZONE_LO || b.y > GROUNDY - 30) return out;
+  if (b.vy < -140) return out;           // fired upward from below – too early
+  var inZone = dx <= 96 && b.y >= GROUNDY - SPIKE_IN_TOP && b.y <= GROUNDY - SPIKE_IN_BOT;
+  out.on = true; out.level = inZone ? 2 : 1;
+  return out;
+}
 function updatePlayer(p, dt) {
+  var mods = p.mods || charMods(p.char);
   var canPlay = (G.screen === 'playing' || G.attract) && (G.phase === 'serve' || G.phase === 'rally') && !G.paused;
   var dir = 0;
   if (canPlay) {
@@ -2063,13 +2568,21 @@ function updatePlayer(p, dt) {
   }
   if (p.jumpBuf > 0) p.jumpBuf -= dt;
   if (p.coyote > 0) p.coyote -= dt;
+  if (p.spikeBuf > 0) { p.spikeBuf -= dt; if (p.spikeBuf < 0) p.spikeBuf = 0; }
 
   // buffered spike / dive
   if (p.pendingSpike) {
     p.pendingSpike = false;
     if (canPlay && p.recoverT <= 0 && p.diveT <= 0) {
+      var toward = -dir * p.side;      // +1 when holding toward the net
       if (!p.onGround) {
-        if (p.spikeT <= 0) { p.spikeT = 0.30; sfx('swish'); }
+        if (p.spikeT <= 0) armSpike(p, toward);
+        else p.spikeBuf = Math.max(p.spikeBuf, SPIKE_BUF * mods.bufferMul);
+      } else if (dir === 0 && G.screen === 'playing' && G.phase === 'rally' && ballOverheadForSpike(p)) {
+        // smart auto-assist: no direction under a hanging ball → jump + buffered spike
+        p.vy = -JUMPV * mods.jumpMul; p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.28;
+        sfx('jump'); spawnDust(p.x, GROUNDY - 2, 3, 0);
+        armSpike(p, 0);
       } else {
         startDive(p, dir);
       }
@@ -2079,12 +2592,12 @@ function updatePlayer(p, dt) {
   // dive / recover / normal move
   if (p.diveT > 0) {
     p.diveT -= dt;
-    p.vx = p.diveDir * 640;
+    p.vx = p.diveDir * mods.diveSpd;
     if (p.diveT <= 0) { p.diveT = 0; p.recoverT = 0.18; }
   } else if (p.recoverT > 0) {
     p.recoverT -= dt; if (p.recoverT < 0) p.recoverT = 0; p.vx = 0;
   } else {
-    var spd = (p.onGround ? MOVESPD : AIRSPD) * p.spdMul;
+    var spd = (p.onGround ? MOVESPD : AIRSPD) * p.spdMul * mods.spdMul;
     if (p.spikeT > 0) spd *= 0.6;
     p.vx = canPlay ? dir * spd : 0;
   }
@@ -2098,7 +2611,7 @@ function updatePlayer(p, dt) {
 
   // jump (buffer + coyote)
   if (p.jumpBuf > 0 && (p.onGround || p.coyote > 0) && p.recoverT <= 0 && p.diveT <= 0) {
-    p.vy = -JUMPV; p.onGround = false; p.coyote = 0; p.jumpBuf = 0;
+    p.vy = -JUMPV * mods.jumpMul; p.onGround = false; p.coyote = 0; p.jumpBuf = 0;
     p.sq = -0.28; sfx('jump');
     spawnDust(p.x, GROUNDY - 2, 3, 0);
   }
@@ -2108,7 +2621,7 @@ function updatePlayer(p, dt) {
     p.vy += PGRAV * dt;
     p.y += p.vy * dt;
     if (p.y >= GROUNDY) {
-      p.y = GROUNDY; p.vy = 0; p.onGround = true; p.coyote = 0; p.spikeT = 0; p.sq = 0.34;
+      p.y = GROUNDY; p.vy = 0; p.onGround = true; p.coyote = 0; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.34;
       spawnDust(p.x, GROUNDY - 2, 2, 0);
     }
   } else {
@@ -2118,7 +2631,7 @@ function updatePlayer(p, dt) {
 
   // winner keeps hopping during the celebration
   if ((G.phase === 'point' || G.phase === 'ended') && p.cheerT > 0 && p.onGround) {
-    p.vy = -JUMPV * 0.68; p.onGround = false; p.sq = -0.24;
+    p.vy = -JUMPV * 0.68 * mods.jumpMul; p.onGround = false; p.sq = -0.24;
   }
 
   // timers & anim
@@ -2197,7 +2710,8 @@ function stepBall(dt) {
   var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
   if (sp > 1150) { b.vx *= 1150 / sp; b.vy *= 1150 / sp; sp = 1150; }
   b.x += b.vx * dt; b.y += b.vy * dt;
-  b.rot += (b.vx / BR) * 0.55 * dt;
+  b.rot += (b.vx / BR) * 0.55 * dt + (b.spin || 0) * dt;
+  if (b.spin) { b.spin *= Math.max(0, 1 - 0.9 * dt); if (Math.abs(b.spin) < 0.5) b.spin = 0; }
   if (b.fiery > 0) { b.fiery -= dt; if (b.fiery <= 0) b.fiery = 0; }
 
   // ceiling
@@ -2235,8 +2749,8 @@ function stepBall(dt) {
   if (sp > 260) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 7) b.trail.shift(); }
   else if (b.trail.length) b.trail.shift();
   if (b.fiery > 0 && sp > 180) {
-    spawnFlame(b.x - b.vx * 0.018, b.y - b.vy * 0.018);
-    spawnFlame(b.x - b.vx * 0.010, b.y - b.vy * 0.010);
+    spawnFlame(b.x - b.vx * 0.018, b.y - b.vy * 0.018, b.flame);
+    spawnFlame(b.x - b.vx * 0.010, b.y - b.vy * 0.010, b.flame);
   }
 }
 
@@ -2248,9 +2762,14 @@ function collidePlayersBall() {
   for (var i = 0; i < 2; i++) {
     var p = P[i];
     if (b.ownerSide === p.side) continue;
-    var hx = p.x, hy = p.y - 26, hr = HITR;
-    if (p.diveT > 0) { hx = p.x + p.diveDir * 18; hy = p.y - 19; hr = 31; }
-    else if (p.spikeT > 0 && !p.onGround) hr = HITR + 6;
+    var mods = p.mods || charMods(p.char);
+    var hx = p.x, hy = p.y - 26, hr = HITR + mods.hitBonus;
+    if (p.diveT > 0) { hx = p.x + p.diveDir * 18; hy = p.y - 19; hr = 31 + mods.digBonus + mods.hitBonus; }
+    else if (p.spikeT > 0 && !p.onGround) {
+      // active spike: +6 base reach, +18 smart-assist radius while the input buffer is live,
+      // and taller jellies (JMP) block a little higher.
+      hr = HITR + 6 + mods.blockR + mods.hitBonus + (p.spikeBuf > 0 ? SPIKE_ASSIST_R : 0);
+    }
     var dx = b.x - hx, dy = b.y - hy, rr = hr + BR;
     if (dx * dx + dy * dy <= rr * rr) { doHit(p); return; }
   }
@@ -2314,18 +2833,29 @@ function normalHit(p, out) {
   vy = clamp(vy, -700, 560);
   b.vx = vx + p.vx * 0.12;
   b.vy = vy;
-  b.fiery = 0;
+  b.fiery = 0; b.spin = 0; b.flame = null;
 }
 function powerSpike(p, out) {
   var b = ball, cx = G.vw / 2, half = cx;
   var landY = GROUNDY - BR;
+  var mods = p.mods || charMods(p.char);
+  var fl = p.flame || FLAME_GOLD;
   var aim = clamp((b.x - p.x) * out / 34, -1, 1);
-  var span = clamp(half * 0.5 + 105 * aim, 96, half - 44);
+  var baseSpan = clamp(half * 0.5 + 105 * aim, 96, half - 44);
+  var span;
+  // Aiming (v2.0): no direction held = clean forward diagonal to mid court;
+  // holding toward the net = steeper / shorter; holding away from the net = deeper.
+  if (p.spikeAim > 0) span = baseSpan * 0.62;
+  else if (p.spikeAim < 0) span = baseSpan * 1.24;
+  else span = half * 0.56;
+  // a steep cut dips harder with a slightly slower horizontal ball; grape always cuts sharper
+  var aimSpeed = (p.spikeAim > 0 ? 0.74 : 1) * mods.steep;
+  span = clamp(span * mods.steep, 82, half - 30);
   var target = cx + out * span;
   var dist = Math.abs(target - b.x);
   var gap = (cx + out * (NETHALF + BR + 3) - b.x) * out;
   // a jump serve is a little softer than a rally spike so the receiver has a fair chance
-  var baseVx = (G.phase === 'serve') ? 760 : 940;
+  var baseVx = (G.phase === 'serve' ? 760 : 940) * mods.spikeMul * aimSpeed;
   var T = clamp(dist / baseVx, 0.22, 0.62);
   var vx = out * baseVx, vy = (landY - b.y - 0.5 * BGRAV * T * T) / T;
   var k, vmax, pr;
@@ -2352,19 +2882,21 @@ function powerSpike(p, out) {
   if (!good) return false;   // caller falls back to a normal bump
   b.vx = vx; b.vy = vy;
   b.fiery = 1.1;
+  b.flame = fl;
+  b.spin = mods.spin ? out * 26 : 0;   // grape: extra spin on the fiery ball
   G.hitstop = 0.075; G.flash = 0.22;
   G.shake = Math.max(G.shake, 14); G.shakeT = 0.34;
-  spawnStarburst(b.x, b.y);
+  spawnStarburst(b.x, b.y, fl);
   sfx('pow');
-  p.spikeT = 0; p.sq = -0.22;
-  for (var i = 0; i < 8; i++) spawnFlame(b.x, b.y);
+  p.spikeT = 0; p.spikeBuf = 0; p.sq = -0.22;
+  for (var i = 0; i < 8; i++) spawnFlame(b.x, b.y, fl);
   return true;
 }
 function digHit(p, out) {
   var b = ball;
   b.vx = out * 330 + p.diveDir * 100;
   b.vy = -540;
-  b.fiery = 0;
+  b.fiery = 0; b.spin = 0; b.flame = null;
   p.diveT = 0; p.recoverT = 0.20; p.sq = 0.3;
   spawnDust(b.x, GROUNDY - 4, 8, p.diveDir);
   spawnHitSpark(b.x, b.y);
@@ -2508,6 +3040,9 @@ function stepSim(dt) {
     var dur = G.attract ? 0.95 : POINT_DUR;
     if (G.stateT >= dur) afterPoint();
   }
+  // v2.0: live auto-spike telegraph for each side (drives the glowing SPIKE button)
+  G.spikeTele[0] = spikeTelegraph(P[0]);
+  G.spikeTele[1] = spikeTelegraph(P[1]);
 }
 
 /* ---------------- frame update & render ---------------- */
@@ -2586,10 +3121,74 @@ function grabEls() {
   var ids = ['stage', 'safeProbe', 'game', 'ui', 'hud', 'btnPause', 'btnHelp', 'btnHelpH', 'btnMuteH', 'btnRotH', 'btnLangH', 'title', 'rowAi',
     'btnStart', 'btnMuteT', 'btnRotT', 'btnHelpT', 'btnLangT', 'lgKo', 'lgEn', 'logoEn', 'logoKo', 'logoSub', 'lblMode', 'lblAi', 'lblPts',
     'tBest', 'tBestL', 'tFootTail', 'bgmPill', 'help', 'helpTitle', 'helpGrid', 'helpList', 'btnHelpClose', 'pause', 'pauseTitle', 'pauseScore', 'btnResume', 'btnQuit',
-    'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm',
+    'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm', 'btnChars', 'charNow',
     'm-1p', 'm-2p', 'ai-easy', 'ai-normal', 'ai-hard', 'pt-7', 'pt-11', 'pt-15'];
   for (var i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
   el.canvas = el.game;
+}
+
+/* ---------------- characters (v2.0) ---------------- */
+function charMatchupText() {
+  var n1 = charName(G.p1Char), n2 = charName(G.p2Char);
+  return 'P1 ' + n1 + '  ' + tr('charVs') + '  P2 ' + n2;
+}
+function helpP1Text() {
+  var n = charName(G.p1Char);
+  return curLang() === 'en' ? n + ' (Left · P1)' : n + ' (왼쪽 · P1)';
+}
+function helpP2Text() {
+  var n = charName(G.p2Char);
+  return curLang() === 'en' ? n + ' (Right · P2)' : n + ' (오른쪽 · P2)';
+}
+function updateCharUI() {
+  setText('btnChars', tr('btnChars'));
+  setText('charNow', charMatchupText());
+  if (el.helpGrid) {
+    el.helpGrid.innerHTML = '<div><b class="p1">' + helpP1Text() + '</b>' + tr('helpP1Body') + '</div>' +
+      '<div><b class="p2">' + helpP2Text() + '</b>' + tr('helpP2Body') + '</div>';
+  }
+}
+// Save a pick for slot 0 (P1) or 1 (P2/AI).  Only an explicit pick writes jv_p1 / jv_p2.
+function setCharacter(slot, id) {
+  if (!ROSTER_BY_ID[id]) return false;
+  if (slot === 0) { G.p1Char = id; store.set(KEYS.p1, id); }
+  else { G.p2Char = id; store.set(KEYS.p2, id); }
+  applyChars();
+  updateCharUI();
+  return true;
+}
+function selectPickSlot(slot) {
+  G.pickSlot = slot === 1 ? 1 : 0;
+  sfx('ui');
+  return G.pickSlot;
+}
+function pickCharInUI(id) {
+  if (!ROSTER_BY_ID[id]) return false;
+  setCharacter(G.pickSlot, id);
+  G.pickSlot = 1 - G.pickSlot;     // auto-advance to the other slot so picking P1 → P2 is two taps
+  sfx('ui');
+  return true;
+}
+function handleSelectTap(vx, vy) {
+  var hit = selectHitTest(vx, vy, selectLayout(G.vw));
+  if (!hit) return null;
+  if (hit.type === 'card') { pickCharInUI(hit.id); return 'card'; }
+  if (hit.type === 'panel') { selectPickSlot(hit.slot); return 'panel'; }
+  if (hit.type === 'go') { sfx('ui'); startMatch(); return 'go'; }
+  if (hit.type === 'back') { sfx('ui'); goTitle(); return 'back'; }
+  return null;
+}
+function openSelect() {
+  G.screen = 'select'; G.attract = true; G.paused = false; G.pickSlot = 0;
+  if (el.title) el.title.classList.add('hidden');
+  if (el.hud) el.hud.classList.add('hidden');
+  if (el.matchEnd) el.matchEnd.classList.add('hidden');
+  if (el.pause) el.pause.classList.add('hidden');
+  if (el.help) el.help.classList.add('hidden');
+  clearInputs();
+  updateCharUI();
+  sfx('ui');
+  return G.screen;
 }
 
 /* ---------------- layout ---------------- */
@@ -2649,7 +3248,7 @@ function applyLayout() {
 }
 
 /* ---------------- UI state sync ---------------- */
-function pauseScoreText() { return tr('name_remon') + ' ' + G.score[0] + ' : ' + G.score[1] + ' ' + tr('name_soda'); }
+function pauseScoreText() { return charName(G.p1Char) + ' ' + G.score[0] + ' : ' + G.score[1] + ' ' + charName(G.p2Char); }
 function updateBgmUI() {
   var p = el.bgmPill;
   if (!p) return;
@@ -2685,6 +3284,7 @@ function updateTitleUI() {
   if (el.tBest) el.tBest.textContent = String(G.bestWin || 0);
   updateMuteUI();
   updateLandUI();
+  updateCharUI();
 }
 // Repaint every visible string (DOM + <title>) for the active language.  Canvas text
 // follows automatically because the renderer reads tr()/trf() each frame.
@@ -2722,10 +3322,7 @@ function applyLang() {
   }
   // help panel body
   setText('helpTitle', tr('helpTitle'));
-  if (el.helpGrid) {
-    el.helpGrid.innerHTML = '<div><b class="p1">' + tr('helpP1') + '</b>' + tr('helpP1Body') + '</div>' +
-      '<div><b class="p2">' + tr('helpP2') + '</b>' + tr('helpP2Body') + '</div>';
-  }
+  updateCharUI();
   if (el.helpList) {
     el.helpList.innerHTML = '<li>' + tr('helpLi1') + '</li><li>' + tr('helpLi2') + '</li><li>' + tr('helpLi3') + '</li>' +
       '<li>' + tr('helpLi4') + '</li><li>' + tr('helpLi5') + '</li>';
@@ -2810,7 +3407,8 @@ function showHelp(v) {
   sfx('ui');
 }
 function showMatchEnd(winner) {
-  var nm = winner === 0 ? tr('name_remon') : tr('name_soda');
+  var nm = charName(winner === 0 ? G.p1Char : G.p2Char);
+  var other = charName(winner === 0 ? G.p2Char : G.p1Char);
   if (el.meEmoji) el.meEmoji.textContent = winner === 0 ? '🏆' : (G.mode === '1p' ? '🤖' : '🏆');
   if (el.meTitle) {
     el.meTitle.textContent = nm + tr('winSuffix');
@@ -2824,10 +3422,10 @@ function showMatchEnd(winner) {
       if (G.bestWin > 0) sub += ' · ' + trf('bestStreakN', { n: G.bestWin });
       if (G.ai === 'hard') sub += ' · ' + tr('beatHard');
     } else {
-      sub = trf('loseAi', { n: G.bestWin });
+      sub = trf('loseAi', { n: G.bestWin, name: charName(G.p2Char) });
     }
   } else {
-    sub = tr(winner === 0 ? 'win2pRemon' : 'win2pSoda');
+    sub = trf('win2p', { w: nm, l: other });
   }
   if (el.meSub) el.meSub.textContent = sub;
   if (el.matchEnd) el.matchEnd.classList.remove('hidden');
@@ -2857,7 +3455,10 @@ function initJelly() {
   G.muted = store.get(KEYS.mute, '0') === '1';
   G.landPref = store.get(KEYS.land, '1') !== '0';
   G.lang = detectLang();
+  G.p1Char = rosterIdOr(store.get(KEYS.p1, ''), DEFAULT_P1);
+  G.p2Char = rosterIdOr(store.get(KEYS.p2, ''), DEFAULT_P2);
   G.pts = 15; G.target = 15;
+  applyChars();      // picked jellies drive the attract demo + every later match
 
   pixelCv = document.createElement('canvas');
   pixelCv.width = 960; pixelCv.height = VH;
@@ -2907,6 +3508,7 @@ function initJelly() {
   }
 
   bindButton('btnStart', function () { startMatch(); });
+  bindButton('btnChars', function () { openSelect(); });
   bindButton('btnRematch', function () { startMatch(); });
   bindButton('btnHome', function () { goTitle(); });
   bindButton('btnQuit', function () { goTitle(); });
@@ -2960,7 +3562,15 @@ window.__jv = {
   BGM_GAIN: BGM_GAIN, BGM_DUCK_LEVEL: BGM_DUCK_LEVEL, BGM_DUCK_TIME: BGM_DUCK_TIME, BUZZER_DUR: BUZZER_DUR, BUZZER_PEAK: BUZZER_PEAK,
   serveFaultOnFloor: serveFaultOnFloor, collideNet: collideNet, stepBall: stepBall,
   controlPressed: controlPressed, startServe: startServe, scorePoint: scorePoint, afterPoint: afterPoint,
-  matchPointSide: matchPointSide, mascotExpr: mascotExpr, pixelCanvas: function () { return pixelCv; }
+  matchPointSide: matchPointSide, mascotExpr: mascotExpr, pixelCanvas: function () { return pixelCv; },
+  // v2.0 additions
+  ROSTER: ROSTER, ROSTER_BY_ID: ROSTER_BY_ID, charMods: charMods, rosterOf: rosterOf, charName: charName, charTag: charTag,
+  charNameAiShort: charNameAiShort, charNameAiParen: charNameAiParen, applyChars: applyChars, setCharacter: setCharacter,
+  selectPickSlot: selectPickSlot, pickCharInUI: pickCharInUI, handleSelectTap: handleSelectTap, openSelect: openSelect,
+  selectLayout: selectLayout, selectHitTest: selectHitTest, updateCharUI: updateCharUI, charMatchupText: charMatchupText,
+  SPIKE_BUF: SPIKE_BUF, SPIKE_T: SPIKE_T, SPIKE_ASSIST_R: SPIKE_ASSIST_R, spikeTelegraph: spikeTelegraph,
+  armSpike: armSpike, ballOverheadForSpike: ballOverheadForSpike, updatePlayer: updatePlayer, startDive: startDive,
+  powerSpike: powerSpike, collidePlayersBall: collidePlayersBall, spawnStarburst: spawnStarburst, spawnFlame: spawnFlame
 };
 
 initJelly();
