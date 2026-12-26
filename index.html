@@ -1140,18 +1140,60 @@ function drawHeart(ctx, x, y, s, fill, line) {
 
 /* ---------------- background ---------------- */
 var bgCropped = true;
-function drawBackground(ctx, vw, t) {
+// v3.2.2: the day / sunset / night pixel-art backgrounds are all 1344×756 paintings sharing the
+// exact same horizon (source y 377), palm and island positions — one geometry maps all three so
+// the crossfade lands pixel-perfect. Source-pixel anchors: sun x, sunset sun x, moon centre, horizon y.
+var BG_SRC_W = 1344, BG_SRC_H = 756, BG_HORIZON_Y = 377;
+var BG_SUN_X = 1020, BG_SUNSET_SUN_X = 988, BG_MOON_X = 1013, BG_MOON_Y = 139, BG_MOON_R = 36;
+function bgBackdropGeom(vw) {
+  var iw = BG_SRC_W, ih = BG_SRC_H;
+  if (bgReady && bgImg) { iw = bgImg.naturalWidth || BG_SRC_W; ih = bgImg.naturalHeight || BG_SRC_H; }
+  var sc = Math.max(vw / iw, VH / ih);
+  var dw = iw * sc, dh = ih * sc;
+  var cut = (dh - VH) * 0.62;
+  var ox = (vw - dw) / 2;
+  return { iw: iw, ih: ih, sc: sc, dw: dw, dh: dh, cut: cut, ox: ox };
+}
+// v3.2.2: globalAlpha values for the two overlay layers so the stacked draws (day base → sunset → night)
+// end up with EXACTLY the kstBackdropWeights mix:
+//   nightA  = wNight
+//   sunsetA = wSunset / (1 − wNight)   (so sunset·(1−nightA) = wSunset, day·(1−sunsetA)·(1−nightA) = wDay)
+function kstBackdropLayers(bw) {
+  var nightA = clamp(bw.night, 0, 1);
+  var sunsetA = bw.sunset > 0 ? clamp(bw.sunset / Math.max(1e-6, 1 - nightA), 0, 1) : 0;
+  return { sunsetA: sunsetA, nightA: nightA };
+}
+// v3.2.2: bw = kstBackdropWeights(kstHour()) — day base, then the genuine sunset / night pixel-art
+// paintings crossfaded on top with globalAlpha (no flat tint, no hard sand seam).
+function drawBackground(ctx, vw, t, bw) {
   if (bgReady && bgImg) {
-    var iw = bgImg.naturalWidth || 1344, ih = bgImg.naturalHeight || 756;
-    var sc = Math.max(vw / iw, VH / ih);
-    var dw = iw * sc, dh = ih * sc;
-    var cut = (dh - VH) * 0.62;
-    var ox = (vw - dw) / 2;
+    var g = bgBackdropGeom(vw);
+    var ox = g.ox, cut = g.cut, dw = g.dw, dh = g.dh;
+    var la = bw ? kstBackdropLayers(bw) : { sunsetA: 0, nightA: 0 };
+    var hasSunset = la.sunsetA > 0.001 && bgSunsetReady && bgSunsetImg;
+    var hasNight = la.nightA > 0.001 && bgNightReady && bgNightImg;
+    var nightOpaque = hasNight && la.nightA >= 0.999;
+    var sunsetOpaque = hasSunset && la.sunsetA >= 0.999;
     // v3.2.1: high-quality resampling for the scaled beach photo (no pixelation, no restart to jagged AA)
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bgImg, ox, -cut, dw, dh);
+    // the sunny day painting is the base unless an opaque sunset/night painting already covers it
+    if (!nightOpaque && !sunsetOpaque) ctx.drawImage(bgImg, ox, -cut, dw, dh);
     bgCropped = (dh - VH) > 24;
+    if (hasSunset && !nightOpaque) {
+      ctx.save();
+      ctx.globalAlpha = la.sunsetA;
+      ctx.drawImage(bgSunsetImg, ox, -cut, dw, dh);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+    if (hasNight) {
+      ctx.save();
+      ctx.globalAlpha = la.nightA;
+      ctx.drawImage(bgNightImg, ox, -cut, dw, dh);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
     return;
   }
   bgCropped = true;
@@ -1218,6 +1260,30 @@ function kstDawn(h) {
   var dn = 1 - smooth01((h - 6.5) / 1.5);
   return Math.min(up, dn);
 }
+// v3.2.2: crossfade weights of the three genuine pixel-art backdrops for a fractional KST hour.
+// Always sums to 1 and changes continuously (C1 smoothstep) across all 24h:
+//   15:00→18:00  day → sunset    ·  18:00–18:45  sunset peak
+//   18:45→20:30  sunset → night  ·  20:30–04:30  night
+//   04:30→06:30  night → dawn/day (soft rose-gold dawn glow overlay rides on pal.dawn)
+function kstBackdropWeights(h) {
+  h = wrapHour(h);
+  var w = { day: 1, sunset: 0, night: 0 };
+  if (h >= 15 && h < 18) {
+    var a = smooth01((h - 15) / 3);
+    w.day = 1 - a; w.sunset = a;
+  } else if (h >= 18 && h < 18.75) {
+    w.day = 0; w.sunset = 1;
+  } else if (h >= 18.75 && h < 20.5) {
+    var b = smooth01((h - 18.75) / 1.75);
+    w.day = 0; w.sunset = 1 - b; w.night = b;
+  } else if (h >= 20.5 || h < 4.5) {
+    w.day = 0; w.night = 1;
+  } else if (h >= 4.5 && h < 6.5) {
+    var c = smooth01((h - 4.5) / 2);
+    w.day = c; w.night = 1 - c;
+  }
+  return w;
+}
 // full blended atmosphere palette for a fractional KST hour
 function kstPalette(h) {
   h = wrapHour(h);
@@ -1237,67 +1303,65 @@ function kstTagText(phase) {
   if (phase === 'night') return '🌙 ' + (en ? 'Night' : '밤') + ' KST';
   return '☀️ ' + (en ? 'Day' : '낮') + ' KST';
 }
-// sky layer: stars (soft twinkle), moon, horizon glow — drawn behind the sky life
+// v3.2.2: night sparkle overlay drawn ON TOP of the genuine moonlit pixel-art backdrop
+// (the moon, stars, clouds and silver shimmer are painted into bg-beach-night.jpg).
+// Adds a breathing halo around the baked crescent moon + extra twinkling pixel stars (night only)
+// and a soft rose-gold horizon glow at dawn (fades to transparent at both ends — no hard seam).
 function drawKstSky(ctx, vw, t, pal) {
   var i, a, x, y;
-  // dawn / sunset horizon glow
-  if (pal.sunsetGlowA > 0.01) {
-    var gs = ctx.createLinearGradient(0, 120, 0, 300);
-    gs.addColorStop(0, 'rgba(255,170,90,0)');
-    gs.addColorStop(0.62, 'rgba(255,150,80,' + (pal.sunsetGlowA * 0.34).toFixed(3) + ')');
-    gs.addColorStop(1, 'rgba(255,214,120,' + (pal.sunsetGlowA * 0.52).toFixed(3) + ')');
-    ctx.fillStyle = gs; ctx.fillRect(0, 120, vw, 180);
+  var bw = kstBackdropWeights(pal.hour);
+  var g = bgBackdropGeom(vw);
+  var horizon = BG_HORIZON_Y * g.sc - g.cut;
+  if (pal.dawn > 0.02) {
+    var gy0 = Math.max(0, Math.round(horizon - 160)), gy1 = Math.round(Math.min(VH, horizon + 52));
+    var gd = ctx.createLinearGradient(0, gy0, 0, gy1);
+    gd.addColorStop(0, 'rgba(255,170,190,0)');
+    gd.addColorStop(0.66, 'rgba(255,186,170,' + (pal.dawn * 0.26).toFixed(3) + ')');
+    gd.addColorStop(0.84, 'rgba(255,206,150,' + (pal.dawn * 0.30).toFixed(3) + ')');
+    gd.addColorStop(1, 'rgba(255,226,170,0)');
+    ctx.fillStyle = gd; ctx.fillRect(0, gy0, vw, gy1 - gy0);
   }
-  if (pal.dawnGlowA > 0.01) {
-    var gd = ctx.createLinearGradient(0, 140, 0, 300);
-    gd.addColorStop(0, 'rgba(255,180,200,0)');
-    gd.addColorStop(0.6, 'rgba(255,190,175,' + (pal.dawnGlowA * 0.30).toFixed(3) + ')');
-    gd.addColorStop(1, 'rgba(255,225,170,' + (pal.dawnGlowA * 0.44).toFixed(3) + ')');
-    ctx.fillStyle = gd; ctx.fillRect(0, 140, vw, 160);
-  }
-  // moon + twinkling stars (v3.2.1: brighter twinkle + soft hero-star glows for the deep midnight sky)
-  if (pal.starA > 0.02) {
-    ctx.save();
-    for (i = 0; i < 76; i++) {
-      x = hash01(i * 3.71 + 0.4) * vw;
-      y = 6 + hash01(i * 9.13 + 2.2) * 250;
-      var tw = 0.45 + 0.55 * Math.abs(Math.sin(t * (1.1 + hash01(i * 1.7) * 2.2) + i * 2.3));
-      a = pal.starA * Math.min(1, tw * (0.72 + 0.32 * hash01(i * 5.9 + 7)));
-      var sz = 1.1 + hash01(i * 2.3 + 11) * 2.0;
-      if (i % 13 === 0) {
-        // hero star: soft radial glow + bigger 4-point sparkle
-        var sg = ctx.createRadialGradient(x, y, 0.5, x, y, sz * 5.5);
-        sg.addColorStop(0, 'rgba(255,248,214,' + (a * 0.85).toFixed(3) + ')');
-        sg.addColorStop(0.45, 'rgba(206,224,255,' + (a * 0.32).toFixed(3) + ')');
-        sg.addColorStop(1, 'rgba(160,190,255,0)');
-        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, sz * 5.5, 0, TAU); ctx.fill();
-      }
-      ctx.fillStyle = i % 7 === 0 ? 'rgba(255,244,208,' + a.toFixed(3) + ')' : 'rgba(234,242,255,' + a.toFixed(3) + ')';
-      if (i % 5 === 0) drawStar(ctx, x, y, sz * 2.9, sz * 1.05, 4, ctx.fillStyle, null);
-      else ctx.fillRect(Math.round(x), Math.round(y), Math.round(sz * 1.5), Math.round(sz * 1.5));
+  if (bw.night > 0.02) {
+    var wn = bw.night;
+    var mx = g.ox + BG_MOON_X * g.sc, my = BG_MOON_Y * g.sc - g.cut, mr = BG_MOON_R * g.sc;
+    // soft breathing halo around the baked crescent moon (only when the moon is on screen)
+    if (bgReady && bgImg && my > -mr && my < horizon) {
+      var pulse = 0.5 + 0.5 * Math.sin(t * 1.4);
+      var hr = mr * (3.4 + 0.4 * pulse);
+      var halo = ctx.createRadialGradient(mx, my, mr * 0.6, mx, my, hr);
+      halo.addColorStop(0, 'rgba(214,230,255,' + (wn * (0.22 + 0.08 * pulse)).toFixed(3) + ')');
+      halo.addColorStop(0.5, 'rgba(150,180,255,' + (wn * 0.10).toFixed(3) + ')');
+      halo.addColorStop(1, 'rgba(120,150,255,0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, hr, 0, TAU); ctx.fill();
     }
-    // glowing moon (upper right) — wide cool halo + tight warm bloom + soft crescent
-    var mx = Math.round(vw * 0.79), my = 64, mr = 27;
-    ctx.globalAlpha = pal.moonA;
-    var halo = ctx.createRadialGradient(mx, my, mr * 0.35, mx, my, mr * 4.8);
-    halo.addColorStop(0, 'rgba(255,252,228,0.80)');
-    halo.addColorStop(0.28, 'rgba(224,234,255,0.42)');
-    halo.addColorStop(0.62, 'rgba(158,186,255,0.16)');
-    halo.addColorStop(1, 'rgba(120,150,255,0)');
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, mr * 4.8, 0, TAU); ctx.fill();
-    var halo2 = ctx.createRadialGradient(mx, my, mr, mx, my, mr * 2.1);
-    halo2.addColorStop(0, 'rgba(255,249,214,0.55)'); halo2.addColorStop(1, 'rgba(255,240,190,0)');
-    ctx.fillStyle = halo2; ctx.beginPath(); ctx.arc(mx, my, mr * 2.1, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#fffbe4'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
-    // crescent shadow bite (soft full→crescent blend across the night)
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = 'rgba(0,0,0,0.88)';
-    ctx.beginPath(); ctx.arc(mx + 12, my - 7, mr * 0.90, 0, TAU); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = 'rgba(255,252,236,0.95)';
-    ctx.beginPath(); ctx.arc(mx - 5, my + 5, 3.2, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.arc(mx - 12, my - 6, 2.2, 0, TAU); ctx.fill();
+    // twinkling pixel stars sprinkled over the dark sky (skipped near the moon)
+    var starTop = 4, starBot = Math.max(60, Math.min(horizon - 55, 172));
+    ctx.save();
+    for (i = 0; i < 64; i++) {
+      x = hash01(i * 3.71 + 0.4) * vw;
+      y = starTop + hash01(i * 9.13 + 2.2) * (starBot - starTop);
+      if (bgReady && bgImg) {
+        var ddx = x - mx, ddy = y - my;
+        if (ddx * ddx + ddy * ddy < (mr * 1.6) * (mr * 1.6)) continue;
+      }
+      var tw = 0.45 + 0.55 * Math.abs(Math.sin(t * (1.1 + hash01(i * 1.7) * 2.2) + i * 2.3));
+      a = wn * (0.5 + 0.5 * tw) * (0.65 + 0.35 * hash01(i * 5.9 + 7));
+      var sz = 1.2 + hash01(i * 2.3 + 11) * 1.8;
+      if (i % 5 === 0) {
+        // hero star: soft radial glow + crisp 4-point pixel sparkle
+        var sg = ctx.createRadialGradient(x, y, 0.4, x, y, sz * 5.2);
+        sg.addColorStop(0, 'rgba(255,248,214,' + (a * 0.80).toFixed(3) + ')');
+        sg.addColorStop(0.5, 'rgba(200,220,255,' + (a * 0.28).toFixed(3) + ')');
+        sg.addColorStop(1, 'rgba(160,190,255,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, sz * 5.2, 0, TAU); ctx.fill();
+        drawStar(ctx, x, y, sz * 3.0, sz * 1.05, 4, i % 10 === 0 ? 'rgba(255,246,214,' + Math.min(1, a * 1.15).toFixed(3) + ')' : 'rgba(230,240,255,' + Math.min(1, a * 1.1).toFixed(3) + ')', null);
+      } else {
+        ctx.fillStyle = i % 7 === 0 ? 'rgba(255,244,208,' + a.toFixed(3) + ')' : 'rgba(234,242,255,' + a.toFixed(3) + ')';
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(sz * 1.5), Math.round(sz * 1.5));
+      }
+    }
     ctx.restore();
+    ctx.globalAlpha = 1;
   }
 }
 // v3.2.1: deeper, cozier midnight-indigo night overlay (peak 20:30–04:30 KST).
@@ -1340,41 +1404,53 @@ function drawKstTint(ctx, vw, pal) {
     ctx.fillStyle = 'rgba(255,196,170,' + (pal.dawnTintA * 0.20).toFixed(3) + ')'; ctx.fillRect(0, 392, vw, VH - 392);
   }
 }
-// water shimmer: warm sunset reflection column + silvery moonlight shimmer at night
+// water shimmer: warm sunset reflection column + silvery moonlight shimmer at night —
+// v3.2.2: aligned to the backdrop geometry (same x as the baked sunset sun / crescent moon,
+// from the horizon row down to the shoreline) and weighted by the crossfade weights.
 function drawKstWater(ctx, vw, t, pal) {
+  if (!(bgReady && bgImg)) return;
+  var bw = kstBackdropWeights(pal.hour);
+  var g = bgBackdropGeom(vw);
+  var y0 = Math.round(BG_HORIZON_Y * g.sc - g.cut) + 4;
+  var y1 = Math.round((BG_HORIZON_Y + 150) * g.sc - g.cut);
+  var span = Math.max(12, y1 - y0);
+  var thick = Math.max(2, Math.round(2 * g.sc));
   var i, x, y, w, a;
-  if (pal.sunsetGlowA > 0.02) {
-    var sx = vw * 0.72;
+  if (bw.sunset > 0.02) {
+    var sx = g.ox + BG_SUNSET_SUN_X * g.sc;
     ctx.save();
     for (i = 0; i < 16; i++) {
-      y = 300 + i * 5.2;
-      w = 26 + i * 3.6 + Math.sin(t * 2.0 + i * 1.3) * 6;
-      x = sx + Math.sin(t * 1.2 + i * 0.9) * 10 - w / 2;
-      a = pal.sunsetGlowA * (0.34 - i * 0.012) * (0.6 + 0.4 * Math.sin(t * 3 + i * 1.7));
-      if (a <= 0.01) continue;
-      ctx.fillStyle = 'rgba(255,' + Math.round(190 - i * 3) + ',120,' + a.toFixed(3) + ')';
-      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), 2);
+      y = y0 + (i / 16) * span;
+      w = (20 + i * 3.4) * g.sc + Math.sin(t * 2.0 + i * 1.3) * 6 * g.sc;
+      x = sx + Math.sin(t * 1.2 + i * 0.9) * 9 * g.sc - w / 2;
+      a = bw.sunset * (0.30 - i * 0.011) * (0.6 + 0.4 * Math.sin(t * 3 + i * 1.7));
+      if (a <= 0.012) continue;
+      ctx.fillStyle = 'rgba(255,' + Math.round(194 - i * 3) + ',120,' + a.toFixed(3) + ')';
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), thick);
     }
     ctx.restore();
+    ctx.globalAlpha = 1;
   }
-  if (pal.moonShimmerA > 0.02) {
-    var mx = vw * 0.79;
+  if (bw.night > 0.02) {
+    var mx = g.ox + BG_MOON_X * g.sc;
+    var mr = BG_MOON_R * g.sc;
     ctx.save();
-    // v3.2.1: soft moonlight reflection column + brighter twinkling ripples
-    var col = ctx.createLinearGradient(0, 300, 0, 384);
-    col.addColorStop(0, 'rgba(214,228,255,' + (pal.moonShimmerA * 0.22).toFixed(3) + ')');
+    // soft moonlight reflection column + twinkling silver ripples under the baked crescent moon
+    var col = ctx.createLinearGradient(0, y0, 0, y1);
+    col.addColorStop(0, 'rgba(214,228,255,' + (bw.night * 0.20).toFixed(3) + ')');
     col.addColorStop(1, 'rgba(214,228,255,0)');
-    ctx.fillStyle = col; ctx.fillRect(Math.round(mx - 34), 300, 68, 84);
+    ctx.fillStyle = col; ctx.fillRect(Math.round(mx - mr), y0, Math.round(mr * 2), span);
     for (i = 0; i < 16; i++) {
-      y = 301 + i * 5.2;
-      w = 20 + i * 2.9 + Math.sin(t * 1.6 + i * 1.1) * 5;
-      x = mx + Math.sin(t * 1.0 + i * 0.8) * 8 - w / 2;
-      a = pal.moonShimmerA * (0.44 - i * 0.018) * (0.58 + 0.42 * Math.sin(t * 2.6 + i * 1.9));
-      if (a <= 0.01) continue;
-      ctx.fillStyle = 'rgba(224,236,255,' + a.toFixed(3) + ')';
-      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), 2);
+      y = y0 + (i / 16) * span;
+      w = (14 + i * 2.7) * g.sc + Math.sin(t * 1.6 + i * 1.1) * 5 * g.sc;
+      x = mx + Math.sin(t * 1.0 + i * 0.8) * 8 * g.sc - w / 2;
+      a = bw.night * (0.40 - i * 0.017) * (0.58 + 0.42 * Math.sin(t * 2.6 + i * 1.9));
+      if (a <= 0.012) continue;
+      ctx.fillStyle = 'rgba(226,238,255,' + a.toFixed(3) + ')';
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), thick);
     }
     ctx.restore();
+    ctx.globalAlpha = 1;
   }
 }
 // tiny tasteful KST tag (title screen top-left corner only — never inside gameplay)
@@ -1404,9 +1480,10 @@ var CLOUDS = [
   { x0: 1010, y: 104, s: 0.9, spd: 7 }
 ];
 function drawSkyLife(ctx, vw, t, pal) {
-  // sun (only when the generated sun was cropped away) — hidden under deep night/sunset tint
-  if (bgCropped && (!pal || pal.day > 0.04)) {
-    if (pal) ctx.globalAlpha = clamp(pal.day * 1.4, 0, 1);
+  var bw = kstBackdropWeights(pal.hour);
+  // sun (only when the generated sun was cropped away) — fades out with the day backdrop
+  if (bgCropped && bw.day > 0.04) {
+    ctx.globalAlpha = clamp(bw.day * 1.4, 0, 1);
     var sx = Math.round(vw * 0.752), sy = 46;
     ctx.save();
     ctx.strokeStyle = '#fff1a6'; ctx.lineCap = 'round';
@@ -1420,26 +1497,35 @@ function drawSkyLife(ctx, vw, t, pal) {
     ctx.fillStyle = '#fff6b8'; ctx.beginPath(); ctx.arc(sx, sy, 27, 0, TAU); ctx.fill();
     ctx.fillStyle = '#ffe25c'; ctx.beginPath(); ctx.arc(sx, sy, 19, 0, TAU); ctx.fill();
     ctx.restore();
-    if (pal) ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1;
   }
-  // drifting pixels clouds
-  for (var i = 0; i < CLOUDS.length; i++) {
-    var c = CLOUDS[i];
-    var span = vw + 260;
-    var x = ((c.x0 + t * c.spd) % span + span) % span - 130;
-    drawCloud(ctx, x, c.y, c.s, 1);
+  // drifting pixel clouds — daytime only (the sunset / night paintings carry their own clouds)
+  if (bw.day > 0.01) {
+    for (var i = 0; i < CLOUDS.length; i++) {
+      var c = CLOUDS[i];
+      var span = vw + 260;
+      var x = ((c.x0 + t * c.spd) % span + span) % span - 130;
+      drawCloud(ctx, x, c.y, c.s, bw.day);
+    }
   }
-  // seagulls
-  for (var g = 0; g < 3; g++) {
-    var gs = vw + 120;
-    var gx = ((hash01(g * 7 + 2) * gs + t * (14 + g * 5)) % gs) - 60;
-    var gy = 96 + g * 34 + Math.sin(t * 0.9 + g * 2.1) * 9;
-    drawGull(ctx, gx, gy, 9 + g * 1.5, t * (7 + g) + g);
+  // seagulls + little sailboat on the horizon — daytime & sunset, fading away under the moonlit night
+  var lifeA = clamp(1 - bw.night * 0.85, 0, 1);
+  if (lifeA > 0.02) {
+    ctx.save();
+    ctx.globalAlpha = lifeA;
+    for (var g = 0; g < 3; g++) {
+      var gs = vw + 120;
+      var gx = ((hash01(g * 7 + 2) * gs + t * (14 + g * 5)) % gs) - 60;
+      var gy = 96 + g * 34 + Math.sin(t * 0.9 + g * 2.1) * 9;
+      drawGull(ctx, gx, gy, 9 + g * 1.5, t * (7 + g) + g);
+    }
+    // little sailboat on the horizon
+    var bs = vw + 200;
+    var bx = ((t * 9 + 260) % bs) - 100;
+    drawBoat(ctx, bx, 306 + Math.sin(t * 1.4) * 1.2, t);
+    ctx.restore();
+    ctx.globalAlpha = 1;
   }
-  // little sailboat on the horizon
-  var bs = vw + 200;
-  var bx = ((t * 9 + 260) % bs) - 100;
-  drawBoat(ctx, bx, 306 + Math.sin(t * 1.4) * 1.2, t);
 }
 function drawCloud(ctx, x, y, s, a) {
   ctx.save();
@@ -1477,13 +1563,14 @@ function drawBoat(ctx, x, y, t) {
   ctx.restore();
 }
 
-function drawSeaSparkle(ctx, vw, t) {
+function drawSeaSparkle(ctx, vw, t, dim) {
+  var k2 = (dim === undefined || dim === null) ? 1 : clamp(dim, 0, 1);
   var y0 = 298, y1 = 384;
   for (var i = 0; i < 34; i++) {
     var x = hash01(i * 11.3 + 1) * vw;
     var y = y0 + hash01(i * 5.7 + 3) * (y1 - y0);
     var tw = Math.sin(t * 2.6 + i * 1.7);
-    var a = Math.max(0, tw) * 0.8;
+    var a = Math.max(0, tw) * 0.8 * k2;
     if (a < 0.08) continue;
     var len = 4 + hash01(i * 3.1) * 9;
     ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
@@ -1493,7 +1580,7 @@ function drawSeaSparkle(ctx, vw, t) {
   for (var k = 0; k < 5; k++) {
     var wx = ((k * 251 + t * (16 + k * 4)) % (vw + 160)) - 80;
     var wy = 370 + k * 3 + Math.sin(t * 1.5 + k) * 2;
-    ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.25 * Math.sin(t * 2 + k)).toFixed(2) + ')';
+    ctx.strokeStyle = 'rgba(255,255,255,' + (k2 * (0.35 + 0.25 * Math.sin(t * 2 + k))).toFixed(2) + ')';
     ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(wx - 26, wy); ctx.quadraticCurveTo(wx, wy - 5, wx + 26, wy); ctx.stroke();
   }
@@ -3121,12 +3208,17 @@ function drawReveal(ctx, t) {
 /* ---------------- whole world ---------------- */
 function drawWorld(ctx, t) {
   var vw = G.vw;
-  var pal = kstPalette(kstHour());
-  drawBackground(ctx, vw, t);
-  if (pal.day < 0.999) drawKstSky(ctx, vw, t, pal);
+  var h = kstHour();
+  var pal = kstPalette(h);
+  var bw = kstBackdropWeights(h);
+  drawBackground(ctx, vw, t, bw);
+  var nightArt = bw.night > 0.01 && bgNightReady && !!bgNightImg;
+  var sunsetArt = bw.sunset > 0.01 && bgSunsetReady && !!bgSunsetImg;
+  if ((bw.night > 0.01 && nightArt) || pal.dawn > 0.02) drawKstSky(ctx, vw, t, pal);
   drawSkyLife(ctx, vw, t, pal);
-  drawSeaSparkle(ctx, vw, t);
-  if (pal.day < 0.999) drawKstTint(ctx, vw, pal);
+  drawSeaSparkle(ctx, vw, t, clamp(1 - 0.55 * bw.night, 0, 1));
+  // graceful fallback only if a genuine backdrop image failed to load
+  if ((bw.night > 0.01 && !nightArt) || (bw.sunset > 0.01 && !sunsetArt)) drawKstTint(ctx, vw, pal);
   drawKstWater(ctx, vw, t, pal);
   drawCourt(ctx, vw, t);
   drawShadows(ctx);
@@ -4867,6 +4959,7 @@ function stepSim(dt) {
 
 /* ---------------- frame update & render ---------------- */
 var pixelCv = null, pctx = null, dctx = null, bgImg = null, bgReady = false;
+var bgNightImg = null, bgNightReady = false, bgSunsetImg = null, bgSunsetReady = false;
 var acc = 0, lastTs = 0;
 
 function update(rdt) {
@@ -6459,6 +6552,13 @@ function initJelly() {
     bgImg = new Image();
     bgImg.onload = function () { bgReady = true; };
     bgImg.src = 'assets/bg-beach.jpg';
+    // v3.2.2: genuine pixel-art sunset + moonlit-night backdrops (crossfaded by fractional KST hour)
+    bgSunsetImg = new Image();
+    bgSunsetImg.onload = function () { bgSunsetReady = true; };
+    bgSunsetImg.src = 'assets/bg-beach-sunset.jpg';
+    bgNightImg = new Image();
+    bgNightImg.onload = function () { bgNightReady = true; };
+    bgNightImg.src = 'assets/bg-beach-night.jpg';
   }
 
   var cv = el.canvas;
@@ -6613,6 +6713,10 @@ window.__jv = {
   onlineHostCommitStart: onlineHostCommitStart, onlineHostStartMatch: onlineHostStartMatch,
   kstHour: kstHour, kstPhase: kstPhase, kstNight: kstNight, kstSunset: kstSunset, kstDawn: kstDawn, kstPalette: kstPalette, kstTagText: kstTagText,
   drawKstSky: drawKstSky, drawKstTint: drawKstTint, drawKstWater: drawKstWater, drawKstTag: drawKstTag,
+  // v3.2.2: genuine night / sunset pixel backdrops crossfaded by continuous fractional KST hour
+  kstBackdropWeights: kstBackdropWeights, kstBackdropLayers: kstBackdropLayers, bgBackdropGeom: bgBackdropGeom,
+  BG_SRC_W: BG_SRC_W, BG_SRC_H: BG_SRC_H, BG_HORIZON_Y: BG_HORIZON_Y, BG_MOON_X: BG_MOON_X, BG_MOON_Y: BG_MOON_Y, BG_MOON_R: BG_MOON_R,
+  BG_SUNSET_SUN_X: BG_SUNSET_SUN_X,
   drawReveal: drawReveal, drawSkillBallFx: drawSkillBallFx, drawSkillAuras: drawSkillAuras, drawArchLegend: drawArchLegend,
   // v3.2.1 additions: high-DPI crisp rendering + select-card skill line + deep-night palette
   DPR_CAP: DPR_CAP, effectiveDpr: effectiveDpr, charSkillShort: charSkillShort, selectSkillRect: selectSkillRect,
