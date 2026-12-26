@@ -79,6 +79,11 @@
     text-shadow:1px 1px 0 rgba(0,0,0,.45);white-space:nowrap;}
   .bgmPill.playing{color:#a8f5b8;border-color:rgba(140,255,170,.55);}
   .bgmPill.off{color:#ffb3b3;border-color:rgba(255,140,140,.55);}
+  .langChip{display:inline-flex;align-items:center;gap:2px;padding:0 7px;}
+  .langChip .lg{font-family:var(--f-pix);font-size:16px;line-height:1;padding:7px 8px;border-radius:8px;opacity:.62;transition:opacity .12s, background .12s;}
+  .langChip .lg.on{opacity:1;background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 2px 0 #9a5a12;}
+  #btnLangH{font-size:16px;letter-spacing:-1px;}
+  #btnLangH.en{color:#ffe066;border-color:#9a7a2a;background:rgba(60,46,10,.72);}
   .titleFoot{font-family:var(--f-pix);font-size:14px;color:#d9f0ff;text-shadow:1px 1px 0 rgba(0,0,0,.6);text-align:center;line-height:1.35;}
   .titleFoot b{color:#ffe066;}
 
@@ -130,6 +135,7 @@
         <button id="btnPause" class="iconBtn" aria-label="일시정지">II</button>
         <div class="hudRight">
           <button id="btnHelp" class="iconBtn" aria-label="조작법">?</button>
+          <button id="btnLangH" class="iconBtn en" aria-label="언어 바꾸기">EN</button>
           <button id="btnMuteH" class="iconBtn" aria-label="소리">🔊</button>
           <button id="btnRotH" class="iconBtn" aria-label="가로 세로 전환">가로</button>
         </div>
@@ -139,25 +145,25 @@
       <div id="title" class="screen">
         <div class="titleWrap">
           <div class="logo">
-            <div class="logo-en">JELLY SPIKE</div>
-            <h1 class="logo-ko"><span class="c1">젤리</span> <span class="c2">스파이크</span></h1>
-            <div class="logo-sub">☀ 여름 바다 배구 대전 ☀</div>
+            <div class="logo-en" id="logoEn">JELLY SPIKE</div>
+            <h1 class="logo-ko" id="logoKo"><span class="c1">젤리</span> <span class="c2">스파이크</span></h1>
+            <div class="logo-sub" id="logoSub">☀ 여름 바다 배구 대전 ☀</div>
           </div>
           <div class="optCard">
-            <div class="optRow"><span class="optLabel">모드</span>
+            <div class="optRow"><span class="optLabel" id="lblMode">모드</span>
               <div class="seg" id="segMode">
                 <button id="m-1p" data-v="1p" class="on">1P vs AI</button>
                 <button id="m-2p" data-v="2p">2P 친구 대전</button>
               </div>
             </div>
-            <div class="optRow" id="rowAi"><span class="optLabel">AI 난이도</span>
+            <div class="optRow" id="rowAi"><span class="optLabel" id="lblAi">AI 난이도</span>
               <div class="seg" id="segAi">
                 <button id="ai-easy" data-v="easy">쉬움</button>
                 <button id="ai-normal" data-v="normal" class="on">보통</button>
                 <button id="ai-hard" data-v="hard">고수</button>
               </div>
             </div>
-            <div class="optRow"><span class="optLabel">목표 점수</span>
+            <div class="optRow"><span class="optLabel" id="lblPts">목표 점수</span>
               <div class="seg" id="segPts">
                 <button id="pt-7" data-v="7">7점</button>
                 <button id="pt-11" data-v="11">11점</button>
@@ -169,22 +175,23 @@
             <button id="btnStart" class="btn-arcade big">▶ 시작!</button>
             <button id="btnMuteT" class="chip">🔊 소리</button>
             <button id="btnRotT" class="chip">가로</button>
+            <button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한</span><span class="lg" id="lgEn">EN</span></button>
             <button id="btnHelpT" class="chip">? 조작법</button>
           </div>
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
-          <div class="titleFoot">최고 연승 <b id="tBest">0</b> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</div>
+          <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
       </div>
 
       <!-- ===== HELP ===== -->
       <div id="help" class="overlay hidden">
         <div class="panel">
-          <h2>조작법 &amp; 규칙</h2>
-          <div class="helpGrid">
+          <h2 id="helpTitle">조작법 &amp; 규칙</h2>
+          <div class="helpGrid" id="helpGrid">
             <div><b class="p1">레몽 (왼쪽 · P1)</b>터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space</div>
             <div><b class="p2">소다 (오른쪽 · P2)</b>터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift</div>
           </div>
-          <ul class="helpList">
+          <ul class="helpList" id="helpList">
             <li>공이 몸에 닿으면 자동으로 받아넘겨요. (1P에서는 화살표 키도 레몽 조작!)</li>
             <li><b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타!</li>
             <li><b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요!</li>
@@ -198,7 +205,7 @@
       <!-- ===== PAUSE ===== -->
       <div id="pause" class="overlay hidden">
         <div class="panel small">
-          <h2>일시정지</h2>
+          <h2 id="pauseTitle">일시정지</h2>
           <div id="pauseScore" class="meScore" style="font-size:26px">레몽 0 : 0 소다</div>
           <div class="rowBtns">
             <button id="btnResume" class="btn-arcade">계속하기</button>
@@ -258,11 +265,111 @@ var TARGETS = [7, 11, 15];
 function netTopY() { return GROUNDY - NETH; }
 
 /* ---------------- storage (per key) ---------------- */
-var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape' };
+var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape', lang: 'jv_lang' };
 var store = {
   get: function (k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
   set: function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) { /* storage unavailable */ } }
 };
+
+/* ---------------- i18n (KO / EN) ---------------- */
+// Complete UI string table.  `tr(key)` reads the active language (G.lang);
+// `trf(key, vars)` swaps {placeholders}.  Boot never writes jv_lang — only an
+// explicit toggle does.
+var I18N = {
+  ko: {
+    docTitle: '젤리 스파이크',
+    logoEn: 'JELLY SPIKE',
+    logoKo: '<span class="c1">젤리</span> <span class="c2">스파이크</span>',
+    subtitle: '☀ 여름 바다 배구 대전 ☀',
+    lblMode: '모드', mode1p: '1P vs AI', mode2p: '2P 친구 대전',
+    lblAi: 'AI 난이도', aiEasy: '쉬움', aiNormal: '보통', aiHard: '고수',
+    lblPts: '목표 점수', ptsN: '{n}점',
+    btnStart: '▶ 시작!', btnHelpT: '? 조작법', helpClose: '알겠어!',
+    soundOn: '🔊 소리', soundOff: '🔇 소리 끔',
+    rotWide: '가로', rotTall: '세로',
+    bgmTap: '🎵 화면을 누르면 BGM이 재생돼요', bgmPlaying: '🎵 BGM 재생 중', bgmMuted: '🔇 소리 꺼짐 — 눌러서 켜기',
+    bestStreak: '최고 연승',
+    titleFootTail: '한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!',
+    ariaPause: '일시정지', ariaHelp: '조작법', ariaMute: '소리', ariaRot: '가로 세로 전환', ariaLang: '언어 바꾸기 (한국어/English)',
+    helpTitle: '조작법 & 규칙',
+    helpP1: '레몽 (왼쪽 · P1)', helpP1Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space',
+    helpP2: '소다 (오른쪽 · P2)', helpP2Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift',
+    helpLi1: '공이 몸에 닿으면 자동으로 받아넘겨요. (1P에서는 화살표 키도 레몽 조작!)',
+    helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타!',
+    helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요!',
+    helpLi4: '공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
+    helpLi5: '서브는 토스된 공을 치면 시작돼요. 서브 권은 득점한 쪽이 가져가요.',
+    pauseTitle: '일시정지', btnResume: '계속하기', btnQuit: '메인으로',
+    btnRematch: '다시 한 판', btnHome: '메인으로',
+    name_remon: '레몽', name_soda: '소다', nameSodaAi: '소다 AI', nameSodaAiP: '소다(AI)',
+    winSuffix: ' 승리!',
+    streakWin: '{n}연승 달성!', bestStreakN: '최고 연승 {n}', beatHard: '고수 AI 격파!',
+    loseAi: '소다 AI에게 패배… 최고 연승 {n}. 다시 도전!',
+    win2pRemon: '레몽의 승리! 소다야, 다음엔 꼭 복수하자!', win2pSoda: '소다의 승리! 레몽아, 다음엔 꼭 복수하자!',
+    ctrlJump: '점프', ctrlSpike: '스파이크',
+    sbTarget: '{n}점 경기',
+    deuce: '듀스! {n}점 · 2점차 승부', matchPoint: '{name} 매치 포인트!',
+    bannerPoint: '{name} 득점!', bannerServe: '{name} 서브!', bannerReserve: '다시 서브!', bannerTossHint: '공을 쳐서 서브!'
+  },
+  en: {
+    docTitle: 'Jelly Spike',
+    logoEn: '젤리 스파이크',
+    logoKo: '<span class="c1">Jelly</span> <span class="c2">Spike</span>',
+    subtitle: '☀ Summer Beach Volleyball ☀',
+    lblMode: 'Mode', mode1p: '1P vs AI', mode2p: '2P Friends',
+    lblAi: 'AI Difficulty', aiEasy: 'Easy', aiNormal: 'Normal', aiHard: 'Hard',
+    lblPts: 'Target Score', ptsN: '{n} pts',
+    btnStart: '▶ PLAY', btnHelpT: '? Controls', helpClose: 'Got it!',
+    soundOn: '🔊 Sound', soundOff: '🔇 Muted',
+    rotWide: 'Wide', rotTall: 'Tall',
+    bgmTap: '🎵 Tap to start BGM', bgmPlaying: '🎵 BGM Playing', bgmMuted: '🔇 Muted — tap to turn on',
+    bestStreak: 'Best Streak',
+    titleFootTail: 'Two players, one phone — thumbs on each side!',
+    ariaPause: 'Pause', ariaHelp: 'Controls', ariaMute: 'Sound', ariaRot: 'Toggle wide / tall', ariaLang: 'Switch language (English/한국어)',
+    helpTitle: 'Controls & Rules',
+    helpP1: 'Lemong (Left · P1)', helpP1Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: A D · W · F / Space',
+    helpP2: 'Soda (Right · P2)', helpP2Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: ← → · ↑ · Enter / Shift',
+    helpLi1: 'The ball bounces off your body automatically. (In 1P, the arrow keys also control Lemong!)',
+    helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash!',
+    helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball!',
+    helpLi4: 'Ball on the opponent\'s sand = 1 point. Reach the target first and lead by <b>2</b> to win!',
+    helpLi5: 'Hit the tossed ball to serve. The scorer keeps the serve.',
+    pauseTitle: 'Paused', btnResume: 'Resume', btnQuit: 'Title',
+    btnRematch: 'Rematch', btnHome: 'Title',
+    name_remon: 'Lemong', name_soda: 'Soda', nameSodaAi: 'Soda AI', nameSodaAiP: 'Soda (AI)',
+    winSuffix: ' Wins!',
+    streakWin: '{n}-win streak!', bestStreakN: 'Best Streak {n}', beatHard: 'Beat Hard AI!',
+    loseAi: 'Lost to Soda AI… Best streak {n}. Try again!',
+    win2pRemon: 'Lemong wins! Soda, get your revenge next time!', win2pSoda: 'Soda wins! Lemong, get your revenge next time!',
+    ctrlJump: 'JUMP', ctrlSpike: 'SPIKE',
+    sbTarget: '{n}-pt match',
+    deuce: 'DEUCE! {n} pts · win by 2', matchPoint: '{name} MATCH PT!',
+    bannerPoint: '{name} POINT!', bannerServe: '{name} SERVE!', bannerReserve: 'RE-SERVE!', bannerTossHint: 'Hit the ball to serve!'
+  }
+};
+function curLang() { return (typeof G !== 'undefined' && G && G.lang === 'en') ? 'en' : 'ko'; }
+function tr(k) {
+  var d = I18N[curLang()] || I18N.ko;
+  if (Object.prototype.hasOwnProperty.call(d, k)) return d[k];
+  if (Object.prototype.hasOwnProperty.call(I18N.ko, k)) return I18N.ko[k];
+  return k;
+}
+function trf(k, vars) {
+  var s = tr(k);
+  if (vars) {
+    for (var p in vars) if (Object.prototype.hasOwnProperty.call(vars, p)) s = s.split('{' + p + '}').join(String(vars[p]));
+  }
+  return s;
+}
+// Saved jv_lang wins; otherwise navigator.language starting with 'ko' -> ko, anything else -> en.
+function detectLang() {
+  var saved = store.get(KEYS.lang, '');
+  if (saved === 'ko' || saved === 'en') return saved;
+  var nav = (typeof navigator !== 'undefined' && navigator) ? navigator : null;
+  var code = '';
+  if (nav) code = String(nav.language || nav.userLanguage || (nav.languages && nav.languages[0]) || '');
+  return code.toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en';
+}
 
 /* ---------------- layout math (pure, unit-testable) ---------------- */
 // sw x sh: physical screen CSS px.  ins: physical safe-area insets in CSS px.
@@ -326,12 +433,12 @@ function controlLayout(vw) {
   // dy = centre height above the bottom edge = CTRL_EDGE + radius (bottom inset is exact)
   add(0, 'left',  72, 72, 48, '◀', 'A');
   add(0, 'right', 172, 72, 48, '▶', 'D');
-  add(0, 'jump',  267, 67, 43, '점프', 'W');
-  add(0, 'spike', 366, 76, 52, '스파이크', 'F');
+  add(0, 'jump',  267, 67, 43, tr('ctrlJump'), 'W');
+  add(0, 'spike', 366, 76, 52, tr('ctrlSpike'), 'F');
   add(1, 'left',  172, 72, 48, '◀', '←');
   add(1, 'right', 72, 72, 48, '▶', '→');
-  add(1, 'jump',  267, 67, 43, '점프', '↑');
-  add(1, 'spike', 366, 76, 52, '스파이크', 'Enter');
+  add(1, 'jump',  267, 67, 43, tr('ctrlJump'), '↑');
+  add(1, 'spike', 366, 76, 52, tr('ctrlSpike'), 'Enter');
   return list;
 }
 
@@ -1078,20 +1185,20 @@ function drawScoreboard(ctx, t) {
     ctx.fillStyle = i === 0 ? '#e08a00' : '#1273bd'; ctx.fillText(String(G.score[i]), sx, sy);
     ctx.font = 'bold 14px Galmuri11, sans-serif';
     ctx.fillStyle = i === 0 ? '#b06a00' : '#0f5f9e';
-    ctx.fillText(i === 0 ? '레몽' : (G.mode === '1p' && i === 1 && G.screen === 'playing' ? '소다 AI' : '소다'), sx, y + 53);
+    ctx.fillText(i === 0 ? tr('name_remon') : (G.mode === '1p' && i === 1 && G.screen === 'playing' ? tr('nameSodaAi') : tr('name_soda')), sx, y + 53);
   }
   ctx.font = 'bold 30px Galmuri11, sans-serif';
   ctx.fillStyle = '#33204a';
   ctx.fillText(':', cx, y + 24);
   ctx.font = '12px Galmuri11, sans-serif';
   ctx.fillStyle = '#9a7440';
-  ctx.fillText(G.target + '점 경기', cx, y + 53);
+  ctx.fillText(trf('sbTarget', { n: G.target }), cx, y + 53);
   // match point / deuce pill
   var mp = matchPointSide();
   if (mp >= 0 || (G.screen === 'playing' && G.phase !== 'ended' && G.score[0] >= G.target - 1 && G.score[1] >= G.target - 1 && Math.abs(G.score[0] - G.score[1]) < 2)) {
     var both = G.score[0] >= G.target - 1 && G.score[1] >= G.target - 1;
-    var txt = both ? '듀스! ' + G.target + '점 · 2점차 승부' : ((mp === 0 ? '레몽' : '소다') + ' 매치 포인트!');
-    if (both) ctx.font = 'bold 15px Galmuri11, sans-serif'; else ctx.font = 'bold 16px Galmuri11, sans-serif';
+    var txt = both ? trf('deuce', { n: G.target }) : trf('matchPoint', { name: mp === 0 ? tr('name_remon') : tr('name_soda') });
+    if (both) ctx.font = 'bold ' + (curLang() === 'en' ? 13 : 15) + 'px Galmuri11, sans-serif'; else ctx.font = 'bold 16px Galmuri11, sans-serif';
     var tw = ctx.measureText(txt).width;
     var pw = tw + 26, phh = 25, py = y + h + 9, pxo = Math.round(cx - pw / 2);
     var blink = both ? 1 : (0.62 + 0.38 * Math.sin(t * 9));
@@ -1125,12 +1232,12 @@ function drawBanners(ctx, t) {
     var pr = clamp(G.stateT / 0.24, 0, 1);
     var sc = lerp(0.55, 1, easeOutBack(pr));
     var scorer = G.lastScorer;
-    var name = scorer === 0 ? '레몽' : '소다';
+    var name = scorer === 0 ? tr('name_remon') : tr('name_soda');
     var col = scorer === 0 ? '#ffd94a' : '#8fe3ff';
     ctx.save();
     ctx.translate(cx, 205);
     ctx.scale(sc, sc);
-    drawArcadeText(ctx, name + ' 득점!', 0, 0, 58, col, 1);
+    drawArcadeText(ctx, trf('bannerPoint', { name: name }), 0, 0, curLang() === 'en' ? 46 : 58, col, 1);
     ctx.restore();
     // small sparkle stars around banner
     for (var i = 0; i < 4; i++) {
@@ -1139,23 +1246,32 @@ function drawBanners(ctx, t) {
     }
     var s0 = G.score[0], s1 = G.score[1];
     var sub = '';
-    if (s0 >= G.target - 1 && s1 >= G.target - 1 && Math.abs(s0 - s1) < 2) sub = '듀스! ' + G.target + '점 · 2점차 승부';
-    else if (Math.max(s0, s1) >= G.target - 1 && Math.max(s0, s1) < G.target) sub = ((s0 > s1 ? '레몽' : '소다') + ' 매치 포인트!');
+    if (s0 >= G.target - 1 && s1 >= G.target - 1 && Math.abs(s0 - s1) < 2) sub = trf('deuce', { n: G.target });
+    else if (Math.max(s0, s1) >= G.target - 1 && Math.max(s0, s1) < G.target) sub = trf('matchPoint', { name: s0 > s1 ? tr('name_remon') : tr('name_soda') });
     if (sub) drawArcadeText(ctx, sub, cx, 256, 22, '#ffffff', clamp((G.stateT - 0.2) * 5, 0, 1));
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'ready') {
     var sv = P[G.server];
-    var nm = G.server === 0 ? '레몽' : (G.mode === '1p' ? '소다(AI)' : '소다');
+    var nm = G.server === 0 ? tr('name_remon') : (G.mode === '1p' ? tr('nameSodaAiP') : tr('name_soda'));
     var bx = clamp(sv.x, 110, G.vw - 110);
     var bounce = Math.abs(Math.sin(t * 9)) * 5;
-    drawArcadeText(ctx, nm + ' 서브!', bx, sv.y - 150 - bounce, 24, G.server === 0 ? '#ffd94a' : '#8fe3ff', 1);
+    drawArcadeText(ctx, trf('bannerServe', { name: nm }), bx, sv.y - 150 - bounce, 24, G.server === 0 ? '#ffd94a' : '#8fe3ff', 1);
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'miss') {
-    drawArcadeText(ctx, '다시 서브!', cx, 205, 36, '#ffffff', clamp(G.stateT * 8, 0, 1));
+    drawArcadeText(ctx, tr('bannerReserve'), cx, 205, 36, '#ffffff', clamp(G.stateT * 8, 0, 1));
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'toss' && G.stateT > 1.9) {
-    drawArcadeText(ctx, '공을 쳐서 서브!', cx, 196, 24, '#ffffff', 0.6 + 0.4 * Math.sin(t * 10));
+    drawArcadeText(ctx, tr('bannerTossHint'), cx, 196, 24, '#ffffff', 0.6 + 0.4 * Math.sin(t * 10));
   }
 }
 
 /* ---------------- touch buttons (canvas) ---------------- */
+// Set a bold label font that shrinks (only when needed) to stay inside a round button.
+function setFitFont(ctx, text, maxW, base) {
+  ctx.font = 'bold ' + base + 'px Galmuri11, sans-serif';
+  var w = ctx.measureText(text).width || 0;
+  if (w > maxW && w > 0) {
+    var sz = Math.max(9, Math.floor(base * maxW / w));
+    ctx.font = 'bold ' + sz + 'px Galmuri11, sans-serif';
+  }
+}
 function drawControls(ctx, t) {
   if (G.screen !== 'playing' || G.paused) return;
   var list = controlLayout(G.vw);
@@ -1205,21 +1321,23 @@ function drawControls(ctx, t) {
       ctx.fillStyle = subCol;
       ctx.fillText(c.sub, c.x, c.y + r - 14);
     } else if (c.id === 'jump') {
-      ctx.font = 'bold 24px Galmuri11, sans-serif';
+      var jl = tr('ctrlJump');
+      setFitFont(ctx, jl, r * (curLang() === 'en' ? 1.62 : 2.4), 24);
       ctx.lineWidth = 4; ctx.strokeStyle = INK;
-      ctx.strokeText('점프', c.x, c.y - 6);
+      ctx.strokeText(jl, c.x, c.y - 6);
       ctx.fillStyle = labelCol;
-      ctx.fillText('점프', c.x, c.y - 6);
+      ctx.fillText(jl, c.x, c.y - 6);
       ctx.font = 'bold 14px Galmuri11, sans-serif';
       ctx.fillStyle = subCol;
       ctx.fillText(c.sub, c.x, c.y + r - 14);
     } else {
       drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, pressed ? INK : '#ffd34d', pressed ? INK : 'rgba(70,36,10,0.6)');
-      ctx.font = 'bold 19px Galmuri11, sans-serif';
+      var sl = tr('ctrlSpike');
+      setFitFont(ctx, sl, r * (curLang() === 'en' ? 1.62 : 2.4), 19);
       ctx.lineWidth = 4; ctx.strokeStyle = INK;
-      ctx.strokeText('스파이크', c.x, c.y + r * 0.22);
+      ctx.strokeText(sl, c.x, c.y + r * 0.22);
       ctx.fillStyle = labelCol;
-      ctx.fillText('스파이크', c.x, c.y + r * 0.22);
+      ctx.fillText(sl, c.x, c.y + r * 0.22);
       ctx.font = 'bold 14px Galmuri11, sans-serif';
       ctx.fillStyle = subCol;
       ctx.fillText(c.sub, c.x, c.y + r - 14);
@@ -1259,7 +1377,7 @@ var G = {
   readyT: 0.55,
   attract: true, paused: false,
   mode: '1p', ai: 'normal', pts: 15, target: 15,
-  muted: false, landPref: true, hiddenScreen: false,
+  muted: false, landPref: true, hiddenScreen: false, lang: 'ko',
   score: [0, 0], scorePop: [0, 0], server: 0, lastScorer: 0, winner: -1,
   streak: 0, bestWin: 0,
   stateT: 0, time: 0, uiTime: 0,
@@ -1288,7 +1406,7 @@ G.ball = ball;
 var BGM_VOL = 0.78;            // <audio> volume (0.30 in the first build was buried under the SFX)
 var BGM_GAIN = 0.80;           // Web Audio fallback gain
 var audio = { ctx: null, master: null, bgmGain: null, bgmSrc: null, bgmBuf: null, bgmLoadTried: false, noise: null, ready: false, tried: false };
-var bgm = { unlocked: false, playing: false, pending: false, fail: 0 };
+var bgm = { unlocked: false, playing: false, pending: false, fail: 0, src: 'none' };   // src: 'none' | 'audio' | 'webaudio'
 function initAudio() {
   if (audio.ctx || audio.tried) return;
   audio.tried = true;
@@ -1330,31 +1448,72 @@ function bgmBlocked() { return !!(G.muted || G.hiddenScreen); }
 // Primary BGM: the looping <audio> element at a clearly audible volume.  A rejected
 // play() promise does NOT give up: `pending` is cleared so the very next gesture retries,
 // and it falls back to the Web Audio decoded loop at the same time.
+// SINGLE-SOURCE GUARANTEE: the <audio> element and the Web Audio AudioBufferSourceNode
+// loop are mutually exclusive.  Only one of them can ever be audible; starting one always
+// stops the other first (see also playWebAudioBgm / bgmWebAudio).
 function startBgm() {
   if (!el || !el.bgm || bgmBlocked()) return;
   var a = el.bgm;
+  // The Web Audio fallback is already the active loop → keep it; never layer <audio> on top.
+  if (audio.bgmSrc) {
+    try { if (audio.bgmGain && audio.bgmGain.gain) audio.bgmGain.gain.value = BGM_GAIN; } catch (e) {}
+    bgm.playing = true;
+    bgm.src = 'webaudio';
+    updateBgmUI();
+    return;
+  }
   try {
     a.muted = false;
     if (a.volume !== BGM_VOL) a.volume = BGM_VOL;
   } catch (e) {}
-  if (a.paused === false) { bgm.playing = true; return; }
+  if (a.paused === false) {
+    stopWebAudioBgm();              // <audio> is already playing → drop any stray fallback source
+    bgm.playing = true; bgm.src = 'audio';
+    updateBgmUI();
+    return;
+  }
   if (bgm.pending) return;
+  stopWebAudioBgm();                // explicitly stop/disconnect any running fallback before <audio> starts
   try {
     if (a.readyState === 0 && a.load) { try { a.load(); } catch (e2) {} }
     if (!a.play) return;
     bgm.pending = true;
     var pr = a.play();
     if (pr && pr.then) {
-      pr.then(function () { bgm.pending = false; bgm.playing = true; bgm.fail = 0; updateBgmUI(); })
-        .catch(function () { bgm.pending = false; bgm.playing = false; bgm.fail++; bgmWebAudio(); updateBgmUI(); });
-    } else { bgm.pending = false; bgm.playing = true; }
+      pr.then(function () {
+        bgm.pending = false; bgm.playing = true; bgm.fail = 0; bgm.src = 'audio';
+        stopWebAudioBgm();          // <audio> won the race — the fallback must not also play
+        updateBgmUI();
+      }).catch(function () {
+        bgm.pending = false;
+        if (a.paused === false) { bgm.playing = true; bgm.src = 'audio'; updateBgmUI(); return; }
+        bgm.playing = false; bgm.fail++;
+        try { if (a.pause) a.pause(); } catch (e3) {}
+        bgmWebAudio();
+        updateBgmUI();
+      });
+    } else { bgm.pending = false; bgm.playing = true; bgm.src = 'audio'; }
   } catch (e) {
-    bgm.pending = false; bgm.playing = false; bgm.fail++; bgmWebAudio();
+    bgm.pending = false; bgm.playing = false; bgm.fail++;
+    try { if (a.pause) a.pause(); } catch (e4) {}
+    bgmWebAudio();
   }
 }
+// Stop and disconnect the Web Audio BGM loop (no-op when none is running).
+function stopWebAudioBgm() {
+  if (audio.bgmSrc) {
+    try { audio.bgmSrc.stop(0); } catch (e) {}
+    try { if (audio.bgmSrc.disconnect) audio.bgmSrc.disconnect(); } catch (e) {}
+    audio.bgmSrc = null;
+  }
+  try { if (audio.bgmGain && audio.bgmGain.gain) audio.bgmGain.gain.value = 0.0001; } catch (e) {}
+}
 // Fallback BGM: fetch + decodeAudioData -> AudioBufferSourceNode loop via Web Audio.
+// Only runs when the <audio> element is NOT playing (and no play() promise is pending).
 function bgmWebAudio() {
   if (bgmBlocked() || !audio.ctx) return;
+  if (el && el.bgm && el.bgm.paused === false) return;   // <audio> is playing — never layer a fallback
+  if (bgm.pending) return;                               // an <audio>.play() call could still resolve
   if (audio.bgmSrc) return;
   if (audio.bgmBuf) { playWebAudioBgm(); return; }
   if (audio.bgmLoadTried) return;
@@ -1365,7 +1524,13 @@ function bgmWebAudio() {
       .then(function (r) { return r.arrayBuffer(); })
       .then(function (ab) {
         var ac = audio.ctx;
-        var done = function (buf) { if (!buf || audio.bgmBuf) return; audio.bgmBuf = buf; audioCtxResume(); playWebAudioBgm(); };
+        var done = function (buf) {
+          if (!buf || audio.bgmBuf) return;
+          audio.bgmBuf = buf; audioCtxResume();
+          // <audio> may have started while the file was decoding → it stays the single source.
+          if (el && el.bgm && (el.bgm.paused === false || bgm.pending)) return;
+          playWebAudioBgm();
+        };
         var fail = function () { audio.bgmLoadTried = false; };
         try {
           var ret = ac.decodeAudioData(ab, done, fail);
@@ -1376,13 +1541,19 @@ function bgmWebAudio() {
   } catch (e) { audio.bgmLoadTried = false; }
 }
 function playWebAudioBgm() {
-  if (bgmBlocked() || !audio.ctx || !audio.bgmBuf || audio.bgmSrc) return;
+  if (bgmBlocked() || !audio.ctx || !audio.bgmBuf) return;
+  var a = el && el.bgm;
+  // <audio> is the primary source: if it is playing or a play() promise is pending, skip.
+  if (a && a.paused === false) return;
+  if (bgm.pending) return;
+  if (a && a.pause) { try { a.pause(); } catch (e) {} }   // belt-and-braces: the element stays silent
   try {
     audioCtxResume();
     if (!audio.bgmGain) {
       audio.bgmGain = audio.ctx.createGain();
       audio.bgmGain.connect(audio.ctx.destination);
     }
+    stopWebAudioBgm();             // always drop any previous loop before creating a new one
     audio.bgmGain.gain.value = BGM_GAIN;
     var src = audio.ctx.createBufferSource();
     src.buffer = audio.bgmBuf;
@@ -1390,17 +1561,17 @@ function playWebAudioBgm() {
     src.connect(audio.bgmGain);
     src.start(0);
     audio.bgmSrc = src;
-    bgm.playing = true;
+    bgm.playing = true; bgm.src = 'webaudio'; bgm.pending = false;
     updateBgmUI();
   } catch (e) {}
 }
 // Only paused when muted or when the page is hidden; resuming restarts from the same spot.
+// Stops BOTH sources so nothing keeps playing underneath.
 function pauseBgm() {
   var was = bgm.playing;
-  bgm.playing = false; bgm.pending = false;
+  bgm.playing = false; bgm.pending = false; bgm.src = 'none';
   try { if (el && el.bgm && el.bgm.paused === false && el.bgm.pause) el.bgm.pause(); } catch (e) {}
-  if (audio.bgmSrc) { try { audio.bgmSrc.stop(0); } catch (e) {} audio.bgmSrc = null; }
-  try { if (audio.bgmGain && audio.bgmGain.gain) audio.bgmGain.gain.value = 0.0001; } catch (e) {}
+  stopWebAudioBgm();
   updateBgmUI();
   return was;
 }
@@ -2249,9 +2420,13 @@ function frame(ts) {
 var el = {};
 var helpPausedGame = false;
 
+function setText(id, s) { var e = el[id]; if (e && e.textContent !== s) e.textContent = s; }
+function setAria(id, s) { var e = el[id]; if (e && e.setAttribute) e.setAttribute('aria-label', s); }
+
 function grabEls() {
-  var ids = ['stage', 'safeProbe', 'game', 'ui', 'hud', 'btnPause', 'btnHelp', 'btnMuteH', 'btnRotH', 'title', 'rowAi',
-    'btnStart', 'btnMuteT', 'btnRotT', 'btnHelpT', 'tBest', 'bgmPill', 'help', 'btnHelpClose', 'pause', 'pauseScore', 'btnResume', 'btnQuit',
+  var ids = ['stage', 'safeProbe', 'game', 'ui', 'hud', 'btnPause', 'btnHelp', 'btnHelpH', 'btnMuteH', 'btnRotH', 'btnLangH', 'title', 'rowAi',
+    'btnStart', 'btnMuteT', 'btnRotT', 'btnHelpT', 'btnLangT', 'lgKo', 'lgEn', 'logoEn', 'logoKo', 'logoSub', 'lblMode', 'lblAi', 'lblPts',
+    'tBest', 'tBestL', 'tFootTail', 'bgmPill', 'help', 'helpTitle', 'helpGrid', 'helpList', 'btnHelpClose', 'pause', 'pauseTitle', 'pauseScore', 'btnResume', 'btnQuit',
     'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm',
     'm-1p', 'm-2p', 'ai-easy', 'ai-normal', 'ai-hard', 'pt-7', 'pt-11', 'pt-15'];
   for (var i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
@@ -2315,12 +2490,13 @@ function applyLayout() {
 }
 
 /* ---------------- UI state sync ---------------- */
+function pauseScoreText() { return tr('name_remon') + ' ' + G.score[0] + ' : ' + G.score[1] + ' ' + tr('name_soda'); }
 function updateBgmUI() {
   var p = el.bgmPill;
   if (!p) return;
-  var txt = '🎵 화면을 누르면 BGM이 재생돼요', cls = 'bgmPill';
-  if (G.muted) { txt = '🔇 소리 꺼짐 — 눌러서 켜기'; cls = 'bgmPill off'; }
-  else if (bgm.playing) { txt = '🎵 BGM 재생 중'; cls = 'bgmPill playing'; }
+  var txt = tr('bgmTap'), cls = 'bgmPill';
+  if (G.muted) { txt = tr('bgmMuted'); cls = 'bgmPill off'; }
+  else if (bgm.playing) { txt = tr('bgmPlaying'); cls = 'bgmPill playing'; }
   if (p.textContent !== txt) p.textContent = txt;
   if (p.className !== cls) p.className = cls;
 }
@@ -2330,16 +2506,16 @@ function updateMuteUI() {
     el.btnMuteH.textContent = ic;
     if (el.btnMuteH.classList) el.btnMuteH.classList.toggle('off', G.muted);
   }
-  if (el.btnMuteT) el.btnMuteT.textContent = G.muted ? '🔇 소리 끔' : '🔊 소리';
+  if (el.btnMuteT) el.btnMuteT.textContent = G.muted ? tr('soundOff') : tr('soundOn');
   if (el.btnMuteT && el.btnMuteT.classList) el.btnMuteT.classList.toggle('off', G.muted);
   if (el.bgm) { try { el.bgm.muted = G.muted; } catch (e) {} }
   if (audio.bgmGain) { try { audio.bgmGain.gain.value = G.muted ? 0.0001 : (audio.bgmSrc ? BGM_GAIN : 0.0001); } catch (e) {} }
   updateBgmUI();
 }
 function updateLandUI() {
-  var t = G.landPref ? '가로' : '세로';
-  if (el.btnRotH) el.btnRotH.textContent = t;
-  if (el.btnRotT) el.btnRotT.textContent = t;
+  var txt = G.landPref ? tr('rotWide') : tr('rotTall');
+  if (el.btnRotH) el.btnRotH.textContent = txt;
+  if (el.btnRotT) el.btnRotT.textContent = txt;
 }
 function updateTitleUI() {
   var on = function (id, v) { if (el[id] && el[id].classList) el[id].classList.toggle('on', !!v); };
@@ -2351,8 +2527,71 @@ function updateTitleUI() {
   updateMuteUI();
   updateLandUI();
 }
+// Repaint every visible string (DOM + <title>) for the active language.  Canvas text
+// follows automatically because the renderer reads tr()/trf() each frame.
+function applyLang() {
+  var L = curLang();
+  try { document.title = tr('docTitle'); } catch (e) {}
+  try { if (document.documentElement) document.documentElement.lang = L; } catch (e) {}
+  setText('logoEn', tr('logoEn'));
+  if (el.logoKo) el.logoKo.innerHTML = tr('logoKo');
+  setText('logoSub', tr('subtitle'));
+  setText('lblMode', tr('lblMode'));
+  setText('m-1p', tr('mode1p')); setText('m-2p', tr('mode2p'));
+  setText('lblAi', tr('lblAi'));
+  setText('ai-easy', tr('aiEasy')); setText('ai-normal', tr('aiNormal')); setText('ai-hard', tr('aiHard'));
+  setText('lblPts', tr('lblPts'));
+  setText('pt-7', trf('ptsN', { n: 7 })); setText('pt-11', trf('ptsN', { n: 11 })); setText('pt-15', trf('ptsN', { n: 15 }));
+  setText('btnStart', tr('btnStart'));
+  setText('btnHelpT', tr('btnHelpT'));
+  setText('btnHelpClose', tr('helpClose'));
+  setText('tBestL', tr('bestStreak'));
+  setText('tFootTail', ' · ' + tr('titleFootTail'));
+  // HUD accessible names
+  setAria('btnPause', tr('ariaPause'));
+  setAria('btnHelp', tr('ariaHelp'));
+  setAria('btnMuteH', tr('ariaMute'));
+  setAria('btnRotH', tr('ariaRot'));
+  setAria('btnLangH', tr('ariaLang'));
+  setAria('btnLangT', tr('ariaLang'));
+  // language toggle chrome
+  if (el.lgKo && el.lgKo.classList) el.lgKo.classList.toggle('on', L === 'ko');
+  if (el.lgEn && el.lgEn.classList) el.lgEn.classList.toggle('on', L === 'en');
+  if (el.btnLangH) {
+    el.btnLangH.textContent = L === 'ko' ? 'EN' : '한';
+    if (el.btnLangH.classList) el.btnLangH.classList.toggle('en', L === 'ko');
+  }
+  // help panel body
+  setText('helpTitle', tr('helpTitle'));
+  if (el.helpGrid) {
+    el.helpGrid.innerHTML = '<div><b class="p1">' + tr('helpP1') + '</b>' + tr('helpP1Body') + '</div>' +
+      '<div><b class="p2">' + tr('helpP2') + '</b>' + tr('helpP2Body') + '</div>';
+  }
+  if (el.helpList) {
+    el.helpList.innerHTML = '<li>' + tr('helpLi1') + '</li><li>' + tr('helpLi2') + '</li><li>' + tr('helpLi3') + '</li>' +
+      '<li>' + tr('helpLi4') + '</li><li>' + tr('helpLi5') + '</li>';
+  }
+  // pause panel
+  setText('pauseTitle', tr('pauseTitle'));
+  setText('btnResume', tr('btnResume'));
+  setText('btnQuit', tr('btnQuit'));
+  if (el.pauseScore && G.paused) el.pauseScore.textContent = pauseScoreText();
+  // match end panel (re-rendered live if it is on screen)
+  setText('btnRematch', tr('btnRematch'));
+  setText('btnHome', tr('btnHome'));
+  if (G.screen === 'ended' && el.matchEnd && !el.matchEnd.classList.contains('hidden')) showMatchEnd(G.winner);
+  updateTitleUI();
+  updateBgmUI();
+}
 
 /* ---------------- actions ---------------- */
+function toggleLang() {
+  G.lang = curLang() === 'ko' ? 'en' : 'ko';
+  store.set(KEYS.lang, G.lang);
+  applyLang();
+  sfx('ui');
+  return G.lang;
+}
 function toggleMute() {
   G.muted = !G.muted;
   store.set(KEYS.mute, G.muted ? '1' : '0');
@@ -2395,7 +2634,7 @@ function setPaused(v) {
   if (el.pause) el.pause.classList.toggle('hidden', !G.paused);
   if (G.paused) {
     clearInputs();
-    if (el.pauseScore) el.pauseScore.textContent = '레몽 ' + G.score[0] + ' : ' + G.score[1] + ' 소다';
+    if (el.pauseScore) el.pauseScore.textContent = pauseScoreText();
   }
   sfx('ui');
 }
@@ -2412,24 +2651,24 @@ function showHelp(v) {
   sfx('ui');
 }
 function showMatchEnd(winner) {
-  var nm = winner === 0 ? '레몽' : '소다';
+  var nm = winner === 0 ? tr('name_remon') : tr('name_soda');
   if (el.meEmoji) el.meEmoji.textContent = winner === 0 ? '🏆' : (G.mode === '1p' ? '🤖' : '🏆');
   if (el.meTitle) {
-    el.meTitle.textContent = nm + ' 승리!';
+    el.meTitle.textContent = nm + tr('winSuffix');
     if (el.meTitle.classList) el.meTitle.classList.toggle('p2', winner === 1);
   }
   if (el.meScore) el.meScore.textContent = G.score[0] + ' : ' + G.score[1];
   var sub = '';
   if (G.mode === '1p') {
     if (winner === 0) {
-      sub = G.streak + '연승 달성!';
-      if (G.bestWin > 0) sub += ' · 최고 연승 ' + G.bestWin;
-      if (G.ai === 'hard') sub += ' · 고수 AI 격파!';
+      sub = trf('streakWin', { n: G.streak });
+      if (G.bestWin > 0) sub += ' · ' + trf('bestStreakN', { n: G.bestWin });
+      if (G.ai === 'hard') sub += ' · ' + tr('beatHard');
     } else {
-      sub = '소다 AI에게 패배… 최고 연승 ' + G.bestWin + '. 다시 도전!';
+      sub = trf('loseAi', { n: G.bestWin });
     }
   } else {
-    sub = winner === 0 ? '레몽의 승리! 소다야, 다음엔 꼭 복수하자!' : '소다의 승리! 레몽아, 다음엔 꼭 복수하자!';
+    sub = tr(winner === 0 ? 'win2pRemon' : 'win2pSoda');
   }
   if (el.meSub) el.meSub.textContent = sub;
   if (el.matchEnd) el.matchEnd.classList.remove('hidden');
@@ -2458,6 +2697,7 @@ function initJelly() {
   if (G.bestWin < 0) G.bestWin = 0;
   G.muted = store.get(KEYS.mute, '0') === '1';
   G.landPref = store.get(KEYS.land, '1') !== '0';
+  G.lang = detectLang();
   G.pts = 15; G.target = 15;
 
   pixelCv = document.createElement('canvas');
@@ -2501,8 +2741,8 @@ function initJelly() {
     });
   }
   if (el.bgm && el.bgm.addEventListener) {
-    el.bgm.addEventListener('playing', function () { bgm.playing = true; bgm.pending = false; bgm.fail = 0; updateBgmUI(); });
-    el.bgm.addEventListener('pause', function () { if (el.bgm.paused !== false) bgm.playing = false; updateBgmUI(); });
+    el.bgm.addEventListener('playing', function () { bgm.playing = true; bgm.pending = false; bgm.fail = 0; bgm.src = 'audio'; stopWebAudioBgm(); updateBgmUI(); });
+    el.bgm.addEventListener('pause', function () { if (el.bgm.paused !== false && !audio.bgmSrc) { bgm.playing = false; bgm.src = 'none'; } updateBgmUI(); });
     el.bgm.addEventListener('error', function () { bgm.playing = false; bgm.pending = false; bgmWebAudio(); updateBgmUI(); });
     el.bgm.addEventListener('canplay', function () { if (bgm.unlocked && !bgmBlocked() && el.bgm.paused !== false) startBgm(); });
   }
@@ -2515,6 +2755,8 @@ function initJelly() {
   bindButton('btnPause', function () { togglePause(); });
   bindButton('btnMuteT', function () { toggleMute(); });
   bindButton('btnMuteH', function () { toggleMute(); });
+  bindButton('btnLangT', function () { toggleLang(); });
+  bindButton('btnLangH', function () { toggleLang(); });
   bindButton('btnRotT', function () { toggleLand(); });
   bindButton('btnRotH', function () { toggleLand(); });
   bindButton('btnHelpT', function () { showHelp(true); });
@@ -2530,6 +2772,7 @@ function initJelly() {
   bindButton('pt-15', function () { setPts(15); });
 
   applyLayout();
+  applyLang();
   updateTitleUI();
   // explicit initial UI state (title up, HUD and overlays tucked away)
   if (el.title) el.title.classList.remove('hidden');
@@ -2546,14 +2789,14 @@ function onUserGesture() { unlockAudio(); }
 
 /* ---------------- debug / test hook ---------------- */
 window.__jv = {
-  G: G, P: P, ball: ball, el: el,
-  computeLayout: computeLayout, clientToStage: clientToStage, clientToVirtual: clientToVirtual,
+  G: G, P: P, ball: ball, el: el,  computeLayout: computeLayout, clientToStage: clientToStage, clientToVirtual: clientToVirtual,
   controlLayout: controlLayout, controlAt: controlAt, predictBall: predictBall,
   startMatch: startMatch, goTitle: goTitle, toggleMute: toggleMute, toggleLand: toggleLand, togglePause: togglePause,
+  toggleLang: toggleLang, applyLang: applyLang, detectLang: detectLang, tr: tr, trf: trf, I18N: I18N, curLang: curLang,
   setMode: setMode, setAi: setAi, setPts: setPts, applyLayout: applyLayout, setPaused: setPaused,
   showHelp: showHelp, netTopY: netTopY, stepSim: stepSim, update: update, render: render,
   sfx: sfx, audio: audio, bgm: bgm, startBgm: startBgm, pauseBgm: pauseBgm, unlockAudio: unlockAudio,
-  bgmWebAudio: bgmWebAudio, BGM_VOL: BGM_VOL, updateBgmUI: updateBgmUI, isAI: isAI, AI_CFG: AI_CFG, KEYS: KEYS, store: store,
+  bgmWebAudio: bgmWebAudio, playWebAudioBgm: playWebAudioBgm, stopWebAudioBgm: stopWebAudioBgm, BGM_VOL: BGM_VOL, updateBgmUI: updateBgmUI, isAI: isAI, AI_CFG: AI_CFG, KEYS: KEYS, store: store,
   controlPressed: controlPressed, startServe: startServe, scorePoint: scorePoint, afterPoint: afterPoint,
   matchPointSide: matchPointSide, mascotExpr: mascotExpr, pixelCanvas: function () { return pixelCv; }
 };
