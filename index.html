@@ -127,7 +127,57 @@
   .helpList{margin:4px 0 10px;padding-left:20px;text-align:left;font-family:var(--f-read);font-size:16.5px;line-height:1.42;}
   .helpList li{margin-bottom:3px;}
   .helpList b{color:#ffe066;font-weight:700;}
+
+  /* ================= v3.0 ONLINE INVITE-CODE LOBBY ================= */
+  .onlineBtn{background:linear-gradient(180deg,#c8f3ff 0%,#4fc3f7 100%);color:var(--ink);border-color:var(--ink);
+    box-shadow:0 3px 0 #1a6e9c, 0 0 14px rgba(110,220,255,.45);font-weight:700;}
+  .onlineBtn:active{box-shadow:0 1px 0 #1a6e9c;}
+  #online{z-index:5;}
+  .onlinePanel{width:600px;max-width:96%;padding:9px 16px 12px;}
+  .onlineHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;}
+  .onlineHead h2{margin:0;font-size:23px;}
+  .onCloseBtn{font-size:17px;min-height:36px;padding:0 11px;border-radius:10px;}
+  .onSplit{display:flex;gap:12px;align-items:stretch;}
+  .onBox{flex:1;min-width:0;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);border-radius:14px;
+    padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;}
+  .onBoxTitle{font-family:var(--f-pix);font-size:20px;color:#ffe066;text-shadow:1px 1px 0 var(--ink);}
+  .onBoxSub{font-family:var(--f-read);font-size:14px;color:#cfeaff;line-height:1.3;min-height:36px;}
+  .onJoinRow{display:flex;gap:8px;align-items:center;width:100%;justify-content:center;}
+  .onCodeInput{width:118px;min-height:52px;border-radius:12px;border:3px solid var(--ink);background:#fff6dc;color:var(--ink);
+    font-family:var(--f-arc);font-size:26px;text-align:center;letter-spacing:5px;padding:0 4px 0 9px;outline:none;
+    user-select:text;-webkit-user-select:text;touch-action:auto;}
+  .onCodeInput::placeholder{color:#c9b48a;}
+  .onStatus{font-family:var(--f-pix);font-size:15px;min-height:22px;margin-top:8px;color:#bfe9ff;text-align:center;line-height:1.3;}
+  .onStatus.onErr{color:#ffb3a1;}
+  #onRoom{display:flex;flex-direction:column;align-items:center;gap:7px;}
+  #onCodeWrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .onCodeLbl{font-family:var(--f-pix);font-size:15px;color:#bfe9ff;}
+  .onCodeBig{font-family:var(--f-arc);font-size:50px;letter-spacing:12px;padding-left:12px;color:#fff;line-height:1.05;
+    text-shadow:3px 3px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 0 0 22px rgba(120,220,255,.55);}
+  .onCodeBtns{display:flex;gap:8px;align-items:center;}
+  .onWaiting{font-family:var(--f-pix);font-size:16px;color:#ffe066;animation:onPulse 1.15s ease-in-out infinite;}
+  .onWaiting.still{animation:none;color:#a8f5b8;}
+  @keyframes onPulse{0%,100%{opacity:.42;}50%{opacity:1;}}
+  .onChars{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;}
+  .onSlot{flex:1;max-width:212px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);border-radius:12px;padding:5px 8px;text-align:center;}
+  .onSlot.me{border-color:#ffe066;box-shadow:0 0 12px rgba(255,220,90,.3);}
+  .onSlotTag{font-family:var(--f-pix);font-size:13px;color:#bfe9ff;line-height:1.25;}
+  .onSlotName{font-family:var(--f-pix);font-size:22px;color:#fff;text-shadow:1px 1px 0 var(--ink);}
+  .onVs{font-family:var(--f-arc);font-size:16px;color:#ffe066;text-shadow:1px 1px 0 var(--ink);}
+  .onPickRow{display:flex;gap:5px;justify-content:center;width:100%;flex-wrap:nowrap;}
+  .onPickBtn{flex:1 1 0;min-width:0;min-height:44px;border-radius:10px;border:3px solid var(--ink);background:rgba(255,255,255,.12);
+    color:#eaf7ff;font-family:var(--f-pix);font-size:15px;padding:0 2px;box-shadow:0 3px 0 rgba(0,0,0,.32);white-space:nowrap;}
+  .onPickBtn.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 3px 0 #9a5a12, 0 0 12px rgba(255,210,90,.45);}
+  .onPickBtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.32);}
+  /* disconnect overlay */
+  #netDown{z-index:7;}
+  /* crisp toast (offline fallback notice etc.) */
+  #toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:9;pointer-events:none;
+    max-width:88%;background:rgba(13,42,72,.96);border:3px solid var(--ink);border-radius:14px;padding:11px 18px;
+    font-family:var(--f-pix);font-size:17px;color:#ffe066;text-align:center;line-height:1.35;
+    box-shadow:0 5px 0 rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.08);}
 </style>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
 <body>
 <div id="app">
@@ -180,6 +230,7 @@
           <div class="charRow">
             <span class="charNow" id="charNow">P1 레몽  vs  P2 소다</span>
             <button id="btnChars" class="chip charBtn">🧬 캐릭터 선택</button>
+            <button id="btnOnline" class="chip onlineBtn">🌐 초대코드 대전</button>
           </div>
           <div class="titleActions">
             <button id="btnStart" class="btn-arcade big">▶ 시작!</button>
@@ -237,6 +288,84 @@
           </div>
         </div>
       </div>
+
+      <!-- ===== v3.0 ONLINE INVITE-CODE LOBBY ===== -->
+      <div id="online" class="overlay hidden">
+        <div class="panel onlinePanel">
+          <div class="onlineHead">
+            <h2 id="onTitle">🌐 초대코드 대전</h2>
+            <button id="onClose" class="chip onCloseBtn" aria-label="닫기">✕</button>
+          </div>
+
+          <div id="onMenu">
+            <div class="onSplit">
+              <div class="onBox">
+                <div class="onBoxTitle" id="onHostTitle">방 만들기</div>
+                <div class="onBoxSub" id="onHostSub">4자리 코드로 친구를 초대해요</div>
+                <button id="btnHost" class="btn-arcade">🏠 방 만들기</button>
+              </div>
+              <div class="onBox">
+                <div class="onBoxTitle" id="onJoinTitle">코드 입장</div>
+                <div class="onBoxSub" id="onJoinSub">친구에게 받은 4자리 코드를 입력</div>
+                <div class="onJoinRow" id="onJoinRow">
+                  <input id="onCodeInput" class="onCodeInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off">
+                  <button id="btnJoin" class="btn-arcade">입장</button>
+                </div>
+              </div>
+            </div>
+            <div id="onErr" class="onStatus"></div>
+          </div>
+
+          <div id="onRoom" class="hidden">
+            <div id="onCodeWrap">
+              <div class="onCodeLbl" id="onCodeLbl">초대코드</div>
+              <div class="onCodeBig" id="onCodeBig">0000</div>
+              <div class="onCodeBtns">
+                <button id="btnCopyCode" class="chip">📋 복사</button>
+              </div>
+            </div>
+            <div class="onWaiting" id="onWaiting">친구를 기다리는 중…</div>
+            <div class="onChars">
+              <div class="onSlot" id="onSlot0">
+                <div class="onSlotTag" id="onSlot0Tag">P1 · 호스트 (왼쪽)</div>
+                <div class="onSlotName" id="onSlot0Name">레몽</div>
+              </div>
+              <div class="onVs">vs</div>
+              <div class="onSlot" id="onSlot1">
+                <div class="onSlotTag" id="onSlot1Tag">P2 · 게스트 (오른쪽)</div>
+                <div class="onSlotName" id="onSlot1Name">소다</div>
+              </div>
+            </div>
+            <div class="onPickRow" id="onPickRow">
+              <button class="onPickBtn" id="onPick-lemong" data-char="lemong">레몽</button>
+              <button class="onPickBtn" id="onPick-soda" data-char="soda">소다</button>
+              <button class="onPickBtn" id="onPick-berry" data-char="berry">베리</button>
+              <button class="onPickBtn" id="onPick-matcha" data-char="matcha">말차</button>
+              <button class="onPickBtn" id="onPick-grape" data-char="grape">포도</button>
+              <button class="onPickBtn" id="onPick-peach" data-char="peach">피치</button>
+            </div>
+            <div id="onRoomStatus" class="onStatus"></div>
+            <div class="rowBtns">
+              <button id="btnOnlineStart" class="btn-arcade hidden">▶ 시작!</button>
+              <button id="btnOnlineCancel" class="btn-arcade ghost">취소</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== v3.0 NET DISCONNECT ===== -->
+      <div id="netDown" class="overlay hidden">
+        <div class="panel small">
+          <div class="meEmoji">📡</div>
+          <h2 id="netDownTitle">상대 연결이 끊겼어요</h2>
+          <div class="meSub" id="netDownSub"></div>
+          <div class="rowBtns">
+            <button id="btnNetDownTitle" class="btn-arcade">타이틀로</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast" class="hidden"></div>
 
     </div>
   </div>
@@ -431,7 +560,22 @@ var I18N = {
     sbTarget: '{n}점 경기',
     deuce: '듀스! {n}점 · 2점차 승부', matchPoint: '{name} 매치 포인트!',
     bannerPoint: '{name} 득점!', bannerServe: '{name} 서브!', bannerReserve: '다시 서브!', bannerTossHint: '공을 쳐서 서브!',
-    bannerFault: '폴트! 한 번 더', bannerFaultSub: '같은 선수가 다시 서브!', bannerDoubleFault: '더블 폴트!', sbFault: '2차 서브'
+    bannerFault: '폴트! 한 번 더', bannerFaultSub: '같은 선수가 다시 서브!', bannerDoubleFault: '더블 폴트!', sbFault: '2차 서브',
+    // v3.0 online invite-code battle
+    btnOnline: '🌐 초대코드 대전', onTitle: '🌐 초대코드 대전',
+    onHostTitle: '방 만들기', onHostSub: '4자리 코드로 친구를 초대해요', btnHost: '🏠 방 만들기',
+    onJoinTitle: '코드 입장', onJoinSub: '친구에게 받은 4자리 코드를 입력', btnJoin: '입장',
+    onCodeLbl: '초대코드', btnCopy: '📋 복사', btnCopied: '✅ 복사됨!',
+    onWaiting: '친구를 기다리는 중…', onWaitingSlot: '대기 중…',
+    onConnected: '연결됨!', onStartHost: '▶ 시작!', onGuestWait: '호스트가 시작하기를 기다리는 중…',
+    onSlot0Tag: 'P1 · 호스트 (왼쪽)', onSlot1Tag: 'P2 · 게스트 (오른쪽)',
+    onErrConnecting: '연결 중…', onErrNotFound: '방을 찾을 수 없음', onErrFull: '방이 꽉 참',
+    onErrTimeout: '연결 시간 초과 — 같은 와이파이/모바일 데이터에서 다시 시도해 주세요',
+    onErrCode: '4자리 숫자 코드를 입력해 주세요', onErrPeer: '네트워크 오류 — 다시 시도해 주세요',
+    onOfflineToast: '웹 링크(piegame314.github.io/jelly-spike)에서 지원됩니다!',
+    onOppLeft: '상대 연결이 끊겼어요', onOppLeftSub: '연결이 끊겨 경기가 일시정지되었어요.', btnBackTitle: '타이틀로',
+    netHostPaused: '호스트가 일시정지했어요', btnCancel: '취소',
+    onRematchWait: '상대 대기 중…', onRematchReq: '재경기! (상대 요청)'
   },
   en: {
     docTitle: 'Jelly Spike',
@@ -475,7 +619,22 @@ var I18N = {
     sbTarget: '{n}-pt match',
     deuce: 'DEUCE! {n} pts · win by 2', matchPoint: '{name} MATCH PT!',
     bannerPoint: '{name} POINT!', bannerServe: '{name} SERVE!', bannerReserve: 'RE-SERVE!', bannerTossHint: 'Hit the ball to serve!',
-    bannerFault: 'FAULT! 2nd Serve', bannerFaultSub: 'Same server serves again!', bannerDoubleFault: 'DOUBLE FAULT!', sbFault: '2nd SERVE'
+    bannerFault: 'FAULT! 2nd Serve', bannerFaultSub: 'Same server serves again!', bannerDoubleFault: 'DOUBLE FAULT!', sbFault: '2nd SERVE',
+    // v3.0 online invite-code battle
+    btnOnline: '🌐 Online', onTitle: '🌐 Online Match',
+    onHostTitle: 'Create Room', onHostSub: 'Invite a friend with a 4-digit code', btnHost: '🏠 Create Room',
+    onJoinTitle: 'Join by Code', onJoinSub: 'Enter the 4-digit code from a friend', btnJoin: 'Join',
+    onCodeLbl: 'Room Code', btnCopy: '📋 Copy', btnCopied: '✅ Copied!',
+    onWaiting: 'Waiting for friend…', onWaitingSlot: 'Waiting…',
+    onConnected: 'Connected!', onStartHost: '▶ START!', onGuestWait: 'Waiting for host to start…',
+    onSlot0Tag: 'P1 · Host (Left)', onSlot1Tag: 'P2 · Guest (Right)',
+    onErrConnecting: 'Connecting…', onErrNotFound: 'Room not found', onErrFull: 'Room is full',
+    onErrTimeout: 'Connection timed out — try again on the same Wi-Fi/mobile data',
+    onErrCode: 'Enter a 4-digit numeric code', onErrPeer: 'Network error — please try again',
+    onOfflineToast: 'Available on the web: piegame314.github.io/jelly-spike!',
+    onOppLeft: 'Opponent disconnected', onOppLeftSub: 'The match is paused because the connection dropped.', btnBackTitle: 'Back to Title',
+    netHostPaused: 'Host paused', btnCancel: 'Cancel',
+    onRematchWait: 'Waiting for opponent…', onRematchReq: 'Rematch! (requested)'
   }
 };
 function curLang() { return (typeof G !== 'undefined' && G && G.lang === 'en') ? 'en' : 'ko'; }
@@ -564,10 +723,21 @@ function controlLayout(vw, mode) {
       label: label, sub: sub
     });
   }
-  if (mode === '1p') {
+  if (mode === '1p' || mode === 'online') {
     // v2.0 classic one-thumb-each-hand ergonomics (1P vs AI):
     // LEFT  = only ◀ ▶ (large, wide spacing, huge forgiving hitboxes)
     // RIGHT = JUMP + SPIKE side-by-side / slight diagonal under the right thumb (SPIKE largest)
+    // v3.0 ONLINE: the host (P1) and the guest (P2) each get this exact same ergonomic pair of
+    // thumb clusters on their own phone — the cluster belongs to the LOCAL human side.
+    if (mode === 'online') {
+      var os = onlineSide();
+      var kl = os === 1 ? '←' : 'A', kr = os === 1 ? '→' : 'D', kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F';
+      add(os, 'left',  96, 80, 58, '◀', kl);
+      add(os, 'right', 240, 80, 58, '▶', kr);
+      add(os, 'jump',  268, 96, 52, tr('ctrlJump'), kj, true);
+      add(os, 'spike', 124, 88, 64, tr('ctrlSpike'), ks, true);
+      return list;
+    }
     add(0, 'left',  96, 80, 58, '◀', 'A');
     add(0, 'right', 240, 80, 58, '▶', 'D');
     add(0, 'jump',  268, 96, 52, tr('ctrlJump'), 'W', true);
@@ -1956,6 +2126,7 @@ var G = {
   hitSeq: 0, rally: 0, lastHitter: -1,
   parts: [], confettiT: 0, sweatT: 0,
   callouts: [], calloutCd: [0, 0],   // v2.1: floating passive-trigger popups + per-player cooldown
+  net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
   lay: null, s: 1, vw: 960, dpr: 1, winW: 0, winH: 0
 };
 
@@ -2281,6 +2452,9 @@ function noiseBurst(dur, vol, delay, f0, f1, hp) {
   } catch (e) {}
 }
 function sfx(name) {
+  // v3.0 ONLINE: the host mirrors every SFX to the guest so both phones hear the same match.
+  // (Kept before the local mute check: each device's own mute setting stays independent.)
+  if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'sfx', n: name });
   if (G.muted) return;
   var i;
   switch (name) {
@@ -2352,6 +2526,13 @@ var KEY1 = { KeyA: 'left', KeyD: 'right', KeyW: 'jump', KeyF: 'spike', Space: 's
 var KEY2 = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'jump', Enter: 'spike', NumpadEnter: 'spike', ShiftLeft: 'spike', ShiftRight: 'spike' };
 
 function keyAction(code) {
+  // v3.0 ONLINE: every key drives the LOCAL player only — host = P1 (left), guest = P2 (right).
+  // Both the WASD/F cluster and the arrow/Enter cluster work for whoever is holding the phone.
+  if (G.mode === 'online') {
+    var oid = KEY1[code] || KEY2[code];
+    if (oid) return { side: onlineSide(), id: oid, key: code };
+    return null;
+  }
   if (KEY1[code]) return { side: 0, id: KEY1[code], key: code };
   if (KEY2[code]) {
     if (G.mode === '1p' && G.screen === 'playing') return { side: 0, id: KEY2[code], key: code };
@@ -2377,6 +2558,8 @@ function gatherInputs() {
     var pp = P[t.side];
     if (t.id === 'left') pp.holdL = true; else if (t.id === 'right') pp.holdR = true;
   });
+  // v3.0 ONLINE host: P2's holds / jump / spike edges come from the guest's input packets
+  if (G.net && G.net.role === 'host' && G.net.inMatch) applyGuestInput();
 }
 function pressControl(side, id) {
   var p = P[side]; if (!p) return;
@@ -2512,8 +2695,11 @@ function passiveCallout(p, x, y) {
   if (!p || G.attract || G.screen !== 'playing') return null;
   var R = rosterOf(p.char);
   var en = curLang() === 'en';
-  return spawnCallout(p.idx, en ? R.calloutEn : R.calloutKo, R.col.accent,
+  var c = spawnCallout(p.idx, en ? R.calloutEn : R.calloutKo, R.col.accent,
     x === undefined ? p.x : x, y === undefined ? p.y - 92 : y, en ? 20 : 22);
+  // v3.0 ONLINE: the host relays the popup so the guest shows the same "~~ 발동!" callout
+  if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'call', i: p.idx, x: c.x, y: c.y });
+  return c;
 }
 function updateCallouts(rdt) {
   var i;
@@ -2635,6 +2821,8 @@ function scorePoint(scorer, kind) {
     G.score[scorer]++; G.scorePop[scorer] = 1;
     sfx(G.lastPointKind === 'doubleFault' ? 'doublefault' : 'buzzer');
     spawnConfetti(G.lastPointKind === 'doubleFault' ? 24 : 16);
+    // v3.0 ONLINE: reliable point event (banner + score + confetti + cheer on the guest)
+    if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'pt', s: scorer, d: G.lastPointKind === 'doubleFault' ? 1 : 0, sc: [G.score[0], G.score[1]] });
   }
   var w = P[scorer], l = P[1 - scorer];
   w.cheerT = 1.9; l.dizzyT = 1.9; w.spikeT = 0; w.diveT = 0; w.recoverT = 0; l.diveT = 0; l.recoverT = 0;
@@ -2649,7 +2837,10 @@ function serveFaultOnFloor() {
     G.serveFaults = 1;
     G.phase = 'serve'; G.servePhase = 'fault'; G.stateT = 0;
     G.shake = Math.max(G.shake, 3); G.shakeT = 0.16;
-    if (!G.attract) sfx('fault');
+    if (!G.attract) {
+      sfx('fault');
+      if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'flt' });
+    }
     return;
   }
   G.serveFaults = 0;
@@ -2673,6 +2864,8 @@ function endMatch(winner) {
       sfx('victory');
     } else { G.streak = 0; sfx('lose'); }
   } else { sfx('victory'); }
+  // v3.0 ONLINE: reliable match-end event for the guest
+  if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'end', w: winner });
   P[winner].cheerT = 8; P[1 - winner].dizzyT = 8;
   G.confettiT = 0;
   spawnConfetti(70);
@@ -3275,9 +3468,12 @@ var acc = 0, lastTs = 0;
 function update(rdt) {
   G.uiTime += rdt;
   updateBgmDuck(rdt);
+  netGlobalTick(rdt);                // v3.0: toast lifetime + online lobby timers (frame-driven)
   if (G.shakeT > 0) { G.shakeT -= rdt; if (G.shakeT <= 0) { G.shakeT = 0; G.shake = 0; } }
   if (G.flash > 0) { G.flash -= rdt; if (G.flash < 0) G.flash = 0; }
   if (G.paused) return;
+  // v3.0 ONLINE guest: never runs physics — mirrors the host's snapshots and sends inputs
+  if (G.net && G.net.role === 'guest' && G.net.inMatch) { updateGuest(rdt); return; }
   gatherInputs();
   updateCallouts(rdt);
   if (G.hitstop > 0) { G.hitstop -= rdt; updateParticles(rdt * 0.2); return; }
@@ -3293,6 +3489,7 @@ function update(rdt) {
     G.confettiT -= rdt;
     if (G.confettiT <= 0) { G.confettiT = 0.22; spawnConfetti(5); }
   }
+  netHostTick(rdt);                  // v3.0: host broadcasts ~30Hz snapshots to the guest
 }
 
 function render() {
@@ -3333,6 +3530,889 @@ function frame(ts) {
   render();
 }
 /* ============================================================
+   젤리 스파이크 (Jelly Spike) — part 4b (v3.0):
+   1v1 Online Invite-Code Battle — PeerJS WebRTC P2P, host-authoritative
+   ------------------------------------------------------------
+   - Signaling: PeerJS (`Peer`) loaded ONLY on the web deploy page; every
+     entry point is feature-guarded so the offline Pickle mini-app still
+     works (a crisp bilingual toast explains where online is supported).
+   - Room code: 4 digits (1000–9999) → peer id `js314-XXXX`.
+   - HOST runs the untouched 120Hz physics and broadcasts ~30Hz snapshots
+     plus reliable discrete events (sfx / call / pt / flt / end).
+   - GUEST never runs physics: it sends compact input packets, interpolates
+     its mirrored world toward the latest snapshot and renders identically.
+   ============================================================ */
+
+var ONLINE_NS = 'js314-';          // room peer-id namespace: js314-XXXX
+var ONLINE_CODE_MIN = 1000, ONLINE_CODE_MAX = 9999;
+var ONLINE_SNAP_DT = 1 / 30;       // host → guest snapshot cadence (s)
+var ONLINE_IN_DT = 1 / 30;         // guest → host input heartbeat (s)
+var ONLINE_WAIT_TIMEOUT = 10;      // seconds to reach signaling / connect
+var ONLINE_COPY_FEEDBACK = 1.6;    // seconds the "복사됨!" label stays
+var ONLINE_FORCE_CODE = 0;         // test hook (0 = off)
+
+function onlineSupported() { return (typeof Peer !== 'undefined') && !!Peer; }
+function isOnlineHost() { return !!(G.net && G.net.role === 'host'); }
+function isOnlineGuest() { return !!(G.net && G.net.role === 'guest'); }
+function isOnline() { return isOnlineHost() || isOnlineGuest(); }
+// The local human's player index: host drives P1 (left), guest drives P2 (right).
+function onlineSide() { return (G.net && G.net.role === 'guest') ? 1 : 0; }
+function genRoomCode() {
+  if (ONLINE_FORCE_CODE) return ONLINE_FORCE_CODE;
+  return ONLINE_CODE_MIN + Math.floor(Math.random() * (ONLINE_CODE_MAX - ONLINE_CODE_MIN + 1));
+}
+function roomPeerId(code) { return ONLINE_NS + code; }
+function r1(v) { v = Math.round(v * 10) / 10; return isFinite(v) ? v : 0; }
+
+/* ---------------- net state ---------------- */
+function netBlank() {
+  return {
+    role: null,          // 'host' | 'guest' | null
+    state: 'idle',       // idle | menu | hostConnecting | waiting | joining | lobby | match
+    code: '', peer: null, conn: null, isOpen: false, connected: false, guestInfo: false,
+    inMatch: false, down: false, leaving: false,
+    gin: { l: 0, r: 0, j: 0, s: 0, aim: 0 },      // last guest input packet (host side)
+    snapT: 0, inT: 0, lastInKey: '', snapSeen: false, hostVw: 0,
+    tWait: 0, retried: false, errKey: '',
+    myRematch: false, oppRematch: false,
+    clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
+    copyT: 0, copied: false, rejects: [],
+    saved: null,                                 // pre-online title settings (restored on leave)
+    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, go: 0, rm: 0, rmgo: 0, pz: 0, full: 0, in: 0 }
+  };
+}
+G.net = netBlank();
+
+/* ---------------- toast (offline fallback notice etc.) ---------------- */
+function showToast(text) {
+  if (!el || !el.toast) return;
+  el.toast.textContent = text;
+  if (el.toast.classList) el.toast.classList.remove('hidden');
+  G.toastT = 2.8;
+}
+function updateToast(rdt) {
+  if (!(G.toastT > 0)) return;
+  G.toastT -= rdt;
+  if (G.toastT <= 0) {
+    G.toastT = 0;
+    if (el && el.toast && el.toast.classList) el.toast.classList.add('hidden');
+  }
+}
+
+/* ---------------- frame-driven global tick (lobby timers, copy feedback) ---------------- */
+function netGlobalTick(rdt) {
+  updateToast(rdt);
+  var net = G.net;
+  if (!net) return;
+  if (net.copyT > 0) {
+    net.copyT -= rdt;
+    if (net.copyT <= 0) { net.copyT = 0; if (net.copied) { net.copied = false; netRenderLobby(); } }
+  }
+  if (net.rejects && net.rejects.length) {
+    for (var ri = net.rejects.length - 1; ri >= 0; ri--) {
+      var rj = net.rejects[ri];
+      rj.t -= rdt;
+      if (rj.t <= 0) {
+        net.rejects.splice(ri, 1);
+        try { if (rj.conn && rj.conn.close) rj.conn.close(); } catch (e) {}
+      }
+    }
+  }
+  if (net.tWait > 0 && (net.state === 'hostConnecting' || net.state === 'joining')) {
+    net.tWait -= rdt;
+    if (net.tWait <= 0) {
+      net.tWait = 0;
+      if (net.state === 'hostConnecting') netHostFail('onErrTimeout');
+      else netJoinFail('onErrTimeout');
+    }
+  }
+}
+
+/* ---------------- lobby open / leave ---------------- */
+function onlineSaveTitle() {
+  var net = G.net;
+  if (!net.saved) net.saved = { mode: G.mode, pts: G.pts, p1: G.p1Char, p2: G.p2Char };
+}
+function netRestoreTitle() {
+  var net = G.net, sv = net.saved;
+  if (sv) {
+    G.mode = sv.mode === '2p' ? '2p' : '1p';
+    G.pts = sv.pts; G.target = sv.pts;
+    G.p1Char = rosterIdOr(store.get(KEYS.p1, ''), sv.p1 || DEFAULT_P1);
+    G.p2Char = rosterIdOr(store.get(KEYS.p2, ''), sv.p2 || DEFAULT_P2);
+    net.saved = null;
+  }
+  applyChars();
+  if (typeof updateTitleUI === 'function') updateTitleUI();
+}
+function openOnline() {
+  var net = G.net;
+  if (isOnline() && net.state === 'match') return false;
+  if (!onlineSupported()) { showToast(tr('onOfflineToast')); return false; }
+  onlineSaveTitle();
+  if (net.state === 'idle' || net.state === 'menu') { net.role = null; net.state = 'menu'; net.errKey = ''; }
+  if (el.online) el.online.classList.remove('hidden');
+  if (el.toast) el.toast.classList.add('hidden');
+  netRenderLobby();
+  sfx('ui');
+  return true;
+}
+// Cancel / ✕ from the lobby: tear the room down and return to the title untouched.
+function onlineCancel() {
+  var net = G.net;
+  if (net.inMatch) { netLeaveToTitle(); return; }
+  net.leaving = true;
+  if (net.conn && net.conn.open) { try { netSend({ t: 'bye' }); } catch (e) {} }
+  netTeardownPeer();
+  net.leaving = false;
+  net.role = null; net.state = 'idle'; net.connected = false; net.tWait = 0; net.errKey = '';
+  net.myRematch = false; net.oppRematch = false; net.copied = false; net.copyT = 0; net.rejects = [];
+  if (el.online) el.online.classList.add('hidden');
+  netRestoreTitle();
+  sfx('ui');
+}
+// 타이틀로 (from the disconnect overlay, pause menu or match-end panel while online).
+function netLeaveToTitle() {
+  var net = G.net;
+  if (net && net.conn && net.conn.open) { try { netSend({ t: 'bye' }); } catch (e) {} }
+  net.leaving = true;
+  netTeardownPeer();
+  net.leaving = false;
+  net.role = null; net.state = 'idle'; net.connected = false; net.inMatch = false; net.down = false;
+  net.tWait = 0; net.errKey = ''; net.code = ''; net.myRematch = false; net.oppRematch = false;
+  net.snapSeen = false; net.copied = false; net.copyT = 0; net.rejects = [];
+  if (el.online) el.online.classList.add('hidden');
+  if (el.netDown) el.netDown.classList.add('hidden');
+  if (el.matchEnd) el.matchEnd.classList.add('hidden');
+  if (el.pause) el.pause.classList.add('hidden');
+  netRestorePauseUI();
+  netRestoreTitle();
+  goTitle();
+}
+
+/* ---------------- peer/conn lifecycle ---------------- */
+function netTeardownPeer() {
+  var net = G.net;
+  if (!net) return;
+  var c = net.conn, pr = net.peer;
+  net.conn = null; net.peer = null; net.isOpen = false;
+  if (c) { try { if (c.close) c.close(); } catch (e) {} }
+  if (pr) { try { if (pr.destroy) pr.destroy(); } catch (e2) {} }
+}
+function netSend(msg) {
+  var net = G.net;
+  if (!net || !net.conn) return false;
+  try { net.conn.send(msg); return true; } catch (e) { return false; }
+}
+function netSendEvent(ev) {
+  var net = G.net;
+  if (!net || !net.conn || !net.conn.open) return false;
+  var m = { t: 'ev', k: ev.k };
+  for (var key in ev) if (Object.prototype.hasOwnProperty.call(ev, key) && key !== 'k' && key !== 't') m[key] = ev[key];
+  return netSend(m);
+}
+
+/* ---------------- HOST: create room ---------------- */
+function onlineCreateRoom() {
+  if (onlineSupported() === false) { showToast(tr('onOfflineToast')); return false; }
+  var net = G.net;
+  onlineSaveTitle();
+  netTeardownPeer();
+  net.role = 'host'; net.connected = false; net.retried = false; net.errKey = '';
+  net.myRematch = false; net.oppRematch = false; net.inMatch = false; net.down = false; net.rejects = [];
+  net.code = String(genRoomCode());
+  netHostOpenPeer();
+  netRenderLobby();
+  return true;
+}
+function netHostOpenPeer() {
+  var net = G.net;
+  var peer;
+  try { peer = new Peer(roomPeerId(net.code), { debug: 0 }); }
+  catch (e) { netHostFail('onErrPeer'); return; }
+  net.peer = peer; net.state = 'hostConnecting'; net.tWait = ONLINE_WAIT_TIMEOUT;
+  peer.on('open', function () {
+    if (G.net.peer !== peer) return;
+    G.net.state = 'waiting'; G.net.tWait = 0;
+    netRenderLobby();
+  });
+  peer.on('connection', function (conn) {
+    if (G.net.peer !== peer) return;
+    netHostOnConnection(conn);
+  });
+  peer.on('error', function (err) {
+    if (G.net.peer !== peer) return;
+    netHostPeerError(err);
+  });
+  peer.on('disconnected', function () {
+    if (G.net.peer === peer && !G.net.leaving) { try { peer.reconnect(); } catch (e) {} }
+  });
+}
+function netHostPeerError(err) {
+  var net = G.net, t = err && err.type;
+  if (t === 'unavailable-id') {
+    if (!net.retried) {
+      // collision retry ONCE: quietly pick a fresh 4-digit code and try again
+      net.retried = true;
+      var old = net.peer; net.peer = null;
+      if (old) { try { old.destroy(); } catch (e) {} }
+      net.code = String(genRoomCode());
+      netHostOpenPeer();
+      netRenderLobby();
+      return;
+    }
+    netHostFail('onErrPeer');
+    return;
+  }
+  if (net.state === 'hostConnecting') {
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' || t === 'webrtc' || t === 'ssl-unavailable' || t === 'invalid-id' || t === 'browser-incompatible') netHostFail('onErrPeer');
+  }
+}
+function netHostFail(key) {
+  var net = G.net;
+  netTeardownPeer();
+  net.role = null; net.state = 'menu'; net.connected = false; net.tWait = 0; net.inMatch = false;
+  net.errKey = key || 'onErrPeer';
+  netRenderLobby();
+}
+function netHostOnConnection(conn) {
+  var net = G.net;
+  // room already has a guest → tell the newcomer the room is full and hang up
+  if (net.conn) {
+    var reject = function () {
+      try { conn.send({ t: 'full' }); } catch (e) {}
+      // give the 'full' message a beat to arrive before hanging up (frame-driven, no timers)
+      if (!net.rejects) net.rejects = [];
+      net.rejects.push({ conn: conn, t: 0.45 });
+    };
+    if (conn.open) reject(); else conn.on('open', reject);
+    return;
+  }
+  netAttachConn(conn);
+}
+
+/* ---------------- GUEST: join by code ---------------- */
+function onlineJoinRoom(codeRaw) {
+  if (onlineSupported() === false) { showToast(tr('onOfflineToast')); return false; }
+  var net = G.net;
+  var code = String(codeRaw === undefined || codeRaw === null ? '' : codeRaw).replace(/[^0-9]/g, '');
+  if (code.length !== 4 || parseInt(code, 10) < ONLINE_CODE_MIN) {
+    net.errKey = 'onErrCode';
+    netRenderLobby();
+    return false;
+  }
+  onlineSaveTitle();
+  netTeardownPeer();
+  net.role = 'guest'; net.code = code; net.connected = false; net.inMatch = false; net.down = false;
+  net.state = 'joining'; net.tWait = ONLINE_WAIT_TIMEOUT; net.errKey = '';
+  net.myRematch = false; net.oppRematch = false;
+  var peer;
+  try { peer = new Peer({ debug: 0 }); }
+  catch (e) { netJoinFail('onErrPeer'); return false; }
+  net.peer = peer;
+  peer.on('open', function () {
+    if (G.net.peer !== peer || G.net.state !== 'joining') return;
+    var conn;
+    try { conn = peer.connect(roomPeerId(code), { reliable: true, serialization: 'json' }); }
+    catch (e) { netJoinFail('onErrPeer'); return; }
+    if (!conn) { netJoinFail('onErrNotFound'); return; }
+    G.net.conn = conn;
+    netAttachConn(conn);
+  });
+  peer.on('error', function (err) {
+    if (G.net.peer !== peer) return;
+    var t = err && err.type;
+    if (t === 'peer-unavailable') { netJoinFail('onErrNotFound'); return; }
+    if (G.net.state === 'joining') netJoinFail('onErrPeer');
+    else if (G.net.state === 'lobby') netLobbyOppLeft();
+  });
+  peer.on('disconnected', function () {
+    if (G.net.peer === peer && !G.net.leaving) { try { peer.reconnect(); } catch (e) {} }
+  });
+  netRenderLobby();
+  return true;
+}
+function netJoinFail(key) {
+  var net = G.net;
+  netTeardownPeer();
+  net.role = null; net.state = 'menu'; net.connected = false; net.tWait = 0; net.inMatch = false;
+  net.errKey = key || 'onErrPeer';
+  netRenderLobby();
+}
+function netAttachConn(conn) {
+  var net = G.net;
+  net.conn = conn; net.isOpen = false;
+  conn.on('open', function () { if (G.net.conn !== conn) return; netOnConnOpen(conn); });
+  conn.on('data', function (d) { if (G.net.conn !== conn) return; handleNetData(d); });
+  conn.on('close', function () { if (G.net.conn !== conn) return; netOnConnClose(conn); });
+  conn.on('error', function () { if (G.net.conn !== conn) return; netOnConnClose(conn); });
+  if (conn.open) netOnConnOpen(conn);
+}
+function netOnConnOpen(conn) {
+  var net = G.net;
+  if (net.isOpen) return;
+  net.isOpen = true; net.connected = true; net.guestInfo = false; net.tWait = 0; net.state = 'lobby'; net.errKey = '';
+  if (net.role === 'host') {
+    // host announces its pick + match settings; the guest keeps its own P2 pick and answers 'hi'
+    netSend({ t: 'hello', p1: G.p1Char, pts: G.pts });
+  } else if (net.role === 'guest') {
+    netSend({ t: 'hi', p2: G.p2Char });
+  }
+  netRenderLobby();
+  sfx('ui');
+}
+function netOnConnClose(conn) {
+  var net = G.net;
+  if (net.conn !== conn) return;
+  net.conn = null; net.isOpen = false; net.connected = false;
+  if (net.leaving) return;
+  if (net.inMatch) { netDropped(); return; }
+  if (net.state === 'joining') { netJoinFail('onErrNotFound'); return; }
+  if (net.role === 'host') {
+    // guest left the lobby: keep the room open and wait for another friend
+    net.oppRematch = false; net.myRematch = false;
+    net.state = 'waiting';
+    netRenderLobby();
+  } else {
+    netLobbyOppLeft();
+  }
+}
+function netLobbyOppLeft() {
+  var net = G.net;
+  netTeardownPeer();
+  net.role = null; net.state = 'menu'; net.connected = false; net.tWait = 0; net.inMatch = false;
+  net.errKey = 'onOppLeft';
+  netRenderLobby();
+}
+function netDropped() {
+  var net = G.net;
+  net.down = true;
+  G.paused = true;
+  clearInputs();
+  if (el.pause) el.pause.classList.add('hidden');
+  if (el.matchEnd) el.matchEnd.classList.add('hidden');
+  if (el.online) el.online.classList.add('hidden');
+  if (el.netDown) el.netDown.classList.remove('hidden');
+  netRenderNetDown();
+}
+function netRenderNetDown() {
+  setText('netDownTitle', tr('onOppLeft'));
+  setText('netDownSub', tr('onOppLeftSub'));
+  setText('btnNetDownTitle', tr('btnBackTitle'));
+}
+function netOnPeerBye() {
+  var net = G.net;
+  if (net.inMatch) { netDropped(); return; }
+  if (net.role === 'host') {
+    net.connected = false; net.isOpen = false; net.state = 'waiting'; net.conn = null;
+    netRenderLobby();
+  } else {
+    netLobbyOppLeft();
+  }
+}
+
+/* ---------------- lobby character picks ---------------- */
+function onlinePickChar(id) {
+  var net = G.net;
+  if (!net || !ROSTER_BY_ID[id]) return false;
+  if (net.state !== 'lobby' && net.state !== 'waiting' && net.state !== 'hostConnecting') return false;
+  if (net.role === 'host') {
+    G.p1Char = id; store.set(KEYS.p1, id);
+    netSend({ t: 'char', p1: id, p2: G.p2Char });
+  } else if (net.role === 'guest') {
+    G.p2Char = id; store.set(KEYS.p2, id);
+    netSend({ t: 'char', p2: id });
+  } else return false;
+  applyChars(); updateCharUI(); netRenderLobby(); sfx('ui');
+  return true;
+}
+function onlineCopyCode() {
+  var net = G.net;
+  if (!net || !net.code) return false;
+  var okc = false;
+  try {
+    if (typeof navigator !== 'undefined' && navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      var pr = navigator.clipboard.writeText(net.code);
+      if (pr && pr.catch) pr.catch(function () {});
+      okc = true;
+    }
+  } catch (e) { okc = false; }
+  if (!okc) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = net.code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      okc = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch (e2) { okc = false; }
+  }
+  net.copied = true; net.copyT = ONLINE_COPY_FEEDBACK;
+  netRenderLobby();
+  sfx('ui');
+  return true;
+}
+
+/* ---------------- lobby DOM rendering ---------------- */
+function netRenderLobby() {
+  var net = G.net;
+  if (!net || !el) return;
+  var inRoom = (net.state === 'hostConnecting' || net.state === 'waiting' || net.state === 'joining' || net.state === 'lobby' || net.state === 'match');
+  if (el.onMenu) el.onMenu.classList.toggle('hidden', inRoom);
+  if (el.onRoom) el.onRoom.classList.toggle('hidden', !inRoom);
+  if (el.onErr) {
+    var et = (!inRoom && net.errKey) ? tr(net.errKey) : '';
+    if (el.onErr.textContent !== et) el.onErr.textContent = et;
+    if (el.onErr.classList) el.onErr.classList.toggle('onErr', !!et);
+  }
+  if (!inRoom) return;
+  var isHost = net.role === 'host';
+  var connected = !!net.connected;
+  if (el.onCodeWrap) el.onCodeWrap.classList.toggle('hidden', !(isHost && net.code));
+  if (el.onCodeBig) el.onCodeBig.textContent = net.code || '0000';
+  if (el.btnCopyCode) el.btnCopyCode.textContent = net.copied ? tr('btnCopied') : tr('btnCopy');
+  // pulsing waiting line
+  var wTxt = '', wStill = false;
+  if (net.state === 'hostConnecting' || net.state === 'joining') wTxt = tr('onErrConnecting');
+  else if (isHost && net.state === 'waiting') wTxt = tr('onWaiting');
+  else if (connected) { wTxt = tr('onConnected'); wStill = true; }
+  if (el.onWaiting) {
+    el.onWaiting.textContent = wTxt;
+    if (el.onWaiting.classList) {
+      el.onWaiting.classList.toggle('still', wStill);
+      el.onWaiting.classList.toggle('hidden', !wTxt);
+    }
+  }
+  // both players' characters (P1 = host/left, P2 = guest/right)
+  if (el.onSlot0Name) el.onSlot0Name.textContent = charName(G.p1Char);
+  if (el.onSlot1Name) el.onSlot1Name.textContent = connected ? charName(G.p2Char) : tr('onWaitingSlot');
+  if (el.onSlot0) el.onSlot0.classList.toggle('me', net.role === 'host');
+  if (el.onSlot1) el.onSlot1.classList.toggle('me', net.role === 'guest');
+  netRenderPickRow();
+  // status line
+  var st = '';
+  if (connected) st = isHost ? tr('onStartHost') : tr('onGuestWait');
+  else if (net.state === 'joining' || net.state === 'hostConnecting') st = tr('onErrConnecting');
+  else if (net.errKey) st = tr(net.errKey);
+  if (el.onRoomStatus) el.onRoomStatus.textContent = st;
+  // host can start once the guest's hello ('hi') has confirmed its character pick
+  var canStart = isHost && connected && net.guestInfo;
+  if (el.btnOnlineStart) {
+    el.btnOnlineStart.classList.toggle('hidden', !canStart);
+    el.btnOnlineStart.textContent = tr('onStartHost');
+  }
+  if (el.btnOnlineCancel) el.btnOnlineCancel.textContent = tr('btnCancel');
+}
+function netRenderPickRow() {
+  var net = G.net;
+  if (!el || !el.onPickRow || !net) return;
+  var mine = net.role === 'guest' ? G.p2Char : G.p1Char;
+  for (var i = 0; i < ROSTER.length; i++) {
+    var id = ROSTER[i].id;
+    var b = el['onPick-' + id];
+    if (!b) continue;
+    if (b.classList) b.classList.toggle('on', id === mine);
+    var nm = charName(id);
+    if (b.textContent !== nm) b.textContent = nm;
+  }
+}
+
+/* ---------------- match start / rematch ---------------- */
+function onlineHostStartMatch() {
+  var net = G.net;
+  if (!net || net.role !== 'host' || !net.connected || net.state !== 'lobby' || !net.guestInfo) return false;
+  net.inMatch = true; net.state = 'match'; net.snapT = 0; net.lastInKey = '';
+  net.gin = { l: 0, r: 0, j: 0, s: 0, aim: 0 };
+  net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
+  G.mode = 'online';
+  applyChars();
+  netSend({ t: 'go', p1: G.p1Char, p2: G.p2Char, pts: G.pts, vw: r1(G.vw) });
+  if (el.online) el.online.classList.add('hidden');
+  if (el.netDown) el.netDown.classList.add('hidden');
+  startMatch();
+  updateCharUI();
+  return true;
+}
+// GUEST: applies a 'go' (m = settings) or a 'rmgo' (m = null → fresh rematch, same picks).
+function onlineGuestApplyMatch(m) {
+  var net = G.net, i;
+  net.inMatch = true; net.snapSeen = false; net.snapT = 0; net.inT = 0; net.lastInKey = '';
+  net.myRematch = false; net.oppRematch = false; net.hostVw = 0;
+  net.clkLocal = 0; net.stateTBase = 0; net.stateTAt = 0;
+  net.state = 'match'; net.down = false; net.leaving = false; net.errKey = '';
+  if (m) {
+    if (m.p1) G.p1Char = rosterIdOr(m.p1, G.p1Char);
+    if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
+    if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
+    if (m.vw) net.hostVw = m.vw;
+  }
+  G.mode = 'online'; G.attract = false; G.paused = false;
+  G.target = G.pts;
+  applyChars(); updateCharUI();
+  // reset the local mirror world (the guest never runs physics — snapshots drive it)
+  G.screen = 'playing'; G.phase = 'serve'; G.servePhase = 'ready'; G.serveActive = false; G.serveFaults = 0;
+  G.lastPointKind = 'normal'; G.stateT = 0; G.readyT = 0.55;
+  G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.server = 0;
+  G.hitSeq = 0; G.rally = 0; G.lastHitter = -1; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
+  G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
+  clearFx(); clearInputs();
+  for (i = 0; i < 2; i++) {
+    var p = P[i];
+    p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.hitFlash = 0; p.diveT = 0; p.recoverT = 0; p.spikeT = 0; p.spikeBuf = 0;
+    p.sq = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY; p._tx = undefined; p._ty = undefined;
+    p.jumpEdge = false; p.spikeEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false;
+  }
+  ball._tx = undefined; ball._ty = undefined; ball.trail.length = 0; ball.fiery = 0; ball.spin = 0; ball.flame = null;
+  if (el.online) el.online.classList.add('hidden');
+  if (el.title) el.title.classList.add('hidden');
+  if (el.matchEnd) el.matchEnd.classList.add('hidden');
+  if (el.pause) el.pause.classList.add('hidden');
+  if (el.help) el.help.classList.add('hidden');
+  if (el.netDown) el.netDown.classList.add('hidden');
+  if (el.hud) el.hud.classList.remove('hidden');
+  netRestorePauseUI();
+}
+function updateOnlineEndUI() {
+  var net = G.net;
+  if (!net || !isOnline()) return;
+  var b = el.btnRematch;
+  if (b) {
+    var txt = net.myRematch ? tr('onRematchWait') : (net.oppRematch ? tr('onRematchReq') : tr('btnRematch'));
+    if (b.textContent !== txt) b.textContent = txt;
+    if (b.classList) b.classList.toggle('off', !!net.myRematch);
+  }
+}
+// Either player taps 재경기 / Rematch.  Once both agree, the host resets and starts cleanly.
+function onRematchClick() {
+  var net = G.net;
+  if (!isOnline() || !net.inMatch) return false;
+  if (G.screen !== 'ended' || net.myRematch) return false;
+  net.myRematch = true;
+  netSend({ t: 'rm' });
+  sfx('ui');
+  if (net.role === 'host' && net.oppRematch) { hostStartRematch(); return true; }
+  updateOnlineEndUI();
+  return true;
+}
+function hostStartRematch() {
+  var net = G.net;
+  if (!net || net.role !== 'host') return false;
+  net.myRematch = false; net.oppRematch = false;
+  netSend({ t: 'rmgo' });
+  net.snapT = 0; net.lastInKey = ''; net.gin = { l: 0, r: 0, j: 0, s: 0, aim: 0 };
+  if (el.matchEnd) el.matchEnd.classList.add('hidden');
+  startMatch();
+  return true;
+}
+
+/* ---------------- host: inputs from guest + snapshots ---------------- */
+function applyGuestInput() {
+  var net = G.net;
+  if (!net || net.role !== 'host' || !net.inMatch) return;
+  var g = net.gin;
+  P[1].holdL = !!g.l; P[1].holdR = !!g.r;
+  if (g.j) { P[1].jumpEdge = true; g.j = 0; }
+  if (g.s) { P[1].spikeEdge = true; g.s = 0; }
+}
+function netPackPlayerSnap(p) {
+  return [
+    r1(p.x), r1(p.y), r1(p.vx), r1(p.sq), p.onGround ? 1 : 0,
+    r1(p.diveT), p.diveDir > 0 ? 1 : -1, r1(p.recoverT), r1(p.spikeT),
+    r1(p.hitFlash), r1(p.cheerT), r1(p.dizzyT), r1(p.sweatT), p.blink > 0 ? 1 : 0
+  ];
+}
+function netBuildSnapshot() {
+  var b = ball;
+  return {
+    t: 'st', ph: G.phase, sv: G.server, sf: G.servePhase, svA: G.serveActive ? 1 : 0,
+    b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0],
+    p0: netPackPlayerSnap(P[0]), p1: netPackPlayerSnap(P[1]),
+    sc: [G.score[0], G.score[1]], clk: r1(G.stateT), tl: G.target,
+    sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : 0, wn: G.winner,
+    w: r1(G.vw)
+  };
+}
+function netHostTick(rdt) {
+  var net = G.net;
+  if (!net || net.role !== 'host' || !net.inMatch) return;
+  if (!net.conn || !net.conn.open) return;
+  if (G.screen !== 'playing' && G.screen !== 'ended') return;
+  net.snapT += rdt;
+  if (net.snapT >= ONLINE_SNAP_DT) {
+    net.snapT = 0;
+    netSend(netBuildSnapshot());
+  }
+}
+
+/* ---------------- guest: snapshot apply + interpolation + input ---------------- */
+function netApplySnapPlayer(p, a, kx, first) {
+  if (!a) return;
+  p._tx = a[0] * kx; p._ty = a[1];
+  if (first) { p.x = p._tx; p.y = p._ty; }
+  p.vx = a[2] || 0; p.sq = a[3] || 0; p.onGround = !!a[4];
+  p.diveT = a[5] || 0; p.diveDir = a[6] > 0 ? 1 : -1; p.recoverT = a[7] || 0; p.spikeT = a[8] || 0;
+  p.hitFlash = a[9] || 0; p.cheerT = a[10] || 0; p.dizzyT = a[11] || 0; p.sweatT = a[12] || 0;
+  p.blink = a[13] ? 0.12 : 0;
+  p.vy = 0;
+}
+function netApplySnapshot(s) {
+  var net = G.net, i;
+  if (!net || net.role !== 'guest') return;
+  var kx = (s.w && s.w > 0) ? (G.vw / s.w) : 1;
+  net.hostVw = s.w || G.vw;
+  var first = !net.snapSeen;
+  net.snapSeen = true;
+  if (s.ph) G.phase = s.ph;
+  G.servePhase = s.sf || G.servePhase;
+  G.serveActive = !!s.svA;
+  G.serveFaults = s.sfl | 0;
+  G.server = s.sv | 0;
+  G.stateT = s.clk || 0;
+  net.stateTBase = G.stateT; net.stateTAt = net.clkLocal;
+  if (s.tl) G.target = s.tl;
+  G.lastScorer = s.ls | 0;
+  G.lastPointKind = s.lk ? 'doubleFault' : 'normal';
+  G.winner = (s.wn === 0 || s.wn === 1) ? s.wn : -1;
+  if (s.sc) {
+    for (i = 0; i < 2; i++) {
+      var v = s.sc[i] | 0;
+      if (v > G.score[i]) G.scorePop[i] = 1;
+      G.score[i] = v;
+    }
+  }
+  netApplySnapPlayer(P[0], s.p0, kx, first);
+  netApplySnapPlayer(P[1], s.p1, kx, first);
+  var bb = s.b || [], b = ball;
+  b.vx = bb[2] || 0; b.vy = bb[3] || 0; b.fiery = bb[4] || 0; b.spin = bb[5] || 0;
+  b.flame = (b.fiery > 0) ? P[bb[6] === 1 ? 1 : 0].flame : null;
+  b._tx = (bb[0] || 0) * kx; b._ty = bb[1] || 0;
+  if (first) { b.x = b._tx; b.y = b._ty; b.trail.length = 0; }
+}
+function netGuestSendInput(rdt) {
+  var net = G.net;
+  if (!net || net.role !== 'guest' || !net.conn || !net.conn.open) return;
+  if (G.screen !== 'playing') return;
+  var p = P[1];
+  var l = p.holdL ? 1 : 0, r = p.holdR ? 1 : 0;
+  var j = p.jumpEdge ? 1 : 0, s = p.spikeEdge ? 1 : 0;
+  if (j) p.jumpEdge = false;
+  if (s) p.spikeEdge = false;
+  var dir = r - l;
+  var aim = -dir * p.side;           // +1 = toward the net, -1 = away, 0 = neutral diagonal
+  var key = '' + l + r + j + s;
+  net.inT += rdt;
+  if (j || s || key !== net.lastInKey || net.inT >= ONLINE_IN_DT) {
+    net.inT = 0; net.lastInKey = key;
+    netSend({ t: 'in', l: l, r: r, j: j, s: s, aim: aim });
+  }
+}
+function updateGuest(rdt) {
+  var net = G.net, i;
+  net.clkLocal += rdt;
+  gatherInputs();
+  netGuestSendInput(rdt);
+  // smooth exponential interpolation toward the host's latest snapshot
+  var k = 1 - Math.exp(-rdt * 26); if (k > 1) k = 1;
+  for (i = 0; i < 2; i++) {
+    var p = P[i];
+    if (p._tx !== undefined) { p.x = lerp(p.x, p._tx, k); p.y = lerp(p.y, p._ty, k); }
+    if (Math.abs(p.vx) > 30 && p.onGround) p.walkPhase += Math.abs(p.vx) * rdt * 0.05;
+  }
+  var b = ball;
+  if (b._tx !== undefined) { b.x = lerp(b.x, b._tx, k); b.y = lerp(b.y, b._ty, k); }
+  b.rot += (b.vx / BR) * 0.55 * rdt + (b.spin || 0) * rdt;
+  if (b.spin) { b.spin *= Math.max(0, 1 - 0.9 * rdt); if (Math.abs(b.spin) < 0.5) b.spin = 0; }
+  if (b.fiery > 0) { b.fiery -= rdt; if (b.fiery <= 0) b.fiery = 0; }
+  var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+  if (sp > 260) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 7) b.trail.shift(); }
+  else if (b.trail.length) b.trail.shift();
+  if (b.fiery > 0 && sp > 180 && b.flame) {
+    spawnFlame(b.x - b.vx * 0.018, b.y - b.vy * 0.018, b.flame);
+    spawnFlame(b.x - b.vx * 0.010, b.y - b.vy * 0.010, b.flame);
+  }
+  G.stateT = net.stateTBase + Math.max(0, net.clkLocal - net.stateTAt);
+  for (i = 0; i < 2; i++) { if (G.scorePop[i] > 0) G.scorePop[i] -= rdt * 2.6; }
+  if (G.netWobble > 0) G.netWobble -= rdt;
+  updateCallouts(rdt);
+  updateParticles(rdt);
+  G.spikeTele[0] = spikeTelegraph(P[0]);
+  G.spikeTele[1] = spikeTelegraph(P[1]);
+  if (G.screen === 'ended') {
+    G.confettiT -= rdt;
+    if (G.confettiT <= 0) { G.confettiT = 0.22; spawnConfetti(5); }
+  }
+}
+
+/* ---------------- discrete events on the guest ---------------- */
+function netApplyPoint(m) {
+  var net = G.net;
+  var s = m.s === 1 ? 1 : 0;
+  var dbl = !!m.d;
+  G.phase = 'point'; G.stateT = 0; G.lastScorer = s;
+  G.lastPointKind = dbl ? 'doubleFault' : 'normal';
+  G.serveActive = false; G.serveFaults = 0;
+  if (m.sc) { G.score[0] = m.sc[0] | 0; G.score[1] = m.sc[1] | 0; }
+  G.scorePop[s] = 1;
+  spawnConfetti(dbl ? 24 : 16);
+  var w = P[s], l = P[1 - s];
+  w.cheerT = 1.9; l.dizzyT = 1.9; w.spikeT = 0; w.diveT = 0; w.recoverT = 0; l.diveT = 0; l.recoverT = 0;
+  G.shake = Math.max(G.shake, dbl ? 10 : 7); G.shakeT = 0.26; G.netWobble = 0;
+  if (net) { net.stateTBase = 0; net.stateTAt = net.clkLocal; }
+}
+function netApplyEnd(w) {
+  G.screen = 'ended'; G.phase = 'ended'; G.winner = w; G.stateT = 0;
+  clearInputs();
+  P[w].cheerT = 8; P[1 - w].dizzyT = 8;
+  G.confettiT = 0;
+  spawnConfetti(70);
+  if (G.net) { G.net.myRematch = false; G.net.oppRematch = false; }
+  showMatchEnd(w);
+  updateOnlineEndUI();
+}
+function handleNetEvent(m) {
+  var net = G.net;
+  if (!net) return;
+  if (m.k === 'sfx') { net.rx.sfx++; sfx(m.n); }
+  else if (m.k === 'call') {
+    net.rx.call++;
+    var idx = m.i === 1 ? 1 : 0;
+    var kx = (net.hostVw && net.hostVw > 0) ? (G.vw / net.hostVw) : 1;
+    passiveCallout(P[idx], (m.x || 0) * kx, m.y);
+  }
+  else if (m.k === 'pt') { net.rx.pt++; netApplyPoint(m); }
+  else if (m.k === 'flt') {
+    net.rx.flt++;
+    G.phase = 'serve'; G.servePhase = 'fault'; G.stateT = 0; G.serveActive = false; G.serveFaults = 1;
+    G.shake = Math.max(G.shake, 3); G.shakeT = 0.16;
+    net.stateTBase = 0; net.stateTAt = net.clkLocal;
+  }
+  else if (m.k === 'end') { net.rx.end++; netApplyEnd(m.w === 1 ? 1 : 0); }
+}
+
+/* ---------------- guest pause mirror (host pressed pause) ---------------- */
+function netGuestPause(v) {
+  if (!isOnlineGuest()) return;
+  if (G.screen !== 'playing') return;
+  setPaused(!!v);
+  if (v) {
+    if (el.pauseTitle) el.pauseTitle.textContent = tr('netHostPaused');
+    if (el.btnResume) el.btnResume.classList.add('hidden');
+    if (el.btnQuit) el.btnQuit.textContent = tr('btnBackTitle');
+  } else {
+    netRestorePauseUI();
+  }
+}
+function netRestorePauseUI() {
+  if (el.btnResume) el.btnResume.classList.remove('hidden');
+  if (el.pauseTitle) el.pauseTitle.textContent = tr('pauseTitle');
+  if (el.btnResume) el.btnResume.textContent = tr('btnResume');
+  if (el.btnQuit) el.btnQuit.textContent = tr('btnQuit');
+}
+function netSyncPause() {
+  if (isOnlineHost() && G.net.inMatch && G.net.conn && G.net.conn.open) netSend({ t: 'pz', v: G.paused ? 1 : 0 });
+}
+
+/* ---------------- message router ---------------- */
+function handleNetData(m) {
+  if (!m || typeof m !== 'object') return;
+  var net = G.net;
+  if (!net) return;
+  switch (m.t) {
+    case 'hello':
+      if (net.role !== 'guest') return;
+      if (m.p1) G.p1Char = rosterIdOr(m.p1, G.p1Char);
+      if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
+      applyChars(); updateCharUI(); netRenderLobby();
+      break;
+    case 'hi':
+      if (net.role !== 'host') return;
+      if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
+      net.guestInfo = true;
+      applyChars(); updateCharUI();
+      netSend({ t: 'char', p1: G.p1Char, p2: G.p2Char });
+      netRenderLobby();
+      break;
+    case 'char':
+      if (net.role === 'guest') {
+        if (m.p1) G.p1Char = rosterIdOr(m.p1, G.p1Char);
+        if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
+      } else if (net.role === 'host') {
+        if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
+      }
+      applyChars(); updateCharUI(); netRenderLobby();
+      break;
+    case 'full':
+      if (net.role === 'guest' && !net.inMatch) { net.rx.full++; netJoinFail('onErrFull'); }
+      break;
+    case 'go':
+      if (net.role === 'guest' && (net.state === 'lobby' || net.state === 'joining')) { net.rx.go++; onlineGuestApplyMatch(m); }
+      break;
+    case 'in':
+      if (net.role !== 'host' || !net.inMatch) return;
+      net.rx.in++;
+      net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
+      if (m.j) net.gin.j = 1;
+      if (m.s) net.gin.s = 1;
+      net.gin.aim = m.aim > 0 ? 1 : (m.aim < 0 ? -1 : 0);
+      break;
+    case 'st':
+      if (net.role !== 'guest' || !net.inMatch) return;
+      net.rx.snap++;
+      netApplySnapshot(m);
+      break;
+    case 'ev':
+      if (net.role !== 'guest' || !net.inMatch) return;
+      handleNetEvent(m);
+      break;
+    case 'rm':
+      if (!net.inMatch || G.screen !== 'ended') return;
+      net.rx.rm++; net.oppRematch = true;
+      if (net.role === 'host' && net.myRematch) hostStartRematch();
+      else updateOnlineEndUI();
+      break;
+    case 'rmgo':
+      if (net.role !== 'guest') return;
+      net.rx.rmgo++;
+      onlineGuestApplyMatch(null);
+      break;
+    case 'pz':
+      if (net.role !== 'guest') return;
+      net.rx.pz++;
+      netGuestPause(!!m.v);
+      break;
+    case 'bye':
+      if (net.leaving) return;
+      netOnPeerBye();
+      break;
+  }
+}
+
+/* ---------------- DOM bindings for the online lobby ---------------- */
+function initOnlineUI() {
+  bindButton('btnOnline', function () { openOnline(); });
+  bindButton('onClose', function () { onlineCancel(); });
+  bindButton('btnHost', function () { onlineCreateRoom(); });
+  bindButton('btnJoin', function () { onlineJoinRoom(el.onCodeInput ? el.onCodeInput.value : ''); });
+  bindButton('btnCopyCode', function () { onlineCopyCode(); });
+  bindButton('btnOnlineStart', function () { onlineHostStartMatch(); });
+  bindButton('btnOnlineCancel', function () { onlineCancel(); });
+  bindButton('btnNetDownTitle', function () { netLeaveToTitle(); });
+  for (var i = 0; i < ROSTER.length; i++) {
+    (function (id) { bindButton('onPick-' + id, function () { onlinePickChar(id); }); })(ROSTER[i].id);
+  }
+  if (el.onCodeInput && el.onCodeInput.addEventListener) {
+    el.onCodeInput.addEventListener('input', function () {
+      var v = String(el.onCodeInput.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+      if (el.onCodeInput.value !== v) el.onCodeInput.value = v;
+    });
+    el.onCodeInput.addEventListener('keydown', function (ev) {
+      if (ev && (ev.key === 'Enter' || ev.code === 'Enter' || ev.keyCode === 13)) {
+        if (ev.preventDefault) ev.preventDefault();
+        onlineJoinRoom(el.onCodeInput.value);
+      }
+    });
+  }
+}
+/* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
 var el = {};
@@ -3346,7 +4426,13 @@ function grabEls() {
     'btnStart', 'btnMuteT', 'btnRotT', 'btnHelpT', 'btnLangT', 'lgKo', 'lgEn', 'logoEn', 'logoKo', 'logoSub', 'lblMode', 'lblAi', 'lblPts',
     'tBest', 'tBestL', 'tFootTail', 'bgmPill', 'help', 'helpTitle', 'helpGrid', 'helpList', 'btnHelpClose', 'pause', 'pauseTitle', 'pauseScore', 'btnResume', 'btnQuit',
     'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm', 'btnChars', 'charNow',
-    'm-1p', 'm-2p', 'ai-easy', 'ai-normal', 'ai-hard', 'pt-7', 'pt-11', 'pt-15'];
+    'm-1p', 'm-2p', 'ai-easy', 'ai-normal', 'ai-hard', 'pt-7', 'pt-11', 'pt-15',
+    // v3.0 online invite-code lobby + disconnect overlay + toast
+    'btnOnline', 'online', 'onClose', 'onMenu', 'onRoom', 'onTitle', 'onHostTitle', 'onHostSub', 'btnHost',
+    'onJoinTitle', 'onJoinSub', 'onJoinRow', 'onCodeInput', 'btnJoin', 'onErr', 'onCodeWrap', 'onCodeLbl', 'onCodeBig',
+    'btnCopyCode', 'onWaiting', 'onSlot0', 'onSlot0Tag', 'onSlot0Name', 'onSlot1', 'onSlot1Tag', 'onSlot1Name',
+    'onPickRow', 'onRoomStatus', 'btnOnlineStart', 'btnOnlineCancel', 'netDown', 'netDownTitle', 'netDownSub', 'btnNetDownTitle', 'toast',
+    'onPick-lemong', 'onPick-soda', 'onPick-berry', 'onPick-matcha', 'onPick-grape', 'onPick-peach'];
   for (var i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
   el.canvas = el.game;
 }
@@ -3560,6 +4646,19 @@ function applyLang() {
   setText('btnRematch', tr('btnRematch'));
   setText('btnHome', tr('btnHome'));
   if (G.screen === 'ended' && el.matchEnd && !el.matchEnd.classList.contains('hidden')) showMatchEnd(G.winner);
+  // v3.0 online lobby / disconnect overlay
+  setText('btnOnline', tr('btnOnline'));
+  setText('onTitle', tr('onTitle'));
+  setText('onHostTitle', tr('onHostTitle')); setText('onHostSub', tr('onHostSub')); setText('btnHost', tr('btnHost'));
+  setText('onJoinTitle', tr('onJoinTitle')); setText('onJoinSub', tr('onJoinSub')); setText('btnJoin', tr('btnJoin'));
+  setText('onCodeLbl', tr('onCodeLbl'));
+  setText('onSlot0Tag', tr('onSlot0Tag')); setText('onSlot1Tag', tr('onSlot1Tag'));
+  setText('btnOnlineCancel', tr('btnCancel'));
+  setText('btnOnlineStart', tr('onStartHost'));
+  if (el.onCodeInput && el.onCodeInput.placeholder !== undefined) el.onCodeInput.placeholder = '0000';
+  netRenderNetDown();
+  netRenderLobby();
+  updateOnlineEndUI();
   updateTitleUI();
   updateBgmUI();
 }
@@ -3610,13 +4709,17 @@ function setPts(v) {
 }
 function setPaused(v) {
   if (G.screen !== 'playing') return;
+  if (G.net && G.net.down) return;      // disconnected: the netDown overlay owns the screen
   G.paused = !!v;
   if (el.pause) el.pause.classList.toggle('hidden', !G.paused);
   if (G.paused) {
     clearInputs();
     if (el.pauseScore) el.pauseScore.textContent = pauseScoreText();
+    // v3.0: a pausing guest releases its held keys on the host right away
+    if (isOnlineGuest() && G.net.inMatch) netSend({ t: 'in', l: 0, r: 0, j: 0, s: 0, aim: 0 });
   }
   sfx('ui');
+  netSyncPause();                       // v3.0: host tells the guest so both pause together
 }
 function togglePause() { if (G.screen === 'playing') setPaused(!G.paused); }
 function showHelp(v) {
@@ -3652,6 +4755,9 @@ function showMatchEnd(winner) {
     sub = trf('win2p', { w: nm, l: other });
   }
   if (el.meSub) el.meSub.textContent = sub;
+  setText('btnRematch', tr('btnRematch'));
+  if (el.btnRematch && el.btnRematch.classList) el.btnRematch.classList.remove('off');
+  if (isOnline()) updateOnlineEndUI();   // v3.0: rematch request state (waiting / requested)
   if (el.matchEnd) el.matchEnd.classList.remove('hidden');
   if (el.tBest) el.tBest.textContent = String(G.bestWin);
 }
@@ -3733,9 +4839,10 @@ function initJelly() {
 
   bindButton('btnStart', function () { startMatch(); });
   bindButton('btnChars', function () { openSelect(); });
-  bindButton('btnRematch', function () { startMatch(); });
-  bindButton('btnHome', function () { goTitle(); });
-  bindButton('btnQuit', function () { goTitle(); });
+  // v3.0: in an online match 재경기 requests a mutual rematch, and 메인으로 leaves the session
+  bindButton('btnRematch', function () { if (isOnline() && G.net.inMatch) onRematchClick(); else startMatch(); });
+  bindButton('btnHome', function () { if (isOnline()) netLeaveToTitle(); else goTitle(); });
+  bindButton('btnQuit', function () { if (isOnline()) netLeaveToTitle(); else goTitle(); });
   bindButton('btnResume', function () { setPaused(false); });
   bindButton('btnPause', function () { togglePause(); });
   bindButton('btnMuteT', function () { toggleMute(); });
@@ -3755,6 +4862,7 @@ function initJelly() {
   bindButton('pt-7', function () { setPts(7); });
   bindButton('pt-11', function () { setPts(11); });
   bindButton('pt-15', function () { setPts(15); });
+  initOnlineUI();   // v3.0 online lobby buttons
 
   applyLayout();
   applyLang();
@@ -3765,6 +4873,10 @@ function initJelly() {
   if (el.help) el.help.classList.add('hidden');
   if (el.pause) el.pause.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
+  if (el.online) el.online.classList.add('hidden');
+  if (el.onRoom) el.onRoom.classList.add('hidden');
+  if (el.netDown) el.netDown.classList.add('hidden');
+  if (el.toast) el.toast.classList.add('hidden');
   resetMatch();     // attract mode: both mascots rally behind the title (no score)
   requestAnimationFrame(frame);
 }
@@ -3785,7 +4897,7 @@ window.__jv = {
   duckBgm: duckBgm, updateBgmDuck: updateBgmDuck, bgmDuck: bgmDuck, bgmDuckScale: bgmDuckScale, SFX: SFX,
   BGM_GAIN: BGM_GAIN, BGM_DUCK_LEVEL: BGM_DUCK_LEVEL, BGM_DUCK_TIME: BGM_DUCK_TIME, BUZZER_DUR: BUZZER_DUR, BUZZER_PEAK: BUZZER_PEAK,
   serveFaultOnFloor: serveFaultOnFloor, collideNet: collideNet, stepBall: stepBall,
-  controlPressed: controlPressed, startServe: startServe, scorePoint: scorePoint, afterPoint: afterPoint,
+  controlPressed: controlPressed, startServe: startServe, scorePoint: scorePoint, afterPoint: afterPoint, endMatch: endMatch,
   matchPointSide: matchPointSide, mascotExpr: mascotExpr, pixelCanvas: function () { return pixelCv; },
   // v2.0 additions
   ROSTER: ROSTER, ROSTER_BY_ID: ROSTER_BY_ID, charMods: charMods, rosterOf: rosterOf, charName: charName, charTag: charTag,
@@ -3801,7 +4913,20 @@ window.__jv = {
   CALLOUT_DUR: CALLOUT_DUR, CALLOUT_CD: CALLOUT_CD, CALLOUT_RISE: CALLOUT_RISE, SPIKE_READY_SCALE: SPIKE_READY_SCALE,
   // v2.2 additions: real-volleyball serve formation + phone-speaker audio bus
   SERVE_BASELINE_FRAC: SERVE_BASELINE_FRAC, RECEIVER_MID_FRAC: RECEIVER_MID_FRAC, serverHome: serverHome, receiverHome: receiverHome,
-  SFX_LP_HZ: SFX_LP_HZ, SFX_COMP: SFX_COMP
+  SFX_LP_HZ: SFX_LP_HZ, SFX_COMP: SFX_COMP,
+  // v3.0 additions: 1v1 online invite-code battle (PeerJS P2P, host-authoritative)
+  onlineSupported: onlineSupported, openOnline: openOnline, onlineCreateRoom: onlineCreateRoom, onlineJoinRoom: onlineJoinRoom,
+  onlineCancel: onlineCancel, onlineCopyCode: onlineCopyCode, onlinePickChar: onlinePickChar, onlineHostStartMatch: onlineHostStartMatch,
+  onRematchClick: onRematchClick, hostStartRematch: hostStartRematch, netLeaveToTitle: netLeaveToTitle,
+  genRoomCode: genRoomCode, roomPeerId: roomPeerId, netBlank: netBlank, netBuildSnapshot: netBuildSnapshot,
+  netApplySnapshot: netApplySnapshot, netApplyEvent: handleNetEvent, handleNetData: handleNetData, handleNetEvent: handleNetEvent,
+  updateGuest: updateGuest, netHostTick: netHostTick, netRenderLobby: netRenderLobby, netRenderNetDown: netRenderNetDown,
+  netDropped: netDropped, netGuestPause: netGuestPause, netSyncPause: netSyncPause, showToast: showToast, updateToast: updateToast,
+  netGlobalTick: netGlobalTick, applyGuestInput: applyGuestInput, netGuestSendInput: netGuestSendInput, updateOnlineEndUI: updateOnlineEndUI,
+  isOnline: isOnline, isOnlineHost: isOnlineHost, isOnlineGuest: isOnlineGuest, onlineSide: onlineSide,
+  keyAction: keyAction, gatherInputs: gatherInputs,
+  ONLINE_NS: ONLINE_NS, ONLINE_CODE_MIN: ONLINE_CODE_MIN, ONLINE_CODE_MAX: ONLINE_CODE_MAX,
+  ONLINE_SNAP_DT: ONLINE_SNAP_DT, ONLINE_IN_DT: ONLINE_IN_DT, ONLINE_WAIT_TIMEOUT: ONLINE_WAIT_TIMEOUT
 };
 
 initJelly();
