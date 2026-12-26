@@ -1670,6 +1670,10 @@ function drawControls(ctx, t) {
   if (G.screen !== 'playing' || G.paused) return;
   var list = controlLayout(G.vw);
   var fades = (G.phase === 'point' || G.phase === 'ended');
+  // v2.2 real-volleyball serve formation: the server stands at the back baseline and the receiver
+  // at mid-court, right where the touch pads sit — so keep the pads translucent during the serve
+  // (they still light up fully when pressed) to keep the serve scene readable.
+  var serveScene = (G.phase === 'serve');
   var INK = '#2d1b45';
   ctx.save();
   ctx.lineJoin = 'round';
@@ -1686,7 +1690,7 @@ function drawControls(ctx, t) {
     var pulse = 0.5 + 0.5 * Math.sin(t * 13);
     if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
     else if (teleOn && !pressed) r *= 1 + 0.035 * pulse;
-    ctx.globalAlpha = fades ? 0.28 : (pressed ? 1 : 0.82);
+    ctx.globalAlpha = fades ? 0.28 : (pressed ? 1 : (serveScene ? 0.34 : 0.82));
     // drop shadow
     ctx.beginPath(); ctx.arc(c.x, c.y + 5, r, 0, TAU);
     ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
@@ -1980,13 +1984,17 @@ var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hit
 G.ball = ball;
 
 /* ---------------- audio ---------------- */
-var BGM_VOL = 0.78;            // <audio> volume (0.30 in the first build was buried under the SFX)
+var BGM_VOL = 0.62;            // <audio> volume — leaves headroom for SFX in the phone media mixer (no garbled clipping)
 var BGM_GAIN = 0.80;           // Web Audio fallback gain
 var BGM_DUCK_LEVEL = 0.22;     // scoring buzzer ducks the BGM down to 22% ...
 var BGM_DUCK_TIME = 0.85;      // ... for ~0.85s, then smoothstep back up
 var BUZZER_DUR = 0.62;         // scoring arena buzzer length (s) — long enough to ring out
 var BUZZER_PEAK = 0.42;        // top voice peak (sum of voices × master 0.55 stays < 1.0 → no clip)
 var DOUBLE_FAULT_DUR = 0.72;   // double-fault buzzer rings a little longer / louder
+// Mobile-speaker tone shaping on the SFX bus: a gentle low-pass tames harsh square harmonics,
+// and a soft-knee compressor keeps stacked voices from clipping in the phone's media mixer.
+var SFX_LP_HZ = 3600;
+var SFX_COMP = { threshold: -16, knee: 14, ratio: 6, attack: 0.004, release: 0.14 };
 var SFX = {
   buzzer: { dur: BUZZER_DUR, peak: BUZZER_PEAK },
   doubleFault: { dur: DOUBLE_FAULT_DUR, peak: 0.46 },
@@ -1994,7 +2002,7 @@ var SFX = {
   duck: { level: BGM_DUCK_LEVEL, dur: BGM_DUCK_TIME }
 };
 var bgmDuck = { active: false, t: 0, dur: BGM_DUCK_TIME, level: BGM_DUCK_LEVEL, scale: 1 };
-var audio = { ctx: null, master: null, bgmGain: null, bgmSrc: null, bgmBuf: null, bgmLoadTried: false, noise: null, ready: false, tried: false };
+var audio = { ctx: null, master: null, bgmGain: null, sfxTone: null, comp: null, bgmSrc: null, bgmBuf: null, bgmLoadTried: false, noise: null, ready: false, tried: false };
 var bgm = { unlocked: false, playing: false, pending: false, fail: 0, src: 'none' };   // src: 'none' | 'audio' | 'webaudio'
 function initAudio() {
   if (audio.ctx || audio.tried) return;
@@ -2005,7 +2013,29 @@ function initAudio() {
     audio.ctx = new AC();
     audio.master = audio.ctx.createGain();
     audio.master.gain.value = 0.55;
-    audio.master.connect(audio.ctx.destination);
+    // SFX bus: master → gentle low-pass → soft-knee compressor → destination (fallbacks when unsupported)
+    var sfxOut = audio.master;
+    if (audio.ctx.createBiquadFilter) {
+      try {
+        var lp = audio.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        if (lp.frequency) lp.frequency.value = SFX_LP_HZ;
+        if (lp.Q) lp.Q.value = 0.6;
+        sfxOut.connect(lp); sfxOut = lp; audio.sfxTone = lp;
+      } catch (e1) { sfxOut = audio.master; }
+    }
+    if (audio.ctx.createDynamicsCompressor) {
+      try {
+        var cp = audio.ctx.createDynamicsCompressor();
+        if (cp.threshold) cp.threshold.value = SFX_COMP.threshold;
+        if (cp.knee) cp.knee.value = SFX_COMP.knee;
+        if (cp.ratio) cp.ratio.value = SFX_COMP.ratio;
+        if (cp.attack) cp.attack.value = SFX_COMP.attack;
+        if (cp.release) cp.release.value = SFX_COMP.release;
+        sfxOut.connect(cp); sfxOut = cp; audio.comp = cp;
+      } catch (e2) {}
+    }
+    sfxOut.connect(audio.ctx.destination);
     audio.bgmGain = audio.ctx.createGain();
     audio.bgmGain.gain.value = 0.0001;
     audio.bgmGain.connect(audio.ctx.destination);
@@ -2203,7 +2233,10 @@ function tone(type, f0, f1, dur, vol, delay) {
     o.type = type;
     o.frequency.setValueAtTime(Math.max(20, f0), t0);
     o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
-    g.gain.setValueAtTime(vol, t0);
+    // short anti-click attack (5ms) → smooth exponential release
+    var atk = Math.min(0.005, dur * 0.25);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + atk);
     g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
     o.connect(g); g.connect(audio.master);
     o.start(t0); o.stop(t0 + dur + 0.03);
@@ -2240,7 +2273,8 @@ function noiseBurst(dur, vol, delay, f0, f1, hp) {
     fl.frequency.setValueAtTime(f0, t0);
     fl.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + dur);
     var g = ac.createGain();
-    g.gain.setValueAtTime(vol, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + Math.min(0.005, dur * 0.25));
     g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
     src.connect(fl); fl.connect(g); g.connect(audio.master);
     src.start(t0); src.stop(t0 + dur + 0.03);
@@ -2253,10 +2287,11 @@ function sfx(name) {
     case 'ui': tone('square', 660, 880, 0.06, 0.10); break;
     case 'hit': tone('triangle', 340, 720, 0.09, 0.30); tone('sine', 680, 1040, 0.06, 0.10, 0.012); break;
     case 'pow':
-      noiseBurst(0.20, 0.55, 0, 3200, 260, false);
-      noiseBurst(0.05, 0.28, 0, 5000, 3000, true);
-      tone('sawtooth', 240, 55, 0.20, 0.32);
-      tone('square', 900, 90, 0.09, 0.16, 0.01);
+      // spike smash: warm thump + soft air burst (peaks trimmed so the phone speaker stays clean)
+      noiseBurst(0.20, 0.42, 0, 3000, 240, false);
+      noiseBurst(0.05, 0.18, 0, 4200, 2600, true);
+      tone('sawtooth', 220, 55, 0.20, 0.26);
+      tone('square', 820, 90, 0.09, 0.11, 0.01);
       break;
     case 'net': noiseBurst(0.10, 0.30, 0, 1100, 320, false); tone('triangle', 150, 85, 0.09, 0.20); break;
     case 'wall': tone('sine', 170, 90, 0.07, 0.22); noiseBurst(0.05, 0.12, 0, 900, 300, false); break;
@@ -2273,18 +2308,20 @@ function sfx(name) {
       // Upgraded scoring horn ("삐~~~~!!"): bright dual-detuned square brass + octave saw
       // body + a high sparkle, ~0.62s.  BGM ducks to 22% for 0.85s so the buzzer cuts through.
       duckBgm(BGM_DUCK_LEVEL, BGM_DUCK_TIME);
+      // warm arena horn: soften the detuned chorus + body, keep only a whisper of octave sparkle
+      // (the harsh high square was what garbled tiny phone speakers)
       buzzVoice('square', 466, 466, BUZZER_DUR, BUZZER_PEAK, 0);
-      buzzVoice('square', 471, 471, BUZZER_DUR, BUZZER_PEAK * 0.86, 0);     // detuned chorus beat
-      buzzVoice('sawtooth', 233, 233, BUZZER_DUR, BUZZER_PEAK * 0.62, 0);   // warm body
-      buzzVoice('square', 932, 932, BUZZER_DUR, BUZZER_PEAK * 0.34, 0);     // bright octave
+      buzzVoice('square', 471, 471, BUZZER_DUR, BUZZER_PEAK * 0.80, 0);     // gentle chorus beat
+      buzzVoice('sawtooth', 233, 233, BUZZER_DUR, BUZZER_PEAK * 0.55, 0);   // warm body
+      buzzVoice('square', 932, 932, BUZZER_DUR, BUZZER_PEAK * 0.16, 0);     // faint bright octave
       break;
     case 'doublefault':
       // Even louder, slightly longer and lower double-fault horn
       duckBgm(BGM_DUCK_LEVEL, BGM_DUCK_TIME + 0.15);
       buzzVoice('square', 392, 370, DOUBLE_FAULT_DUR, SFX.doubleFault.peak, 0);
-      buzzVoice('square', 398, 376, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.86, 0);
-      buzzVoice('sawtooth', 196, 185, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.62, 0);
-      buzzVoice('square', 784, 740, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.34, 0);
+      buzzVoice('square', 398, 376, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.80, 0);
+      buzzVoice('sawtooth', 196, 185, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.55, 0);
+      buzzVoice('square', 784, 740, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.16, 0);
       break;
     case 'fault':
       // Quick two-blip "bzz-bzz" let-fault cue (~0.30s)
@@ -2516,11 +2553,18 @@ function fieldMargin() {
   var cs = Math.max(0.62, Math.min(1, G.vw / 900));
   return CTRL_SPAN * cs + 34;
 }
-function serverHome(idx) {
-  var cx = G.vw / 2, m = fieldMargin();
-  if (idx === 0) return clamp(cx - cx * 0.40, Math.min(m, cx - 50), cx - 46);
-  return clamp(cx + cx * 0.40, cx + 46, Math.max(G.vw - m, cx + 50));
+// Serve formation, like real volleyball: the SERVER waits right at their own back endline
+// (deep in their own half), and the RECEIVER waits ready at mid-court to watch the serve come over.
+// Both are fractions of the player's OWN half, measured from their outer wall toward the net.
+var SERVE_BASELINE_FRAC = 0.13;   // server: 13% of own half from the outer wall (10–16% band)
+var RECEIVER_MID_FRAC = 0.52;     // receiver: 52% of own half from the outer wall (48–55% band)
+function serveSpot(idx, frac) {
+  var cx = G.vw / 2, half = cx;
+  if (idx === 0) return frac * half;          // left player: from the left wall toward the net
+  return G.vw - frac * half;                  // right player: mirrored from the right wall
 }
+function serverHome(idx) { return serveSpot(idx, SERVE_BASELINE_FRAC); }
+function receiverHome(idx) { return serveSpot(idx, RECEIVER_MID_FRAC); }
 
 /* ---------------- match flow ---------------- */
 function resetBallForServe() {
@@ -2536,7 +2580,7 @@ function startServe(serverIdx) {
   for (var i = 0; i < 2; i++) {
     var p = P[i];
     var b2 = playerBounds(i);
-    p.x = clamp(serverHome(i), b2.lo, b2.hi);
+    p.x = clamp(i === G.server ? serverHome(i) : receiverHome(i), b2.lo, b2.hi);
     p.y = GROUNDY; p.vx = 0; p.vy = 0; p.onGround = true;
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
     p.jumpEdge = false; p.spikeEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
@@ -2907,7 +2951,9 @@ function collidePlayersBall() {
     else if (p.spikeT > 0 && !p.onGround) {
       // active spike: +6 base reach, +18 smart-assist radius while the input buffer is live,
       // and taller jellies (JMP) block a little higher.
-      hr = HITR + 6 + mods.blockR + mods.hitBonus + (p.spikeBuf > 0 ? SPIKE_ASSIST_R : 0);
+      // On the serve's first touch the buffer assist is OFF: SPIKE_BUF must never auto-fire
+      // the serve toss — a real jump-serve has to jump and meet the ball in the spike reach.
+      hr = HITR + 6 + mods.blockR + mods.hitBonus + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R : 0);
     }
     var dx = b.x - hx, dy = b.y - hy, rr = hr + BR;
     if (dx * dx + dy * dy <= rr * rr) { doHit(p); return; }
@@ -2917,10 +2963,24 @@ function doHit(p) {
   var out = p.idx === 0 ? 1 : -1;
   var b = ball;
   var kind = 'hit';
+  var serveTouch = G.phase === 'serve';   // the server's FIRST touch of the toss
   // v2.1: did Peach just save/dig a ball ONLY her +6px extended reach could get?
-  var peachWide = p.char === 'peach' && peachWideSave(p);
-  // power spikes only happen in a live rally — the serve toss is always a friendly serve
-  if (p.spikeT > 0 && !p.onGround && G.phase === 'rally') {
+  var peachWide = !serveTouch && p.char === 'peach' && peachWideSave(p);
+  if (serveTouch) {
+    // SERVE TOUCH RULE (anti-exploit): the serve's first touch is always a clean, playable
+    // serve arc.  Mashing SPIKE while standing still (ground dive / buffered spike) can never
+    // fire an instant flat laser — only a GENUINE jump-serve (the player actually jumped, so
+    // the ball is met in mid-air with an armed spike) may smash the toss, and powerSpike()
+    // still uses the softer serve speed and only accepts an arc that clears the net and
+    // lands in the opponent's court.  Anything else is a normal serve bump.
+    if (!p.onGround && p.spikeT > 0 && p.diveT <= 0) {
+      if (powerSpike(p, out)) kind = 'spike';
+      else { normalHit(p, out); p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; }
+    } else {
+      normalHit(p, out);
+      p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+    }
+  } else if (p.spikeT > 0 && !p.onGround && G.phase === 'rally') {
     if (powerSpike(p, out)) kind = 'spike';
     else { normalHit(p, out); p.spikeT = 0; }
   } else if (p.diveT > 0) { kind = 'dig'; digHit(p, out); }
@@ -2946,7 +3006,7 @@ function peachWideSave(p) {
   var b = ball, mods = p.mods || charMods(p.char);
   if (p.diveT > 0) return true;
   var hx = p.x, hy = p.y - 26, base;
-  if (p.spikeT > 0 && !p.onGround) base = HITR + 6 + mods.blockR + (p.spikeBuf > 0 ? SPIKE_ASSIST_R : 0);
+  if (p.spikeT > 0 && !p.onGround) base = HITR + 6 + mods.blockR + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R : 0);
   else base = HITR;
   var dx = b.x - hx, dy = b.y - hy;
   return Math.sqrt(dx * dx + dy * dy) > base + BR + 0.01;
@@ -3105,16 +3165,21 @@ function updateAI(p, dt) {
   var homeX = cx + side * half * cfg.home;
   var fm = fieldMargin();
   if (side < 0) homeX = clamp(homeX, Math.min(fm, cx - 50), cx - 46); else homeX = clamp(homeX, cx + 46, Math.max(G.vw - fm, cx + 50));
+  // serve-ready formation: the server waits at the back baseline, the receiver at mid-court
+  var serveX = G.server === p.idx ? serverHome(p.idx) : receiverHome(p.idx);
+  if (side < 0) serveX = clamp(serveX, 24, cx - 46); else serveX = clamp(serveX, cx + 46, G.vw - 24);
   var targetX = homeX;
   var wantJump = !!(pred && pred.jumpT !== null && p.aiWillSpike && p.aiCanJump);
   if (incoming) {
     if (!p.onGround) targetX = b.x + b.vx * 0.12;                 // steer in the air toward the ball
     else if (wantJump && b.y < GROUNDY - 150) targetX = pred.jumpX; // run under the jump spot
     else targetX = pred.strikeX;
-    targetX = clamp(targetX + p.aiErr, 24, G.vw - 24);
+    // the server always meets its own toss (from the back baseline a wild err would just whiff the toss)
+    var errX = (G.phase === 'serve' && G.server === p.idx) ? clamp(p.aiErr, -14, 14) : p.aiErr;
+    targetX = clamp(targetX + errX, 24, G.vw - 24);
     if (side < 0) targetX = Math.min(targetX, cx - 46); else targetX = Math.max(targetX, cx + 46);
   }
-  if (G.phase === 'serve' && G.servePhase === 'ready') targetX = homeX;
+  if (G.phase === 'serve' && G.servePhase === 'ready') targetX = serveX;
 
   // move toward the target spot
   if (p.aiWait <= 0 && p.recoverT <= 0 && p.diveT <= 0) {
@@ -3733,7 +3798,10 @@ window.__jv = {
   // v2.1 additions
   charPassive: charPassive, charCallout: charCallout, selectPassiveRect: selectPassiveRect, selectStatRowY: selectStatRowY,
   spawnCallout: spawnCallout, passiveCallout: passiveCallout, updateCallouts: updateCallouts, calloutPose: calloutPose,
-  CALLOUT_DUR: CALLOUT_DUR, CALLOUT_CD: CALLOUT_CD, CALLOUT_RISE: CALLOUT_RISE, SPIKE_READY_SCALE: SPIKE_READY_SCALE
+  CALLOUT_DUR: CALLOUT_DUR, CALLOUT_CD: CALLOUT_CD, CALLOUT_RISE: CALLOUT_RISE, SPIKE_READY_SCALE: SPIKE_READY_SCALE,
+  // v2.2 additions: real-volleyball serve formation + phone-speaker audio bus
+  SERVE_BASELINE_FRAC: SERVE_BASELINE_FRAC, RECEIVER_MID_FRAC: RECEIVER_MID_FRAC, serverHome: serverHome, receiverHome: receiverHome,
+  SFX_LP_HZ: SFX_LP_HZ, SFX_COMP: SFX_COMP
 };
 
 initJelly();
