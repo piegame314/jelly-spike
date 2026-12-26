@@ -124,8 +124,8 @@
   .helpGrid b{font-family:var(--f-pix);font-size:17px;display:block;margin-bottom:2px;}
   .helpGrid .p1{color:#ffd94a;}
   .helpGrid .p2{color:#8fe3ff;}
-  .helpList{margin:4px 0 10px;padding-left:20px;text-align:left;font-family:var(--f-read);font-size:16.5px;line-height:1.42;}
-  .helpList li{margin-bottom:3px;}
+  .helpList{margin:4px 0 10px;padding-left:18px;text-align:left;font-family:var(--f-read);font-size:14.5px;line-height:1.32;}
+  .helpList li{margin-bottom:2px;}
   .helpList b{color:#ffe066;font-weight:700;}
 
   /* ================= v3.0 ONLINE INVITE-CODE LOBBY ================= */
@@ -178,6 +178,8 @@
   .onSlot.me{border-color:#ffe066;box-shadow:0 0 12px rgba(255,220,90,.3);}
   .onSlotTag{font-family:var(--f-pix);font-size:13px;color:#bfe9ff;line-height:1.25;}
   .onSlotName{font-family:var(--f-pix);font-size:22px;color:#fff;text-shadow:1px 1px 0 var(--ink);}
+  .onSlot.mystery{border-style:dashed;border-color:rgba(190,225,255,.5);background:rgba(255,255,255,.04);}
+  .onSlot.mystery .onSlotName{font-size:17px;color:#bfe9ff;text-shadow:none;}
   .onVs{font-family:var(--f-arc);font-size:16px;color:#ffe066;text-shadow:1px 1px 0 var(--ink);}
   .onPickRow{display:flex;gap:5px;justify-content:center;width:100%;flex-wrap:nowrap;}
   .onPickBtn{flex:1 1 0;min-width:0;min-height:44px;border-radius:10px;border:3px solid var(--ink);background:rgba(255,255,255,.12);
@@ -273,6 +275,8 @@
             <li><b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요!</li>
             <li>공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!</li>
             <li>서브는 토스된 공을 치면 시작돼요. 서브 권은 득점한 쪽이 가져가요.</li>
+            <li><b>스킬</b> — 터치·스파이크·랠리 통과·실점으로 게이지가 차고 100%가 되면 스킬 버튼으로 궁극기를 발동!</li>
+            <li><b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%!</li>
           </ul>
           <button id="btnHelpClose" class="btn-arcade">알겠어!</button>
         </div>
@@ -415,9 +419,12 @@ function hash01(n) { var x = Math.sin(n * 12.9898 + 4.1414) * 43758.5453; return
 function easeOutBack(t) { var c1 = 1.70158, c3 = c1 + 1; var u = t - 1; return 1 + c3 * u * u * u + c1 * u * u; }
 function easeOutCubic(t) { var u = 1 - t; return 1 - u * u * u; }
 
-/* ---------------- v3.1 ARCADE TEMPO (crisper baseline pace) ---------------- */
-var TEMPO_BALL = 1.12;        // baseline ball gravity + flight / spike speed ×1.12 (snappier arc, no floaty hang-time)
-var TEMPO_MOVE = 1.10;        // baseline jelly run / air / jump / dive ×1.10 (matches the faster ball)
+/* ---------------- v3.2 TEMPO: comfortable baseline, escalation lives in RALLY RUSH ---------------- */
+// v3.2 user tuning (#3624): do NOT raise the global baseline pace — early rallies (0–4) stay
+// comfortable & welcoming, and ALL the thrilling speed escalation comes from RALLY RUSH
+// at 5 / 10 / 15 consecutive rallies.  Only the snappy point→serve turnaround is kept.
+var TEMPO_BALL = 1.0;         // baseline ball gravity + flight / spike speed = 1.0× (pre-v3.1 feel: BGRAV 620)
+var TEMPO_MOVE = 1.0;         // baseline jelly run / air / jump / dive = 1.0× (MOVESPD 300, AIRSPD 262, JUMPV 600)
 var TEMPO_WAIT = 0.35;        // dead wait trimmed between points: point banner −0.25s + serve-ready −0.10s
 var READY_T = 0.45;           // serve-ready pause before the toss (was 0.55)
 
@@ -444,31 +451,39 @@ var SPIKE_ZONE_LO = 292;      // telegraph: ball may be this high above the sand
 var SPIKE_IN_TOP = 238;       // in-range zone: highest ball this far above the sand
 var SPIKE_IN_BOT = 60;        // in-range zone: lowest ball this far above the sand
 
-/* ---------------- v3.1 RALLY RUSH (랠리 가속) constants ---------------- */
-// Consecutive net crossings in one rally heat the match up: the ball gets faster, effective
-// gravity nudges up and the receive / spike windows tighten, so stale rallies break naturally.
-var RALLY_POP_MIN = 3;          // "N RALLY!" popup + golden spark trail start at rally 3
-var RALLY_SPEED_STEP = 0.065;   // +6.5% ball speed per rally past 2 (hit / spike velocities)
-var RALLY_SPEED_MAX = 1.52;     // speed multiplier cap (physics safety)
-var RALLY_GRAV_STEP = 0.025;    // +2.5% effective ball gravity per rally past 3
-var RALLY_GRAV_MAX = 1.22;      // gravity multiplier cap
-var RALLY_CATCH_STEP = 0.03;    // -3% receive / spike window per rally past 3
-var RALLY_CATCH_MIN = 0.76;     // catch-scale floor
-var RALLY_CROSS_SURGE = 0.5;    // share of the speed step applied as a surge on each crossing
-var RALLY_POP_DUR = 0.95;       // brief rally popup lifetime (s)
+/* ---------------- v3.2 RALLY RUSH (랠리 가속) — stepped milestones at 5 / 10 / 15 ---------------- */
+// v3.2 user tuning (#3635): instead of a smooth per-hit curve, the match heats up in 4
+// unmistakable stepped tiers at 5, 10 and 15 consecutive rallies:
+//   0–4   : 1.00× speed / 1.00× gravity / 1.00× catch  (normal chill feel)
+//   5–9   : Tier 1 GOLD FLAME     1.18× / 1.07× / 0.92 → 🔥 5 RALLY! SPEED UP!
+//   10–14 : Tier 2 ORANGE COMET   1.36× / 1.14× / 0.84 → 🔥 10 RALLY! FASTER!
+//   15+   : Tier 3 PURPLE LIGHTNING 1.55× / 1.22× / 0.76 → ⚡ 15 RALLY! MAX!
+var RALLY_POP_MIN = 5;          // first milestone: 5 RALLY!
+var RALLY_STEPS = [5, 10, 15];  // the three speed-up milestones
+var RALLY_TIERS = [
+  { at: 0,  speedMul: 1.00, gravMul: 1.00, catchScale: 1.00 },
+  { at: 5,  speedMul: 1.18, gravMul: 1.07, catchScale: 0.92 },
+  { at: 10, speedMul: 1.36, gravMul: 1.14, catchScale: 0.84 },
+  { at: 15, speedMul: 1.55, gravMul: 1.22, catchScale: 0.76 }
+];
+var RALLY_SPEED_MAX = 1.55;     // tier-3 speed multiplier (MAX)
+var RALLY_GRAV_MAX = 1.22;      // tier-3 gravity multiplier
+var RALLY_CATCH_MIN = 0.76;     // tier-3 catch scale floor
+var RALLY_POP_DUR = 1.05;       // brief milestone popup lifetime (s)
 var RALLY_COUNT_MAX = 99;       // sanity cap on the rally counter
 var BALL_SPD_CAP = 1450;        // ball speed clamp (px/s) — 12.1px per 1/120s step, < ball radius 13px (no tunneling)
-function rallySpeedMul(r) { return Math.min(RALLY_SPEED_MAX, 1 + Math.max(0, (r | 0) - 2) * RALLY_SPEED_STEP); }
-function rallyGravMul(r) { return Math.min(RALLY_GRAV_MAX, 1 + Math.max(0, (r | 0) - 3) * RALLY_GRAV_STEP); }
-function rallyCatchScale(r) { return Math.max(RALLY_CATCH_MIN, 1 - Math.max(0, (r | 0) - 3) * RALLY_CATCH_STEP); }
-function rallyTier(r) { r = r | 0; return r >= 8 ? 3 : (r >= 5 ? 2 : (r >= 3 ? 1 : 0)); }
+function rallyTier(r) { r = r | 0; return r >= 15 ? 3 : (r >= 10 ? 2 : (r >= 5 ? 1 : 0)); }
+function rallySpeedMul(r) { return RALLY_TIERS[rallyTier(r)].speedMul; }
+function rallyGravMul(r) { return RALLY_TIERS[rallyTier(r)].gravMul; }
+function rallyCatchScale(r) { return RALLY_TIERS[rallyTier(r)].catchScale; }
+function rallyIsMilestone(n) { n = n | 0; return n === 5 || n === 10 || n === 15; }
 function rallyTierCol(tier) { return tier >= 3 ? '#ff5c8a' : (tier >= 2 ? '#ff9a3c' : '#ffe066'); }
 function rallyPopupText(n) {
   n = n | 0;
   if (n < RALLY_POP_MIN) return '';
-  if (n >= 8) return '⚡ ' + n + ' RALLY! MAX!';
-  if (n >= 5) return '🔥 ' + n + ' RALLY!';
-  return n + ' RALLY!';
+  if (n >= 15) return '⚡ ' + n + ' RALLY! MAX!';
+  if (n >= 10) return '🔥 ' + n + ' RALLY! FASTER!';
+  return '🔥 ' + n + ' RALLY! SPEED UP!';
 }
 function rallyBadgeText(r) {
   r = r | 0;
@@ -493,6 +508,9 @@ var FLAME_GOLD = { a: '255,211,77', b: '255,122,30', c: '255,87,34' };
 var ROSTER = [
   {
     id: 'lemong', ko: '레몽', en: 'Lemong', tagKo: '밸런스 에이스', tagEn: 'Balanced Ace',
+    arch: 'power',
+    skillKo: '썬더 스매시', skillEn: 'Thunder Smash', skillCallKo: '🍋 썬더 스매시!', skillCallEn: '🍋 THUNDER SMASH!',
+    skillDescKo: '다음 스파이크가 번개를 두른 낮고 빠른 로켓샷!', skillDescEn: 'Next spike becomes a low yellow lightning rocket!',
     passiveKo: '올라운더', passiveEn: 'All-Rounder', calloutKo: '올라운더 발동!', calloutEn: 'ACE SPIKE!',
     stats: { spd: 4, jmp: 4, pwr: 4 }, body: { w: 1.0, h: 1.0 },
     col: { hi: '#fff6a8', main: '#ffd94a', lo: '#ffab2e', deep: '#e07f14', line: '#33204a', cheek: '#ff8f9c', accent: '#7cdc4c', accent2: '#4fae2c' },
@@ -500,6 +518,9 @@ var ROSTER = [
   },
   {
     id: 'soda', ko: '소다', en: 'Soda', tagKo: '스피드스터', tagEn: 'Speedster',
+    arch: 'guard',
+    skillKo: '아쿠아 실드', skillEn: 'Aqua Shield', skillCallKo: '💧 아쿠아 실드!', skillCallEn: '💧 AQUA SHIELD!',
+    skillDescKo: '2.2초간 물 방벽 — 받기 범위 +40% + 자동 팝업 세이브!', skillDescEn: '2.2s water barrier: +40% reach + auto pop-up save!',
     passiveKo: '롱 다이빙 +30%', passiveEn: 'Long Dive +30%', calloutKo: '롱 다이빙 발동!', calloutEn: 'LONG DIVE!',
     stats: { spd: 5, jmp: 4, pwr: 3 }, body: { w: 0.94, h: 1.05 },
     col: { hi: '#e3faff', main: '#7ad9f7', lo: '#3fa9e8', deep: '#1f7cc4', line: '#33204a', cheek: '#ff9fb0', accent: '#ffffff', accent2: '#cdefff' },
@@ -507,6 +528,9 @@ var ROSTER = [
   },
   {
     id: 'berry', ko: '베리', en: 'Berry', tagKo: '파워 히터', tagEn: 'Power Hitter',
+    arch: 'power',
+    skillKo: '메테오 스파이크', skillEn: 'Meteor Spike', skillCallKo: '🍓 메테오 스파이크!', skillCallEn: '🍓 METEOR SPIKE!',
+    skillDescKo: '거대한 홍염 링 + 더 깊은 강타 각도, 세이브 시 수비수 넉백!', skillDescEn: 'Huge crimson ring + steeper smash that knocks the defender back!',
     passiveKo: '파워 스파이크', passiveEn: 'Power Spike', calloutKo: '파워 스파이크 발동!', calloutEn: 'POWER SPIKE!',
     stats: { spd: 3, jmp: 3, pwr: 5 }, body: { w: 1.08, h: 0.94 },
     col: { hi: '#ffd0dc', main: '#ff6f95', lo: '#e83a6c', deep: '#b81e52', line: '#33204a', cheek: '#ffe0ea', accent: '#ffd34d', accent2: '#a86a00' },
@@ -514,6 +538,9 @@ var ROSTER = [
   },
   {
     id: 'matcha', ko: '말차', en: 'Matcha', tagKo: '하늘 점퍼', tagEn: 'Sky Jumper',
+    arch: 'tech',
+    skillKo: '스카이 섀도우', skillEn: 'Sky Shadow', skillCallKo: '🍵 스카이 섀도우!', skillCallEn: '🍵 SKY SHADOW!',
+    skillDescKo: '즉시 터보 점프 + 나뭇잎 잔상, 빠르고 깎아치는 내리꽂기!', skillDescEn: 'Instant turbo hop + leaf afterimage, then a rapid steep cut spike!',
     passiveKo: '하늘 점프 +15%', passiveEn: 'Sky Jump +15%', calloutKo: '하늘 점프 발동!', calloutEn: 'SKY JUMP!',
     stats: { spd: 4, jmp: 5, pwr: 3 }, body: { w: 1.03, h: 1.0 },
     col: { hi: '#e6ffd0', main: '#8fe06a', lo: '#3fbf6a', deep: '#1f8f52', line: '#33204a', cheek: '#ffb0a0', accent: '#4fae4a', accent2: '#2c7a34' },
@@ -521,6 +548,9 @@ var ROSTER = [
   },
   {
     id: 'grape', ko: '포도', en: 'Grape', tagKo: '스핀 트릭스터', tagEn: 'Spin Trickster',
+    arch: 'tech',
+    skillKo: '커브 마구', skillEn: 'Curve Pitch', skillCallKo: '🍇 커브 마구!', skillCallEn: '🍇 CURVE PITCH!',
+    skillDescKo: '보라 소용돌이 스핀 — 네트 바로 뒤에서 급강하!', skillDescEn: 'Purple vortex spin — drops sharply right past the net tape!',
     passiveKo: '급낙하 스핀', passiveEn: 'Drop Spin', calloutKo: '급낙하 스핀 발동!', calloutEn: 'DROP SPIN!',
     stats: { spd: 4, jmp: 4, pwr: 4 }, body: { w: 0.93, h: 1.0 },
     col: { hi: '#f0dcff', main: '#b07be8', lo: '#7a45c9', deep: '#55289c', line: '#33204a', cheek: '#ff9fd0', accent: '#e6c8ff', accent2: '#8a52d6' },
@@ -528,6 +558,9 @@ var ROSTER = [
   },
   {
     id: 'peach', ko: '피치', en: 'Peach', tagKo: '철벽 디펜더', tagEn: 'Iron Defender',
+    arch: 'guard',
+    skillKo: '리와인드 가드', skillEn: 'Rewind Guard', skillCallKo: '🍑 리와인드 가드!', skillCallEn: '🍑 REWIND GUARD!',
+    skillDescKo: '황금 돔이 강력한 스파이크를 부드러운 높은 로브로 받아내고 점프력 업!', skillDescEn: 'Golden dome cushions rocket spikes into a soft high lob + boosts jump!',
     passiveKo: '철벽 세이브', passiveEn: 'Wide Save', calloutKo: '철벽 세이브 발동!', calloutEn: 'WIDE SAVE!',
     stats: { spd: 4, jmp: 3, pwr: 4 }, body: { w: 1.05, h: 0.95 },
     col: { hi: '#ffe6d0', main: '#ffb08a', lo: '#ff7f7a', deep: '#e0586a', line: '#33204a', cheek: '#ff8fa0', accent: '#ff6f8a', accent2: '#ffd0dc' },
@@ -544,6 +577,52 @@ function charTag(id) { var r = rosterOf(id); return curLang() === 'en' ? r.tagEn
 // v2.1: unique passive badge label (character select card) + in-game trigger callout.
 function charPassive(id) { var r = rosterOf(id); return curLang() === 'en' ? r.passiveEn : r.passiveKo; }
 function charCallout(id) { var r = rosterOf(id); return curLang() === 'en' ? r.calloutEn : r.calloutKo; }
+// v3.2: active ultimate skill labels.
+function charSkillName(id) { var r = rosterOf(id); return curLang() === 'en' ? r.skillEn : r.skillKo; }
+function charSkillCall(id) { var r = rosterOf(id); return curLang() === 'en' ? r.skillCallEn : r.skillCallKo; }
+/* ---------------- v3.2 3-TYPE ROCK-PAPER-SCISSORS ARCHETYPES (상성) ---------------- */
+// 🔥 파워 (레몽 · 베리) beats 💧 수비 ; 💧 수비 (소다 · 피치) beats ⚡ 테크 ; ⚡ 테크 (말차 · 포도) beats 🔥 파워
+var ARCH = {
+  power: { ko: '파워', en: 'Power', emoji: '🔥', color: '#ff7a3c', colBg: '#ffd9c2', beats: 'guard' },
+  guard: { ko: '수비', en: 'Guard', emoji: '💧', color: '#1e9bff', colBg: '#c9ecff', beats: 'tech' },
+  tech:  { ko: '테크', en: 'Tech',  emoji: '⚡', color: '#e0a800', colBg: '#fff3b0', beats: 'power' }
+};
+var ARCH_ORDER = ['power', 'guard', 'tech'];
+function charArch(id) { var r = rosterOf(id); return ARCH[r.arch] ? r.arch : 'power'; }
+function charArchInfo(id) { return ARCH[charArch(id)]; }
+function archName(key) { var a = ARCH[key]; if (!a) return ''; return curLang() === 'en' ? a.en : a.ko; }
+function archBadgeText(id) { var a = charArchInfo(id); return a.emoji + ' ' + archName(charArch(id)); }
+// +1 when charA's archetype beats charB's, -1 when countered, 0 for same archetype
+function matchupEdge(charA, charB) {
+  var aa = charArch(charA), ab = charArch(charB);
+  if (aa === ab) return 0;
+  return ARCH[aa].beats === ab ? 1 : -1;
+}
+var SKILL_ADV_CHARGE = 1.12;   // advantaged player: +12% faster skill gauge gain
+var SKILL_ADV_POWER = 1.10;    // advantaged player: +10% active skill power / duration
+function skillChargeMul(p) { return (p && p.archEdge > 0) ? SKILL_ADV_CHARGE : 1; }
+function skillPowerMulOf(p) { return (p && p.archEdge > 0) ? SKILL_ADV_POWER : 1; }
+function matchupChargeMul(charId, otherCharId) { return matchupEdge(charId, otherCharId) > 0 ? SKILL_ADV_CHARGE : 1; }
+function matchupSkillMul(charId, otherCharId) { return matchupEdge(charId, otherCharId) > 0 ? SKILL_ADV_POWER : 1; }
+
+/* ---------------- v3.2 ACTIVE ULTIMATE SKILLS (6 distinct 1-button ultimates) ---------------- */
+var SKILL_MAX = 100;            // gauge is 0 → 100%
+var SKILL_GAIN_TOUCH = 20;      // +20% per own touch
+var SKILL_GAIN_SPIKE = 28;      // +28% per spike (replaces the touch gain on a spike contact)
+var SKILL_GAIN_CROSS = 15;      // +15% per rally net crossing (both players)
+var SKILL_GAIN_CONCEDE = 25;    // +25% comeback hype when conceding a point
+var SKILLS = {
+  lemong: { kind: 'thunder', dur: 3.2, spanMix: 1.30, spdMix: 1.28 },
+  berry:  { kind: 'meteor',  dur: 3.2, spanMix: 0.56, spdMix: 1.10 },
+  soda:   { kind: 'shield',  dur: 2.2, radiusMul: 1.40 },
+  peach:  { kind: 'dome',    dur: 2.4, jumpMul: 1.18 },
+  matcha: { kind: 'shadow',  dur: 1.2, spanMix: 0.80, spdMix: 1.24, hopMul: 1.12, buf: 0.32 },
+  grape:  { kind: 'vortex',  dur: 3.2, spanMix: 0.44, spdMix: 1.04, dropGrav: 1500 }
+};
+function skillDef(charId) { return SKILLS[charId] || SKILLS.lemong; }
+// Skill-shot tags carried on the ball (also the online snapshot codes).
+var SKSHOT_CODES = { '': 0, thunder: 1, meteor: 2, shadow: 3, vortex: 4 };
+var SKSHOT_NAMES = ['', 'thunder', 'meteor', 'shadow', 'vortex'];
 // display name with an AI marker: short ('소다 AI' / 'Soda AI') or parenthesised ('소다(AI)' / 'Soda (AI)')
 function charNameAiShort(id) { return charName(id) + ' AI'; }
 function charNameAiParen(id) { return curLang() === 'en' ? charName(id) + ' (AI)' : charName(id) + '(AI)'; }
@@ -574,7 +653,7 @@ function charMods(id) {
 }
 
 /* ---------------- storage (per key) ---------------- */
-var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape', lang: 'jv_lang', p1: 'jv_p1', p2: 'jv_p2' };
+var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape', lang: 'jv_lang', p1: 'jv_p1', p2: 'jv_p2', blind: 'jv_blind' };
 var store = {
   get: function (k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
   set: function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) { /* storage unavailable */ } }
@@ -601,13 +680,16 @@ var I18N = {
     titleFootTail: '한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!',
     ariaPause: '일시정지', ariaHelp: '조작법', ariaMute: '소리', ariaRot: '가로 세로 전환', ariaLang: '언어 바꾸기 (한국어/English)',
     helpTitle: '조작법 & 규칙',
-    helpP1: 'P1 (왼쪽)', helpP1Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space',
-    helpP2: 'P2 (오른쪽)', helpP2Body: '터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift',
+    helpP1: 'P1 (왼쪽)', helpP1Body: '터치: ◀ ▶ · 점프 · 스파이크 · 스킬<br>키보드: A D · W · F / Space · E / Shift(스킬)',
+    helpP2: 'P2 (오른쪽)', helpP2Body: '터치: ◀ ▶ · 점프 · 스파이크 · 스킬<br>키보드: ← → · ↑ · Enter(스파이크) · / . (스킬)',
     helpLi1: '공이 몸에 닿으면 자동으로 받아넘겨요. (1P 모드에선 A/D/W 외에 ←→↑ 키도 함께 쓸 수 있어요!)',
     helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 사거리에 들어오면 스파이크 버튼이 커지며 <b>지금!</b>으로 바뀌어요. 조금 일찍 눌러도 0.16초까지 자동으로 이어져요!',
     helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요! 공중에서 방향을 안 누르고 스파이크를 치면 정면 대각선 강타, 방향을 누르면 더 깎거나 더 깊게!',
     helpLi4: '공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
     helpLi5: '서브는 토스된 공을 쳐서 넣어요. 실패하면 <b>폴트</b> — 한 번 더! 두 번째도 실패하면 <b>더블 폴트</b>: 상대가 1점을 얻고 서브 권을 가져가요.',
+    helpLi6: '<b>스킬</b> — 터치(+20%)·스파이크(+28%)·랠리 통과(+15%)·실점(+25%)으로 게이지가 차고, 100%면 빛나는 스킬 버튼(PC: E/Shift, P2: / ·)으로 젤리마다 다른 궁극기 발동!',
+    helpLi7: '<b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%! 블라인드 픽에선 시작 전까지 상대 선택이 숨겨져요.',
+    ctrlSkill: '스킬',
     btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택',
     charCurrently: '지금: ', charPick0: 'P1 선택 중', charPick1: 'P2 선택 중',
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
@@ -643,7 +725,14 @@ var I18N = {
     onOppLeft: '상대 연결이 끊겼어요', onOppLeftSub: '연결이 끊겨 경기가 일시정지되었어요.', btnBackTitle: '타이틀로',
     netHostPaused: '호스트가 일시정지했어요', btnCancel: '취소',
     onRematchWait: '상대 대기 중…', onRematchReq: '재경기! (상대 요청)',
-    onKeypadAria: '화면 숫자 키패드', onKeyDelAria: '한 자리 지우기'
+    onKeypadAria: '화면 숫자 키패드', onKeyDelAria: '한 자리 지우기',
+    // v3.2 skill / archetype / blind pick
+    blindOn: '🙈 블라인드 픽 ON', blindOff: '👁 블라인드 픽 OFF', blindHidden: '❓ 비공개', blindLocked: '🔒 선택 완료!',
+    blindReveal: '짠! 공개!', blindPick0: 'P1 선택 중', blindPick1: 'P2 선택 중',
+    blindHint: 'P1 선택 → P2 선택 → 짠! 공개! (서로의 선택은 숨겨져요)',
+    onOppThinking: '❓ 상대 선택 중…', onOppLocked: '🔒 선택 완료!', onRevealWait: '상대 선택 공개 중…',
+    advBadge: '상성 우위!', advSub: '스킬 게이지 +12% · 위력 +10%',
+    skillReady: '스킬 준비 완료!', skillPct: '{n}%'
   },
   en: {
     docTitle: 'Jelly Spike',
@@ -661,13 +750,16 @@ var I18N = {
     titleFootTail: 'Two players, one phone — thumbs on each side!',
     ariaPause: 'Pause', ariaHelp: 'Controls', ariaMute: 'Sound', ariaRot: 'Toggle wide / tall', ariaLang: 'Switch language (English/한국어)',
     helpTitle: 'Controls & Rules',
-    helpP1: 'P1 (Left)', helpP1Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: A D · W · F / Space',
-    helpP2: 'P2 (Right)', helpP2Body: 'Touch: ◀ ▶ · JUMP · SPIKE<br>Keyboard: ← → · ↑ · Enter / Shift',
+    helpP1: 'P1 (Left)', helpP1Body: 'Touch: ◀ ▶ · JUMP · SPIKE · SKILL<br>Keyboard: A D · W · F / Space · E / Shift (SKILL)',
+    helpP2: 'P2 (Right)', helpP2Body: 'Touch: ◀ ▶ · JUMP · SPIKE · SKILL<br>Keyboard: ← → · ↑ · Enter (SPIKE) · / . (SKILL)',
     helpLi1: 'The ball bounces off your body automatically. (In 1P mode, arrow keys ←→↑ work alongside A/D/W!)',
     helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash! When the ball is in range the SPIKE button pops gold and says <b>HIT!</b>, and an early tap buffers up to 0.16s!',
     helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball! In the air, no direction = a clean diagonal spike; hold a direction to aim steeper or deeper.',
     helpLi4: 'Ball on the opponent\'s sand = 1 point. Reach the target first and lead by <b>2</b> to win!',
     helpLi5: 'Hit the tossed ball over the net to serve. Miss it and that\'s a <b>fault</b> — one more try. Fail twice and it\'s a <b>double fault</b>: the opponent gets the point and the serve.',
+    helpLi6: '<b>Skill</b> — touches (+20%), spikes (+28%), rally crossings (+15%) and conceding a point (+25%) fill the gauge. At 100% press the glowing SKILL button (PC: E/Shift, P2: / ·) for each jelly\'s ultimate!',
+    helpLi7: '<b>Matchup</b> — 🔥 Power &gt; 💧 Guard &gt; ⚡ Tech &gt; 🔥 Power: the advantaged side gets +12% gauge charge and +10% skill power! Blind pick hides the opponent\'s choice until the start.',
+    ctrlSkill: 'SKILL',
     btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY',
     charCurrently: 'Now: ', charPick0: 'Picking P1', charPick1: 'Picking P2',
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
@@ -703,7 +795,14 @@ var I18N = {
     onOppLeft: 'Opponent disconnected', onOppLeftSub: 'The match is paused because the connection dropped.', btnBackTitle: 'Back to Title',
     netHostPaused: 'Host paused', btnCancel: 'Cancel',
     onRematchWait: 'Waiting for opponent…', onRematchReq: 'Rematch! (requested)',
-    onKeypadAria: 'On-screen number pad', onKeyDelAria: 'Delete one digit'
+    onKeypadAria: 'On-screen number pad', onKeyDelAria: 'Delete one digit',
+    // v3.2 skill / archetype / blind pick
+    blindOn: '🙈 Blind Pick ON', blindOff: '👁 Blind Pick OFF', blindHidden: '❓ Hidden', blindLocked: '🔒 Locked In!',
+    blindReveal: 'TA-DA! REVEAL!', blindPick0: 'Picking P1', blindPick1: 'Picking P2',
+    blindHint: 'P1 pick → P2 pick → ta-da reveal! (picks stay hidden from each other)',
+    onOppThinking: '❓ Opponent picking…', onOppLocked: '🔒 Locked in!', onRevealWait: 'Revealing picks…',
+    advBadge: 'ADV!', advSub: 'Skill charge +12% · power +10%',
+    skillReady: 'SKILL READY!', skillPct: '{n}%'
   }
 };
 function curLang() { return (typeof G !== 'undefined' && G && G.lang === 'en') ? 'en' : 'ko'; }
@@ -805,12 +904,14 @@ function controlLayout(vw, mode) {
       add(os, 'right', 240, 80, 58, '▶', kr);
       add(os, 'jump',  268, 96, 52, tr('ctrlJump'), kj, true);
       add(os, 'spike', 124, 88, 64, tr('ctrlSpike'), ks, true);
+      add(os, 'skill', 116, 210, 40, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
       return list;
     }
     add(0, 'left',  96, 80, 58, '◀', 'A');
     add(0, 'right', 240, 80, 58, '▶', 'D');
     add(0, 'jump',  268, 96, 52, tr('ctrlJump'), 'W', true);
     add(0, 'spike', 124, 88, 64, tr('ctrlSpike'), 'F', true);
+    add(0, 'skill', 116, 210, 40, tr('ctrlSkill'), 'E', true);
     return list;
   }
   // 2P same-phone: compact mirrored cluster on each player's own half
@@ -819,10 +920,12 @@ function controlLayout(vw, mode) {
   add(0, 'right', 172, 72, 48, '▶', 'D');
   add(0, 'jump',  267, 67, 43, tr('ctrlJump'), 'W');
   add(0, 'spike', 366, 76, 52, tr('ctrlSpike'), 'F');
+  add(0, 'skill', 356, 176, 34, tr('ctrlSkill'), 'E');
   add(1, 'left',  172, 72, 48, '◀', '←', true);
   add(1, 'right', 72, 72, 48, '▶', '→', true);
   add(1, 'jump',  267, 67, 43, tr('ctrlJump'), '↑', true);
   add(1, 'spike', 366, 76, 52, tr('ctrlSpike'), 'Enter', true);
+  add(1, 'skill', 356, 176, 34, tr('ctrlSkill'), '/', true);
   return list;
 }
 
@@ -830,14 +933,26 @@ function controlLayout(vw, mode) {
 // nearest centre wins, so the boundary between ◀ and ▶ sits right between them.
 function controlAt(vx, vy, list, sideOnly) {
   list = list || controlLayout();
-  var best = null, bestD = 1e9;
-  for (var i = 0; i < list.length; i++) {
-    var c = list[i];
+  var best = null, bestD = 1e9, i, c;
+  for (i = 0; i < list.length; i++) {
+    c = list[i];
     if (sideOnly !== undefined && c.side !== sideOnly) continue;
     var dx = vx - c.x, dy = vy - c.y;
     var hr = c.hit || (c.r + 8);
     var d2 = dx * dx + dy * dy;
     if (d2 <= hr * hr && d2 < bestD) { bestD = d2; best = c; }
+  }
+  // v3.2: the compact SKILL pad sits above SPIKE with an overlapping invisible hit radius —
+  // a touch that lands inside the drawn face of another pad (e.g. SPIKE) always goes to that pad.
+  if (best && best.id === 'skill') {
+    var best2 = null, bestD2 = 1e9;
+    for (i = 0; i < list.length; i++) {
+      c = list[i];
+      if (c.id === 'skill' || c.side !== best.side) continue;
+      var dx2 = vx - c.x, dy2 = vy - c.y, d22 = dx2 * dx2 + dy2 * dy2;
+      if (d22 <= c.r * c.r && d22 < bestD2) { bestD2 = d22; best2 = c; }
+    }
+    if (best2) return best2;
   }
   return best;
 }
@@ -863,7 +978,10 @@ function selectLayout(vw) {
   var btnH = 52, btnW = Math.min(240, Math.floor((gridW - 24) / 2));
   var back = { x: cx - 12 - btnW, y: btnY, w: btnW, h: btnH };
   var go = { x: cx + 12, y: btnY, w: btnW, h: btnH };
-  return { cx: cx, panels: panels, cards: cards, back: back, go: go, btnY: btnY, btnH: btnH, hintY: btnY + btnH + 14, cardW: cardW, cardH: cardH };
+  // v3.2: blind-pick toggle (top-right) + RPS legend (top-left)
+  var blind = { x: vw - 10 - 160, y: 6, w: 160, h: 34 };
+  var legend = { x: 10, y: 8, w: 210, h: 30 };
+  return { cx: cx, panels: panels, cards: cards, back: back, go: go, btnY: btnY, btnH: btnH, hintY: btnY + btnH + 14, cardW: cardW, cardH: cardH, blind: blind, legend: legend };
 }
 // v2.1: where the passive badge pill sits inside a character card (pure, testable).
 // Sits in the gap between the tagline and the stat bars, right of the mini portrait.
@@ -878,10 +996,27 @@ function selectHitTest(vx, vy, lay) {
   var i;
   for (i = 0; i < lay.cards.length; i++) if (inRect(vx, vy, lay.cards[i])) return { type: 'card', id: lay.cards[i].id, index: i };
   for (i = 0; i < lay.panels.length; i++) if (inRect(vx, vy, lay.panels[i])) return { type: 'panel', slot: lay.panels[i].slot };
+  if (lay.blind && inRect(vx, vy, lay.blind)) return { type: 'blind' };
   if (inRect(vx, vy, lay.go)) return { type: 'go' };
   if (inRect(vx, vy, lay.back)) return { type: 'back' };
   return null;
 }
+/* ---------------- v3.2 blind pick (local 2P) pure state helpers ---------------- */
+var REVEAL_DUR = 1.0;            // VS reveal flash lifetime before the first serve (s)
+// Blind pick is ON by default for 2P friend matches (local) and can be toggled; 1P vs AI stays transparent.
+function blindActive() {
+  if (typeof G === 'undefined' || !G) return false;
+  if (G.screen !== 'select' || G.mode !== '2p') return false;
+  if (G.blindPref === '0') return false;
+  return true;
+}
+function selectSlotMasked(slot) {
+  if (!blindActive()) return false;
+  if (G.blindStage === 0) return slot === 1;
+  if (G.blindStage === 1) return slot === 0;
+  return false;
+}
+function selectSlotLocked(slot) { return blindActive() && G.blindStage === 1 && slot === 0; }
 
 /* ---------------- pure ball predictor (used by AI + visual hints) ---------------- */
 // Simulates the ball forward (gravity, ceiling, walls, net box) and reports when it
@@ -1019,6 +1154,199 @@ function drawBackground(ctx, vw, t) {
   ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(0, 384, vw, 6);
 }
 
+/* ---------------- v3.2 KST (Asia/Seoul, UTC+9) day / night atmosphere ----------------
+   Continuous fractional KST hour + smooth eased blending — the beach gently transitions
+   across all 24 hours (no abrupt snap at dawn / day / sunset / night boundaries).
+   All overlays tint ONLY the backdrop; the court, net, ball and jellies stay 100% crisp. */
+function kstHour() {
+  if (G && G._testKstHour !== undefined && G._testKstHour !== null) return (((G._testKstHour % 24) + 24) % 24);
+  var now = (typeof Date !== 'undefined' && Date.now) ? Date.now() : new Date().getTime();
+  var kst = new Date(now + 9 * 3600000);          // UTC+9 arithmetic → Korean Standard Time
+  return kst.getUTCHours() + kst.getUTCMinutes() / 60 + kst.getUTCSeconds() / 3600;
+}
+function smooth01(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+function wrapHour(h) { return (((h % 24) + 24) % 24); }
+// coarse phase label (for the tiny KST tag + tests)
+function kstPhase(h) {
+  h = wrapHour(h);
+  if (h >= 5 && h < 8) return 'dawn';
+  if (h >= 8 && h < 17) return 'day';
+  if (h >= 17 && h < 20) return 'sunset';
+  return 'night';
+}
+// night weight: fades in 18:30→20:30, fades out 04:30→06:30, 1.0 through the small hours
+function kstNight(h) {
+  h = wrapHour(h);
+  if (h >= 18.5 && h < 20.5) return smooth01((h - 18.5) / 2);
+  if (h >= 20.5 || h < 4.5) return 1;
+  if (h >= 4.5 && h < 6.5) return 1 - smooth01((h - 4.5) / 2);
+  return 0;
+}
+// sunset weight: rises 15:00→18:00, peaks softly 18:00–18:45, fades 18:45→20:00
+function kstSunset(h) {
+  h = wrapHour(h);
+  if (h < 12) return 0;
+  var up = smooth01((h - 15.0) / 3.0);
+  var dn = 1 - smooth01((h - 18.75) / 1.25);
+  return Math.min(up, dn);
+}
+// dawn weight: rises 04:00→05:30, peaks 05:30–06:30, fades out 06:30→08:00
+function kstDawn(h) {
+  h = wrapHour(h);
+  if (h > 12) return 0;
+  var up = smooth01((h - 4.0) / 1.5);
+  var dn = 1 - smooth01((h - 6.5) / 1.5);
+  return Math.min(up, dn);
+}
+// full blended atmosphere palette for a fractional KST hour
+function kstPalette(h) {
+  h = wrapHour(h);
+  var night = kstNight(h), sunset = kstSunset(h), dawn = kstDawn(h);
+  var day = clamp(1 - Math.max(night, sunset, dawn), 0, 1);
+  return {
+    hour: h, phase: kstPhase(h), night: night, sunset: sunset, dawn: dawn, day: day,
+    starA: night, moonA: night, moonShimmerA: night * 0.92,
+    sunsetGlowA: sunset, dawnGlowA: dawn,
+    nightTintA: night * 0.60, sunsetTintA: sunset * 0.42, dawnTintA: dawn * 0.30
+  };
+}
+function kstTagText(phase) {
+  var en = curLang() === 'en';
+  if (phase === 'dawn') return '🌅 ' + (en ? 'Dawn' : '새벽') + ' KST';
+  if (phase === 'sunset') return '🌇 ' + (en ? 'Sunset' : '노을') + ' KST';
+  if (phase === 'night') return '🌙 ' + (en ? 'Night' : '밤') + ' KST';
+  return '☀️ ' + (en ? 'Day' : '낮') + ' KST';
+}
+// sky layer: stars (soft twinkle), moon, horizon glow — drawn behind the sky life
+function drawKstSky(ctx, vw, t, pal) {
+  var i, a, x, y;
+  // dawn / sunset horizon glow
+  if (pal.sunsetGlowA > 0.01) {
+    var gs = ctx.createLinearGradient(0, 120, 0, 300);
+    gs.addColorStop(0, 'rgba(255,170,90,0)');
+    gs.addColorStop(0.62, 'rgba(255,150,80,' + (pal.sunsetGlowA * 0.34).toFixed(3) + ')');
+    gs.addColorStop(1, 'rgba(255,214,120,' + (pal.sunsetGlowA * 0.52).toFixed(3) + ')');
+    ctx.fillStyle = gs; ctx.fillRect(0, 120, vw, 180);
+  }
+  if (pal.dawnGlowA > 0.01) {
+    var gd = ctx.createLinearGradient(0, 140, 0, 300);
+    gd.addColorStop(0, 'rgba(255,180,200,0)');
+    gd.addColorStop(0.6, 'rgba(255,190,175,' + (pal.dawnGlowA * 0.30).toFixed(3) + ')');
+    gd.addColorStop(1, 'rgba(255,225,170,' + (pal.dawnGlowA * 0.44).toFixed(3) + ')');
+    ctx.fillStyle = gd; ctx.fillRect(0, 140, vw, 160);
+  }
+  // moon + twinkling stars
+  if (pal.starA > 0.02) {
+    ctx.save();
+    for (i = 0; i < 54; i++) {
+      x = hash01(i * 3.71 + 0.4) * vw;
+      y = 8 + hash01(i * 9.13 + 2.2) * 262;
+      var tw = 0.42 + 0.58 * Math.abs(Math.sin(t * (1.1 + hash01(i * 1.7) * 2.2) + i * 2.3));
+      a = pal.starA * tw * (0.55 + 0.45 * hash01(i * 5.9 + 7));
+      var sz = 1 + hash01(i * 2.3 + 11) * 1.9;
+      ctx.fillStyle = i % 7 === 0 ? 'rgba(255,240,200,' + a.toFixed(3) + ')' : 'rgba(226,236,255,' + a.toFixed(3) + ')';
+      if (i % 5 === 0) drawStar(ctx, x, y, sz * 2.4, sz * 0.95, 4, ctx.fillStyle, null);
+      else ctx.fillRect(Math.round(x), Math.round(y), Math.round(sz * 1.4), Math.round(sz * 1.4));
+    }
+    // glowing moon (upper right)
+    var mx = Math.round(vw * 0.79), my = 64, mr = 26;
+    ctx.globalAlpha = pal.moonA;
+    var halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3.4);
+    halo.addColorStop(0, 'rgba(255,250,220,0.55)');
+    halo.addColorStop(0.45, 'rgba(190,210,255,0.20)');
+    halo.addColorStop(1, 'rgba(140,170,255,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, mr * 3.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff6d2'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
+    // crescent shadow bite (soft full→crescent blend across the night)
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.86)';
+    ctx.beginPath(); ctx.arc(mx + 12, my - 7, mr * 0.90, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(255,250,228,0.9)';
+    ctx.beginPath(); ctx.arc(mx - 5, my + 5, 3.2, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx - 12, my - 6, 2.2, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+// colour-grade overlay applied to the backdrop only (before court / net / players are drawn)
+function drawKstTint(ctx, vw, pal) {
+  if (pal.nightTintA > 0.01) {
+    var gn = ctx.createLinearGradient(0, 0, 0, 392);
+    gn.addColorStop(0, 'rgba(8,14,52,' + pal.nightTintA.toFixed(3) + ')');
+    gn.addColorStop(0.6, 'rgba(16,24,78,' + (pal.nightTintA * 0.86).toFixed(3) + ')');
+    gn.addColorStop(1, 'rgba(26,36,96,' + (pal.nightTintA * 0.62).toFixed(3) + ')');
+    ctx.fillStyle = gn; ctx.fillRect(0, 0, vw, 392);
+    ctx.fillStyle = 'rgba(10,14,48,' + (pal.nightTintA * 0.34).toFixed(3) + ')'; ctx.fillRect(0, 392, vw, VH - 392);
+  }
+  if (pal.sunsetTintA > 0.01) {
+    var gsu = ctx.createLinearGradient(0, 0, 0, 392);
+    gsu.addColorStop(0, 'rgba(255,130,60,' + (pal.sunsetTintA * 0.52).toFixed(3) + ')');
+    gsu.addColorStop(0.45, 'rgba(255,110,95,' + (pal.sunsetTintA * 0.70).toFixed(3) + ')');
+    gsu.addColorStop(0.78, 'rgba(196,84,160,' + (pal.sunsetTintA * 0.78).toFixed(3) + ')');
+    gsu.addColorStop(1, 'rgba(86,52,128,' + (pal.sunsetTintA * 0.72).toFixed(3) + ')');
+    ctx.fillStyle = gsu; ctx.fillRect(0, 0, vw, 392);
+    ctx.fillStyle = 'rgba(214,110,80,' + (pal.sunsetTintA * 0.22).toFixed(3) + ')'; ctx.fillRect(0, 392, vw, VH - 392);
+  }
+  if (pal.dawnTintA > 0.01) {
+    var gda = ctx.createLinearGradient(0, 0, 0, 392);
+    gda.addColorStop(0, 'rgba(150,150,214,' + (pal.dawnTintA * 0.60).toFixed(3) + ')');
+    gda.addColorStop(0.5, 'rgba(255,166,178,' + (pal.dawnTintA * 0.72).toFixed(3) + ')');
+    gda.addColorStop(1, 'rgba(255,210,160,' + (pal.dawnTintA * 0.80).toFixed(3) + ')');
+    ctx.fillStyle = gda; ctx.fillRect(0, 0, vw, 392);
+    ctx.fillStyle = 'rgba(255,196,170,' + (pal.dawnTintA * 0.20).toFixed(3) + ')'; ctx.fillRect(0, 392, vw, VH - 392);
+  }
+}
+// water shimmer: warm sunset reflection column + silvery moonlight shimmer at night
+function drawKstWater(ctx, vw, t, pal) {
+  var i, x, y, w, a;
+  if (pal.sunsetGlowA > 0.02) {
+    var sx = vw * 0.72;
+    ctx.save();
+    for (i = 0; i < 16; i++) {
+      y = 300 + i * 5.2;
+      w = 26 + i * 3.6 + Math.sin(t * 2.0 + i * 1.3) * 6;
+      x = sx + Math.sin(t * 1.2 + i * 0.9) * 10 - w / 2;
+      a = pal.sunsetGlowA * (0.34 - i * 0.012) * (0.6 + 0.4 * Math.sin(t * 3 + i * 1.7));
+      if (a <= 0.01) continue;
+      ctx.fillStyle = 'rgba(255,' + Math.round(190 - i * 3) + ',120,' + a.toFixed(3) + ')';
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), 2);
+    }
+    ctx.restore();
+  }
+  if (pal.moonShimmerA > 0.02) {
+    var mx = vw * 0.79;
+    ctx.save();
+    for (i = 0; i < 14; i++) {
+      y = 301 + i * 6;
+      w = 18 + i * 2.6 + Math.sin(t * 1.6 + i * 1.1) * 5;
+      x = mx + Math.sin(t * 1.0 + i * 0.8) * 8 - w / 2;
+      a = pal.moonShimmerA * (0.30 - i * 0.014) * (0.55 + 0.45 * Math.sin(t * 2.6 + i * 1.9));
+      if (a <= 0.01) continue;
+      ctx.fillStyle = 'rgba(214,228,255,' + a.toFixed(3) + ')';
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), 2);
+    }
+    ctx.restore();
+  }
+}
+// tiny tasteful KST tag (title screen top-left corner only — never inside gameplay)
+function drawKstTag(ctx) {
+  if (G.screen !== 'title') return;
+  var pal = kstPalette(kstHour());
+  var txt = kstTagText(pal.phase);
+  ctx.save();
+  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  var tw = ctx.measureText(txt).width || (txt.length * 8);
+  var w = tw + 20, h = 24, x = 10, y = 10;
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = 'rgba(8,26,48,0.66)'; roundRect(ctx, x, y, w, h, 12); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.26)'; roundRect(ctx, x, y, w, h, 12); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#fff3c4';
+  ctx.fillText(txt, x + 10, y + h / 2 + 1);
+  ctx.restore();
+}
+
 var CLOUDS = [
   { x0: 90, y: 118, s: 1.00, spd: 8 },
   { x0: 470, y: 66, s: 0.78, spd: 5.5 },
@@ -1026,9 +1354,10 @@ var CLOUDS = [
   { x0: 300, y: 208, s: 0.68, spd: 4.6 },
   { x0: 1010, y: 104, s: 0.9, spd: 7 }
 ];
-function drawSkyLife(ctx, vw, t) {
-  // sun (only when the generated sun was cropped away)
-  if (bgCropped) {
+function drawSkyLife(ctx, vw, t, pal) {
+  // sun (only when the generated sun was cropped away) — hidden under deep night/sunset tint
+  if (bgCropped && (!pal || pal.day > 0.04)) {
+    if (pal) ctx.globalAlpha = clamp(pal.day * 1.4, 0, 1);
     var sx = Math.round(vw * 0.752), sy = 46;
     ctx.save();
     ctx.strokeStyle = '#fff1a6'; ctx.lineCap = 'round';
@@ -1042,6 +1371,7 @@ function drawSkyLife(ctx, vw, t) {
     ctx.fillStyle = '#fff6b8'; ctx.beginPath(); ctx.arc(sx, sy, 27, 0, TAU); ctx.fill();
     ctx.fillStyle = '#ffe25c'; ctx.beginPath(); ctx.arc(sx, sy, 19, 0, TAU); ctx.fill();
     ctx.restore();
+    if (pal) ctx.globalAlpha = 1;
   }
   // drifting pixels clouds
   for (var i = 0; i < CLOUDS.length; i++) {
@@ -1602,6 +1932,7 @@ function drawBall(ctx, b, t) {
   ctx.save();
   ctx.translate(b.x, b.y);
   drawRallyAura(ctx, b, tier, t);
+  if (b.skShot) drawSkillBallFx(ctx, b, t);
   if (b.fiery > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -1675,6 +2006,16 @@ function drawParticles(ctx) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
       drawStar(ctx, 0, 0, p.size * (0.35 + 0.65 * k), p.size * 0.42 * (0.35 + 0.65 * k), 5, p.color, p.line);
       ctx.restore();
+    } else if (p.type === 'bolt') {
+      // v3.2 skill bolt / streak particle (thunder zigzag or cut streak)
+      ctx.strokeStyle = p.color; ctx.lineWidth = Math.max(1.2, (p.w || 3.2) * k); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      var bx = p.x, by = p.y, nx = p.dx || 0, ny = p.dy || 0, jg = p.jag || 0;
+      ctx.beginPath(); ctx.moveTo(bx, by);
+      for (var q = 1; q <= 4; q++) {
+        var side = (q % 2 ? 1 : -1) * jg * 0.5 * k;
+        ctx.lineTo(bx + nx * q / 4 - (ny ? side * (ny / (Math.abs(ny) + Math.abs(nx) + 0.001)) : side), by + ny * q / 4 + (nx ? side * (nx / (Math.abs(nx) + Math.abs(ny) + 0.001)) : side));
+      }
+      ctx.stroke();
     }
   }
   ctx.globalAlpha = 1;
@@ -2018,6 +2359,63 @@ function setFitFont(ctx, text, maxW, base) {
     ctx.font = 'bold ' + sz + 'px Galmuri11, sans-serif';
   }
 }
+/* ---------------- v3.2 compact glowing SKILL pad (gauge ring + ready halo) ---------------- */
+function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
+  var p = P[c.side];
+  var sg = p ? clamp(p.sg / SKILL_MAX, 0, 1) : 0;
+  var ready = !!(p && p.sg >= SKILL_MAX);
+  var active = !!(p && p.sk && p.skT > 0);
+  var pulse = 0.5 + 0.5 * Math.sin(t * 12);
+  var r = c.r * (pressed ? 1.08 : (ready ? 1.04 + 0.05 * pulse : 1));
+  var INK = '#2d1b45';
+  var archCol = p ? charArchInfo(p.char).color : '#38b6ff';
+  ctx.save();
+  ctx.globalAlpha = fades ? 0.28 : (pressed || ready ? 1 : (serveScene ? 0.52 : 0.88));
+  ctx.beginPath(); ctx.arc(c.x, c.y + 4, r, 0, TAU); ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
+  if (ready) {
+    // pulsing electric cyan / gold halo when the gauge hits 100%
+    var h1 = r + 14 + pulse * 9;
+    var gr = ctx.createRadialGradient(c.x, c.y, r * 0.6, c.x, c.y, h1);
+    gr.addColorStop(0, 'rgba(255,236,120,' + (0.55 + 0.25 * pulse).toFixed(3) + ')');
+    gr.addColorStop(0.55, 'rgba(90,225,255,' + (0.36 + 0.22 * pulse).toFixed(3) + ')');
+    gr.addColorStop(1, 'rgba(90,225,255,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(c.x, c.y, h1, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(c.x, c.y, r + 5 + pulse * 3, 0, TAU);
+    ctx.lineWidth = 4 + pulse * 2; ctx.strokeStyle = 'rgba(255,240,150,' + (0.72 + 0.28 * pulse).toFixed(3) + ')'; ctx.stroke();
+  }
+  if (active) {
+    ctx.beginPath(); ctx.arc(c.x, c.y, r + 5, 0, TAU);
+    ctx.lineWidth = 5; ctx.strokeStyle = archCol; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU);
+  if (pressed || ready) {
+    var bg = ctx.createLinearGradient(c.x, c.y - r, c.x, c.y + r);
+    bg.addColorStop(0, ready ? '#fff6b0' : '#c9f3ff'); bg.addColorStop(1, ready ? '#ffc23c' : '#58c4f2');
+    ctx.fillStyle = bg;
+  } else ctx.fillStyle = 'rgba(14,34,62,0.88)';
+  ctx.fill();
+  ctx.lineWidth = ready ? 6 : 4.5; ctx.strokeStyle = INK; ctx.stroke();
+  // charge gauge arc around the pad (clockwise from top)
+  ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(c.x, c.y, r + 4, -PI / 2, -PI / 2 + TAU * Math.max(0.001, sg));
+  ctx.strokeStyle = ready ? '#fff59a' : (active ? '#ffffff' : archCol);
+  ctx.stroke();
+  // label + % readout + key hint
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var lbl = tr('ctrlSkill');
+  setFitFont(ctx, lbl, r * (curLang() === 'en' ? 1.7 : 2.2), ready ? 19 : 17);
+  ctx.lineWidth = 3.5; ctx.strokeStyle = INK;
+  ctx.strokeText(lbl, c.x, c.y - 3);
+  ctx.fillStyle = (pressed || ready) ? INK : '#ffffff';
+  ctx.fillText(lbl, c.x, c.y - 3);
+  ctx.font = 'bold 11px Galmuri11, sans-serif';
+  ctx.fillStyle = (pressed || ready) ? INK : (active ? '#ffffff' : 'rgba(200,235,255,0.92)');
+  ctx.fillText(ready ? 'MAX!' : (active ? 'ON!' : (Math.round(sg * 100) + '%')), c.x, c.y + r * 0.32);
+  ctx.font = 'bold 12px Galmuri11, sans-serif';
+  ctx.fillStyle = (pressed || ready) ? INK : 'rgba(255,255,255,0.85)';
+  ctx.fillText(c.sub, c.x, c.y + r - 10);
+  ctx.restore();
+}
 function drawControls(ctx, t) {
   if (G.screen !== 'playing' || G.paused) return;
   var list = controlLayout(G.vw);
@@ -2033,6 +2431,7 @@ function drawControls(ctx, t) {
     var c = list[i];
     if (G.mode === '1p' && c.side === 1) continue;   // 1P: P2's buttons belong to the AI
     var pressed = controlPressed(c.side, c.id);
+    if (c.id === 'skill') { drawSkillPad(ctx, c, t, pressed, fades, serveScene); continue; }
     var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
     var r = c.r * (pressed ? 1.08 : 1);
     // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range
@@ -2134,11 +2533,60 @@ function drawSelectPill(ctx, x, y, w, h, text, bg) {
   ctx.font = 'bold 12px Galmuri11, sans-serif';
   ctx.fillStyle = '#33204a'; ctx.fillText(text, x + w / 2, y + h / 2 + 1);
 }
+/* ---------------- v3.2 archetype badge + RPS legend + blind toggle ---------------- */
+function drawArchBadge(ctx, x, y, w, h, charId) {
+  var a = charArchInfo(charId);
+  var txt = archBadgeText(charId);
+  ctx.save();
+  ctx.fillStyle = '#33204a'; roundRect(ctx, x - 1.5, y - 1.5, w + 3, h + 3, h / 2); ctx.fill();
+  ctx.fillStyle = a.colBg; roundRect(ctx, x, y, w, h, h / 2); ctx.fill();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = a.color; roundRect(ctx, x, y, w, h, h / 2); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setFitFont(ctx, txt, w - 6, 11);
+  ctx.fillStyle = '#33204a';
+  ctx.fillText(txt, x + w / 2, y + h / 2 + 1);
+  ctx.restore();
+}
+function drawArchLegend(ctx, box) {
+  var keys = ['power', 'guard', 'tech'];
+  ctx.save();
+  ctx.font = 'bold 12px Galmuri11, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var x = box.x, y = box.y + 2, h = 22, i;
+  for (i = 0; i < 3; i++) {
+    var a = ARCH[keys[i]];
+    var lbl = a.emoji + ' ' + archName(keys[i]);
+    var w = Math.max(46, Math.round((ctx.measureText(lbl).width || lbl.length * 8) + 12));
+    ctx.fillStyle = '#33204a'; roundRect(ctx, x - 1.5, y - 1.5, w + 3, h + 3, h / 2); ctx.fill();
+    ctx.fillStyle = a.colBg; roundRect(ctx, x, y, w, h, h / 2); ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = a.color; roundRect(ctx, x, y, w, h, h / 2); ctx.stroke();
+    ctx.fillStyle = '#33204a'; ctx.fillText(lbl, x + w / 2, y + h / 2 + 1);
+    x += w + 3;
+    if (i < 2) { ctx.fillStyle = '#ffe066'; ctx.fillText('▸', x + 6, y + h / 2 + 1); x += 13; }
+  }
+  ctx.fillStyle = '#ffe066'; ctx.fillText('⟳', x + 5, y + h / 2 + 1);
+  ctx.restore();
+}
+function drawBlindToggle(ctx, box) {
+  var on = blindActive();
+  ctx.save();
+  ctx.fillStyle = '#33204a'; roundRect(ctx, box.x - 2, box.y - 2, box.w + 4, box.h + 4, 13); ctx.fill();
+  ctx.fillStyle = on ? '#ffe066' : 'rgba(255,255,255,0.16)'; roundRect(ctx, box.x, box.y, box.w, box.h, 10); ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = on ? '#33204a' : 'rgba(255,255,255,0.4)'; roundRect(ctx, box.x, box.y, box.w, box.h, 10); ctx.stroke();
+  var lbl = on ? tr('blindOn') : tr('blindOff');
+  setFitFont(ctx, lbl, box.w - 14, 13);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = on ? '#33204a' : '#eaf7ff';
+  ctx.fillText(lbl, box.x + box.w / 2, box.y + box.h / 2 + 1);
+  ctx.restore();
+}
 function drawSelectPanel(ctx, pan, t) {
   var slot = pan.slot;
   var id = slot === 0 ? G.p1Char : G.p2Char;
   var R = rosterOf(id);
-  var active = G.pickSlot === slot;
+  var active = blindActive() ? (G.blindStage === slot) : (G.pickSlot === slot);
+  var masked = selectSlotMasked(slot);
+  var locked = selectSlotLocked(slot);
   var col = slot === 0 ? '#ffd94a' : '#7ad9f7';
   var x = pan.x, y = pan.y, w = pan.w, h = pan.h;
   ctx.save();
@@ -2151,19 +2599,45 @@ function drawSelectPanel(ctx, pan, t) {
     ctx.lineWidth = 9; ctx.strokeStyle = col; roundRect(ctx, x - 2, y - 2, w + 4, h + 4, 16); ctx.stroke();
     ctx.globalAlpha = 1;
   }
-  drawJellyFace(ctx, x + 40, y + h / 2 + 2, 23, R, t, active ? 'happy' : 'normal', slot + 1);
+  if (masked) {
+    // v3.2 blind pick: hidden opponent — no face, no colour, no archetype
+    ctx.beginPath(); ctx.arc(x + 40, y + h / 2 + 2, 23, 0, TAU);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(190,225,255,0.55)'; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 26px Galmuri11, sans-serif'; ctx.fillStyle = '#cfe6ff';
+    ctx.fillText(locked ? '🔒' : '?', x + 40, y + h / 2 + 2);
+  } else {
+    drawJellyFace(ctx, x + 40, y + h / 2 + 2, 23, R, t, active ? 'happy' : 'normal', slot + 1);
+  }
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = 'bold 15px Galmuri11, sans-serif';
   ctx.fillStyle = col;
   var slotTxt = slot === 0 ? tr('charSlotP1') : (G.mode === '1p' ? tr('charSlotP2Ai') : tr('charSlotP2'));
-  ctx.fillText(slotTxt + (active ? '  ◀ ' + (slot === 0 ? tr('charPick0') : tr('charPick1')) : ''), x + 74, y + 18);
+  ctx.fillText(slotTxt + (active ? '  ◀ ' + (slot === 0 ? tr('charPick0') : tr('charPick1')) : ''), x + 74, y + 17);
   ctx.font = 'bold 21px Galmuri11, sans-serif';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(charName(id), x + 74, y + 42);
+  var nm = masked ? (locked ? tr('blindLocked') : tr('blindHidden')) : charName(id);
+  ctx.fillText(nm, x + 74, y + 41);
+  if (!masked) {
+    var nw = ctx.measureText(nm).width || (nm.length * 14);
+    drawArchBadge(ctx, Math.min(x + 74 + nw + 8, x + w - 12 - 64), y + 31, 64, 20, id);
+    if (blindActive() && G.blindStage === 2) {
+      var edge = matchupEdge(G.p1Char, G.p2Char);
+      var adv = (slot === 0 && edge === 1) || (slot === 1 && edge === -1);
+      if (adv) {
+        var atxt = charArchInfo(id).emoji + ' ' + tr('advBadge');
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        setFitFont(ctx, atxt, 92, 12);
+        ctx.fillStyle = '#ffe066';
+        ctx.fillText(atxt, x + 74, y + h - 12);
+      }
+    }
+  }
   ctx.textAlign = 'right';
   ctx.font = 'bold 12px Galmuri11, sans-serif';
   ctx.fillStyle = active ? '#fff3b0' : 'rgba(190,230,255,0.80)';
-  ctx.fillText(active ? tr('charTapPick') : tr('charTapSwitch'), x + w - 12, y + h - 14);
+  ctx.fillText(active ? tr('charTapPick') : tr('charTapSwitch'), x + w - 12, y + h - 13);
   ctx.restore();
 }
 function drawStatBar(ctx, x, y, w, frac, col) {
@@ -2188,7 +2662,8 @@ function drawPassivePill(ctx, x, y, w, h, text, bg) {
 }
 function drawSelectCard(ctx, card, R, t) {
   var x = card.x, y = card.y, w = card.w, h = card.h;
-  var isP1 = G.p1Char === R.id, isP2 = G.p2Char === R.id;
+  var p1Masked = selectSlotMasked(0), p2Masked = selectSlotMasked(1);
+  var isP1 = G.p1Char === R.id && !p1Masked, isP2 = G.p2Char === R.id && !p2Masked;
   var any = isP1 || isP2;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.30)'; roundRect(ctx, x + 3, y + 5, w, h, 14); ctx.fill();
@@ -2199,6 +2674,8 @@ function drawSelectCard(ctx, card, R, t) {
   if (isP1 && isP2) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#7ad9f7'; roundRect(ctx, x + 5, y + 5, w - 10, h - 10, 10); ctx.stroke(); }
   // mini portrait (canvas)
   drawJellyFace(ctx, x + 42, y + 48, 30, R, t, 'normal', card.index !== undefined ? card.index : 1);
+  // v3.2 crisp archetype badge pinned to the card's top-left corner (🔥 파워 / 💧 수비 / ⚡ 테크)
+  drawArchBadge(ctx, x + 9, y + 7, 58, 18, R.id);
   // name + tagline
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = 'bold ' + (curLang() === 'en' ? 19 : 24) + 'px Galmuri11, sans-serif';
@@ -2252,27 +2729,247 @@ function drawCharacterSelect(ctx, t) {
   // dim veil over the attract rally
   ctx.fillStyle = 'rgba(6,22,44,0.80)'; ctx.fillRect(0, 0, G.vw, VH);
   drawArcadeText(ctx, tr('charTitle'), cx, 27, curLang() === 'en' ? 28 : 32, '#ffe066', 1);
+  drawArchLegend(ctx, lay.legend);
+  if (G.mode === '2p') drawBlindToggle(ctx, lay.blind);
   for (i = 0; i < lay.panels.length; i++) drawSelectPanel(ctx, lay.panels[i], t);
   for (i = 0; i < ROSTER.length; i++) drawSelectCard(ctx, lay.cards[i], ROSTER[i], t);
   drawSelectButton(ctx, lay.back, tr('charBack'), false);
   drawSelectButton(ctx, lay.go, tr('charGo'), true);
+  // hint line (switches to the blind-pick sequence copy)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  var hint = blindActive() ? tr('blindHint') : tr('charHint');
+  setFitFont(ctx, hint, G.vw - 24, 13);
   ctx.fillStyle = 'rgba(235,248,255,0.88)';
-  ctx.fillText(tr('charHint'), cx, lay.hintY);
+  ctx.fillText(hint, cx, lay.hintY);
+  // v3.2 blind pick "짠! 공개!" burst when the 2nd pick locks in
+  if (G.blindRevealT > 0) {
+    var k = clamp(G.blindRevealT / 1.1, 0, 1);
+    var sc = lerp(1.25, 1, 1 - k) * 1;
+    var a = clamp(G.blindRevealT / 0.35, 0, 1);
+    ctx.save();
+    ctx.translate(cx, 246);
+    ctx.scale(sc, sc);
+    drawArcadeText(ctx, tr('blindReveal'), 0, 0, curLang() === 'en' ? 46 : 56, '#ffe066', a);
+    ctx.restore();
+    if (k > 0.2) {
+      var e = matchupEdge(G.p1Char, G.p2Char);
+      if (e !== 0) {
+        var winner = e > 0 ? G.p1Char : G.p2Char;
+        var atxt = charArchInfo(winner).emoji + ' ' + tr('advBadge');
+        var aw = 132;
+        drawPassivePill(ctx, cx - aw / 2, 278, aw, 24, atxt, '#ffe066');
+      }
+    }
+  }
+}
+
+/* ---------------- v3.2 SKILL + BLIND PICK + VS REVEAL visuals ---------------- */
+function drawSkillBallFx(ctx, b, t) {
+  var sk = b.skShot;
+  ctx.save();
+  if (sk === 'thunder') {
+    ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.0);
+    g.addColorStop(0, 'rgba(255,255,220,0.95)'); g.addColorStop(0.45, 'rgba(255,230,70,0.6)'); g.addColorStop(1, 'rgba(255,200,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, BR * 3.0, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    var seed = Math.floor(t * 28);
+    for (var k = 0; k < 4; k++) {
+      var a = k * TAU / 4 + t * 6 + hash01(seed + k) * 0.4;
+      var r0 = BR * 1.1, r1 = BR * (2.4 + hash01(seed * 3 + k) * 1.1);
+      ctx.strokeStyle = k % 2 ? '#fff06a' : '#ffd21a'; ctx.lineWidth = 2.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a + 0.28) * (r0 + r1) * 0.5, Math.sin(a + 0.28) * (r0 + r1) * 0.5);
+      ctx.lineTo(Math.cos(a - 0.18) * r1, Math.sin(a - 0.18) * r1); ctx.stroke();
+    }
+  } else if (sk === 'meteor') {
+    var pulse = 0.8 + 0.2 * Math.sin(t * 20);
+    ctx.globalCompositeOperation = 'lighter';
+    var g2 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.6);
+    g2.addColorStop(0, 'rgba(255,240,200,0.95)'); g2.addColorStop(0.42, 'rgba(255,70,60,0.65)'); g2.addColorStop(1, 'rgba(180,10,40,0)');
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, 0, BR * 3.6, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.beginPath(); ctx.arc(0, 0, BR * 2.5 * pulse, 0, TAU);
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,90,70,0.9)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, BR * 3.2 * pulse, 0, TAU);
+    ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(255,190,120,0.75)'; ctx.stroke();
+  } else if (sk === 'shadow') {
+    var g3 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 2.6);
+    g3.addColorStop(0, 'rgba(235,255,210,0.9)'); g3.addColorStop(0.5, 'rgba(90,235,120,0.5)'); g3.addColorStop(1, 'rgba(20,150,80,0)');
+    ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(0, 0, BR * 2.6, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(200,255,170,0.85)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    for (var s2 = 0; s2 < 3; s2++) {
+      var ox = (s2 - 1) * 8;
+      ctx.beginPath(); ctx.moveTo(ox, -BR * 1.9); ctx.lineTo(ox + 3, BR * 1.7); ctx.stroke();
+    }
+  } else if (sk === 'vortex') {
+    var seed2 = Math.floor(t * 20);
+    var g4 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.0);
+    g4.addColorStop(0, 'rgba(240,215,255,0.9)'); g4.addColorStop(0.5, 'rgba(150,80,255,0.55)'); g4.addColorStop(1, 'rgba(80,20,200,0)');
+    ctx.fillStyle = g4; ctx.beginPath(); ctx.arc(0, 0, BR * 3.0, 0, TAU); ctx.fill();
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    for (var v2 = 0; v2 < 3; v2++) {
+      var aa = t * 9 + v2 * TAU / 3;
+      ctx.strokeStyle = v2 % 2 ? '#d9a8ff' : '#a66bff';
+      ctx.beginPath(); ctx.arc(0, 0, BR * (1.4 + v2 * 0.5), aa, aa + 1.7); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath(); ctx.arc(Math.cos(-t * 11 + seed2) * BR * 1.6, Math.sin(-t * 11 + seed2) * BR * 1.6, 2.4, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+// leaf afterimages (Matcha Sky Shadow decoy)
+function drawAfterimages(ctx, t) {
+  var arr = G.afterimages;
+  if (!arr || !arr.length) return;
+  for (var i = 0; i < arr.length; i++) {
+    var g = arr[i], k = clamp(1 - g.t / g.dur, 0, 1);
+    if (k <= 0) continue;
+    ctx.save();
+    ctx.globalAlpha = k * 0.55;
+    ctx.fillStyle = '#8fe06a';
+    ctx.beginPath(); ctx.ellipse(g.x, g.y - 26, 24 * (1 - 0.2 * (1 - k)), 26 * (1 - 0.2 * (1 - k)), 0.3 * (g.idx === 0 ? 1 : -1), 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#2c7a34'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = 'rgba(44,122,52,0.8)';
+    ctx.beginPath(); ctx.ellipse(g.x - 4, g.y - 58, 12, 5, -0.5, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+// active-skill aura around the jelly (shield bubble / golden dome / armed glow)
+function drawSkillAuras(ctx, t) {
+  for (var i = 0; i < 2; i++) {
+    var p = P[i];
+    if (!p.sk || !(p.skT > 0)) continue;
+    var d = skillDef(p.sk);
+    var cx = p.x, cy = p.y - 26;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 9 + i * 1.3);
+    ctx.save();
+    if (d.kind === 'shield') {
+      var R2 = (HITR + 12) * d.radiusMul * (p.skPow || 1);
+      var g = ctx.createRadialGradient(cx, cy, R2 * 0.35, cx, cy, R2);
+      g.addColorStop(0, 'rgba(180,245,255,0.10)');
+      g.addColorStop(0.75, 'rgba(90,210,255,0.22)');
+      g.addColorStop(1, 'rgba(120,230,255,0.50)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R2, 0, TAU); ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(210,250,255,' + (0.65 + 0.3 * pulse).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(cx, cy, R2 * (0.97 + 0.03 * pulse), 0, TAU); ctx.stroke();
+      // shimmering bubbles
+      for (var b2 = 0; b2 < 5; b2++) {
+        var ba = t * 2 + b2 * TAU / 5;
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ba) * R2 * 0.8, cy + Math.sin(ba) * R2 * 0.8 - (t * 22 + b2 * 13) % 26 + 13, 2.6, 0, TAU); ctx.fill();
+      }
+    } else if (d.kind === 'dome') {
+      var R3 = 46 * (p.skPow || 1);
+      ctx.beginPath(); ctx.arc(cx, p.y - 4, R3, PI, TAU);
+      var g2 = ctx.createLinearGradient(0, p.y - 4 - R3, 0, p.y - 4);
+      g2.addColorStop(0, 'rgba(255,236,150,' + (0.26 + 0.12 * pulse).toFixed(3) + ')');
+      g2.addColorStop(1, 'rgba(255,180,90,0.10)');
+      ctx.fillStyle = g2; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,120,' + (0.7 + 0.28 * pulse).toFixed(3) + ')'; ctx.stroke();
+      for (var s3 = 0; s3 < 3; s3++) {
+        var sa = PI + (s3 + 0.5) * PI / 3 + Math.sin(t * 2 + s3) * 0.15;
+        drawStar(ctx, cx + Math.cos(sa) * R3, p.y - 4 + Math.sin(sa) * R3, 5 + 2 * pulse, 2.2, 4, '#fff3b0', null);
+      }
+    } else {
+      var col = charArchInfo(p.char).color;
+      ctx.globalAlpha = 0.5 + 0.3 * pulse;
+      ctx.lineWidth = 3.5; ctx.strokeStyle = col; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(cx, cy + 4, 34, 30, 0, 0, TAU); ctx.stroke();
+      for (var s4 = 0; s4 < 4; s4++) {
+        var an = t * 5 + s4 * TAU / 4;
+        drawStar(ctx, cx + Math.cos(an) * 38, cy + Math.sin(an) * 32, 5.5, 2.4, 4, col, null);
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+}
+// subtle '상성 우위! / ADV!' badge flashed at match start (under the scoreboard)
+function drawMatchupFlash(ctx, t) {
+  if (G.reveal || !(G.matchupFlashT > 0)) return;
+  if (G.screen !== 'playing' && G.screen !== 'ended') return;
+  var e = matchupEdge(G.p1Char, G.p2Char);
+  if (e === 0) return;
+  var side = e > 0 ? 0 : 1;
+  var id = side === 0 ? G.p1Char : G.p2Char;
+  var txt = charArchInfo(id).emoji + ' ' + tr('advBadge');
+  var a = clamp(G.matchupFlashT / 0.4, 0, 1);
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.font = 'bold 14px Galmuri11, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var tw = ctx.measureText(txt).width || (txt.length * 8);
+  var w = Math.min(196, tw + 28), h = 24;
+  var cx = G.vw / 2, y = 84;
+  var pulse = 0.5 + 0.5 * Math.sin(t * 8);
+  ctx.fillStyle = '#33204a'; roundRect(ctx, cx - w / 2 - 2, y - 2, w + 4, h + 4, 10); ctx.fill();
+  ctx.fillStyle = side === 0 ? '#ffd94a' : '#8fe3ff'; roundRect(ctx, cx - w / 2, y, w, h, 8); ctx.fill();
+  ctx.fillStyle = '#33204a'; ctx.fillText(txt, cx, y + h / 2 + 1);
+  ctx.restore();
+}
+// 1.0s hype VS reveal flash (online start / blind pick) — both picks + archetype + 상성 우위!
+function drawReveal(ctx, t) {
+  var rv = G.reveal;
+  if (!rv) return;
+  var vw = G.vw, cx = vw / 2;
+  var inK = clamp(rv.t / 0.2, 0, 1), outK = clamp((rv.t - (rv.dur - 0.2)) / 0.2, 0, 1);
+  var al = inK * (1 - outK);
+  ctx.save();
+  ctx.globalAlpha = al * 0.74;
+  ctx.fillStyle = 'rgba(6,16,40,1)'; ctx.fillRect(0, 0, vw, VH);
+  ctx.globalAlpha = al;
+  var p1 = rosterOf(rv.p1), p2 = rosterOf(rv.p2);
+  var slide = (1 - easeOutCubic(inK)) * 90;
+  // left (P1) panel
+  drawJellyFace(ctx, cx - 190 - slide, 240, 46, p1, t, 'happy', 1);
+  drawArcadeText(ctx, charName(rv.p1), cx - 190 - slide, 318, curLang() === 'en' ? 26 : 30, '#ffd94a', al);
+  drawPassivePill(ctx, cx - 240 - slide, 338, 100, 22, archBadgeText(rv.p1), ARCH[charArch(rv.p1)].colBg);
+  // right (P2) panel
+  drawJellyFace(ctx, cx + 190 + slide, 240, 46, p2, t, 'happy', 2);
+  drawArcadeText(ctx, charName(rv.p2), cx + 190 + slide, 318, curLang() === 'en' ? 26 : 30, '#8fe3ff', al);
+  drawPassivePill(ctx, cx + 140 + slide, 338, 100, 22, archBadgeText(rv.p2), ARCH[charArch(rv.p2)].colBg);
+  // VS burst
+  var vsc = lerp(0.5, 1, easeOutBack(clamp(rv.t / 0.22, 0, 1)));
+  ctx.save(); ctx.translate(cx, 250); ctx.scale(vsc, vsc);
+  drawArcadeText(ctx, tr('charVs').toUpperCase(), 0, 0, 58, '#ffe066', al);
+  ctx.restore();
+  // matchup advantage badge
+  if (rv.adv && rv.adv !== 0) {
+    var winId = rv.adv > 0 ? rv.p1 : rv.p2;
+    var atxt = charArchInfo(winId).emoji + ' ' + tr('advBadge');
+    var aw = 150;
+    var ap = 0.6 + 0.4 * Math.sin(t * 14);
+    ctx.globalAlpha = al * (0.75 + 0.25 * ap);
+    ctx.fillStyle = '#33204a'; roundRect(ctx, cx - aw / 2 - 3, 385, aw + 6, 34, 14); ctx.fill();
+    ctx.fillStyle = '#ffe066'; roundRect(ctx, cx - aw / 2, 388, aw, 28, 11); ctx.fill();
+    ctx.fillStyle = '#33204a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 19px Galmuri11, sans-serif';
+    ctx.fillText(atxt, cx, 403);
+    ctx.font = 'bold 13px Galmuri11, sans-serif';
+    ctx.fillStyle = '#fff3c4'; ctx.globalAlpha = al;
+    ctx.fillText(tr('advSub'), cx, 432);
+  }
+  ctx.restore();
 }
 
 /* ---------------- whole world ---------------- */
 function drawWorld(ctx, t) {
   var vw = G.vw;
+  var pal = kstPalette(kstHour());
   drawBackground(ctx, vw, t);
-  drawSkyLife(ctx, vw, t);
+  if (pal.day < 0.999) drawKstSky(ctx, vw, t, pal);
+  drawSkyLife(ctx, vw, t, pal);
   drawSeaSparkle(ctx, vw, t);
+  if (pal.day < 0.999) drawKstTint(ctx, vw, pal);
+  drawKstWater(ctx, vw, t, pal);
   drawCourt(ctx, vw, t);
   drawShadows(ctx);
   drawNet(ctx, t);
+  drawAfterimages(ctx, t);
   drawPlayer(ctx, P[0], t);
   drawPlayer(ctx, P[1], t);
+  drawSkillAuras(ctx, t);
   drawBall(ctx, G.ball, t);
   drawParticles(ctx);
   if (G.flash > 0) {
@@ -2280,11 +2977,14 @@ function drawWorld(ctx, t) {
     ctx.fillRect(0, 0, vw, VH);
   }
   if (G.screen === 'select') { drawCharacterSelect(ctx, t); return; }
+  drawKstTag(ctx);
   drawScoreboard(ctx, t);
+  drawMatchupFlash(ctx, t);
   drawBanners(ctx, t);
   drawRallyRush(ctx, t);
   drawCallouts(ctx, t);
   drawControls(ctx, t);
+  drawReveal(ctx, t);
 }
 /* ============================================================
    젤리 스파이크 — part 4: game state, physics, AI, audio, input
@@ -2310,6 +3010,8 @@ var G = {
   parts: [], confettiT: 0, sweatT: 0,
   callouts: [], calloutCd: [0, 0],   // v2.1: floating passive-trigger popups + per-player cooldown
   rallyPopN: 0, rallyPopT: 0,        // v3.1 RALLY RUSH: escalating rally popup (number + lifetime)
+  skFlash: 0, reveal: null, matchupFlashT: 0, afterimages: [],   // v3.2: skill flash / VS reveal / matchup badge / leaf decoys
+  blindPref: '', blindStage: 2, blindRevealT: 0,                  // v3.2: local 2P blind pick ('' auto, '1' on, '0' off)
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
   lay: null, s: 1, vw: 960, dpr: 1, winW: 0, winH: 0
 };
@@ -2324,7 +3026,9 @@ function makePlayer(idx) {
     jumpBuf: 0, coyote: 0, spikeT: 0, spikeBuf: 0, spikeAim: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
     hitFlash: 0, sq: 0, walkPhase: 0, blink: 0, blinkT: 2, cheerT: 0, dizzyT: 0, sweatT: 0,
     aiPred: null, aiPredT: 0, aiWait: 0, aiErr: 0, aiHitSeq: -1, aiSeen: false,
-    aiWillSpike: false, aiSpiked: false, aiCanJump: true, aiDiveCd: 0
+    aiWillSpike: false, aiSpiked: false, aiCanJump: true, aiDiveCd: 0,
+    // v3.2 active ultimate skill state
+    sg: 0, sk: null, skT: 0, skPow: 1, skillEdge: false, archEdge: 0, knockT: 0, knockDir: 0
   };
 }
 var P = [makePlayer(0), makePlayer(1)];
@@ -2334,8 +3038,11 @@ function applyChars() {
     var R = rosterOf(i === 0 ? G.p1Char : G.p2Char);
     P[i].char = R.id; P[i].name = R.ko; P[i].col = R.col; P[i].flame = R.flame; P[i].body = R.body; P[i].mods = charMods(R.id);
   }
+  // v3.2: RPS archetype edge (+1 = this side is advantaged → +12% gauge gain, +10% skill power/duration)
+  var edge = matchupEdge(G.p1Char, G.p2Char);
+  P[0].archEdge = edge; P[1].archEdge = -edge;
 }
-var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null };
+var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false };
 G.ball = ball;
 
 /* ---------------- audio ---------------- */
@@ -2698,6 +3405,45 @@ function sfx(name) {
       break;
     case 'ready': tone('square', 520, 520, 0.05, 0.09); break;
     case 'toss': tone('sine', 380, 620, 0.08, 0.10); break;
+    // v3.2: ready chime, ultimate-skill fanfare + per-skill voices, stepped RALLY RUSH milestones
+    case 'skready':
+      tone('sine', 880, 1320, 0.09, 0.14); tone('sine', 1320, 1760, 0.12, 0.12, 0.08);
+      break;
+    case 'skill':
+      tone('square', 523, 784, 0.09, 0.13); tone('square', 659, 988, 0.09, 0.13, 0.07);
+      tone('square', 784, 1175, 0.16, 0.15, 0.14); tone('triangle', 1568, 1568, 0.22, 0.12, 0.14);
+      break;
+    case 'zap':
+      noiseBurst(0.14, 0.30, 0, 6000, 1400, true); tone('sawtooth', 1400, 240, 0.12, 0.16);
+      break;
+    case 'boom':
+      noiseBurst(0.24, 0.44, 0, 2400, 160, false); tone('sawtooth', 180, 42, 0.24, 0.28);
+      tone('square', 90, 40, 0.20, 0.14, 0.01);
+      break;
+    case 'bubble':
+      tone('sine', 520, 980, 0.10, 0.15); tone('sine', 740, 1240, 0.12, 0.12, 0.09); noiseBurst(0.12, 0.10, 0, 2600, 900, true);
+      break;
+    case 'chime':
+      tone('triangle', 1047, 1047, 0.14, 0.16); tone('triangle', 1568, 1568, 0.22, 0.13, 0.09); tone('sine', 2093, 2093, 0.26, 0.08, 0.16);
+      break;
+    case 'whoosh':
+      noiseBurst(0.16, 0.26, 0, 700, 3400, true); tone('triangle', 620, 1500, 0.09, 0.12);
+      break;
+    case 'vortex':
+      tone('sine', 240, 720, 0.22, 0.16); tone('sine', 720, 260, 0.22, 0.14, 0.16); noiseBurst(0.18, 0.14, 0, 1200, 2200, true);
+      break;
+    case 'rally5':
+      tone('square', 659, 659, 0.08, 0.13); tone('square', 880, 880, 0.12, 0.15, 0.08); tone('sine', 1319, 1319, 0.16, 0.10, 0.17);
+      break;
+    case 'rally10':
+      tone('square', 784, 784, 0.08, 0.15); tone('square', 988, 988, 0.08, 0.15, 0.07); tone('square', 1319, 1319, 0.14, 0.16, 0.14);
+      noiseBurst(0.08, 0.16, 0, 5200, 2000, true);
+      break;
+    case 'rally15':
+      buzzVoice('sawtooth', 1319, 1319, 0.30, 0.26, 0.30);
+      tone('square', 1047, 1047, 0.09, 0.16); tone('square', 1319, 1319, 0.09, 0.16, 0.08); tone('square', 1568, 1568, 0.16, 0.18, 0.16);
+      noiseBurst(0.26, 0.34, 0, 5000, 180, false); tone('sawtooth', 130, 40, 0.26, 0.26, 0.16);
+      break;
     case 'start':
       tone('square', 523, 523, 0.08, 0.12); tone('square', 659, 659, 0.08, 0.12, 0.09); tone('square', 784, 784, 0.14, 0.14, 0.18);
       break;
@@ -2716,8 +3462,8 @@ function sfx(name) {
 /* ---------------- input state ---------------- */
 var touchPtr = new Map();
 var keysDown = new Set();
-var KEY1 = { KeyA: 'left', KeyD: 'right', KeyW: 'jump', KeyF: 'spike', Space: 'spike' };
-var KEY2 = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'jump', Enter: 'spike', NumpadEnter: 'spike', ShiftLeft: 'spike', ShiftRight: 'spike' };
+var KEY1 = { KeyA: 'left', KeyD: 'right', KeyW: 'jump', KeyF: 'spike', Space: 'spike', KeyE: 'skill', ShiftLeft: 'skill', ShiftRight: 'skill' };
+var KEY2 = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'jump', Enter: 'spike', NumpadEnter: 'spike', Slash: 'skill', Period: 'skill' };
 
 function keyAction(code) {
   // v3.0 ONLINE: every key drives the LOCAL player only — host = P1 (left), guest = P2 (right).
@@ -2759,6 +3505,7 @@ function pressControl(side, id) {
   var p = P[side]; if (!p) return;
   if (id === 'jump') p.jumpEdge = true;
   else if (id === 'spike') p.spikeEdge = true;
+  else if (id === 'skill') p.skillEdge = true;
 }
 function clearInputs() { touchPtr.clear(); keysDown.clear(); }
 
@@ -2812,7 +3559,7 @@ function onKeyDown(e) {
   if (code === 'KeyM') { toggleMute(); return; }
   if (G.screen === 'select') {
     if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); goTitle(); }
-    else if (code === 'Enter' || code === 'NumpadEnter') { if (e.preventDefault) e.preventDefault(); startMatch(); }
+    else if (code === 'Enter' || code === 'NumpadEnter') { if (e.preventDefault) e.preventDefault(); if (!(blindActive() && G.blindStage < 2)) startMatch(); }
     else if (code === 'ArrowLeft') { if (e.preventDefault) e.preventDefault(); selectPickSlot(0); }
     else if (code === 'ArrowRight') { if (e.preventDefault) e.preventDefault(); selectPickSlot(1); }
     return;
@@ -2877,7 +3624,146 @@ function spawnFlame(x, y, fl) {
   fl = fl || FLAME_GOLD;
   addPart({ type: 'flame', x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: rnd(-30, 30), vy: rnd(-70, 10), drag: 2, life: rnd(0.16, 0.34), max: 0.34, size: rnd(5, 10), grow: false, color: Math.random() < 0.5 ? 'rgba(' + fl.a + ',0.8)' : 'rgba(' + fl.b + ',0.75)' });
 }
-function clearFx() { G.parts.length = 0; }
+function clearFx() { G.parts.length = 0; G.afterimages.length = 0; }
+
+/* ---------------- v3.2 ACTIVE ULTIMATE SKILLS ---------------- */
+// Charge the skill gauge (0→100).  Base gains: touch +20 / spike +28 / rally crossing +15 /
+// conceding a point +25 (comeback hype).  An advantaged matchup gains +12% faster.
+function addSkillCharge(p, base) {
+  if (!p || G.attract) return 0;
+  if (p.sg >= SKILL_MAX) return 0;
+  var add = base * skillChargeMul(p);
+  var before = p.sg;
+  p.sg = Math.min(SKILL_MAX, p.sg + add);
+  if (before < SKILL_MAX && p.sg >= SKILL_MAX && G.screen === 'playing') {
+    sfx('skready');
+    addPart({ type: 'ring', x: p.x, y: p.y - 30, vx: 0, vy: 0, life: 0.45, max: 0.45, size: 10, grow: 80, color: '#8ff2ff' });
+    addPart({ type: 'ring', x: p.x, y: p.y - 30, vx: 0, vy: 0, life: 0.3, max: 0.3, size: 6, grow: 46, color: '#ffe066' });
+  }
+  return p.sg - before;
+}
+function canFireSkill(p) {
+  return !!p && G.screen === 'playing' && !G.paused && !G.attract && (G.phase === 'serve' || G.phase === 'rally') && p.sg >= SKILL_MAX && !p.sk;
+}
+// effective jump velocity multiplier: character jumpMul × Peach dome boost while active
+function jumpVelMul(p) {
+  var m = p.mods ? p.mods.jumpMul : 1;
+  if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'dome') m *= skillDef(p.sk).jumpMul * (p.skPow || 1);
+  return m;
+}
+function spawnSkillBurst(p, d) {
+  var cx = p.x, cy = Math.max(60, p.y - 30);
+  var a = charArchInfo(p.char);
+  var col = a.color;
+  addPart({ type: 'ring', x: cx, y: cy, vx: 0, vy: 0, life: 0.42, max: 0.42, size: 12, grow: 110, color: col });
+  addPart({ type: 'ring', x: cx, y: cy, vx: 0, vy: 0, life: 0.30, max: 0.30, size: 6, grow: 60, color: '#ffffff' });
+  for (var i = 0; i < 14; i++) {
+    var an = i * TAU / 14 + rnd(-0.1, 0.1), sp = rnd(160, 420);
+    addPart({ type: 'spark', x: cx, y: cy, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: rnd(0.25, 0.45), max: 0.45, size: 5, color: i % 2 ? col : '#fff3b0', drag: 3.5 });
+  }
+  for (var k = 0; k < 5; k++) {
+    var a2 = rnd(0, TAU), sp2 = rnd(50, 200);
+    addPart({ type: 'star', x: cx, y: cy, vx: Math.cos(a2) * sp2, vy: Math.sin(a2) * sp2 - 70, g: 240, life: rnd(0.4, 0.7), max: 0.7, size: rnd(5, 8), rot: rnd(0, TAU), vr: rnd(-7, 7), color: col, line: '#33204a' });
+  }
+  if (d.kind === 'thunder' || d.kind === 'meteor') {
+    for (var q = 0; q < 4; q++) {
+      var qa = q * TAU / 4 + rnd(0, 0.4);
+      addPart({ type: 'bolt', x: cx, y: cy, vx: 0, vy: 0, dx: Math.cos(qa) * 74, dy: Math.sin(qa) * 74, jag: 16, w: 4, life: 0.3, max: 0.3, color: d.kind === 'thunder' ? '#ffe24a' : '#ff6a5a' });
+    }
+  }
+  if (d.kind === 'vortex') {
+    for (var v = 0; v < 8; v++) {
+      var va = v * TAU / 8;
+      addPart({ type: 'spark', x: cx + Math.cos(va) * 26, y: cy + Math.sin(va) * 26, vx: -Math.sin(va) * 300, vy: Math.cos(va) * 300, life: 0.4, max: 0.4, size: 4.5, color: v % 2 ? '#c77dff' : '#8a52d6', drag: 2.2 });
+    }
+  }
+}
+// v3.2 skill-shot smash fanfare (yellow lightning / crimson meteor ring / green cut streaks / purple vortex)
+function spawnSkillShotFx(x, y, skShot, fl) {
+  var col = skShot === 'thunder' ? '#ffe24a' : (skShot === 'meteor' ? '#ff5a4a' : (skShot === 'shadow' ? '#7be08a' : '#b07be8'));
+  addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.44, max: 0.44, size: 14, grow: skShot === 'meteor' ? 150 : 110, color: col });
+  addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.28, max: 0.28, size: 6, grow: 56, color: '#ffffff' });
+  var n = skShot === 'meteor' ? 20 : 14;
+  for (var i = 0; i < n; i++) {
+    var a = i * TAU / n + rnd(-0.12, 0.12), sp = rnd(200, 480);
+    addPart({ type: 'spark', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rnd(0.24, 0.44), max: 0.44, size: 5.2, color: i % 2 ? col : '#fff3b0', drag: 4 });
+  }
+  if (skShot === 'thunder' || skShot === 'meteor') {
+    for (var q = 0; q < 6; q++) {
+      var qa = q * TAU / 6 + rnd(0, 0.3);
+      addPart({ type: 'bolt', x: x, y: y, vx: 0, vy: 0, dx: Math.cos(qa) * rnd(60, 110), dy: Math.sin(qa) * rnd(60, 110), jag: 18, w: 4.5, life: 0.32, max: 0.32, color: col });
+    }
+  }
+  if (skShot === 'vortex') {
+    for (var v = 0; v < 10; v++) {
+      var va = v * TAU / 10;
+      addPart({ type: 'spark', x: x + Math.cos(va) * 22, y: y + Math.sin(va) * 22, vx: -Math.sin(va) * 340, vy: Math.cos(va) * 340, life: 0.42, max: 0.42, size: 4.8, color: v % 2 ? '#c77dff' : '#8a52d6', drag: 2.4 });
+    }
+  }
+}
+// dramatic skill callout (bypasses the passive callout cooldown)
+function spawnSkillCallout(p) {
+  var text = charSkillCall(p.char);
+  if (!text) return null;
+  if (!G.callouts) G.callouts = [];
+  while (G.callouts.length >= CALLOUT_MAX) G.callouts.shift();
+  var c = { idx: p.idx, text: text, col: '#ffe066', x: clamp(p.x, 110, G.vw - 110), y: clamp(p.y - 104, 96, 420), t: 0, dur: 1.15, size: curLang() === 'en' ? 24 : 28 };
+  G.callouts.push(c);
+  return c;
+}
+// visual + audio fanfare for a fired skill (host also relays the 'sk' event to the guest)
+function skillAnnounce(p) {
+  var d = skillDef(p.char);
+  spawnSkillBurst(p, d);
+  spawnSkillCallout(p);
+  G.skFlash = Math.max(G.skFlash || 0, 0.22);
+  G.shake = Math.max(G.shake, 8); G.shakeT = Math.max(G.shakeT, 0.22);
+  sfx('skill');
+  var subSfx = { thunder: 'zap', meteor: 'boom', shield: 'bubble', dome: 'chime', shadow: 'whoosh', vortex: 'vortex' };
+  if (subSfx[d.kind]) sfx(subSfx[d.kind]);
+  if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'sk', i: p.idx, c: p.char });
+}
+function fireSkill(idx) {
+  var p = P[idx];
+  if (!canFireSkill(p)) return false;
+  var d = skillDef(p.char);
+  var pm = skillPowerMulOf(p);
+  p.sg = 0; p.sk = p.char; p.skT = d.dur * pm; p.skPow = pm;
+  if (d.kind === 'shadow') {
+    // Matcha Sky Shadow: instant turbo hop + leaf afterimage + armed steep cut spike
+    p.vy = -JUMPV * d.hopMul * (p.mods && p.mods.jumpMul ? p.mods.jumpMul : 1);
+    p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.3;
+    p.spikeT = SPIKE_T; p.spikeBuf = d.buf * pm; p.spikeAim = 1;
+    p.pendingSpike = false;
+    G.afterimages.push({ x: p.x, y: p.y, t: 0, dur: 0.55, idx: idx, char: p.char });
+    spawnDust(p.x, GROUNDY - 2, 4, 0);
+  }
+  skillAnnounce(p);
+  return true;
+}
+// Peach Rewind Guard: cushions an incoming rocket spike into a soft high lob
+function cushionLob(p, out, b) {
+  var pm = p.skPow || 1;
+  b.vx = out * 300 * pm;
+  b.vy = -640 * pm;
+  b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  sfx('chime');
+  addPart({ type: 'ring', x: b.x, y: b.y, vx: 0, vy: 0, life: 0.4, max: 0.4, size: 10, grow: 96, color: 'rgba(255,224,120,1)' });
+  spawnHitSpark(b.x, b.y);
+}
+// VS reveal flash (online start / blind pick): 1.0s freeze with both picks + 상성 우위!
+function beginReveal() {
+  if (G.screen !== 'playing' || G.attract) return null;
+  var e = matchupEdge(G.p1Char, G.p2Char);
+  G.reveal = { t: 0, dur: REVEAL_DUR, p1: G.p1Char, p2: G.p2Char, adv: e };
+  G.matchupFlashT = REVEAL_DUR + 1.6;
+  return G.reveal;
+}
+function tickReveal(rdt) {
+  if (!G.reveal) return;
+  G.reveal.t += rdt;
+  if (G.reveal.t >= G.reveal.dur) G.reveal = null;
+}
 /* ---------------- v2.1 passive trigger callouts ---------------- */
 // Lightweight floating text queue: each callout rises & fades over 0.85s in the
 // character's signature accent colour.  At most one callout per player per 0.65s
@@ -2960,6 +3846,7 @@ function resetBallForServe() {
   var b = ball, s = P[G.server];
   b.x = s.x; b.y = s.y - 88; b.vx = 0; b.vy = 0; b.rot = 0; b.spin = 0; b.flame = null;
   b.ownerSide = 0; b.hitCd = 0; b.fiery = 0; b.trail.length = 0; b.netTouch = 0; b.hold = true;
+  b.skShot = ''; b.skDropped = false;
 }
 function startServe(serverIdx) {
   G.server = serverIdx;
@@ -2976,6 +3863,7 @@ function startServe(serverIdx) {
     p.jumpEdge = false; p.spikeEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
     p.aiPred = null; p.aiPredT = 0; p.aiWait = 0; p.aiHitSeq = -1; p.aiSeen = false; p.aiSpiked = false;
     p.holdL = false; p.holdR = false;
+    p.knockT = 0; p.knockDir = 0;
   }
   resetBallForServe();
 }
@@ -2984,7 +3872,7 @@ function doToss() {
   G.servePhase = 'toss'; G.stateT = 0;
   G.serveActive = true;       // serve is live: it must clear the net or it is a fault
   b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.ownerSide = 0;
-  b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0;
+  b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0; b.skShot = ''; b.skDropped = false;
   G.hitSeq++;
   sfx('toss');
 }
@@ -2993,11 +3881,15 @@ function resetMatch() {
   G.rallyPopN = 0; G.rallyPopT = 0;
   G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
+  G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0;
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
+  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; }
+  ball.skShot = ''; ball.skDropped = false;
   clearFx(); clearInputs();
   startServe(0);
 }
-function startMatch() {
+// opts.reveal = true → 1.0s hype VS reveal flash (online start / blind pick) before the first serve
+function startMatch(opts) {
   unlockAudio();
   G.attract = false; G.screen = 'playing'; G.paused = false;
   if (el.title) el.title.classList.add('hidden');
@@ -3006,6 +3898,8 @@ function startMatch() {
   if (el.help) el.help.classList.add('hidden');
   if (el.hud) el.hud.classList.remove('hidden');
   resetMatch();
+  if (opts && opts.reveal) beginReveal();
+  else G.matchupFlashT = matchupEdge(G.p1Char, G.p2Char) !== 0 ? 1.8 : 0;
   sfx('start');
 }
 function goTitle() {
@@ -3032,6 +3926,8 @@ function scorePoint(scorer, kind) {
   }
   var w = P[scorer], l = P[1 - scorer];
   w.cheerT = 1.9; l.dizzyT = 1.9; w.spikeT = 0; w.diveT = 0; w.recoverT = 0; l.diveT = 0; l.recoverT = 0;
+  // v3.2 comeback hype: conceding a point charges the loser's skill gauge (+25%)
+  if (!G.attract) addSkillCharge(l, SKILL_GAIN_CONCEDE);
   G.shake = Math.max(G.shake, G.lastPointKind === 'doubleFault' ? 10 : 7); G.shakeT = 0.26; G.netWobble = 0;
 }
 // The served ball touched the server's own sand before clearing the net.
@@ -3063,6 +3959,7 @@ function afterPoint() {
 }
 function endMatch(winner) {
   G.screen = 'ended'; G.phase = 'ended'; G.winner = winner; G.stateT = 0;
+  G.reveal = null;
   clearInputs();
   if (G.mode === '1p') {
     if (winner === 0) {
@@ -3146,8 +4043,9 @@ function updatePlayer(p, dt) {
     }
     if (p.jumpEdge) { p.jumpBuf = 0.12; p.jumpEdge = false; }
     if (p.spikeEdge) { p.pendingSpike = true; p.spikeEdge = false; }
+    if (p.skillEdge) { p.skillEdge = false; if (G.screen === 'playing' && G.phase !== 'ended') fireSkill(p.idx); }
   } else {
-    p.jumpEdge = false; p.spikeEdge = false; p.pendingSpike = false;
+    p.jumpEdge = false; p.spikeEdge = false; p.pendingSpike = false; p.skillEdge = false;
   }
   if (p.jumpBuf > 0) p.jumpBuf -= dt;
   if (p.coyote > 0) p.coyote -= dt;
@@ -3163,7 +4061,7 @@ function updatePlayer(p, dt) {
         else p.spikeBuf = Math.max(p.spikeBuf, SPIKE_BUF * mods.bufferMul);
       } else if (dir === 0 && G.screen === 'playing' && G.phase === 'rally' && ballOverheadForSpike(p)) {
         // smart auto-assist: no direction under a hanging ball → jump + buffered spike
-        p.vy = -JUMPV * mods.jumpMul; p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.28;
+        p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.28;
         sfx('jump'); spawnDust(p.x, GROUNDY - 2, 3, 0);
         if (p.char === 'matcha') passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프
         armSpike(p, 0);
@@ -3184,6 +4082,8 @@ function updatePlayer(p, dt) {
     var spd = (p.onGround ? MOVESPD : AIRSPD) * p.spdMul * mods.spdMul;
     if (p.spikeT > 0) spd *= 0.6;
     p.vx = canPlay ? dir * spd : 0;
+    // v3.2 Berry Meteor knockback: a defender shoved away from the net briefly loses control
+    if (p.knockT > 0) p.vx = p.knockDir * 330;
   }
 
   // horizontal move + bounds
@@ -3195,7 +4095,7 @@ function updatePlayer(p, dt) {
 
   // jump (buffer + coyote)
   if (p.jumpBuf > 0 && (p.onGround || p.coyote > 0) && p.recoverT <= 0 && p.diveT <= 0) {
-    p.vy = -JUMPV * mods.jumpMul; p.onGround = false; p.coyote = 0; p.jumpBuf = 0;
+    p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.coyote = 0; p.jumpBuf = 0;
     p.sq = -0.28; sfx('jump');
     spawnDust(p.x, GROUNDY - 2, 3, 0);
     if (p.char === 'matcha') passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프
@@ -3249,14 +4149,17 @@ function rallyRushPop(n) {
 // Lengthens the rally, nudges the ball's pace as it crosses, pops the escalating badge text.
 function rallyOnCross() {
   var before = G.rally | 0;
-  var rs0 = rallySpeedMul(before);
   G.rally = Math.min(RALLY_COUNT_MAX, before + 1);
-  var rs1 = rallySpeedMul(G.rally);
-  if (rs1 > rs0) {
-    var b = ball, k = 1 + (rs1 - rs0) * RALLY_CROSS_SURGE;
-    b.vx *= k;                          // crossing surge — capped every step by BALL_SPD_CAP
+  // v3.2: every rally crossing feeds both players' skill gauges (+15%)
+  addSkillCharge(P[0], SKILL_GAIN_CROSS);
+  addSkillCharge(P[1], SKILL_GAIN_CROSS);
+  // v3.2 stepped milestones: 5 → 🔥 SPEED UP!, 10 → 🔥 FASTER!, 15+ → ⚡ MAX!
+  if (rallyIsMilestone(G.rally)) {
+    rallyRushPop(G.rally);
+    sfx(G.rally >= 15 ? 'rally15' : (G.rally >= 10 ? 'rally10' : 'rally5'));
+    G.shake = Math.max(G.shake, G.rally >= 15 ? 12 : (G.rally >= 10 ? 8 : 5));
+    G.shakeT = Math.max(G.shakeT, G.rally >= 15 ? 0.3 : 0.2);
   }
-  if (G.rally >= RALLY_POP_MIN) rallyRushPop(G.rally);
   return G.rally;
 }
 function collideNet(prevX, dt) {
@@ -3280,6 +4183,8 @@ function collideNet(prevX, dt) {
       // v3.1 RALLY RUSH: every consecutive net crossing during an active rally (not the serve's
       // own clearing crossing) lengthens the rally → faster ball, tighter receive window.
       if (G.phase === 'rally' && !serveClear) rallyOnCross();
+      // v3.2 Grape Curve Pitch: the purple vortex ball drops sharply right past the net tape
+      if (b.skShot === 'vortex' && !b.skDropped) { b.skDropped = true; b.vy = Math.max(b.vy, 90); b.vx *= 0.56; }
     }
   }
   // circle vs net box
@@ -3316,6 +4221,7 @@ function stepBall(dt) {
   var b = ball;
   var px0 = b.x;
   b.vy += BGRAV * rallyGravMul(G.rally) * dt;   // v3.1 RALLY RUSH: subtle gravity escalation past rally 3
+  if (b.skShot === 'vortex' && b.skDropped) b.vy += (b.skDropGrav || 1500) * dt;   // v3.2 Curve Pitch sharp drop
   var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
   if (sp > BALL_SPD_CAP) { b.vx *= BALL_SPD_CAP / sp; b.vy *= BALL_SPD_CAP / sp; sp = BALL_SPD_CAP; }
   b.x += b.vx * dt; b.y += b.vy * dt;
@@ -3384,6 +4290,8 @@ function collidePlayersBall() {
       // the serve toss — a real jump-serve has to jump and meet the ball in the spike reach.
       hr = (HITR + 6 + mods.blockR + mods.hitBonus) * cs + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R * cs : 0);
     }
+    // v3.2 Soda Aqua Shield: +40% catch radius shimmering water barrier while active
+    if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'shield') hr *= skillDef(p.sk).radiusMul * (p.skPow || 1);
     var dx = b.x - hx, dy = b.y - hy, rr = hr + BR;
     if (dx * dx + dy * dy <= rr * rr) { doHit(p); return; }
   }
@@ -3393,9 +4301,24 @@ function doHit(p) {
   var b = ball;
   var kind = 'hit';
   var serveTouch = G.phase === 'serve';   // the server's FIRST touch of the toss
+  // v3.2 active skill context
+  var skOn = !!(p.sk && p.skT > 0);
+  var skKind = skOn ? skillDef(p.sk).kind : '';
+  var inShot = b.skShot || '';
   // v2.1: did Peach just save/dig a ball ONLY her +6px extended reach could get?
   var peachWide = !serveTouch && p.char === 'peach' && peachWideSave(p);
-  if (serveTouch) {
+  if (!serveTouch && skKind === 'dome' && (b.fiery > 0 || inShot)) {
+    // Peach Rewind Guard: the golden dome cushions an incoming rocket spike into a soft high lob
+    cushionLob(p, out, b);
+    kind = 'cushion';
+    p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+  } else if (!serveTouch && skKind === 'shield') {
+    // Soda Aqua Shield: auto pop-up save (always a clean, high defensive pop-up)
+    normalHit(p, out);
+    if (b.vy > -280) b.vy = -360 * (p.skPow || 1);
+    kind = 'shieldhit';
+    p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+  } else if (serveTouch) {
     // SERVE TOUCH RULE (anti-exploit): the serve's first touch is always a clean, playable
     // serve arc.  Mashing SPIKE while standing still (ground dive / buffered spike) can never
     // fire an instant flat laser — only a GENUINE jump-serve (the player actually jumped, so
@@ -3420,17 +4343,23 @@ function doHit(p) {
   p.hitFlash = 0.16;
   G.hitSeq++;
   G.lastHitter = p.idx;
+  // v3.2 skill gauge: +28 on a spike, +20 on any other touch
+  addSkillCharge(p, kind === 'spike' ? SKILL_GAIN_SPIKE : SKILL_GAIN_TOUCH);
+  // v3.2 Berry Meteor: saving it knocks the defender back slightly (away from the net)
+  if (!serveTouch && inShot === 'meteor' && kind !== 'cushion' && kind !== 'spike') {
+    p.knockT = 0.24; p.knockDir = -out;
+  }
   // v3.1 RALLY RUSH: the serve touch starts the rally at 1; net crossings (collideNet → rallyOnCross)
-  // then lengthen it (3 RALLY!, 5 RALLY! 🔥, 8 RALLY! ⚡ MAX!)
+  // then lengthen it (5 RALLY! / 10 RALLY! / 15 RALLY! MAX!)
   if (G.phase === 'serve') { G.phase = 'rally'; G.stateT = 0; G.rally = 1; }
-  if (kind === 'hit') {
+  if (kind === 'hit' || kind === 'shieldhit') {
     var rtier = rallyTier(G.rally);
     sfx(rtier >= 3 ? 'hitmax' : (rtier >= 2 ? 'hitheat' : 'hit'));
     spawnHitSpark(b.x, b.y); p.sq = 0.15;
     if (rtier >= 2) {
-      // punchier contact feedback at high rally (Rally 5–7 subtle, 8+ heavy crisp shake)
-      G.shake = Math.max(G.shake, rtier >= 3 ? 5.5 : 3);
-      G.shakeT = Math.max(G.shakeT, rtier >= 3 ? 0.2 : 0.13);
+      // punchier contact feedback at high rally (Rally 10–14 subtle, 15+ heavy crisp shake)
+      G.shake = Math.max(G.shake, rtier >= 3 ? 7 : 3.5);
+      G.shakeT = Math.max(G.shakeT, rtier >= 3 ? 0.22 : 0.14);
       spawnRallySparks(b.x, b.y, rtier);
     }
   }
@@ -3495,13 +4424,21 @@ function normalHit(p, out) {
   vy = clamp(vy, -700 * spd, 560 * spd);
   b.vx = vx + p.vx * 0.12;
   b.vy = vy;
-  b.fiery = 0; b.spin = 0; b.flame = null;
+  b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
 }
 function powerSpike(p, out) {
   var b = ball, cx = G.vw / 2, half = cx;
   var landY = GROUNDY - BR;
   var mods = p.mods || charMods(p.char);
   var fl = p.flame || FLAME_GOLD;
+  // v3.2 active skill shot modifiers (an armed ultimate is consumed by this spike)
+  var sk = (p.sk && p.skT > 0) ? p.sk : null;
+  var skDef = sk ? skillDef(sk) : null;
+  var skKind = skDef ? skDef.kind : '';
+  var skShot = (skKind === 'thunder' || skKind === 'meteor' || skKind === 'shadow' || skKind === 'vortex') ? skKind : '';
+  var skPow = p.skPow || 1;
+  var spanMix = skShot ? (skDef.spanMix || 1) : 1;
+  var spdMix = skShot ? (skDef.spdMix || 1) * skPow : 1;
   var aim = clamp((b.x - p.x) * out / 34, -1, 1);
   var baseSpan = clamp(half * 0.5 + 105 * aim, 96, half - 44);
   var span;
@@ -3513,14 +4450,16 @@ function powerSpike(p, out) {
   // a steep cut dips harder with a slightly slower horizontal ball; grape always cuts sharper
   var aimSpeed = (p.spikeAim > 0 ? 0.74 : 1) * mods.steep;
   span = clamp(span * mods.steep, 82, half - 30);
+  if (skShot === 'thunder') span = half - 38;                      // far-corner flat rocket
+  else if (skShot) span = clamp(span * spanMix, 74, half - 30);
   var target = cx + out * span;
   var dist = Math.abs(target - b.x);
   var gap = (cx + out * (NETHALF + BR + 3) - b.x) * out;
   // a jump serve is a little softer than a rally spike so the receiver has a fair chance
   var spd = TEMPO_BALL * rallySpeedMul(G.rally);
   var eg = BGRAV * rallyGravMul(G.rally);
-  var baseVx = (G.phase === 'serve' ? 760 : 940) * mods.spikeMul * aimSpeed * spd;
-  var T = clamp(dist / baseVx, 0.22, 0.62);
+  var baseVx = (G.phase === 'serve' ? 760 : 940) * mods.spikeMul * aimSpeed * spd * spdMix;
+  var T = clamp(dist / Math.max(120, baseVx), skShot ? 0.16 : 0.22, 0.62);
   var vx = out * baseVx, vy = (landY - b.y - 0.5 * eg * T * T) / T;
   var k, vmax, pr;
   // 1) straight blazing spike — arcs just over the tape if the ball sits low
@@ -3529,17 +4468,21 @@ function powerSpike(p, out) {
   vy = clamp(vy, -620 * spd, 480 * spd);
   pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
   var good = pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24);
+  // v3.2 skill shots must actually reach their designed spot (far corner vs steep near-net drop)
+  if (skShot && good) good = Math.abs(Math.abs(pr.groundX - cx) - span) < 46;
   // 2) awkward (low / too close to the net) contact → lift a higher arc to the open spot
   if (!good) {
     good = false;
-    for (k = 0; k < 26; k++) {
+    for (k = 0; k < 30; k++) {
       T += 0.05;
       vx = (target - b.x) / T;
       vy = (landY - b.y - 0.5 * eg * T * T) / T;
       vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8, eg);
       if (vy > vmax) continue;
       pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
-      if (pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24)) { good = true; break; }
+      if (pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24)) {
+        if (!skShot || Math.abs(Math.abs(pr.groundX - cx) - span) < 46) { good = true; break; }
+      }
       if (T >= 1.5) break;
     }
   }
@@ -3548,6 +4491,17 @@ function powerSpike(p, out) {
   b.fiery = 1.1;
   b.flame = fl;
   b.spin = mods.spin ? out * (mods.spinRate || 26) : 0;   // grape: strong spin on the fiery drop-spin ball
+  b.skShot = skShot || ''; b.skDropped = false;
+  if (skShot) {
+    // v3.2 skill shot: tag the ball for drop/VFX, consume the armed ultimate, fanfare
+    if (skShot === 'vortex') { b.spin = out * 60; b.skDropGrav = skDef.dropGrav || 1500; }
+    else if (skShot === 'meteor') b.spin = out * 30;
+    else if (skShot === 'thunder') b.spin = out * 14;
+    if (p.sk === sk) { p.sk = null; p.skT = 0; p.skPow = 1; }
+    G.shake = Math.max(G.shake, skShot === 'meteor' ? 18 : 13); G.shakeT = 0.34; G.skFlash = 0.24;
+    spawnSkillShotFx(b.x, b.y, skShot, fl);
+    sfx(skShot === 'thunder' ? 'zap' : (skShot === 'meteor' ? 'boom' : (skShot === 'shadow' ? 'whoosh' : 'vortex')));
+  }
   G.hitstop = 0.075; G.flash = 0.22;
   G.shake = Math.max(G.shake, 14); G.shakeT = 0.34;
   spawnStarburst(b.x, b.y, fl);
@@ -3563,7 +4517,7 @@ function digHit(p, out) {
   var spd = TEMPO_BALL * rallySpeedMul(G.rally);
   b.vx = (out * 330 + p.diveDir * 100) * spd;
   b.vy = -540 * spd;
-  b.fiery = 0; b.spin = 0; b.flame = null;
+  b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
   p.diveT = 0; p.recoverT = 0.20 * (mods.recoverMul || 1); p.sq = 0.3;
   spawnDust(b.x, GROUNDY - 4, 8, p.diveDir);
   spawnHitSpark(b.x, b.y);
@@ -3652,6 +4606,10 @@ function updateAI(p, dt) {
       p.aiSpiked = true; p.pendingSpike = true;
     }
   }
+  // v3.2: the AI fires its ultimate when its gauge is full (hard always, normal 50%, easy never)
+  if (p.sg >= SKILL_MAX && !p.sk && G.screen === 'playing' && !G.attract && G.phase === 'rally' && onMySide && incoming && p.aiWait <= 0) {
+    if (G.ai === 'hard' || (G.ai === 'normal' && Math.random() < 0.5)) p.skillEdge = true;
+  }
 }
 
 /* ---------------- sweat / panic face helper ---------------- */
@@ -3670,6 +4628,15 @@ function stepSim(dt) {
   G.stateT += dt;
   if (G.rallyPopT > 0) { G.rallyPopT -= dt; if (G.rallyPopT < 0) G.rallyPopT = 0; }
   if (G.netWobble > 0) G.netWobble -= dt;
+  if (G.skFlash > 0) { G.skFlash -= dt; if (G.skFlash < 0) G.skFlash = 0; }
+  for (i = 0; i < 2; i++) {
+    var skp = P[i];
+    if (skp.skT > 0) { skp.skT -= dt; if (skp.skT <= 0) { skp.skT = 0; skp.sk = null; skp.skPow = 1; } }
+    if (skp.knockT > 0) skp.knockT -= dt;
+  }
+  if (G.afterimages && G.afterimages.length) {
+    for (i = G.afterimages.length - 1; i >= 0; i--) { G.afterimages[i].t += dt; if (G.afterimages[i].t >= G.afterimages[i].dur) G.afterimages.splice(i, 1); }
+  }
   for (i = 0; i < 2; i++) { if (G.scorePop[i] > 0) G.scorePop[i] -= dt * 2.6; }
   if (ball.hitCd > 0) ball.hitCd -= dt;
   G.sweatT -= dt;
@@ -3728,11 +4695,15 @@ function update(rdt) {
   netGlobalTick(rdt);                // v3.0: toast lifetime + online lobby timers (frame-driven)
   if (G.shakeT > 0) { G.shakeT -= rdt; if (G.shakeT <= 0) { G.shakeT = 0; G.shake = 0; } }
   if (G.flash > 0) { G.flash -= rdt; if (G.flash < 0) G.flash = 0; }
+  if (G.matchupFlashT > 0) { G.matchupFlashT -= rdt; if (G.matchupFlashT < 0) G.matchupFlashT = 0; }
+  if (G.blindRevealT > 0) { G.blindRevealT -= rdt; if (G.blindRevealT < 0) G.blindRevealT = 0; }
+  if (G.reveal) tickReveal(rdt);
   if (G.paused) return;
   // v3.0 ONLINE guest: never runs physics — mirrors the host's snapshots and sends inputs
   if (G.net && G.net.role === 'guest' && G.net.inMatch) { updateGuest(rdt); return; }
   gatherInputs();
   updateCallouts(rdt);
+  if (G.reveal) { updateParticles(rdt * 0.3); return; }   // v3.2: VS reveal flash freezes the first serve
   if (G.hitstop > 0) { G.hitstop -= rdt; updateParticles(rdt * 0.2); return; }
   var tscale = 1;
   if (G.phase === 'point') tscale = G.stateT < 0.28 ? 0.45 : 1;
@@ -3829,14 +4800,16 @@ function netBlank() {
     state: 'idle',       // idle | menu | hostConnecting | waiting | joining | lobby | match
     code: '', peer: null, conn: null, isOpen: false, connected: false, guestInfo: false,
     inMatch: false, down: false, leaving: false,
-    gin: { l: 0, r: 0, j: 0, s: 0, aim: 0 },      // last guest input packet (host side)
+    gin: { l: 0, r: 0, j: 0, s: 0, u: 0, aim: 0 },      // last guest input packet (host side)
+    // v3.2 blind pick: opponent picks are NEVER sent before the host's start handshake
+    myLock: false, oppLocked: false, oppPick: null, pendingStart: false,
     snapT: 0, inT: 0, lastInKey: '', snapSeen: false, hostVw: 0,
     tWait: 0, retried: false, errKey: '',
     myRematch: false, oppRematch: false,
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
     copyT: 0, copied: false, rejects: [],
     saved: null,                                 // pre-online title settings (restored on leave)
-    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, go: 0, rm: 0, rmgo: 0, pz: 0, full: 0, in: 0 }
+    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, go: 0, rm: 0, rmgo: 0, pz: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0 }
   };
 }
 G.net = netBlank();
@@ -3925,6 +4898,7 @@ function onlineCancel() {
   net.leaving = false;
   net.role = null; net.state = 'idle'; net.connected = false; net.tWait = 0; net.errKey = '';
   net.myRematch = false; net.oppRematch = false; net.copied = false; net.copyT = 0; net.rejects = [];
+  net.myLock = false; net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
   onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
   netRestoreTitle();
@@ -3940,6 +4914,7 @@ function netLeaveToTitle() {
   net.role = null; net.state = 'idle'; net.connected = false; net.inMatch = false; net.down = false;
   net.tWait = 0; net.errKey = ''; net.code = ''; net.myRematch = false; net.oppRematch = false;
   net.snapSeen = false; net.copied = false; net.copyT = 0; net.rejects = [];
+  net.myLock = false; net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
   onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
   if (el.netDown) el.netDown.classList.add('hidden');
@@ -3980,6 +4955,7 @@ function onlineCreateRoom() {
   netTeardownPeer();
   net.role = 'host'; net.connected = false; net.retried = false; net.errKey = '';
   net.myRematch = false; net.oppRematch = false; net.inMatch = false; net.down = false; net.rejects = [];
+  net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
   net.code = String(genRoomCode());
   netHostOpenPeer();
   netRenderLobby();
@@ -4067,6 +5043,7 @@ function onlineJoinRoom(codeRaw) {
   net.role = 'guest'; net.code = code; net.connected = false; net.inMatch = false; net.down = false;
   net.state = 'joining'; net.tWait = ONLINE_WAIT_TIMEOUT; net.errKey = '';
   net.myRematch = false; net.oppRematch = false;
+  net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
   var peer;
   try { peer = new Peer({ debug: 0 }); }
   catch (e) { netJoinFail('onErrPeer'); return false; }
@@ -4113,11 +5090,12 @@ function netOnConnOpen(conn) {
   var net = G.net;
   if (net.isOpen) return;
   net.isOpen = true; net.connected = true; net.guestInfo = false; net.tWait = 0; net.state = 'lobby'; net.errKey = '';
+  net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
   if (net.role === 'host') {
-    // host announces its pick + match settings; the guest keeps its own P2 pick and answers 'hi'
-    netSend({ t: 'hello', p1: G.p1Char, pts: G.pts });
+    // v3.2 BLIND PICK: only match settings cross the wire here — NEVER the character id
+    netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0 });
   } else if (net.role === 'guest') {
-    netSend({ t: 'hi', p2: G.p2Char });
+    netSend({ t: 'hi', pts: G.pts, lock: net.myLock ? 1 : 0 });
   }
   netRenderLobby();
   sfx('ui');
@@ -4125,7 +5103,7 @@ function netOnConnOpen(conn) {
 function netOnConnClose(conn) {
   var net = G.net;
   if (net.conn !== conn) return;
-  net.conn = null; net.isOpen = false; net.connected = false;
+  net.conn = null; net.isOpen = false; net.connected = false; net.pendingStart = false;
   if (net.leaving) return;
   if (net.inMatch) { netDropped(); return; }
   if (net.state === 'joining') { netJoinFail('onErrNotFound'); return; }
@@ -4172,18 +5150,20 @@ function netOnPeerBye() {
   }
 }
 
-/* ---------------- lobby character picks ---------------- */
+/* ---------------- lobby character picks (v3.2 blind pick — local only) ---------------- */
 function onlinePickChar(id) {
   var net = G.net;
   if (!net || !ROSTER_BY_ID[id]) return false;
   if (net.state !== 'lobby' && net.state !== 'waiting' && net.state !== 'hostConnecting') return false;
+  if (net.pendingStart) return false;
   if (net.role === 'host') {
     G.p1Char = id; store.set(KEYS.p1, id);
-    netSend({ t: 'char', p1: id, p2: G.p2Char });
   } else if (net.role === 'guest') {
     G.p2Char = id; store.set(KEYS.p2, id);
-    netSend({ t: 'char', p2: id });
   } else return false;
+  // v3.2: the pick itself NEVER leaves this device — only an anonymous "I locked in" flag
+  net.myLock = true;
+  if (net.connected) netSend({ t: 'lock' });
   applyChars(); updateCharUI(); netRenderLobby(); sfx('ui');
   return true;
 }
@@ -4244,20 +5224,25 @@ function netRenderLobby() {
       el.onWaiting.classList.toggle('hidden', !wTxt);
     }
   }
-  // both players' characters (P1 = host/left, P2 = guest/right)
-  if (el.onSlot0Name) el.onSlot0Name.textContent = charName(G.p1Char);
-  if (el.onSlot1Name) el.onSlot1Name.textContent = connected ? charName(G.p2Char) : tr('onWaitingSlot');
-  if (el.onSlot0) el.onSlot0.classList.toggle('me', net.role === 'host');
-  if (el.onSlot1) el.onSlot1.classList.toggle('me', net.role === 'guest');
+  // v3.2 BLIND PICK: own slot shows own jelly + archetype; opponent slot stays a mystery card
+  // (NEVER name / colour / archetype — only ❓ thinking → 🔒 locked in)
+  var meId = isHost ? G.p1Char : G.p2Char;
+  var myLabel = charName(meId) + ' ' + archBadgeText(meId);
+  var oppLabel = !connected ? tr('onWaitingSlot') : (net.oppLocked ? tr('onOppLocked') : tr('onOppThinking'));
+  if (el.onSlot0Name) el.onSlot0Name.textContent = isHost ? myLabel : oppLabel;
+  if (el.onSlot1Name) el.onSlot1Name.textContent = isHost ? oppLabel : myLabel;
+  if (el.onSlot0) { el.onSlot0.classList.toggle('me', net.role === 'host'); el.onSlot0.classList.toggle('mystery', net.role !== 'host'); }
+  if (el.onSlot1) { el.onSlot1.classList.toggle('me', net.role === 'guest'); el.onSlot1.classList.toggle('mystery', net.role !== 'guest'); }
   netRenderPickRow();
   // status line
   var st = '';
-  if (connected) st = isHost ? tr('onStartHost') : tr('onGuestWait');
+  if (connected) st = net.pendingStart ? tr('onRevealWait') : (isHost ? tr('onStartHost') : tr('onGuestWait'));
   else if (net.state === 'joining' || net.state === 'hostConnecting') st = tr('onErrConnecting');
   else if (net.errKey) st = tr(net.errKey);
   if (el.onRoomStatus) el.onRoomStatus.textContent = st;
-  // host can start once the guest's hello ('hi') has confirmed its character pick
-  var canStart = isHost && connected && net.guestInfo;
+  // ▶ 시작! becomes available as soon as the guest's 'hi' has arrived; pressing it starts the
+  // pickLock → reveal handshake and both screens flash the 1.0s VS reveal
+  var canStart = isHost && connected && net.guestInfo && !net.pendingStart;
   if (el.btnOnlineStart) {
     el.btnOnlineStart.classList.toggle('hidden', !canStart);
     el.btnOnlineStart.textContent = tr('onStartHost');
@@ -4279,18 +5264,32 @@ function netRenderPickRow() {
 }
 
 /* ---------------- match start / rematch ---------------- */
+// v3.2 blind pick handshake, step 1: host presses ▶ 시작! → send {t:'pickLock', p1} (host's own
+// locked pick only). The guest answers {t:'reveal', p2}; then onlineHostCommitStart runs.
 function onlineHostStartMatch() {
   var net = G.net;
-  if (!net || net.role !== 'host' || !net.connected || net.state !== 'lobby' || !net.guestInfo) return false;
+  if (!net || net.role !== 'host' || !net.connected || net.state !== 'lobby' || !net.guestInfo || net.pendingStart) return false;
+  net.pendingStart = true;
+  if (net.conn && net.conn.open) netSend({ t: 'pickLock', p1: G.p1Char, pts: G.pts, vw: r1(G.vw) });
+  netRenderLobby();
+  sfx('ui');
+  return true;
+}
+// step 2: the guest's reveal arrived → both picks are now public → 'go' + 1.0s VS reveal flash
+function onlineHostCommitStart() {
+  var net = G.net;
+  if (!net || net.role !== 'host' || net.state !== 'lobby' || !net.guestInfo) return false;
+  if (net.oppPick) G.p2Char = rosterIdOr(net.oppPick, G.p2Char);
+  net.pendingStart = false;
   net.inMatch = true; net.state = 'match'; net.snapT = 0; net.lastInKey = '';
-  net.gin = { l: 0, r: 0, j: 0, s: 0, aim: 0 };
+  net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, aim: 0 };
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
   G.mode = 'online';
   applyChars();
   netSend({ t: 'go', p1: G.p1Char, p2: G.p2Char, pts: G.pts, vw: r1(G.vw) });
   if (el.online) el.online.classList.add('hidden');
   if (el.netDown) el.netDown.classList.add('hidden');
-  startMatch();
+  startMatch({ reveal: true });
   updateCharUI();
   return true;
 }
@@ -4316,6 +5315,7 @@ function onlineGuestApplyMatch(m) {
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.server = 0;
   G.hitSeq = 0; G.rally = 0; G.lastHitter = -1; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.rallyPopN = 0; G.rallyPopT = 0;
+  G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0;
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
   clearFx(); clearInputs();
   for (i = 0; i < 2; i++) {
@@ -4323,8 +5323,10 @@ function onlineGuestApplyMatch(m) {
     p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.hitFlash = 0; p.diveT = 0; p.recoverT = 0; p.spikeT = 0; p.spikeBuf = 0;
     p.sq = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY; p._tx = undefined; p._ty = undefined;
     p.jumpEdge = false; p.spikeEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false;
+    p.sg = 0; p.sk = null; p.skT = 0; p.skPow = 1; p.skillEdge = false; p.knockT = 0; p.knockDir = 0;
   }
   ball._tx = undefined; ball._ty = undefined; ball.trail.length = 0; ball.fiery = 0; ball.spin = 0; ball.flame = null;
+  ball.skShot = ''; ball.skDropped = false;
   if (el.online) el.online.classList.add('hidden');
   if (el.title) el.title.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
@@ -4333,6 +5335,8 @@ function onlineGuestApplyMatch(m) {
   if (el.netDown) el.netDown.classList.add('hidden');
   if (el.hud) el.hud.classList.remove('hidden');
   netRestorePauseUI();
+  // v3.2: hype 1.0s VS reveal flash before the first serve (both picks + 상성 우위!)
+  beginReveal();
 }
 function updateOnlineEndUI() {
   var net = G.net;
@@ -4361,9 +5365,9 @@ function hostStartRematch() {
   if (!net || net.role !== 'host') return false;
   net.myRematch = false; net.oppRematch = false;
   netSend({ t: 'rmgo' });
-  net.snapT = 0; net.lastInKey = ''; net.gin = { l: 0, r: 0, j: 0, s: 0, aim: 0 };
+  net.snapT = 0; net.lastInKey = ''; net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, aim: 0 };
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
-  startMatch();
+  startMatch({ reveal: true });
   return true;
 }
 
@@ -4375,23 +5379,27 @@ function applyGuestInput() {
   P[1].holdL = !!g.l; P[1].holdR = !!g.r;
   if (g.j) { P[1].jumpEdge = true; g.j = 0; }
   if (g.s) { P[1].spikeEdge = true; g.s = 0; }
+  if (g.u) { P[1].skillEdge = true; g.u = 0; }   // v3.2 guest SKILL press → host fires P2's ultimate
 }
 function netPackPlayerSnap(p) {
   return [
     r1(p.x), r1(p.y), r1(p.vx), r1(p.sq), p.onGround ? 1 : 0,
     r1(p.diveT), p.diveDir > 0 ? 1 : -1, r1(p.recoverT), r1(p.spikeT),
-    r1(p.hitFlash), r1(p.cheerT), r1(p.dizzyT), r1(p.sweatT), p.blink > 0 ? 1 : 0
+    r1(p.hitFlash), r1(p.cheerT), r1(p.dizzyT), r1(p.sweatT), p.blink > 0 ? 1 : 0,
+    // v3.2 skill sync: gauge 0-100, active skill flag, remaining time, advantage power flag
+    r1(p.sg || 0), (p.sk && p.skT > 0) ? 1 : 0, r1(p.skT || 0), (p.skPow || 1) > 1 ? 1 : 0
   ];
 }
 function netBuildSnapshot() {
   var b = ball;
   return {
     t: 'st', ph: G.phase, sv: G.server, sf: G.servePhase, svA: G.serveActive ? 1 : 0,
-    b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0],
+    b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0, SKSHOT_CODES[b.skShot || ''] || 0, b.skDropped ? 1 : 0],
     p0: netPackPlayerSnap(P[0]), p1: netPackPlayerSnap(P[1]),
     sc: [G.score[0], G.score[1]], clk: r1(G.stateT), tl: G.target,
     sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : 0, wn: G.winner,
-    rl: G.rally | 0, w: r1(G.vw)
+    rl: G.rally | 0, w: r1(G.vw),
+    skf: G.skFlash > 0 ? 1 : 0, mf: G.matchupFlashT > 0 ? r1(G.matchupFlashT) : 0
   };
 }
 function netHostTick(rdt) {
@@ -4415,6 +5423,13 @@ function netApplySnapPlayer(p, a, kx, first) {
   p.diveT = a[5] || 0; p.diveDir = a[6] > 0 ? 1 : -1; p.recoverT = a[7] || 0; p.spikeT = a[8] || 0;
   p.hitFlash = a[9] || 0; p.cheerT = a[10] || 0; p.dizzyT = a[11] || 0; p.sweatT = a[12] || 0;
   p.blink = a[13] ? 0.12 : 0;
+  // v3.2 skill sync (host-authoritative): gauge, active skill flag, remaining time, power flag
+  if (a.length > 14) {
+    p.sg = clamp(a[14] || 0, 0, SKILL_MAX);
+    p.sk = a[15] ? p.char : null;
+    p.skT = a[16] || 0;
+    p.skPow = a[17] ? SKILL_ADV_POWER : 1;
+  }
   p.vy = 0;
 }
 function netApplySnapshot(s) {
@@ -4453,6 +5468,11 @@ function netApplySnapshot(s) {
   var bb = s.b || [], b = ball;
   b.vx = bb[2] || 0; b.vy = bb[3] || 0; b.fiery = bb[4] || 0; b.spin = bb[5] || 0;
   b.flame = (b.fiery > 0) ? P[bb[6] === 1 ? 1 : 0].flame : null;
+  // v3.2 skill-shot sync (thunder / meteor / shadow / vortex tag + dropped flag)
+  b.skShot = SKSHOT_NAMES[bb[7] | 0] || '';
+  b.skDropped = !!bb[8];
+  if (typeof s.skf === 'number') { if (s.skf) G.skFlash = Math.max(G.skFlash || 0, 0.16); }
+  if (typeof s.mf === 'number' && s.mf > 0) G.matchupFlashT = Math.max(G.matchupFlashT || 0, s.mf);
   b._tx = (bb[0] || 0) * kx; b._ty = bb[1] || 0;
   if (first) { b.x = b._tx; b.y = b._ty; b.trail.length = 0; }
 }
@@ -4462,16 +5482,17 @@ function netGuestSendInput(rdt) {
   if (G.screen !== 'playing') return;
   var p = P[1];
   var l = p.holdL ? 1 : 0, r = p.holdR ? 1 : 0;
-  var j = p.jumpEdge ? 1 : 0, s = p.spikeEdge ? 1 : 0;
+  var j = p.jumpEdge ? 1 : 0, s = p.spikeEdge ? 1 : 0, u = p.skillEdge ? 1 : 0;
   if (j) p.jumpEdge = false;
   if (s) p.spikeEdge = false;
+  if (u) p.skillEdge = false;
   var dir = r - l;
   var aim = -dir * p.side;           // +1 = toward the net, -1 = away, 0 = neutral diagonal
-  var key = '' + l + r + j + s;
+  var key = '' + l + r + j + s + u;
   net.inT += rdt;
-  if (j || s || key !== net.lastInKey || net.inT >= ONLINE_IN_DT) {
+  if (j || s || u || key !== net.lastInKey || net.inT >= ONLINE_IN_DT) {
     net.inT = 0; net.lastInKey = key;
-    netSend({ t: 'in', l: l, r: r, j: j, s: s, aim: aim });
+    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, aim: aim });
   }
 }
 function updateGuest(rdt) {
@@ -4485,6 +5506,12 @@ function updateGuest(rdt) {
     var p = P[i];
     if (p._tx !== undefined) { p.x = lerp(p.x, p._tx, k); p.y = lerp(p.y, p._ty, k); }
     if (Math.abs(p.vx) > 30 && p.onGround) p.walkPhase += Math.abs(p.vx) * rdt * 0.05;
+    // v3.2 guest mirror: let active-skill timers tick locally between snapshots
+    if (p.skT > 0) { p.skT -= rdt; if (p.skT <= 0) { p.skT = 0; p.sk = null; p.skPow = 1; } }
+  }
+  if (G.skFlash > 0) { G.skFlash -= rdt; if (G.skFlash < 0) G.skFlash = 0; }
+  if (G.afterimages && G.afterimages.length) {
+    for (i = G.afterimages.length - 1; i >= 0; i--) { G.afterimages[i].t += rdt; if (G.afterimages[i].t >= G.afterimages[i].dur) G.afterimages.splice(i, 1); }
   }
   var b = ball;
   if (b._tx !== undefined) { b.x = lerp(b.x, b._tx, k); b.y = lerp(b.y, b._ty, k); }
@@ -4531,7 +5558,7 @@ function netApplyPoint(m) {
   if (net) { net.stateTBase = 0; net.stateTAt = net.clkLocal; }
 }
 function netApplyEnd(w) {
-  G.screen = 'ended'; G.phase = 'ended'; G.winner = w; G.stateT = 0;
+  G.screen = 'ended'; G.phase = 'ended'; G.winner = w; G.stateT = 0; G.reveal = null;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;
   clearInputs();
   P[w].cheerT = 8; P[1 - w].dizzyT = 8;
@@ -4559,6 +5586,21 @@ function handleNetEvent(m) {
     net.stateTBase = 0; net.stateTAt = net.clkLocal;
   }
   else if (m.k === 'end') { net.rx.end++; netApplyEnd(m.w === 1 ? 1 : 0); }
+  else if (m.k === 'sk') {
+    // v3.2: host fired an ultimate → mirror the dramatic callout + burst locally
+    net.rx.sk++;
+    skillGuestAnnounce(m.i === 1 ? 1 : 0, m.c);
+  }
+}
+// guest-side visual/audio fanfare for a skill fired by the host (gauge/skT arrive via snapshots)
+function skillGuestAnnounce(idx, charId) {
+  var p = P[idx];
+  if (!p || G.attract) return;
+  var d = skillDef(rosterIdOr(charId, p.char));
+  spawnSkillBurst(p, d);
+  spawnSkillCallout(p);
+  G.skFlash = Math.max(G.skFlash || 0, 0.22);
+  G.shake = Math.max(G.shake, 8); G.shakeT = Math.max(G.shakeT, 0.22);
 }
 
 /* ---------------- guest pause mirror (host pressed pause) ---------------- */
@@ -4591,27 +5633,40 @@ function handleNetData(m) {
   if (!net) return;
   switch (m.t) {
     case 'hello':
+      // v3.2 blind pick: match settings + lock flag only — no character id ever travels here
       if (net.role !== 'guest') return;
-      if (m.p1) G.p1Char = rosterIdOr(m.p1, G.p1Char);
       if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
-      applyChars(); updateCharUI(); netRenderLobby();
+      if (m.lock) net.oppLocked = true;
+      netRenderLobby();
       break;
     case 'hi':
       if (net.role !== 'host') return;
-      if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
+      if (m.lock) net.oppLocked = true;
       net.guestInfo = true;
-      applyChars(); updateCharUI();
-      netSend({ t: 'char', p1: G.p1Char, p2: G.p2Char });
       netRenderLobby();
       break;
-    case 'char':
-      if (net.role === 'guest') {
-        if (m.p1) G.p1Char = rosterIdOr(m.p1, G.p1Char);
-        if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
-      } else if (net.role === 'host') {
-        if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
-      }
-      applyChars(); updateCharUI(); netRenderLobby();
+    case 'lock':
+      // anonymous "I locked in my pick" flag (no id, no colour, no archetype)
+      if (net.role !== 'host' && net.role !== 'guest') return;
+      net.rx.lock++; net.oppLocked = true;
+      netRenderLobby();
+      break;
+    case 'pickLock':
+      // v3.2 step 1 (guest side): host pressed ▶ 시작! and revealed its locked pick → answer
+      if (net.role !== 'guest' || net.state !== 'lobby') return;
+      net.rx.pickLock++;
+      net.oppLocked = true;
+      net.oppPick = rosterIdOr(m.p1, DEFAULT_P1);
+      if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
+      netSend({ t: 'reveal', p2: G.p2Char });
+      netRenderLobby();
+      break;
+    case 'reveal':
+      // v3.2 step 2 (host side): guest's locked pick arrived → commit the start
+      if (net.role !== 'host') return;
+      net.rx.reveal++;
+      if (m.p2) net.oppPick = rosterIdOr(m.p2, G.p2Char);
+      if (net.pendingStart) onlineHostCommitStart();
       break;
     case 'full':
       if (net.role === 'guest' && !net.inMatch) { net.rx.full++; netJoinFail('onErrFull'); }
@@ -4625,6 +5680,7 @@ function handleNetData(m) {
       net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
       if (m.j) net.gin.j = 1;
       if (m.s) net.gin.s = 1;
+      if (m.u) net.gin.u = 1;
       net.gin.aim = m.aim > 0 ? 1 : (m.aim < 0 ? -1 : 0);
       break;
     case 'st':
@@ -4814,12 +5870,40 @@ function setCharacter(slot, id) {
   return true;
 }
 function selectPickSlot(slot) {
-  G.pickSlot = slot === 1 ? 1 : 0;
+  slot = slot === 1 ? 1 : 0;
+  if (blindActive()) {
+    if (G.blindStage < 2) return G.pickSlot;       // locked while the blind sequence runs
+    G.pickSlot = slot;
+    sfx('ui');
+    return G.pickSlot;
+  }
+  G.pickSlot = slot;
   sfx('ui');
   return G.pickSlot;
 }
+// v3.2 blind pick toggle (local 2P): ON by default, persisted as jv_blind when toggled
+function toggleBlindPick(force) {
+  var to = force === undefined ? !blindActive() : !!force;
+  G.blindPref = to ? '1' : '0';
+  store.set(KEYS.blind, G.blindPref);
+  if (G.mode === '2p' && G.screen === 'select') {
+    if (to) { G.blindStage = 0; G.pickSlot = 0; G.blindRevealT = 0; }
+    else { G.blindStage = 2; G.pickSlot = 0; G.blindRevealT = 0; }
+  }
+  sfx('ui');
+  return blindActive();
+}
 function pickCharInUI(id) {
   if (!ROSTER_BY_ID[id]) return false;
+  if (blindActive()) {
+    // sequential blind pick: stage 0 = P1 picks (P2 hidden) → stage 1 = P2 picks (P1 hidden) → stage 2 = 짠! 공개!
+    var slot = G.blindStage < 2 ? G.blindStage : G.pickSlot;
+    setCharacter(slot, id);
+    if (G.blindStage === 0) { G.blindStage = 1; G.pickSlot = 1; sfx('ui'); }
+    else if (G.blindStage === 1) { G.blindStage = 2; G.blindRevealT = 1.1; G.pickSlot = 0; sfx('start'); }
+    else { sfx('ui'); }
+    return true;
+  }
   setCharacter(G.pickSlot, id);
   G.pickSlot = 1 - G.pickSlot;     // auto-advance to the other slot so picking P1 → P2 is two taps
   sfx('ui');
@@ -4828,14 +5912,23 @@ function pickCharInUI(id) {
 function handleSelectTap(vx, vy) {
   var hit = selectHitTest(vx, vy, selectLayout(G.vw));
   if (!hit) return null;
+  if (hit.type === 'blind') { if (G.mode === '2p') toggleBlindPick(); return 'blind'; }
   if (hit.type === 'card') { pickCharInUI(hit.id); return 'card'; }
-  if (hit.type === 'panel') { selectPickSlot(hit.slot); return 'panel'; }
-  if (hit.type === 'go') { sfx('ui'); startMatch(); return 'go'; }
+  if (hit.type === 'panel') {
+    if (blindActive() && G.blindStage < 2) return 'panel';   // locked while the blind sequence runs
+    selectPickSlot(hit.slot); return 'panel';
+  }
+  if (hit.type === 'go') {
+    if (blindActive() && G.blindStage < 2) { sfx('ui'); return 'locked'; }   // both picks must lock first
+    sfx('ui'); startMatch(); return 'go';
+  }
   if (hit.type === 'back') { sfx('ui'); goTitle(); return 'back'; }
   return null;
 }
 function openSelect() {
   G.screen = 'select'; G.attract = true; G.paused = false; G.pickSlot = 0;
+  G.blindRevealT = 0;
+  G.blindStage = blindActive() ? 0 : 2;
   if (el.title) el.title.classList.add('hidden');
   if (el.hud) el.hud.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
@@ -4981,7 +6074,7 @@ function applyLang() {
   updateCharUI();
   if (el.helpList) {
     el.helpList.innerHTML = '<li>' + tr('helpLi1') + '</li><li>' + tr('helpLi2') + '</li><li>' + tr('helpLi3') + '</li>' +
-      '<li>' + tr('helpLi4') + '</li><li>' + tr('helpLi5') + '</li>';
+      '<li>' + tr('helpLi4') + '</li><li>' + tr('helpLi5') + '</li><li>' + tr('helpLi6') + '</li><li>' + tr('helpLi7') + '</li>';
   }
   // pause panel
   setText('pauseTitle', tr('pauseTitle'));
@@ -5134,6 +6227,8 @@ function initJelly() {
   G.lang = detectLang();
   G.p1Char = rosterIdOr(store.get(KEYS.p1, ''), DEFAULT_P1);
   G.p2Char = rosterIdOr(store.get(KEYS.p2, ''), DEFAULT_P2);
+  G.blindPref = store.get(KEYS.blind, '');
+  if (G.blindPref !== '0' && G.blindPref !== '1') G.blindPref = '';   // '' = auto (ON for 2P, OFF for 1P)
   G.pts = 15; G.target = 15;
   applyChars();      // picked jellies drive the attract demo + every later match
 
@@ -5282,9 +6377,25 @@ window.__jv = {
   BALL_SPD_CAP: BALL_SPD_CAP, rallySpeedMul: rallySpeedMul, rallyGravMul: rallyGravMul, rallyCatchScale: rallyCatchScale,
   rallyTier: rallyTier, rallyTierCol: rallyTierCol, rallyPopupText: rallyPopupText, rallyBadgeText: rallyBadgeText,
   rallyRushPop: rallyRushPop, rallyOnCross: rallyOnCross,
-  // v3.1 ARCADE TEMPO (baseline pace boost) constants
+  // v3.1 ARCADE TEMPO (baseline pace) constants — v3.2 reverted the multipliers to 1.0×
   TEMPO_BALL: TEMPO_BALL, TEMPO_MOVE: TEMPO_MOVE, TEMPO_WAIT: TEMPO_WAIT, READY_T: READY_T, POINT_DUR: POINT_DUR,
-  BGRAV: BGRAV, JUMPV: JUMPV, MOVESPD: MOVESPD, AIRSPD: AIRSPD, PGRAV: PGRAV
+  BGRAV: BGRAV, JUMPV: JUMPV, MOVESPD: MOVESPD, AIRSPD: AIRSPD, PGRAV: PGRAV,
+  // v3.2 additions: stepped RALLY RUSH (5/10/15) + 6 active ultimates + RPS 상성 + blind pick + KST day/night
+  RALLY_TIERS: RALLY_TIERS, RALLY_STEPS: RALLY_STEPS, rallyIsMilestone: rallyIsMilestone,
+  ARCH: ARCH, ARCH_ORDER: ARCH_ORDER, charArch: charArch, charArchInfo: charArchInfo, archName: archName,
+  archBadgeText: archBadgeText, matchupEdge: matchupEdge, matchupChargeMul: matchupChargeMul, matchupSkillMul: matchupSkillMul,
+  SKILLS: SKILLS, SKILL_MAX: SKILL_MAX, SKILL_GAIN_TOUCH: SKILL_GAIN_TOUCH, SKILL_GAIN_SPIKE: SKILL_GAIN_SPIKE,
+  SKILL_GAIN_CROSS: SKILL_GAIN_CROSS, SKILL_GAIN_CONCEDE: SKILL_GAIN_CONCEDE, SKILL_ADV_CHARGE: SKILL_ADV_CHARGE, SKILL_ADV_POWER: SKILL_ADV_POWER,
+  skillDef: skillDef, charSkillName: charSkillName, charSkillCall: charSkillCall, addSkillCharge: addSkillCharge,
+  canFireSkill: canFireSkill, fireSkill: fireSkill, skillChargeMul: skillChargeMul, skillPowerMulOf: skillPowerMulOf, jumpVelMul: jumpVelMul,
+  skillAnnounce: skillAnnounce, skillGuestAnnounce: skillGuestAnnounce, cushionLob: cushionLob, spawnSkillBurst: spawnSkillBurst, spawnSkillCallout: spawnSkillCallout,
+  SKSHOT_CODES: SKSHOT_CODES, SKSHOT_NAMES: SKSHOT_NAMES,
+  REVEAL_DUR: REVEAL_DUR, beginReveal: beginReveal, tickReveal: tickReveal,
+  blindActive: blindActive, selectSlotMasked: selectSlotMasked, selectSlotLocked: selectSlotLocked, toggleBlindPick: toggleBlindPick,
+  onlineHostCommitStart: onlineHostCommitStart, onlineHostStartMatch: onlineHostStartMatch,
+  kstHour: kstHour, kstPhase: kstPhase, kstNight: kstNight, kstSunset: kstSunset, kstDawn: kstDawn, kstPalette: kstPalette, kstTagText: kstTagText,
+  drawKstSky: drawKstSky, drawKstTint: drawKstTint, drawKstWater: drawKstWater, drawKstTag: drawKstTag,
+  drawReveal: drawReveal, drawSkillBallFx: drawSkillBallFx, drawSkillAuras: drawSkillAuras, drawArchLegend: drawArchLegend
 };
 
 initJelly();
