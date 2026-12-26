@@ -298,7 +298,7 @@ var I18N = {
     helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타!',
     helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요!',
     helpLi4: '공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
-    helpLi5: '서브는 토스된 공을 치면 시작돼요. 서브 권은 득점한 쪽이 가져가요.',
+    helpLi5: '서브는 토스된 공을 쳐서 넣어요. 실패하면 <b>폴트</b> — 한 번 더! 두 번째도 실패하면 <b>더블 폴트</b>: 상대가 1점을 얻고 서브 권을 가져가요.',
     pauseTitle: '일시정지', btnResume: '계속하기', btnQuit: '메인으로',
     btnRematch: '다시 한 판', btnHome: '메인으로',
     name_remon: '레몽', name_soda: '소다', nameSodaAi: '소다 AI', nameSodaAiP: '소다(AI)',
@@ -309,7 +309,8 @@ var I18N = {
     ctrlJump: '점프', ctrlSpike: '스파이크',
     sbTarget: '{n}점 경기',
     deuce: '듀스! {n}점 · 2점차 승부', matchPoint: '{name} 매치 포인트!',
-    bannerPoint: '{name} 득점!', bannerServe: '{name} 서브!', bannerReserve: '다시 서브!', bannerTossHint: '공을 쳐서 서브!'
+    bannerPoint: '{name} 득점!', bannerServe: '{name} 서브!', bannerReserve: '다시 서브!', bannerTossHint: '공을 쳐서 서브!',
+    bannerFault: '폴트! 한 번 더', bannerFaultSub: '같은 선수가 다시 서브!', bannerDoubleFault: '더블 폴트!', sbFault: '2차 서브'
   },
   en: {
     docTitle: 'Jelly Spike',
@@ -333,7 +334,7 @@ var I18N = {
     helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash!',
     helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball!',
     helpLi4: 'Ball on the opponent\'s sand = 1 point. Reach the target first and lead by <b>2</b> to win!',
-    helpLi5: 'Hit the tossed ball to serve. The scorer keeps the serve.',
+    helpLi5: 'Hit the tossed ball over the net to serve. Miss it and that\'s a <b>fault</b> — one more try. Fail twice and it\'s a <b>double fault</b>: the opponent gets the point and the serve.',
     pauseTitle: 'Paused', btnResume: 'Resume', btnQuit: 'Title',
     btnRematch: 'Rematch', btnHome: 'Title',
     name_remon: 'Lemong', name_soda: 'Soda', nameSodaAi: 'Soda AI', nameSodaAiP: 'Soda (AI)',
@@ -344,7 +345,8 @@ var I18N = {
     ctrlJump: 'JUMP', ctrlSpike: 'SPIKE',
     sbTarget: '{n}-pt match',
     deuce: 'DEUCE! {n} pts · win by 2', matchPoint: '{name} MATCH PT!',
-    bannerPoint: '{name} POINT!', bannerServe: '{name} SERVE!', bannerReserve: 'RE-SERVE!', bannerTossHint: 'Hit the ball to serve!'
+    bannerPoint: '{name} POINT!', bannerServe: '{name} SERVE!', bannerReserve: 'RE-SERVE!', bannerTossHint: 'Hit the ball to serve!',
+    bannerFault: 'FAULT! 2nd Serve', bannerFaultSub: 'Same server serves again!', bannerDoubleFault: 'DOUBLE FAULT!', sbFault: '2nd SERVE'
   }
 };
 function curLang() { return (typeof G !== 'undefined' && G && G.lang === 'en') ? 'en' : 'ko'; }
@@ -1208,6 +1210,25 @@ function drawScoreboard(ctx, t) {
     ctx.fillStyle = '#33204a'; ctx.fillText(txt, cx, py + phh / 2 + 1);
     ctx.globalAlpha = 1;
   }
+  // 2nd-serve fault badge — stays visible until the served ball clears the net
+  if (G.serveFaults === 1 && G.phase !== 'ended') {
+    var ftxt = tr('sbFault');
+    ctx.font = 'bold 12px Galmuri11, sans-serif';
+    var fw = Math.min(118, ctx.measureText(ftxt).width + 28);
+    var fh = 21;
+    var fx = Math.round(cx + (G.server === 0 ? -130 : 130) - fw / 2);
+    var fy = y + h + 9;
+    ctx.globalAlpha = 0.94;
+    ctx.fillStyle = '#33204a'; roundRect(ctx, fx - 2, fy - 2, fw + 4, fh + 4, 8); ctx.fill();
+    ctx.fillStyle = '#ff7a59'; roundRect(ctx, fx, fy, fw, fh, 6); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(fx + 11, fy + fh / 2, 4.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#33204a';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(ftxt, fx + 19, fy + fh / 2 + 1);
+    ctx.textAlign = 'center';
+    ctx.globalAlpha = 1;
+  }
 }
 
 /* ---------------- banners ---------------- */
@@ -1233,19 +1254,20 @@ function drawBanners(ctx, t) {
     var sc = lerp(0.55, 1, easeOutBack(pr));
     var scorer = G.lastScorer;
     var name = scorer === 0 ? tr('name_remon') : tr('name_soda');
-    var col = scorer === 0 ? '#ffd94a' : '#8fe3ff';
+    var dbl = G.lastPointKind === 'doubleFault';
+    var col = dbl ? '#ff7a59' : (scorer === 0 ? '#ffd94a' : '#8fe3ff');
     ctx.save();
     ctx.translate(cx, 205);
     ctx.scale(sc, sc);
-    drawArcadeText(ctx, trf('bannerPoint', { name: name }), 0, 0, curLang() === 'en' ? 46 : 58, col, 1);
+    drawArcadeText(ctx, dbl ? tr('bannerDoubleFault') : trf('bannerPoint', { name: name }), 0, 0, curLang() === 'en' ? 46 : 58, col, 1);
     ctx.restore();
     // small sparkle stars around banner
     for (var i = 0; i < 4; i++) {
       var a = t * 2.4 + i * TAU / 4;
-      drawStar(ctx, cx + Math.cos(a) * 190 * sc, 205 + Math.sin(a) * 34 * sc, 7 + 2 * Math.sin(t * 8 + i), 3, 5, '#fff3b0', null);
+      drawStar(ctx, cx + Math.cos(a) * 190 * sc, 205 + Math.sin(a) * 34 * sc, 7 + 2 * Math.sin(t * 8 + i), 3, 5, dbl ? '#ffb59a' : '#fff3b0', null);
     }
     var s0 = G.score[0], s1 = G.score[1];
-    var sub = '';
+    var sub = dbl ? trf('bannerPoint', { name: name }) : '';
     if (s0 >= G.target - 1 && s1 >= G.target - 1 && Math.abs(s0 - s1) < 2) sub = trf('deuce', { n: G.target });
     else if (Math.max(s0, s1) >= G.target - 1 && Math.max(s0, s1) < G.target) sub = trf('matchPoint', { name: s0 > s1 ? tr('name_remon') : tr('name_soda') });
     if (sub) drawArcadeText(ctx, sub, cx, 256, 22, '#ffffff', clamp((G.stateT - 0.2) * 5, 0, 1));
@@ -1255,8 +1277,15 @@ function drawBanners(ctx, t) {
     var bx = clamp(sv.x, 110, G.vw - 110);
     var bounce = Math.abs(Math.sin(t * 9)) * 5;
     drawArcadeText(ctx, trf('bannerServe', { name: nm }), bx, sv.y - 150 - bounce, 24, G.server === 0 ? '#ffd94a' : '#8fe3ff', 1);
-  } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'miss') {
-    drawArcadeText(ctx, tr('bannerReserve'), cx, 205, 36, '#ffffff', clamp(G.stateT * 8, 0, 1));
+  } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'fault') {
+    var fp = clamp(G.stateT / 0.18, 0, 1);
+    var fsc = lerp(0.62, 1, easeOutBack(fp));
+    ctx.save();
+    ctx.translate(cx, 205);
+    ctx.scale(fsc, fsc);
+    drawArcadeText(ctx, tr('bannerFault'), 0, 0, curLang() === 'en' ? 44 : 54, '#ff9a3c', 1);
+    ctx.restore();
+    drawArcadeText(ctx, tr('bannerFaultSub'), cx, 256, 22, '#ffffff', clamp(G.stateT * 5, 0, 1));
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'toss' && G.stateT > 1.9) {
     drawArcadeText(ctx, tr('bannerTossHint'), cx, 196, 24, '#ffffff', 0.6 + 0.4 * Math.sin(t * 10));
   }
@@ -1373,7 +1402,10 @@ function drawWorld(ctx, t) {
 var G = {
   screen: 'title',        // title (attract demo) | playing | ended
   phase: 'serve',         // serve | rally | point | ended
-  servePhase: 'ready',    // ready | toss | miss
+  servePhase: 'ready',    // ready | toss | fault
+  serveActive: false,     // true from toss until the served ball clears the net
+  serveFaults: 0,         // 0 = first serve, 1 = on 2nd serve after a fault
+  lastPointKind: 'normal',// normal | doubleFault (drives the point banner)
   readyT: 0.55,
   attract: true, paused: false,
   mode: '1p', ai: 'normal', pts: 15, target: 15,
@@ -1405,6 +1437,18 @@ G.ball = ball;
 /* ---------------- audio ---------------- */
 var BGM_VOL = 0.78;            // <audio> volume (0.30 in the first build was buried under the SFX)
 var BGM_GAIN = 0.80;           // Web Audio fallback gain
+var BGM_DUCK_LEVEL = 0.22;     // scoring buzzer ducks the BGM down to 22% ...
+var BGM_DUCK_TIME = 0.85;      // ... for ~0.85s, then smoothstep back up
+var BUZZER_DUR = 0.62;         // scoring arena buzzer length (s) — long enough to ring out
+var BUZZER_PEAK = 0.42;        // top voice peak (sum of voices × master 0.55 stays < 1.0 → no clip)
+var DOUBLE_FAULT_DUR = 0.72;   // double-fault buzzer rings a little longer / louder
+var SFX = {
+  buzzer: { dur: BUZZER_DUR, peak: BUZZER_PEAK },
+  doubleFault: { dur: DOUBLE_FAULT_DUR, peak: 0.46 },
+  fault: { dur: 0.30, peak: 0.22 },
+  duck: { level: BGM_DUCK_LEVEL, dur: BGM_DUCK_TIME }
+};
+var bgmDuck = { active: false, t: 0, dur: BGM_DUCK_TIME, level: BGM_DUCK_LEVEL, scale: 1 };
 var audio = { ctx: null, master: null, bgmGain: null, bgmSrc: null, bgmBuf: null, bgmLoadTried: false, noise: null, ready: false, tried: false };
 var bgm = { unlocked: false, playing: false, pending: false, fail: 0, src: 'none' };   // src: 'none' | 'audio' | 'webaudio'
 function initAudio() {
@@ -1445,6 +1489,36 @@ function unlockAudio() {
   startBgm();
 }
 function bgmBlocked() { return !!(G.muted || G.hiddenScreen); }
+function bgmDuckScale() { return bgmDuck.active ? bgmDuck.scale : 1; }
+// Push the current BGM level (BGM_VOL / BGM_GAIN scaled by the duck amount) to both sources.
+function applyBgmDuck() {
+  var sc = bgmDuckScale();
+  try { if (el && el.bgm && !G.muted) el.bgm.volume = BGM_VOL * sc; } catch (e) {}
+  try { if (audio.bgmGain && audio.bgmGain.gain && !G.muted) audio.bgmGain.gain.value = BGM_GAIN * sc; } catch (e) {}
+}
+// Briefly duck the BGM so the scoring buzzer cuts straight through the music.
+function duckBgm(level, dur) {
+  bgmDuck.level = clamp(level === undefined ? BGM_DUCK_LEVEL : level, 0.05, 1);
+  bgmDuck.dur = Math.max(0.2, dur === undefined ? BGM_DUCK_TIME : dur);
+  bgmDuck.t = 0;
+  bgmDuck.scale = bgmDuck.level;
+  bgmDuck.active = true;
+  applyBgmDuck();
+  return bgmDuck.scale;
+}
+// Frame-driven recovery: hold the duck for the first half of the window, then smoothstep
+// back to full volume.  No timers → behaves the same in mocks and on real devices.
+function updateBgmDuck(rdt) {
+  if (!bgmDuck.active) return;
+  if (!(rdt > 0)) rdt = 0;
+  bgmDuck.t += rdt;
+  var k = bgmDuck.t / bgmDuck.dur;
+  if (k >= 1) { bgmDuck.active = false; bgmDuck.scale = 1; bgmDuck.t = 0; applyBgmDuck(); return; }
+  var u = k < 0.5 ? 0 : (k - 0.5) / 0.5;
+  var s = u * u * (3 - 2 * u);
+  bgmDuck.scale = lerp(bgmDuck.level, 1, s);
+  applyBgmDuck();
+}
 // Primary BGM: the looping <audio> element at a clearly audible volume.  A rejected
 // play() promise does NOT give up: `pending` is cleared so the very next gesture retries,
 // and it falls back to the Web Audio decoded loop at the same time.
@@ -1456,7 +1530,7 @@ function startBgm() {
   var a = el.bgm;
   // The Web Audio fallback is already the active loop → keep it; never layer <audio> on top.
   if (audio.bgmSrc) {
-    try { if (audio.bgmGain && audio.bgmGain.gain) audio.bgmGain.gain.value = BGM_GAIN; } catch (e) {}
+    try { if (audio.bgmGain && audio.bgmGain.gain) audio.bgmGain.gain.value = BGM_GAIN * bgmDuckScale(); } catch (e) {}
     bgm.playing = true;
     bgm.src = 'webaudio';
     updateBgmUI();
@@ -1464,7 +1538,8 @@ function startBgm() {
   }
   try {
     a.muted = false;
-    if (a.volume !== BGM_VOL) a.volume = BGM_VOL;
+    var vTarget = BGM_VOL * bgmDuckScale();
+    if (a.volume !== vTarget) a.volume = vTarget;
   } catch (e) {}
   if (a.paused === false) {
     stopWebAudioBgm();              // <audio> is already playing → drop any stray fallback source
@@ -1554,7 +1629,7 @@ function playWebAudioBgm() {
       audio.bgmGain.connect(audio.ctx.destination);
     }
     stopWebAudioBgm();             // always drop any previous loop before creating a new one
-    audio.bgmGain.gain.value = BGM_GAIN;
+    audio.bgmGain.gain.value = BGM_GAIN * bgmDuckScale();
     var src = audio.ctx.createBufferSource();
     src.buffer = audio.bgmBuf;
     src.loop = true;
@@ -1588,6 +1663,28 @@ function tone(type, f0, f1, dur, vol, delay) {
     o.connect(g); g.connect(audio.master);
     o.start(t0); o.stop(t0 + dur + 0.03);
   } catch (e) {}
+}
+// Arena buzzer / horn voice with a clean anti-clip envelope: 8ms attack → firm sustain →
+// exponential release over the last 120ms.  Every voice peaks well below full scale, so
+// stacking the detuned voices stays punchy without clipping.
+function buzzVoice(type, f0, f1, dur, vol, delay) {
+  if (!audio.ready || G.muted) return null;
+  try {
+    var ac = audio.ctx, t0 = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(20, f0), t0);
+    if (f1 !== undefined && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+    var hold = Math.max(0.02, dur - 0.12);
+    var pk = Math.max(0.001, Math.min(0.9, vol));
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(pk, t0 + 0.008);
+    g.gain.setValueAtTime(Math.max(0.001, pk * 0.86), t0 + hold);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    o.connect(g); g.connect(audio.master);
+    o.start(t0); o.stop(t0 + dur + 0.04);
+    return o;
+  } catch (e) { return null; }
 }
 function noiseBurst(dur, vol, delay, f0, f1, hp) {
   if (!audio.ready || G.muted) return;
@@ -1625,6 +1722,29 @@ function sfx(name) {
     case 'swish': tone('sawtooth', 300, 900, 0.07, 0.08); break;
     case 'whistle':
       tone('sine', 1180, 1420, 0.10, 0.22); tone('sine', 1180, 1420, 0.14, 0.22, 0.14);
+      break;
+    case 'buzzer':
+    case 'point':
+      // Upgraded scoring horn ("삐~~~~!!"): bright dual-detuned square brass + octave saw
+      // body + a high sparkle, ~0.62s.  BGM ducks to 22% for 0.85s so the buzzer cuts through.
+      duckBgm(BGM_DUCK_LEVEL, BGM_DUCK_TIME);
+      buzzVoice('square', 466, 466, BUZZER_DUR, BUZZER_PEAK, 0);
+      buzzVoice('square', 471, 471, BUZZER_DUR, BUZZER_PEAK * 0.86, 0);     // detuned chorus beat
+      buzzVoice('sawtooth', 233, 233, BUZZER_DUR, BUZZER_PEAK * 0.62, 0);   // warm body
+      buzzVoice('square', 932, 932, BUZZER_DUR, BUZZER_PEAK * 0.34, 0);     // bright octave
+      break;
+    case 'doublefault':
+      // Even louder, slightly longer and lower double-fault horn
+      duckBgm(BGM_DUCK_LEVEL, BGM_DUCK_TIME + 0.15);
+      buzzVoice('square', 392, 370, DOUBLE_FAULT_DUR, SFX.doubleFault.peak, 0);
+      buzzVoice('square', 398, 376, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.86, 0);
+      buzzVoice('sawtooth', 196, 185, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.62, 0);
+      buzzVoice('square', 784, 740, DOUBLE_FAULT_DUR, SFX.doubleFault.peak * 0.34, 0);
+      break;
+    case 'fault':
+      // Quick two-blip "bzz-bzz" let-fault cue (~0.30s)
+      buzzVoice('square', 330, 300, 0.13, SFX.fault.peak, 0);
+      buzzVoice('square', 396, 360, 0.15, SFX.fault.peak, 0.17);
       break;
     case 'ready': tone('square', 520, 520, 0.05, 0.09); break;
     case 'toss': tone('sine', 380, 620, 0.08, 0.10); break;
@@ -1813,6 +1933,8 @@ function resetBallForServe() {
 function startServe(serverIdx) {
   G.server = serverIdx;
   G.phase = 'serve'; G.servePhase = 'ready'; G.readyT = 0.55; G.stateT = 0; G.rally = 0;
+  G.serveActive = false;      // armed again in doToss() when the ball is released
+  G.lastPointKind = 'normal';
   for (var i = 0; i < 2; i++) {
     var p = P[i];
     var b2 = playerBounds(i);
@@ -1828,6 +1950,7 @@ function startServe(serverIdx) {
 function doToss() {
   var b = ball, s = P[G.server];
   G.servePhase = 'toss'; G.stateT = 0;
+  G.serveActive = true;       // serve is live: it must clear the net or it is a fault
   b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.ownerSide = 0;
   b.rot = 0; b.fiery = 0; b.trail.length = 0;
   G.hitSeq++;
@@ -1835,6 +1958,7 @@ function doToss() {
 }
 function resetMatch() {
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.hitSeq = 0; G.rally = 0;
+  G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   clearFx(); clearInputs();
   startServe(0);
@@ -1860,12 +1984,33 @@ function goTitle() {
   updateTitleUI();
   resetMatch();
 }
-function scorePoint(scorer) {
+function scorePoint(scorer, kind) {
   G.phase = 'point'; G.stateT = 0; G.lastScorer = scorer;
-  if (!G.attract) { G.score[scorer]++; G.scorePop[scorer] = 1; sfx('whistle'); spawnConfetti(16); }
+  G.lastPointKind = kind === 'doubleFault' ? 'doubleFault' : 'normal';
+  G.serveActive = false; G.serveFaults = 0;
+  if (!G.attract) {
+    G.score[scorer]++; G.scorePop[scorer] = 1;
+    sfx(G.lastPointKind === 'doubleFault' ? 'doublefault' : 'buzzer');
+    spawnConfetti(G.lastPointKind === 'doubleFault' ? 24 : 16);
+  }
   var w = P[scorer], l = P[1 - scorer];
   w.cheerT = 1.9; l.dizzyT = 1.9; w.spikeT = 0; w.diveT = 0; w.recoverT = 0; l.diveT = 0; l.recoverT = 0;
-  G.shake = Math.max(G.shake, 7); G.shakeT = 0.26; G.netWobble = 0;
+  G.shake = Math.max(G.shake, G.lastPointKind === 'doubleFault' ? 10 : 7); G.shakeT = 0.26; G.netWobble = 0;
+}
+// The served ball touched the server's own sand before clearing the net.
+// 1st fault → "폴트! 한 번 더" and the SAME server serves again.
+// 2nd consecutive fault → double fault: opponent +1 point and takes over the serve.
+function serveFaultOnFloor() {
+  G.serveActive = false;
+  if (G.serveFaults === 0) {
+    G.serveFaults = 1;
+    G.phase = 'serve'; G.servePhase = 'fault'; G.stateT = 0;
+    G.shake = Math.max(G.shake, 3); G.shakeT = 0.16;
+    if (!G.attract) sfx('fault');
+    return;
+  }
+  G.serveFaults = 0;
+  scorePoint(1 - G.server, 'doubleFault');
 }
 function afterPoint() {
   if (G.attract) { startServe(1 - G.lastScorer); return; }
@@ -2006,8 +2151,13 @@ function collideNet(prevX, dt) {
       else { b.x = nR + BR; if (b.vx < 0) b.vx = Math.abs(b.vx) * 0.6; }
       netHitFx(prevX < cx ? -1 : 1);
       return;
-    } else if (b.ownerSide !== 0) {
-      b.ownerSide = 0;   // crossed above the net: next hit is free for both sides
+    } else {
+      if (b.ownerSide !== 0) b.ownerSide = 0;   // crossed above the net: next hit is free for both sides
+      // the served ball cleared the net to the opponent half → live rally, faults wiped
+      if (G.serveActive && ((G.server === 0 && prevX < cx) || (G.server === 1 && prevX > cx))) {
+        G.serveActive = false;
+        G.serveFaults = 0;
+      }
     }
   }
   // circle vs net box
@@ -2068,10 +2218,13 @@ function stepBall(dt) {
     spawnDust(b.x, GROUNDY - 3, 8, 0);
     G.shake = Math.max(G.shake, clamp(impact / 120, 2, 7)); G.shakeT = 0.18;
     sfx('sand');
-    if (G.phase === 'rally') {
+    // A served ball that lands on the server's own floor before clearing the net is a FAULT
+    // (not a point).  Otherwise a rally ball on the sand scores for the opposite side.
+    var ownHalf = G.server === 0 ? b.x < G.vw / 2 : b.x > G.vw / 2;
+    if (G.serveActive && ownHalf) {
+      serveFaultOnFloor();
+    } else if (G.phase === 'rally') {
       scorePoint(b.x < G.vw / 2 ? 1 : 0);
-    } else if (G.phase === 'serve' && G.servePhase === 'toss') {
-      G.servePhase = 'miss'; G.stateT = 0; G.readyT = 0.55;
     }
   }
   // hard safety clamps — the ball can never leave the world
@@ -2339,9 +2492,10 @@ function stepSim(dt) {
         collidePlayersBall();
         if (G.stateT > 3.0 && G.phase === 'serve') doToss();
       }
-    } else if (G.servePhase === 'miss') {
+    } else if (G.servePhase === 'fault') {
+      // let the dead ball bounce while the "폴트! 한 번 더" banner shows, then re-serve
       stepBall(dt);
-      if (G.stateT > 0.6) { G.servePhase = 'ready'; G.readyT = 0.4; G.stateT = 0; resetBallForServe(); sfx('ready'); }
+      if (G.stateT > 1.15) { startServe(G.server); sfx('ready'); }
     }
   } else if (G.phase === 'rally') {
     stepBall(dt);
@@ -2362,6 +2516,7 @@ var acc = 0, lastTs = 0;
 
 function update(rdt) {
   G.uiTime += rdt;
+  updateBgmDuck(rdt);
   if (G.shakeT > 0) { G.shakeT -= rdt; if (G.shakeT <= 0) { G.shakeT = 0; G.shake = 0; } }
   if (G.flash > 0) { G.flash -= rdt; if (G.flash < 0) G.flash = 0; }
   if (G.paused) return;
@@ -2411,6 +2566,10 @@ function frame(ts) {
   lastTs = ts;
   if (!(rdt > 0)) rdt = 0;
   if (rdt > 0.1) rdt = 0.1;
+  // iframe embeds (e.g. itch.io) can give the frame its real size after boot without a resize event
+  var iw = Math.max(1, Math.floor(window.innerWidth || 1));
+  var ih = Math.max(1, Math.floor(window.innerHeight || 1));
+  if (iw !== G.winW || ih !== G.winH) applyLayout();
   update(rdt);
   render();
 }
@@ -2509,7 +2668,7 @@ function updateMuteUI() {
   if (el.btnMuteT) el.btnMuteT.textContent = G.muted ? tr('soundOff') : tr('soundOn');
   if (el.btnMuteT && el.btnMuteT.classList) el.btnMuteT.classList.toggle('off', G.muted);
   if (el.bgm) { try { el.bgm.muted = G.muted; } catch (e) {} }
-  if (audio.bgmGain) { try { audio.bgmGain.gain.value = G.muted ? 0.0001 : (audio.bgmSrc ? BGM_GAIN : 0.0001); } catch (e) {} }
+  if (audio.bgmGain) { try { audio.bgmGain.gain.value = G.muted ? 0.0001 : (audio.bgmSrc ? BGM_GAIN * bgmDuckScale() : 0.0001); } catch (e) {} }
   updateBgmUI();
 }
 function updateLandUI() {
@@ -2797,6 +2956,9 @@ window.__jv = {
   showHelp: showHelp, netTopY: netTopY, stepSim: stepSim, update: update, render: render,
   sfx: sfx, audio: audio, bgm: bgm, startBgm: startBgm, pauseBgm: pauseBgm, unlockAudio: unlockAudio,
   bgmWebAudio: bgmWebAudio, playWebAudioBgm: playWebAudioBgm, stopWebAudioBgm: stopWebAudioBgm, BGM_VOL: BGM_VOL, updateBgmUI: updateBgmUI, isAI: isAI, AI_CFG: AI_CFG, KEYS: KEYS, store: store,
+  duckBgm: duckBgm, updateBgmDuck: updateBgmDuck, bgmDuck: bgmDuck, bgmDuckScale: bgmDuckScale, SFX: SFX,
+  BGM_GAIN: BGM_GAIN, BGM_DUCK_LEVEL: BGM_DUCK_LEVEL, BGM_DUCK_TIME: BGM_DUCK_TIME, BUZZER_DUR: BUZZER_DUR, BUZZER_PEAK: BUZZER_PEAK,
+  serveFaultOnFloor: serveFaultOnFloor, collideNet: collideNet, stepBall: stepBall,
   controlPressed: controlPressed, startServe: startServe, scorePoint: scorePoint, afterPoint: afterPoint,
   matchPointSide: matchPointSide, mascotExpr: mascotExpr, pixelCanvas: function () { return pixelCv; }
 };
