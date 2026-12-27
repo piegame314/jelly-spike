@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="v1.0.0">
+<meta name="version" content="Beta 1.0.0">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -279,7 +279,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">v1.0.0</div>
+        <div class="verTag" id="verTag">Beta 1.0.0</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -289,8 +289,8 @@
           <div class="helpBody">
             <div class="helpLeft">
               <div class="helpGrid" id="helpGrid">
-                <div><b class="p1">P1 (왼쪽)</b>터치: ◀ ▶ · 점프 · 스파이크<br>키보드: A D · W · F / Space</div>
-                <div><b class="p2">P2 (오른쪽)</b>터치: ◀ ▶ · 점프 · 스파이크<br>키보드: ← → · ↑ · Enter / Shift</div>
+                <div><b class="p1">P1 (왼쪽)</b>터치: ◀ ▶ · 점프 · 띄우기 · 스파이크<br>키보드: A D · W(점프) · S(띄우기) · F / Space</div>
+                <div><b class="p2">P2 (오른쪽)</b>터치: ◀ ▶ · 점프 · 띄우기 · 스파이크<br>키보드: ← → · ↑ · ↓(띄우기) · Enter</div>
               </div>
               <div class="skillHow" id="skillHow">
                 <div class="skillHowTitle" id="skillHowTitle">⚡ 스킬 쓰는 법</div>
@@ -309,6 +309,7 @@
                 <li>서브는 토스된 공을 치면 시작돼요. 서브 권은 득점한 쪽이 가져가요.</li>
                 <li><b>스킬</b> — 터치·스파이크·랠리 통과·실점으로 게이지가 차고 100%가 되면 스킬 버튼으로 궁극기를 발동!</li>
                 <li><b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%!</li>
+                <li><b>3터치 · 띄우기</b> — 자기 진영에서는 공을 3번까지 터치할 수 있어요. <b>띄우기</b>로 공을 높이 띄운 뒤 <b>점프 + 스파이크</b>로 마무리! 4번째 터치는 <b>4터치!</b> 실점이에요.</li>
               </ul>
             </div>
           </div>
@@ -484,6 +485,14 @@ var SPIKE_ZONE_X = 170;       // spike telegraph: horizontal window around the p
 var SPIKE_ZONE_LO = 292;      // telegraph: ball may be this high above the sand (approaching jump height)
 var SPIKE_IN_TOP = 238;       // in-range zone: highest ball this far above the sand
 var SPIKE_IN_BOT = 60;        // in-range zone: lowest ball this far above the sand
+
+/* ---------------- v1.0.1 3-TOUCH RULE (same-side re-touch) + TOSS (띄우기) ---------------- */
+var TOUCH_MAX = 3;              // max consecutive touches per side (a 4th touch is an over-touch fault)
+var TOUCH_RETOUCH_CD = 0.24;    // min same-side re-touch cooldown (s) unless a net/wall/ceiling bounce clears it
+var TOSS_R = 62;                // generous TOSS catch radius from the hand centre (normal hit reach = 40)
+var TOSS_VY = 400;              // upward TOSS speed (px/s) → ~1.0–1.2s hang into the spike zone (peak ≈ jump apex)
+var TOSS_VX = 110;              // gentle drift toward the net (clamped so the ball never crosses the net)
+var TOUCH_BADGE_DUR = 0.8;      // small "1/3 · 2/3 · 3/3 마지막!" touch badge lifetime (s)
 
 /* ---------------- v3.2 RALLY RUSH (랠리 가속) — stepped milestones at 5 / 10 / 15 ---------------- */
 // v3.2 user tuning (#3635): instead of a smooth per-hit curve, the match heats up in 4
@@ -750,8 +759,8 @@ var I18N = {
     titleFootTail: '한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!',
     ariaPause: '일시정지', ariaHelp: '조작법', ariaMute: '소리', ariaRot: '가로 세로 전환', ariaLang: '언어 바꾸기 (한국어/English)',
     helpTitle: '조작법 & 규칙',
-    helpP1: 'P1 (왼쪽)', helpP1Body: '터치: ◀ ▶ · 점프 · 스파이크 · 스킬<br>키보드: A D · W · F / Space · E / Shift(스킬)',
-    helpP2: 'P2 (오른쪽)', helpP2Body: '터치: ◀ ▶ · 점프 · 스파이크 · 스킬<br>키보드: ← → · ↑ · Enter(스파이크) · / . (스킬)',
+    helpP1: 'P1 (왼쪽)', helpP1Body: '터치: ◀ ▶ · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: A D · W(점프) · S(띄우기) · F / Space(스파이크) · E / Shift(스킬)',
+    helpP2: 'P2 (오른쪽)', helpP2Body: '터치: ◀ ▶ · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: ← → · ↑(점프) · ↓(띄우기) · Enter(스파이크) · / . (스킬)',
     helpLi1: '공이 몸에 닿으면 자동으로 받아넘겨요. (1P 모드에선 A/D/W 외에 ←→↑ 키도 함께 쓸 수 있어요!)',
     helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 사거리에 들어오면 스파이크 버튼이 커지며 <b>지금!</b>으로 바뀌어요. 조금 일찍 눌러도 0.16초까지 자동으로 이어져요!',
     helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요! 공중에서 방향을 안 누르고 스파이크를 치면 정면 대각선 강타, 방향을 누르면 더 깎거나 더 깊게!',
@@ -759,7 +768,8 @@ var I18N = {
     helpLi5: '서브는 토스된 공을 쳐서 넣어요. 실패하면 <b>폴트</b> — 한 번 더! 두 번째도 실패하면 <b>더블 폴트</b>: 상대가 1점을 얻고 서브 권을 가져가요.',
     helpLi6: '<b>스킬</b> — 터치(+20%)·스파이크(+28%)·랠리 통과(+15%)·실점(+25%)으로 게이지가 차고, 100%면 빛나는 스킬 버튼(PC: E/Shift, P2: / ·)으로 젤리마다 다른 궁극기 발동!',
     helpLi7: '<b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%! 블라인드 픽에선 시작 전까지 상대 선택이 숨겨져요.',
-    ctrlSkill: '스킬',
+    helpLi8: '<b>3터치 · 띄우기</b> — 자기 진영에서는 공을 3번까지 터치할 수 있어요. <b>띄우기</b>로 공을 높이 띄운 뒤 <b>점프 + 스파이크</b>로 마무리! 4번째 터치는 <b>4터치!</b> 실점이에요.',
+    ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!',
     skillTip: '눌러서 필살기!',
     btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택',
     charCurrently: '지금: ', charPick0: 'P1 선택 중', charPick1: 'P2 선택 중',
@@ -833,8 +843,8 @@ var I18N = {
     titleFootTail: 'Two players, one phone — thumbs on each side!',
     ariaPause: 'Pause', ariaHelp: 'Controls', ariaMute: 'Sound', ariaRot: 'Toggle wide / tall', ariaLang: 'Switch language (English/한국어)',
     helpTitle: 'Controls & Rules',
-    helpP1: 'P1 (Left)', helpP1Body: 'Touch: ◀ ▶ · JUMP · SPIKE · SKILL<br>Keyboard: A D · W · F / Space · E / Shift (SKILL)',
-    helpP2: 'P2 (Right)', helpP2Body: 'Touch: ◀ ▶ · JUMP · SPIKE · SKILL<br>Keyboard: ← → · ↑ · Enter (SPIKE) · / . (SKILL)',
+    helpP1: 'P1 (Left)', helpP1Body: 'Touch: ◀ ▶ · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: A D · W (JUMP) · S (TOSS) · F / Space (SPIKE) · E / Shift (SKILL)',
+    helpP2: 'P2 (Right)', helpP2Body: 'Touch: ◀ ▶ · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: ← → · ↑ (JUMP) · ↓ (TOSS) · Enter (SPIKE) · / . (SKILL)',
     helpLi1: 'The ball bounces off your body automatically. (In 1P mode, arrow keys ←→↑ work alongside A/D/W!)',
     helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash! When the ball is in range the SPIKE button pops gold and says <b>HIT!</b>, and an early tap buffers up to 0.16s!',
     helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball! In the air, no direction = a clean diagonal spike; hold a direction to aim steeper or deeper.',
@@ -842,7 +852,8 @@ var I18N = {
     helpLi5: 'Hit the tossed ball over the net to serve. Miss it and that\'s a <b>fault</b> — one more try. Fail twice and it\'s a <b>double fault</b>: the opponent gets the point and the serve.',
     helpLi6: '<b>Skill</b> — touches (+20%), spikes (+28%), rally crossings (+15%) and conceding a point (+25%) fill the gauge. At 100% press the glowing SKILL button (PC: E/Shift, P2: / ·) for each jelly\'s ultimate!',
     helpLi7: '<b>Matchup</b> — 🔥 Power &gt; 💧 Guard &gt; ⚡ Tech &gt; 🔥 Power: the advantaged side gets +12% gauge charge and +10% skill power! Blind pick hides the opponent\'s choice until the start.',
-    ctrlSkill: 'SKILL',
+    helpLi8: '<b>3 Touches · TOSS</b> — each side may touch the ball up to 3 times. Pop it up with <b>TOSS</b>, then finish with a <b>jump + SPIKE</b>! A 4th touch is a <b>4 TOUCHES!</b> fault.',
+    ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!',
     skillTip: 'Tap for SKILL!',
     btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY',
     charCurrently: 'Now: ', charPick0: 'Picking P1', charPick1: 'Picking P2',
@@ -968,8 +979,9 @@ function clientToStage(cx, cy, rect, lay) {
 // larger invisible touch radius that overlaps its neighbours, so sliding a thumb from
 // ◀ to ▶ never crosses a dead gap.
 var CTRL_EDGE = 24;            // drawn-circle gap to the bottom / outer screen edge (cs = 1)
-var CTRL_HIT_PAD = 16;         // invisible hit radius beyond the drawn circle (cs = 1)
+var CTRL_HIT_PAD = 18;         // v1.0.1: invisible hit radius beyond the drawn circle (was 16) — generous thumb target
 var CTRL_SPIKE_HIT_PAD = 24;   // v2.0: the SPIKE pad gets an even bigger thumb target (cs = 1)
+var CTRL_TOSS_HIT_PAD = 22;    // v1.0.1: the new TOSS pad also gets a forgiving invisible rim
 var CTRL_SPAN = 418;           // x of the inner-most drawn edge of one side's cluster (cs = 1)
 function controlLayout(vw, mode) {
   vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
@@ -977,7 +989,7 @@ function controlLayout(vw, mode) {
   var cs = Math.max(0.62, Math.min(1, vw / 900));
   var list = [];
   function add(side, id, dx, dy, r, label, sub, fromRight) {
-    var pad = (id === 'spike' ? CTRL_SPIKE_HIT_PAD : CTRL_HIT_PAD);
+    var pad = (id === 'spike' ? CTRL_SPIKE_HIT_PAD : (id === 'toss' ? CTRL_TOSS_HIT_PAD : CTRL_HIT_PAD));
     list.push({
       side: side, id: id,
       x: fromRight ? vw - dx * cs : dx * cs,
@@ -990,70 +1002,73 @@ function controlLayout(vw, mode) {
   if (mode === '1p' || mode === 'online') {
     // v2.0 classic one-thumb-each-hand ergonomics (1P vs AI):
     // LEFT  = only ◀ ▶ (large, wide spacing, huge forgiving hitboxes)
-    // RIGHT = JUMP + SPIKE side-by-side / slight diagonal under the right thumb (SPIKE largest)
+    // RIGHT = thumb ARC of 4 action pads (v1.0.1): SPIKE bottom-right, JUMP bottom-left,
+    //         TOSS upper-left, SKILL upper-right (2-row bottom-aligned fan — never overlaps)
     // v3.0 ONLINE: the host (P1) and the guest (P2) each get this exact same ergonomic pair of
     // thumb clusters on their own phone — the cluster belongs to the LOCAL human side.
-    // v3.2.1: the whole pad row is nudged down to hug the bottom edge (arrows/SPIKE bottom gap 8px instead
-    // of 22–24px) so the jelly standing on the sand stays clearly visible above/through the glass pads.
+    // v3.2.1: the whole pad row is nudged down to hug the bottom edge so the jelly standing on the
+    // sand stays clearly visible above/through the glass pads.
     if (mode === 'online') {
       var os = onlineSide();
-      var kl = os === 1 ? '←' : 'A', kr = os === 1 ? '→' : 'D', kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F';
+      var kl = os === 1 ? '←' : 'A', kr = os === 1 ? '→' : 'D', kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F', kt = os === 1 ? '↓' : 'S';
       add(os, 'left',  96, 66, 58, '◀', kl);
       add(os, 'right', 240, 66, 58, '▶', kr);
-      add(os, 'jump',  268, 78, 52, tr('ctrlJump'), kj, true);
-      add(os, 'spike', 124, 72, 64, tr('ctrlSpike'), ks, true);
-      add(os, 'skill', 116, 194, 40, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
+      add(os, 'jump',  262, 74, 48, tr('ctrlJump'), kj, true);
+      add(os, 'spike', 128, 70, 62, tr('ctrlSpike'), ks, true);
+      add(os, 'toss',  322, 186, 42, tr('ctrlToss'), kt, true);
+      add(os, 'skill', 118, 186, 40, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
       return list;
     }
     add(0, 'left',  96, 66, 58, '◀', 'A');
     add(0, 'right', 240, 66, 58, '▶', 'D');
-    add(0, 'jump',  268, 78, 52, tr('ctrlJump'), 'W', true);
-    add(0, 'spike', 124, 72, 64, tr('ctrlSpike'), 'F', true);
-    add(0, 'skill', 116, 194, 40, tr('ctrlSkill'), 'E', true);
+    add(0, 'jump',  262, 74, 48, tr('ctrlJump'), 'W', true);
+    add(0, 'spike', 128, 70, 62, tr('ctrlSpike'), 'F', true);
+    add(0, 'toss',  322, 186, 42, tr('ctrlToss'), 'S', true);
+    add(0, 'skill', 118, 186, 40, tr('ctrlSkill'), 'E', true);
     return list;
   }
-  // 2P same-phone: compact mirrored cluster on each player's own half
-  // v3.2.1: dy = centre height above the bottom edge — arrows/SPIKE hug the thumb edge (gap ~10–12px),
-  // JUMP stays a touch higher (gap ~24px) beside SPIKE; SKILL keeps floating above SPIKE.
+  // 2P same-phone: compact mirrored cluster on each player's own half (v1.0.1: 6 pads each incl. TOSS)
+  // arrows/SPIKE hug the thumb edge; JUMP beside SPIKE; TOSS in the upper thumb arc; SKILL above SPIKE.
   add(0, 'left',  72, 58, 48, '◀', 'A');
   add(0, 'right', 172, 58, 48, '▶', 'D');
   add(0, 'jump',  267, 67, 43, tr('ctrlJump'), 'W');
   add(0, 'spike', 366, 64, 52, tr('ctrlSpike'), 'F');
+  add(0, 'toss',  214, 150, 36, tr('ctrlToss'), 'S');
   add(0, 'skill', 356, 162, 34, tr('ctrlSkill'), 'E');
   add(1, 'left',  172, 58, 48, '◀', '←', true);
   add(1, 'right', 72, 58, 48, '▶', '→', true);
   add(1, 'jump',  267, 67, 43, tr('ctrlJump'), '↑', true);
   add(1, 'spike', 366, 64, 52, tr('ctrlSpike'), 'Enter', true);
+  add(1, 'toss',  214, 150, 36, tr('ctrlToss'), '↓', true);
   add(1, 'skill', 356, 162, 34, tr('ctrlSkill'), '/', true);
   return list;
 }
 
-// Which control (if any) is under a virtual point.  Among overlapping hitboxes the
-// nearest centre wins, so the boundary between ◀ and ▶ sits right between them.
+// Which control (if any) is under a virtual point.
+// v1.0.1 boundary interpolation: (1) any pad whose DRAWN face covers the point wins (nearest
+// normalised), (2) otherwise the nearest invisible HIT area wins (d / hit) — so a thumb that
+// lands between two generous hit rims goes to the closer pad and never a dead gap.
 function controlAt(vx, vy, list, sideOnly) {
   list = list || controlLayout();
-  var best = null, bestD = 1e9, i, c;
+  var i, c;
+  var bestFace = null, bestFaceD = 1e9;
+  var bestHit = null, bestHitD = 1e9;
   for (i = 0; i < list.length; i++) {
     c = list[i];
     if (sideOnly !== undefined && c.side !== sideOnly) continue;
     var dx = vx - c.x, dy = vy - c.y;
-    var hr = c.hit || (c.r + 8);
     var d2 = dx * dx + dy * dy;
-    if (d2 <= hr * hr && d2 < bestD) { bestD = d2; best = c; }
-  }
-  // v3.2: the compact SKILL pad sits above SPIKE with an overlapping invisible hit radius —
-  // a touch that lands inside the drawn face of another pad (e.g. SPIKE) always goes to that pad.
-  if (best && best.id === 'skill') {
-    var best2 = null, bestD2 = 1e9;
-    for (i = 0; i < list.length; i++) {
-      c = list[i];
-      if (c.id === 'skill' || c.side !== best.side) continue;
-      var dx2 = vx - c.x, dy2 = vy - c.y, d22 = dx2 * dx2 + dy2 * dy2;
-      if (d22 <= c.r * c.r && d22 < bestD2) { bestD2 = d22; best2 = c; }
+    if (d2 <= c.r * c.r) {
+      var fn = d2 / (c.r * c.r);            // 0 centre … 1 rim
+      if (fn < bestFaceD) { bestFaceD = fn; bestFace = c; }
     }
-    if (best2) return best2;
+    var hr = c.hit || (c.r + 8);
+    if (d2 <= hr * hr) {
+      var hn = d2 / (hr * hr);              // normalised hit-area distance
+      if (hn < bestHitD) { bestHitD = hn; bestHit = c; }
+    }
   }
-  return best;
+  return bestFace || bestHit;
 }
 
 /* ---------------- character select layout (pure, unit-testable) ---------------- */
@@ -1173,8 +1188,10 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
     b.x += b.vx * dt; b.y += b.vy * dt;
     t += dt;
     if (b.y - r < 4) { b.y = 4 + r; if (b.vy < 0) b.vy = -b.vy * 0.72; }
-    if (b.x - r < 0) { b.x = r; if (b.vx < 0) b.vx = -b.vx * 0.84; }
-    if (b.x + r > vw) { b.x = vw - r; if (b.vx > 0) b.vx = -b.vx * 0.84; }
+    // v1.0.1: predict the REAL wall rebound (low restitution + |vx| cap — same as stepBall), so the AI
+    // can read back-wall rebounds accurately instead of expecting an old 84% elastic bounce.
+    if (b.x - r < 0) { b.x = r; if (b.vx < 0) { b.vx = Math.min(WALL_REBOUND_VX_MAX, -b.vx * WALL_REST); if (b.vy < 0) b.vy *= 0.5; } }
+    if (b.x + r > vw) { b.x = vw - r; if (b.vx > 0) { b.vx = -Math.min(WALL_REBOUND_VX_MAX, b.vx * WALL_REST); if (b.vy < 0) b.vy *= 0.5; } }
     // crossing guard (same rule as collideNet): the net plane blocks anything below the tape
     var blocked = false;
     if ((prevX < cx && b.x >= cx) || (prevX > cx && b.x <= cx)) {
@@ -1192,8 +1209,8 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
         var d = Math.sqrt(d2);
         if (d > 0.001) {
           var nx = dx / d, ny = dy / d;
-          if (ny < -0.5) { b.y = netTop - r; b.vy = -Math.abs(b.vy) * 0.52; b.vx = b.vx * 0.72 + (b.x < cx ? -1 : 1) * 70; }
-          else { if (nx < 0) { b.x = nL - r; b.vx = -Math.abs(b.vx) * 0.62; } else { b.x = nR + r; b.vx = Math.abs(b.vx) * 0.62; } }
+          if (ny < -0.45) { b.y = netTop - r; b.vy = -Math.abs(b.vy) * 0.52; b.vx = b.vx * 0.72 + (b.x < cx ? -1 : 1) * 70; }
+          else { if (nx < 0) { b.x = nL - r; if (b.vx > 0) b.vx = -Math.abs(b.vx) * 0.62; } else { b.x = nR + r; if (b.vx < 0) b.vx = Math.abs(b.vx) * 0.62; } }
         } else { b.y = netTop - r; b.vy = -Math.abs(b.vy) * 0.52; }
       }
     }
@@ -2486,19 +2503,21 @@ function drawBanners(ctx, t) {
     var scorer = G.lastScorer;
     var name = scorer === 0 ? charName(G.p1Char) : charName(G.p2Char);
     var dbl = G.lastPointKind === 'doubleFault';
-    var col = dbl ? '#ff7a59' : (scorer === 0 ? '#ffd94a' : '#8fe3ff');
+    var over = G.lastPointKind === 'overTouch';
+    var col = (dbl || over) ? '#ff7a59' : (scorer === 0 ? '#ffd94a' : '#8fe3ff');
     ctx.save();
     ctx.translate(cx, 205);
     ctx.scale(sc, sc);
-    drawArcadeText(ctx, dbl ? tr('bannerDoubleFault') : trf('bannerPoint', { name: name }), 0, 0, curLang() === 'en' ? 46 : 58, col, 1);
+    // v1.0.1: 4th-touch fault banner "4터치! / 4 TOUCHES!" (sub shows who scored)
+    drawArcadeText(ctx, over ? tr('bannerOverTouch') : (dbl ? tr('bannerDoubleFault') : trf('bannerPoint', { name: name })), 0, 0, curLang() === 'en' ? 46 : 58, col, 1);
     ctx.restore();
     // small sparkle stars around banner
     for (var i = 0; i < 4; i++) {
       var a = t * 2.4 + i * TAU / 4;
-      drawStar(ctx, cx + Math.cos(a) * 190 * sc, 205 + Math.sin(a) * 34 * sc, 7 + 2 * Math.sin(t * 8 + i), 3, 5, dbl ? '#ffb59a' : '#fff3b0', null);
+      drawStar(ctx, cx + Math.cos(a) * 190 * sc, 205 + Math.sin(a) * 34 * sc, 7 + 2 * Math.sin(t * 8 + i), 3, 5, (dbl || over) ? '#ffb59a' : '#fff3b0', null);
     }
     var s0 = G.score[0], s1 = G.score[1];
-    var sub = dbl ? trf('bannerPoint', { name: name }) : '';
+    var sub = (dbl || over) ? trf('bannerPoint', { name: name }) : '';
     if (s0 >= G.target - 1 && s1 >= G.target - 1 && Math.abs(s0 - s1) < 2) sub = trf('deuce', { n: G.target });
     else if (Math.max(s0, s1) >= G.target - 1 && Math.max(s0, s1) < G.target) sub = trf('matchPoint', { name: s0 > s1 ? charName(G.p1Char) : charName(G.p2Char) });
     if (sub) drawArcadeText(ctx, sub, cx, 256, 22, '#ffffff', clamp((G.stateT - 0.2) * 5, 0, 1));
@@ -2600,6 +2619,42 @@ function drawCallouts(ctx, t) {
     ctx.lineWidth = size * 0.42; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(c.text, 0, 0);
     ctx.lineWidth = size * 0.20; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(c.text, 0, 0);
     ctx.fillStyle = c.col; ctx.fillText(c.text, 0, 0);
+    ctx.restore();
+  }
+}
+
+/* ---------------- v1.0.1 3-TOUCH BADGE (1/3 · 2/3 · 3/3 마지막!) ---------------- */
+// Small, clean touch counter that floats up over the jelly for 0.8s after every touch.
+// Same thick #0d1b2a arcade outline as the callouts so it stays readable over the bright sand/sky.
+function drawTouchBadges(ctx, t) {
+  if (G.screen !== 'playing' || !G.touchBadge) return;
+  for (var i = 0; i < 2; i++) {
+    var tb = G.touchBadge[i];
+    if (!tb) continue;
+    var p = P[i];
+    var k = clamp(tb.t / tb.dur, 0, 1);
+    var inK = clamp(k / 0.12, 0, 1);
+    var outK = clamp((k - 0.62) / 0.38, 0, 1);
+    var alpha = inK * (1 - outK);
+    if (alpha <= 0.01) continue;
+    var txt = touchBadgeText(tb.n);
+    if (!txt) continue;
+    var isLast = (tb.n | 0) >= TOUCH_MAX;
+    var size = isLast ? (curLang() === 'en' ? 18 : 20) : 17;
+    var x = clamp(p.x, 52, G.vw - 52);
+    var y = clamp(p.y - 116 - k * 22, 40, VH - 20);
+    var pop = 0.82 + 0.18 * easeOutBack(clamp(k / 0.16, 0, 1));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.scale(pop, pop);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.font = 'bold ' + size + 'px Galmuri11, "Press Start 2P", sans-serif';
+    ctx.lineWidth = size * 0.42; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(txt, 0, 0);
+    ctx.lineWidth = size * 0.20; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(txt, 0, 0);
+    ctx.fillStyle = isLast ? '#ffd94a' : '#ffffff';
+    ctx.fillText(txt, 0, 0);
     ctx.restore();
   }
 }
@@ -2798,12 +2853,15 @@ function drawControls(ctx, t) {
     var tele = (c.id === 'spike' && !fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
     var teleOn = !!(tele && tele.on);
     var teleReady = !!(teleOn && tele.level === 2);   // v2.1: ball in range RIGHT NOW → press this!
+    // v1.0.1: TOSS pad gently lights up when the ball is on my side inside the TOSS reach
+    var tossOn = !!(c.id === 'toss' && !fades && G.tossTele && G.tossTele[c.side]);
+    var glowOn = teleOn || tossOn;
     var pulse = 0.5 + 0.5 * Math.sin(t * 13);
     if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
-    else if (teleOn && !pressed) r *= 1 + 0.035 * pulse;
+    else if (glowOn && !pressed) r *= 1 + 0.035 * pulse;
     // v3.2.1: translucent glass idle (0.44; 0.32 during the serve) so players behind the pads stay readable —
-    // full 1.0 brightness on press or golden-orange spike glow.
-    ctx.globalAlpha = (pressed || teleOn) ? 1 : padIdleAlpha(serveScene, fades);
+    // full 1.0 brightness on press or golden-orange spike / cyan TOSS glow.
+    ctx.globalAlpha = (pressed || glowOn) ? 1 : padIdleAlpha(serveScene, fades);
     // drop shadow
     ctx.beginPath(); ctx.arc(c.x, c.y + 5, r, 0, TAU);
     ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
@@ -2827,6 +2885,14 @@ function drawControls(ctx, t) {
       ctx.strokeStyle = 'rgba(255,250,190,0.95)';
       ctx.stroke();
     }
+    // v1.0.1 TOSS ready glow: soft cyan halo when the ball is inside the TOSS reach
+    if (tossOn && !pressed) {
+      var tp = 0.5 + 0.5 * Math.sin(t * 11);
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 10 + tp * 6, 0, TAU);
+      ctx.fillStyle = 'rgba(120,220,255,' + (0.16 + 0.20 * tp).toFixed(3) + ')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 5 + tp * 3, 0, TAU);
+      ctx.lineWidth = 4 + tp * 2; ctx.strokeStyle = 'rgba(150,230,255,' + (0.72 + 0.24 * tp).toFixed(3) + ')'; ctx.stroke();
+    }
     // pressed halo + glow
     if (pressed) {
       ctx.beginPath(); ctx.arc(c.x, c.y, r + 7, 0, TAU);
@@ -2836,18 +2902,19 @@ function drawControls(ctx, t) {
     ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU);
     if (pressed) ctx.fillStyle = col;
     else if (teleOn) ctx.fillStyle = 'rgba(255,' + Math.round(146 + 72 * pulse) + ',42,0.96)';
+    else if (tossOn) ctx.fillStyle = 'rgba(64,172,222,0.94)';
     else ctx.fillStyle = 'rgba(14,34,62,0.86)';
     ctx.fill();
-    ctx.lineWidth = (pressed || teleOn) ? 6 : 5;
+    ctx.lineWidth = (pressed || glowOn) ? 6 : 5;
     ctx.strokeStyle = INK; ctx.stroke();
     // bright inner ring
     ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, 0, TAU);
-    ctx.lineWidth = (pressed || teleOn) ? 4 : 3.5;
-    ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : col); ctx.stroke();
+    ctx.lineWidth = (pressed || glowOn) ? 4 : 3.5;
+    ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : (tossOn ? '#e8fbff' : col)); ctx.stroke();
     // icon + label
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var labelCol = (pressed || teleOn) ? INK : '#ffffff';
-    var subCol = (pressed || teleOn) ? INK : 'rgba(255,255,255,0.88)';
+    var labelCol = (pressed || glowOn) ? INK : '#ffffff';
+    var subCol = (pressed || glowOn) ? INK : 'rgba(255,255,255,0.88)';
     if (c.id === 'left' || c.id === 'right') {
       var dir = c.id === 'left' ? -1 : 1;
       ctx.beginPath();
@@ -2870,6 +2937,25 @@ function drawControls(ctx, t) {
       ctx.font = 'bold 14px Galmuri11, sans-serif';
       ctx.fillStyle = subCol;
       ctx.fillText(c.sub, c.x, c.y + r - 14);
+    } else if (c.id === 'toss') {
+      // v1.0.1 TOSS pad: compact double up-chevron icon (top) + 띄우기 / TOSS label + key hint
+      var tx = c.x, ty = c.y - r * 0.56;
+      ctx.beginPath();
+      ctx.moveTo(tx - r * 0.26, ty + r * 0.16); ctx.lineTo(tx, ty - r * 0.08); ctx.lineTo(tx + r * 0.26, ty + r * 0.16);
+      ctx.moveTo(tx - r * 0.26, ty + r * 0.42); ctx.lineTo(tx, ty + r * 0.18); ctx.lineTo(tx + r * 0.26, ty + r * 0.42);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(3.0, r * 0.10); ctx.strokeStyle = (pressed || tossOn) ? INK : '#d8f7ff';
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+      var tlb = tr('ctrlToss');
+      setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.72 : 2.05), 17);
+      ctx.lineWidth = 3.2; ctx.strokeStyle = INK;
+      ctx.strokeText(tlb, c.x, c.y + r * 0.30);
+      ctx.fillStyle = labelCol;
+      ctx.fillText(tlb, c.x, c.y + r * 0.30);
+      ctx.font = 'bold 12px Galmuri11, sans-serif';
+      ctx.fillStyle = subCol;
+      ctx.fillText(c.sub, c.x, c.y + r - 11);
     } else {
       drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
       // v2.1: label flips to an urgent "지금!" / "HIT!" while the ball is in spike range
@@ -3919,6 +4005,7 @@ function drawWorld(ctx, t) {
   drawBanners(ctx, t);
   drawRallyRush(ctx, t);
   drawCallouts(ctx, t);
+  drawTouchBadges(ctx, t);
   drawControls(ctx, t);
   drawReveal(ctx, t);
 }
@@ -3943,6 +4030,9 @@ var G = {
   stateT: 0, time: 0, uiTime: 0,
   hitstop: 0, flash: 0, shake: 0, shakeT: 0, netWobble: 0,
   hitSeq: 0, rally: 0, lastHitter: -1,
+  // v1.0.1 3-touch rule: consecutive touches per side (0–3) + small touch badge (1/3 · 2/3 · 마지막!) + TOSS pad glow
+  sideTouches: [0, 0], touchBadge: [null, null], tossTele: [false, false],
+  benchProxy: null,   // test-only: when set, P1 is driven by updateAI(P1, dt, benchProxy) for the AI benchmark
   parts: [], confettiT: 0, sweatT: 0,
   callouts: [], calloutCd: [0, 0],   // v2.1: floating passive-trigger popups + per-player cooldown
   rallyPopN: 0, rallyPopT: 0,        // v3.1 RALLY RUSH: escalating rally popup (number + lifetime)
@@ -3959,11 +4049,12 @@ function makePlayer(idx) {
   return {
     idx: idx, side: idx === 0 ? -1 : 1, name: R.ko, char: R.id, col: R.col, flame: R.flame, body: R.body, mods: charMods(R.id),
     x: 100, y: GROUNDY, vx: 0, vy: 0, onGround: true,
-    holdL: false, holdR: false, jumpEdge: false, spikeEdge: false, pendingSpike: false,
+    holdL: false, holdR: false, jumpEdge: false, spikeEdge: false, tossEdge: false, pendingSpike: false,
     jumpBuf: 0, coyote: 0, spikeT: 0, spikeBuf: 0, spikeAim: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
     hitFlash: 0, sq: 0, walkPhase: 0, blink: 0, blinkT: 2, cheerT: 0, dizzyT: 0, sweatT: 0,
     aiPred: null, aiPredT: 0, aiWait: 0, aiErr: 0, aiHitSeq: -1, aiSeen: false,
     aiWillSpike: false, aiSpiked: false, aiCanJump: true, aiDiveCd: 0,
+    aiTossWill: false, aiAimRoll: 0, aiSkillSeq: -1, aiSkillRoll: 1, aiOverRolled: false, aiOverBlunder: false,
     // v3.2 active ultimate skill state
     sg: 0, sk: null, skT: 0, skPow: 1, skillEdge: false, archEdge: 0, knockT: 0, knockDir: 0,
     // v3.2.1 first-MAX! skill tooltip ("눌러서 필살기!") — shown once per match per side until used
@@ -3981,7 +4072,7 @@ function applyChars() {
   var edge = matchupEdge(G.p1Char, G.p2Char);
   P[0].archEdge = edge; P[1].archEdge = -edge;
 }
-var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false };
+var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, retouchCd: 0, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false };
 G.ball = ball;
 
 /* ---------------- audio ---------------- */
@@ -4355,6 +4446,17 @@ function sfx(name) {
       break;
     case 'ready': tone('square', 520, 520, 0.05, 0.09); break;
     case 'toss': tone('sine', 380, 620, 0.08, 0.10); break;
+    case 'tossup':
+      // v1.0.1 TOSS (띄우기): soft bubbly "뽕~" pop — clearly different from the sharp spike smash
+      tone('sine', 240, 660, 0.17, 0.22); tone('sine', 660, 990, 0.12, 0.12, 0.07);
+      tone('triangle', 330, 520, 0.12, 0.09);
+      break;
+    case 'overtouch':
+      // v1.0.1 4-touch fault: quick descending two-note "too many!" blip
+      duckBgm(BGM_DUCK_LEVEL, BGM_DUCK_TIME);
+      buzzVoice('square', 440, 392, 0.14, 0.26, 0);
+      buzzVoice('square', 330, 247, 0.22, 0.28, 0.15);
+      break;
     // v3.2: ready chime, ultimate-skill fanfare + per-skill voices, stepped RALLY RUSH milestones
     case 'skready':
       tone('sine', 880, 1320, 0.09, 0.14); tone('sine', 1320, 1760, 0.12, 0.12, 0.08);
@@ -4412,8 +4514,8 @@ function sfx(name) {
 /* ---------------- input state ---------------- */
 var touchPtr = new Map();
 var keysDown = new Set();
-var KEY1 = { KeyA: 'left', KeyD: 'right', KeyW: 'jump', KeyF: 'spike', Space: 'spike', KeyE: 'skill', ShiftLeft: 'skill', ShiftRight: 'skill' };
-var KEY2 = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'jump', Enter: 'spike', NumpadEnter: 'spike', Slash: 'skill', Period: 'skill' };
+var KEY1 = { KeyA: 'left', KeyD: 'right', KeyW: 'jump', KeyS: 'toss', KeyF: 'spike', Space: 'spike', KeyE: 'skill', ShiftLeft: 'skill', ShiftRight: 'skill' };
+var KEY2 = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'jump', ArrowDown: 'toss', Enter: 'spike', NumpadEnter: 'spike', Slash: 'skill', Period: 'skill' };
 
 function keyAction(code) {
   // v3.0 ONLINE: every key drives the LOCAL player only — host = P1 (left), guest = P2 (right).
@@ -4455,6 +4557,7 @@ function pressControl(side, id) {
   var p = P[side]; if (!p) return;
   if (id === 'jump') p.jumpEdge = true;
   else if (id === 'spike') p.spikeEdge = true;
+  else if (id === 'toss') p.tossEdge = true;
   else if (id === 'skill') p.skillEdge = true;
 }
 function clearInputs() { touchPtr.clear(); keysDown.clear(); }
@@ -4768,6 +4871,13 @@ function updateCallouts(rdt) {
       if (G.calloutCd[i] > 0) { G.calloutCd[i] -= rdt; if (G.calloutCd[i] < 0) G.calloutCd[i] = 0; }
     }
   }
+  // v1.0.1: tiny touch badge timers (1/3 · 2/3 · 3/3 마지막!)
+  if (G.touchBadge) {
+    for (i = 0; i < 2; i++) {
+      var tb = G.touchBadge[i];
+      if (tb) { tb.t += rdt; if (tb.t >= tb.dur) G.touchBadge[i] = null; }
+    }
+  }
   if (!G.callouts) return;
   for (i = G.callouts.length - 1; i >= 0; i--) {
     var c = G.callouts[i];
@@ -4816,7 +4926,7 @@ function receiverHome(idx) { return serveSpot(idx, RECEIVER_MID_FRAC); }
 function resetBallForServe() {
   var b = ball, s = P[G.server];
   b.x = s.x; b.y = s.y - 88; b.vx = 0; b.vy = 0; b.rot = 0; b.spin = 0; b.flame = null;
-  b.ownerSide = 0; b.hitCd = 0; b.fiery = 0; b.trail.length = 0; b.netTouch = 0; b.hold = true;
+  b.ownerSide = 0; b.hitCd = 0; b.retouchCd = 0; b.fiery = 0; b.trail.length = 0; b.netTouch = 0; b.hold = true;
   b.skShot = ''; b.skDropped = false;
 }
 function startServe(serverIdx) {
@@ -4825,13 +4935,15 @@ function startServe(serverIdx) {
   G.rallyPopN = 0; G.rallyPopT = 0;
   G.serveActive = false;      // armed again in doToss() when the ball is released
   G.lastPointKind = 'normal';
+  // v1.0.1: a fresh serve starts a fresh 3-touch possession
+  G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   for (var i = 0; i < 2; i++) {
     var p = P[i];
     var b2 = playerBounds(i);
     p.x = clamp(i === G.server ? serverHome(i) : receiverHome(i), b2.lo, b2.hi);
     p.y = GROUNDY; p.vx = 0; p.vy = 0; p.onGround = true;
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
-    p.jumpEdge = false; p.spikeEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
+    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
     p.aiPred = null; p.aiPredT = 0; p.aiWait = 0; p.aiHitSeq = -1; p.aiSeen = false; p.aiSpiked = false;
     p.holdL = false; p.holdR = false;
     p.knockT = 0; p.knockDir = 0;
@@ -4842,7 +4954,7 @@ function doToss() {
   var b = ball, s = P[G.server];
   G.servePhase = 'toss'; G.stateT = 0;
   G.serveActive = true;       // serve is live: it must clear the net or it is a fault
-  b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.ownerSide = 0;
+  b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.retouchCd = 0; b.ownerSide = 0;
   b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0; b.skShot = ''; b.skDropped = false;
   G.hitSeq++;
   sfx('toss');
@@ -4851,6 +4963,7 @@ function resetMatch() {
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.hitSeq = 0; G.rally = 0;
   G.rallyPopN = 0; G.rallyPopT = 0;
   G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
+  G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0;
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
@@ -4886,15 +4999,19 @@ function goTitle() {
 }
 function scorePoint(scorer, kind) {
   G.phase = 'point'; G.stateT = 0; G.lastScorer = scorer;
-  G.lastPointKind = kind === 'doubleFault' ? 'doubleFault' : 'normal';
+  G.lastPointKind = (kind === 'doubleFault' || kind === 'overTouch') ? kind : 'normal';
   G.serveActive = false; G.serveFaults = 0;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: the rally ends on a point
+  G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   if (!G.attract) {
     G.score[scorer]++; G.scorePop[scorer] = 1;
-    sfx(G.lastPointKind === 'doubleFault' ? 'doublefault' : 'buzzer');
+    sfx(G.lastPointKind === 'doubleFault' ? 'doublefault' : (G.lastPointKind === 'overTouch' ? 'overtouch' : 'buzzer'));
     spawnConfetti(G.lastPointKind === 'doubleFault' ? 24 : 16);
+    // v1.0.1: a short, unmistakable "4터치! / 4 TOUCHES!" callout pops over the offending jelly
+    if (G.lastPointKind === 'overTouch') spawnOverTouchCallout(P[1 - scorer]);
     // v3.0 ONLINE: reliable point event (banner + score + confetti + cheer on the guest)
-    if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'pt', s: scorer, d: G.lastPointKind === 'doubleFault' ? 1 : 0, sc: [G.score[0], G.score[1]] });
+    // v1.0.1: d = 0 normal, 1 double fault, 2 over-touch (4터치!)
+    if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'pt', s: scorer, d: G.lastPointKind === 'doubleFault' ? 1 : (G.lastPointKind === 'overTouch' ? 2 : 0), sc: [G.score[0], G.score[1]] });
   }
   var w = P[scorer], l = P[1 - scorer];
   w.cheerT = 1.9; l.dizzyT = 1.9; w.spikeT = 0; w.diveT = 0; w.recoverT = 0; l.diveT = 0; l.recoverT = 0;
@@ -5017,7 +5134,7 @@ function updatePlayer(p, dt) {
     if (p.spikeEdge) { p.pendingSpike = true; p.spikeEdge = false; }
     if (p.skillEdge) { p.skillEdge = false; if (G.screen === 'playing' && G.phase !== 'ended') fireSkill(p.idx); }
   } else {
-    p.jumpEdge = false; p.spikeEdge = false; p.pendingSpike = false; p.skillEdge = false;
+    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
   }
   if (p.jumpBuf > 0) p.jumpBuf -= dt;
   if (p.coyote > 0) p.coyote -= dt;
@@ -5045,6 +5162,13 @@ function updatePlayer(p, dt) {
         startDive(p, dir);
       }
     }
+  }
+
+  // v1.0.1 TOSS (띄우기): pop the ball high above the head for a 3-touch combo — rally only.
+  // During the serve (G.phase === 'serve') TOSS is ignored so the serve rules (no spike/skill leak) stay intact.
+  if (p.tossEdge) {
+    p.tossEdge = false;
+    if (canPlay && G.phase === 'rally' && p.recoverT <= 0 && p.diveT <= 0) tryToss(p);
   }
 
   // dive / recover / normal move
@@ -5142,6 +5266,9 @@ function rallyOnCross() {
   }
   return G.rally;
 }
+// v1.0.1: a net / wall / ceiling bounce releases the contact + same-side re-touch locks immediately,
+// so a ball that rebounds off the net or the boards can be played again right away.
+function clearTouchLocks() { ball.hitCd = 0; ball.retouchCd = 0; }
 function collideNet(prevX, dt) {
   var b = ball, cx = G.vw / 2, nL = cx - NETHALF, nR = cx + NETHALF, nT = netTopY();
   // crossing guard — never tunnel through the net plane
@@ -5149,10 +5276,13 @@ function collideNet(prevX, dt) {
     if (b.y + BR > nT) {
       if (prevX < cx) { b.x = nL - BR; if (b.vx > 0) b.vx = -Math.abs(b.vx) * 0.6; }
       else { b.x = nR + BR; if (b.vx < 0) b.vx = Math.abs(b.vx) * 0.6; }
+      clearTouchLocks();   // net rebound → immediate re-touch allowed
       netHitFx(prevX < cx ? -1 : 1);
       return;
     } else {
       if (b.ownerSide !== 0) b.ownerSide = 0;   // crossed above the net: next hit is free for both sides
+      // v1.0.1 3-touch rule: the ball crossed over to the other side → both touch counts reset to 0
+      if (G.sideTouches[0] || G.sideTouches[1]) { G.sideTouches[0] = 0; G.sideTouches[1] = 0; }
       // the served ball cleared the net to the opponent half → live rally, faults wiped
       var serveClear = false;
       if (G.serveActive && ((G.server === 0 && prevX < cx) || (G.server === 1 && prevX > cx))) {
@@ -5180,11 +5310,13 @@ function collideNet(prevX, dt) {
       b.vy = -Math.abs(b.vy) * 0.52;
       b.vx = b.vx * 0.72 + wasSide * 70;
       b.netTouch = 0.22;
+      clearTouchLocks();   // tape bounce → immediate re-touch allowed
       netHitFx(wasSide);
     } else {
       if (nx < 0) { b.x = nL - BR; if (b.vx > 0) b.vx = -Math.abs(b.vx) * 0.62; }
       else { b.x = nR + BR; if (b.vx < 0) b.vx = Math.abs(b.vx) * 0.62; }
       b.netTouch = 0.22;
+      clearTouchLocks();   // net side bounce → immediate re-touch allowed
       netHitFx(nx < 0 ? -1 : 1);
     }
   }
@@ -5210,7 +5342,7 @@ function stepBall(dt) {
   if (b.fiery > 0) { b.fiery -= dt; if (b.fiery <= 0) b.fiery = 0; }
 
   // ceiling
-  if (b.y - BR < 4) { b.y = 4 + BR; if (b.vy < 0) { b.vy = -b.vy * 0.72; sfx('wall'); } }
+  if (b.y - BR < 4) { b.y = 4 + BR; if (b.vy < 0) { b.vy = -b.vy * 0.72; clearTouchLocks(); sfx('wall'); } }
   // side walls (the beach court has invisible side boards, like arcade volleyball)
   // v3.2.3 boomerang fix: a spike that reaches the far back wall used to rebound at 84% speed and
   // fly back OVER the net onto the attacker's own sand.  Now the board kills the horizontal rebound
@@ -5220,6 +5352,7 @@ function stepBall(dt) {
     if (b.vx < 0) {
       b.vx = Math.min(WALL_REBOUND_VX_MAX, -b.vx * WALL_REST);
       if (b.vy < 0) b.vy *= 0.5;
+      clearTouchLocks();   // board rebound → immediate re-touch allowed
       sfx('wall'); spawnDust(6, Math.min(b.y, GROUNDY), 3, 1);
     }
   }
@@ -5228,6 +5361,7 @@ function stepBall(dt) {
     if (b.vx > 0) {
       b.vx = -Math.min(WALL_REBOUND_VX_MAX, b.vx * WALL_REST);
       if (b.vy < 0) b.vy *= 0.5;
+      clearTouchLocks();   // board rebound → immediate re-touch allowed
       sfx('wall'); spawnDust(G.vw - 6, Math.min(b.y, GROUNDY), 3, -1);
     }
   }
@@ -5268,6 +5402,89 @@ function stepBall(dt) {
 }
 
 /* ---------------- hits ---------------- */
+/* ---------------- v1.0.1 TOSS (띄우기) + touch badge / 4-touch callout helpers ---------------- */
+// TOSS availability: rally only, ball on my own half, inside the generous TOSS_R reach (normal hit reach is 40).
+function canTossNow(p) {
+  if (!p || G.phase !== 'rally' || G.paused) return false;
+  var b = ball, cx = G.vw / 2;
+  if (p.side < 0 ? b.x >= cx : b.x <= cx) return false;
+  if (p.recoverT > 0 || p.diveT > 0) return false;
+  var dx = b.x - p.x, dy = b.y - (p.y - 30);
+  return dx * dx + dy * dy <= TOSS_R * TOSS_R;
+}
+function spawnTouchBadge(idx, n) {
+  if (!G.touchBadge) G.touchBadge = [null, null];
+  G.touchBadge[idx] = { n: n | 0, t: 0, dur: TOUCH_BADGE_DUR };
+}
+function touchBadgeText(n) {
+  n = n | 0;
+  if (n >= TOUCH_MAX) return TOUCH_MAX + '/' + TOUCH_MAX + ' ' + tr('touchLast');
+  if (n <= 0) return '';
+  return n + '/' + TOUCH_MAX;
+}
+function spawnTossFx(x, y) {
+  addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.32, max: 0.32, size: 10, grow: 54, color: 'rgba(190,240,255,0.9)' });
+  for (var i = 0; i < 6; i++) {
+    var a = -PI / 2 + rnd(-0.9, 0.9), sp = rnd(60, 150);
+    addPart({ type: 'spark', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rnd(0.25, 0.42), max: 0.42, size: 3.2, color: i % 2 ? '#d8f7ff' : '#8fe3ff', drag: 2.4 });
+  }
+}
+function spawnTossCallout(x, y) {
+  if (G.attract) return null;
+  if (!G.callouts) G.callouts = [];
+  while (G.callouts.length >= CALLOUT_MAX) G.callouts.shift();
+  var c = { idx: -1, text: tr('callToss'), col: '#bfefff', x: clamp(x, 70, G.vw - 70), y: clamp(y, 90, 420), t: 0, dur: 0.72, size: curLang() === 'en' ? 18 : 20 };
+  G.callouts.push(c);
+  return c;
+}
+function spawnOverTouchCallout(p) {
+  if (!p || G.attract) return null;
+  if (!G.callouts) G.callouts = [];
+  while (G.callouts.length >= CALLOUT_MAX) G.callouts.shift();
+  var c = { idx: p.idx, text: tr('callOverTouch'), col: '#ff7a59', x: clamp(p.x, 90, G.vw - 90), y: clamp(p.y - 118, 112, 400), t: 0, dur: 1.15, size: curLang() === 'en' ? 26 : 28 };
+  G.callouts.push(c);
+  return c;
+}
+// v1.0.1: 4th consecutive touch by one side → immediate over-touch fault: opponent +1 point and the serve.
+function overTouchFault(p) {
+  var b = ball;
+  b.hitCd = 0.5; b.retouchCd = 0.5;
+  p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.tossEdge = false;
+  scorePoint(1 - p.idx, 'overTouch');
+  return true;
+}
+// The TOSS pad press: pops the ball high above the player (drifting slightly toward the net, never over it)
+// for a 3-touch combo. It counts as one normal touch (1/3 · 2/3 · 3/3 → 4th = 4터치! fault).
+function tryToss(p) {
+  if (!canTossNow(p)) return false;
+  var b = ball;
+  var touchNo = (G.sideTouches[p.idx] | 0) + 1;
+  if (touchNo > TOUCH_MAX) { overTouchFault(p); return false; }
+  var cx = G.vw / 2, out = p.idx === 0 ? 1 : -1;
+  var gm = rallyGravMul(G.rally);
+  var eg = BGRAV * gm;
+  var vy = -TOSS_VY * Math.sqrt(gm);          // same peak height at every RALLY RUSH tier
+  var flight = 2 * Math.abs(vy) / eg;         // ~1.0–1.2s hang time into the spike zone
+  // gentle drift toward the net, clamped so the toss NEVER crosses the net plane
+  var room = out > 0 ? (cx - NETHALF - BR - b.x) : (b.x - (cx + NETHALF + BR));
+  room = Math.max(0, room);
+  var drift = Math.min(TOSS_VX * flight, room * 0.6);
+  var vx = out * (drift / Math.max(0.05, flight));
+  b.vx = vx + p.vx * 0.10;
+  b.vy = vy;
+  b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOUCH_RETOUCH_CD; b.netTouch = 0;
+  p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
+  G.hitSeq++; G.lastHitter = p.idx;
+  G.sideTouches[p.idx] = touchNo;
+  spawnTouchBadge(p.idx, touchNo);
+  addSkillCharge(p, SKILL_GAIN_TOUCH);
+  sfx('tossup');
+  spawnTossFx(b.x, b.y);
+  var c = spawnTossCallout(b.x, b.y - 34);
+  if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'toss', i: p.idx, x: c.x, y: c.y });
+  return true;
+}
 function collidePlayersBall() {
   if (G.phase !== 'serve' && G.phase !== 'rally') return;
   var b = ball;
@@ -5276,7 +5493,12 @@ function collidePlayersBall() {
   var cs = rallyCatchScale(G.rally);
   for (var i = 0; i < 2; i++) {
     var p = P[i];
-    if (b.ownerSide === p.side) continue;
+    // v1.0.1 3-touch rule: the SAME side may touch again (up to 3 touches) once the short re-touch
+    // cooldown has passed — or immediately after a net / wall / ceiling bounce (clearTouchLocks).
+    // The old `ownerSide === p.side` hard lock that blocked every same-side re-touch is gone.
+    if (b.ownerSide === p.side && b.retouchCd > 0) continue;
+    // serve rules: a live serve that has not cleared the net cannot be re-touched by the serving side
+    if (G.serveActive && G.phase === 'rally' && p.idx === G.server && b.ownerSide === p.side) continue;
     var mods = p.mods || charMods(p.char);
     var hx = p.x, hy = p.y - 26, hr = (HITR + mods.hitBonus) * cs;
     if (p.diveT > 0) { hx = p.x + p.diveDir * 18; hy = p.y - 19; hr = (31 + mods.digBonus + mods.hitBonus) * cs; }
@@ -5298,6 +5520,9 @@ function doHit(p) {
   var b = ball;
   var kind = 'hit';
   var serveTouch = G.phase === 'serve';   // the server's FIRST touch of the toss
+  // v1.0.1 3-touch rule: a 4th consecutive touch by the same side is an immediate over-touch fault
+  var touchNo = (G.sideTouches[p.idx] | 0) + 1;
+  if (!serveTouch && touchNo > TOUCH_MAX) { overTouchFault(p); return; }
   // v3.2 active skill context
   var skOn = !!(p.sk && p.skT > 0);
   var skKind = skOn ? skillDef(p.sk).kind : '';
@@ -5329,10 +5554,14 @@ function doHit(p) {
   else normalHit(p, out);
   b.ownerSide = p.side;
   b.hitCd = 0.16;
+  b.retouchCd = TOUCH_RETOUCH_CD;
   b.netTouch = 0;
   p.hitFlash = 0.16;
   G.hitSeq++;
   G.lastHitter = p.idx;
+  // v1.0.1 3-touch counter: the serve itself is NOT a touch (resets to 0); every rally touch counts 1→2→3
+  if (serveTouch) G.sideTouches[p.idx] = 0;
+  else { G.sideTouches[p.idx] = touchNo; spawnTouchBadge(p.idx, touchNo); }
   // v3.2 skill gauge: +28 on a spike, +20 on any other touch
   addSkillCharge(p, kind === 'spike' ? SKILL_GAIN_SPIKE : SKILL_GAIN_TOUCH);
   // v3.2 Berry Meteor: saving it knocks the defender back slightly (away from the net)
@@ -5515,10 +5744,27 @@ function digHit(p, out) {
 }
 
 /* ---------------- AI ---------------- */
+/* ---------------- AI (v1.0.1 difficulty ladder) ---------------- */
+// Honest AI: HARD does NOT cheat any physics stat (spd 1.00 = the human jelly's own run speed; same
+// jump, hitbox and 3-touch rules). Everything that makes it stronger is judgment: prediction
+// (walls + net rebounds included), reaction time, aim, TOSS→SPIKE combos, dive saves and skill timing.
+//   easy   : friendly practice — slow reactions, big aim error, weak spikes, frequent 3-touch slips
+//   normal : real match opponent — clean returns, TOSS→SPIKE combo, rare 4-touch slips, decent skill timing
+//   hard   : boss — near-perfect prediction + corner aim + aggressive dive saves + instant tactical ults,
+//            but still human at RALLY RUSH 10+/15+ and against trick skill shots (reaction/error penalties).
 var AI_CFG = {
-  easy:   { spd: 0.70, react: 0.34, err: 80, jumpMiss: 0.50, spike: 0.10, dive: 0.14, home: 0.42 },
-  normal: { spd: 0.92, react: 0.16, err: 34, jumpMiss: 0.14, spike: 0.50, dive: 0.50, home: 0.40 },
-  hard:   { spd: 1.00, react: 0.11, err: 14, jumpMiss: 0.05, spike: 0.72, dive: 0.80, home: 0.40 }
+  easy: {
+    spd: 0.80, react: 0.32, reactTier: 0.10, err: 58, errTier: 0.30, jumpMiss: 0.42, spike: 0.20, dive: 0.28,
+    home: 0.42, predDt: 0.10, predMax: 2.2, hotJump: 0.55, aim: 0, skill: 0, toss: 0.70, overTouch: 0.30, serveErr: 18, diveRange: 110
+  },
+  normal: {
+    spd: 0.96, react: 0.13, reactTier: 0.05, err: 15, errTier: 0.45, jumpMiss: 0.06, spike: 0.70, dive: 0.62,
+    home: 0.42, predDt: 0.05, predMax: 2.6, aim: 0.6, skill: 0.75, toss: 0.95, overTouch: 0.04, serveErr: 11, diveRange: 150, hotJump: 0.40
+  },
+  hard: {
+    spd: 1.00, react: 0.053, reactTier: 0.62, err: 5.5, errTier: 1.55, jumpMiss: 0.02, spike: 0.94, dive: 0.92,
+    home: 0.44, predDt: 0.026, predMax: 3.0, aim: 0.9, skill: 0.97, toss: 1.0, overTouch: 0.0, serveErr: 6, diveRange: 200, hotJump: 0.03
+  }
 };
 function aiCfg() { return AI_CFG[G.attract ? 'normal' : G.ai] || AI_CFG.normal; }
 function isAI(i) {
@@ -5526,51 +5772,83 @@ function isAI(i) {
   if (G.screen !== 'playing') return false;
   return G.mode === '1p' && i === 1;
 }
-function updateAI(p, dt) {
-  var cfg = aiCfg();
+// Hold the stick so the next armed spike aims steep (toward>0 → short near-net cut) or deep (toward<0).
+function aiAimHold(p, toward) {
+  p.holdL = false; p.holdR = false;
+  if (!toward) return;
+  var dir = -toward * p.side;      // same mapping updatePlayer uses: toward = -dir * side
+  if (dir > 0) p.holdR = true; else p.holdL = true;
+}
+function updateAI(p, dt, cfgOverride) {
+  var cfg = cfgOverride || aiCfg();
   p.spdMul = cfg.spd;
   p.holdL = false; p.holdR = false;
   var b = ball, cx = G.vw / 2, half = cx;
   var side = p.side;
   var onMySide = side < 0 ? (b.x < cx) : (b.x > cx);
+  var tier = rallyTier(G.rally);
 
   p.aiPredT -= dt;
   if (p.aiPredT <= 0) {
-    p.aiPredT = 0.06;
-    p.aiPred = predictBall(b, G.vw, netTopY(), 2.6, side, BGRAV * rallyGravMul(G.rally));
+    p.aiPredT = cfg.predDt;
+    p.aiPred = predictBall(b, G.vw, netTopY(), cfg.predMax, side, BGRAV * rallyGravMul(G.rally));
   }
   var pred = p.aiPred;
   var incoming = !!(pred && pred.strikeT !== null && pred.groundT !== null && (side < 0 ? pred.strikeX < cx : pred.strikeX > cx));
 
-  // a new ball (hit / toss) is coming → fresh reaction roll
+  // a new ball (hit / toss) is coming → fresh reaction + decision rolls
   if (incoming !== p.aiSeen || p.aiHitSeq !== G.hitSeq) {
     p.aiSeen = incoming; p.aiHitSeq = G.hitSeq;
-    p.aiErr = (Math.random() * 2 - 1) * cfg.err;
-    p.aiWait = cfg.react;
+    var reactT = cfg.react * (1 + (cfg.reactTier || 0) * tier);
+    var errT = cfg.err * (1 + (cfg.errTier || 0) * tier);
+    // HARD still has human limits: trick skill shots + wide corner cuts cost extra reaction/accuracy
+    if (b.skShot) { reactT += 0.05; errT += 20; }
+    if (incoming && pred && Math.abs(pred.strikeX - (cx + side * half * cfg.home)) > half * 0.55) errT += cfg.err * 1.2;
+    p.aiErr = (Math.random() * 2 - 1) * errT;
+    p.aiWait = reactT;
     p.aiWillSpike = Math.random() < cfg.spike;
     p.aiSpiked = false;
     p.aiCanJump = !(incoming && pred.jumpT !== null && Math.random() < cfg.jumpMiss);
     p.aiDiveCd = 0;
+    p.aiTossWill = Math.random() < cfg.toss;
+    p.aiAimRoll = Math.random();
+    // hot incoming (opponent fiery spike / skill shot / rocket speed): jumping at it usually whiffs —
+    // a strong AI stays grounded to body-bump / TOSS / dive instead (cfg.hotJump = chance it still jumps)
+    var hot = b.fiery > 0 || !!b.skShot || Math.hypot(b.vx, b.vy) > 800;
+    p.aiHotOk = !hot || Math.random() < (cfg.hotJump || 0);
   }
   if (p.aiWait > 0) p.aiWait -= dt;
   if (p.aiDiveCd > 0) p.aiDiveCd -= dt;
 
+  // v1.0.1 3-touch rule: with 3 touches used, any more contact is a 4터치! fault.
+  // hard/normal retreat and let the ball land; easy occasionally blunders into the 4th touch.
+  var myTouch = G.sideTouches[p.idx] | 0;
+  var overRisk = myTouch >= TOUCH_MAX;
+  if (!overRisk) { p.aiOverRolled = false; p.aiOverBlunder = false; }
+  else if (!p.aiOverRolled) { p.aiOverRolled = true; p.aiOverBlunder = Math.random() < cfg.overTouch; }
+  var active = incoming && !(overRisk && !p.aiOverBlunder);
+
+  // v1.0.1: home is the depth-based ready spot (no more fieldMargin clamp that pinned the AI to the
+  // net on 960-wide fields like 1280×720 desktop — it could never retreat to defend deep balls)
   var homeX = cx + side * half * cfg.home;
-  var fm = fieldMargin();
-  if (side < 0) homeX = clamp(homeX, Math.min(fm, cx - 50), cx - 46); else homeX = clamp(homeX, cx + 46, Math.max(G.vw - fm, cx + 50));
+  if (side < 0) homeX = clamp(homeX, 24, cx - 46); else homeX = clamp(homeX, cx + 46, G.vw - 24);
   // serve-ready formation: the server waits at the back baseline, the receiver at mid-court
   var serveX = G.server === p.idx ? serverHome(p.idx) : receiverHome(p.idx);
   if (side < 0) serveX = clamp(serveX, 24, cx - 46); else serveX = clamp(serveX, cx + 46, G.vw - 24);
   var targetX = homeX;
-  var wantJump = !!(pred && pred.jumpT !== null && p.aiWillSpike && p.aiCanJump);
-  if (incoming) {
-    if (!p.onGround) targetX = b.x + b.vx * 0.12;                 // steer in the air toward the ball
-    else if (wantJump && b.y < GROUNDY - 150) targetX = pred.jumpX; // run under the jump spot
-    else targetX = pred.strikeX;
-    // the server always meets its own toss (from the back baseline a wild err would just whiff the toss)
-    var errX = (G.phase === 'serve' && G.server === p.idx) ? clamp(p.aiErr, -14, 14) : p.aiErr;
-    targetX = clamp(targetX + errX, 24, G.vw - 24);
-    if (side < 0) targetX = Math.min(targetX, cx - 46); else targetX = Math.max(targetX, cx + 46);
+  var bnd = playerBounds(p.idx);
+  var jumpSpot = clamp(pred && pred.jumpX !== undefined ? pred.jumpX : homeX, bnd.lo, bnd.hi);
+  var strikeSpot = clamp(pred && pred.strikeX !== undefined ? pred.strikeX : homeX, bnd.lo, bnd.hi);
+  // only jump-spike if the jump spot is actually reachable before the ball drops there (no doomed leaps)
+  var canReachJump = !!(pred && pred.jumpT !== null && Math.abs(jumpSpot - p.x) <= 296 * Math.max(0, pred.jumpT - Math.max(0, p.aiWait)) + 30);
+  var wantJump = !!(pred && pred.jumpT !== null && p.aiWillSpike && p.aiCanJump && canReachJump && p.aiHotOk) && active;
+  if (active) {
+    if (!p.onGround) targetX = clamp(b.x + b.vx * 0.12, bnd.lo, bnd.hi);       // steer in the air toward the ball
+    else if (wantJump && b.y < GROUNDY - 150) targetX = jumpSpot;              // run under the jump spot
+    else targetX = strikeSpot;
+    // the server always meets its own toss (from the back baseline a wild err would whiff the toss)
+    var errX = (G.phase === 'serve' && G.server === p.idx) ? clamp(p.aiErr, -cfg.serveErr, cfg.serveErr) : p.aiErr;
+    targetX = clamp(targetX + errX, Math.max(24, bnd.lo), Math.min(G.vw - 24, bnd.hi));
   }
   if (G.phase === 'serve' && G.servePhase === 'ready') targetX = serveX;
 
@@ -5579,26 +5857,65 @@ function updateAI(p, dt) {
     var d = targetX - p.x;
     if (Math.abs(d) > 9) { if (d < 0) p.holdL = true; else p.holdR = true; }
   }
-  // low ball about to touch the sand → dive for it (only once it is really low & close)
-  if (incoming && p.onGround && p.recoverT <= 0 && p.diveT <= 0 && p.aiDiveCd <= 0 && p.aiWait <= 0 && G.phase === 'rally' && pred.groundT !== null && pred.groundT < 0.24 && b.y > GROUNDY - 110) {
-    var dxg = pred.groundX - p.x;
-    if (Math.abs(dxg) > 26 && Math.abs(dxg) < 140 && Math.random() < cfg.dive * dt * 16) {
-      p.holdL = dxg < 0; p.holdR = dxg > 0; p.pendingSpike = true; p.aiDiveCd = 1.0;
+  // low / wide ball about to touch the sand → dive for it when running alone cannot get there in time.
+  // (dive covers ~640 px/s for up to 0.28s → reachable when |dxg| ≤ 640 × groundT; trigger only then.)
+  if (active && p.onGround && p.recoverT <= 0 && p.diveT <= 0 && p.aiDiveCd <= 0 && p.aiWait <= 0 && G.phase === 'rally' && pred.groundT !== null && pred.groundT < 0.42 && b.y > GROUNDY - 155) {
+    var dxg = pred.groundX - p.x, adx = Math.abs(dxg), tG = pred.groundT;
+    var diveSpd = (p.mods && p.mods.diveSpd) ? p.mods.diveSpd : 640;
+    var dDur = Math.min(tG, (p.mods && p.mods.diveDur) || 0.28);
+    // run alone reaches adx ≤ 285·tG + body radius; otherwise a run-then-dive can reach further.
+    // Never dive when the ball is coming right at us (adx small) — a dive would overshoot it.
+    var runReach = 285 * tG + 42;
+    var diveReach = 285 * Math.max(0, tG - dDur) + diveSpd * dDur * 0.95 + 62;
+    var mustDive = adx > runReach && adx > 30;
+    if (mustDive && adx <= diveReach && adx < cfg.diveRange + 130 && Math.random() < cfg.dive * dt * 16) {
+      p.holdL = dxg < 0; p.holdR = dxg > 0; p.pendingSpike = true; p.aiDiveCd = 0.85;
     }
   }
-  // jump and spike
-  if (incoming && p.aiWait <= 0 && (G.phase === 'rally' || (G.phase === 'serve' && G.servePhase === 'toss'))) {
+  // jump and spike (with corner aim)
+  if (active && p.aiWait <= 0 && (G.phase === 'rally' || (G.phase === 'serve' && G.servePhase === 'toss'))) {
     var dyb = b.y - p.y, dbx = b.x - p.x;
-    if (p.onGround && p.aiCanJump && p.aiWillSpike && b.vy > 0 && onMySide && Math.abs(dbx) < 38 && b.y > GROUNDY - 152 && b.y < GROUNDY - 88) {
+    var bandHi = GROUNDY - (G.phase === 'serve' ? 88 : 92), bandLo = GROUNDY - (G.phase === 'serve' ? 152 : 165);
+    if (p.onGround && p.aiCanJump && p.aiWillSpike && canReachJump && p.aiHotOk && b.vy > 0 && onMySide && Math.abs(dbx) < 40 && b.y > bandLo && b.y < bandHi) {
       p.jumpEdge = true; p.aiCanJump = false; p.aiSpiked = false;
     }
-    if (!p.onGround && !p.aiSpiked && p.aiWillSpike && b.vy > 0 && Math.abs(dbx) < 46 && dyb > -182 && dyb < -66) {
+    if (!p.onGround && !p.aiSpiked && p.aiWillSpike && b.vy > 0 && Math.abs(dbx) < 46 && dyb > -182 && dyb < -60) {
       p.aiSpiked = true; p.pendingSpike = true;
+      // aim: opponent deep → steep near-net drop; opponent at the net → deep far corner; else clean diagonal
+      if (cfg.aim > 0 && (cfg.aim >= 1 || p.aiAimRoll < cfg.aim)) {
+        var opp = P[1 - p.idx];
+        var oppDepth = opp ? Math.abs(opp.x - cx) / half : 0.4;
+        // opponent deep → steep short drop; otherwise smash deep away from them (HARD always picks a corner)
+        var toward = oppDepth > 0.52 ? 1 : (cfg.aim >= 1 ? -1 : (oppDepth < 0.30 ? -1 : 0));
+        if (toward !== 0) aiAimHold(p, toward);
+      }
     }
   }
-  // v3.2: the AI fires its ultimate when its gauge is full (hard always, normal 50%, easy never)
-  if (p.sg >= SKILL_MAX && !p.sk && G.screen === 'playing' && !G.attract && G.phase === 'rally' && onMySide && incoming && p.aiWait <= 0) {
-    if (G.ai === 'hard' || (G.ai === 'normal' && Math.random() < 0.5)) p.skillEdge = true;
+  // ultimates: attack types right as the ball comes into our hitting zone; guard types the instant a
+  // dangerous shot / skill shot arrives (soda shield, peach dome)
+  if (p.sg >= SKILL_MAX && !p.sk && !G.attract && G.screen === 'playing' && G.phase === 'rally' && cfg.skill > 0) {
+    if (p.aiSkillSeq !== G.hitSeq) { p.aiSkillSeq = G.hitSeq; p.aiSkillRoll = Math.random(); }
+    if (onMySide && active && p.aiWait <= 0 && p.aiSkillRoll < cfg.skill) {
+      var skKind = skillDef(p.char).kind;
+      var isDefSk = (skKind === 'shield' || skKind === 'dome');
+      var wantSk = false;
+      if (isDefSk) {
+        var danger = b.fiery > 0 || !!b.skShot ||
+          (pred && pred.strikeT !== null && (pred.strikeT < 0.45 || Math.abs(pred.strikeX - p.x) > 90)) ||
+          (pred && pred.groundT !== null && pred.groundT < 0.34);
+        if (danger) wantSk = true;
+      } else if (skKind === 'shadow') {
+        if (b.vy > 0 && Math.abs(b.x - p.x) < 70 && b.y > GROUNDY - 235) wantSk = true;
+      } else if (pred && pred.strikeT !== null && pred.strikeT < 0.5) {
+        wantSk = true;
+      }
+      if (wantSk) p.skillEdge = true;
+    }
+  }
+  // TOSS setup: zero touches and a LOW ball dropping into the TOSS reach → pop it up so the next touch
+  // can be a jump-spike combo (a high ball instead goes straight to the jump-spike).
+  if (!G.attract && active && G.phase === 'rally' && myTouch === 0 && p.onGround && !p.jumpEdge && p.recoverT <= 0 && p.diveT <= 0 && p.aiWait <= 0 && p.aiTossWill && b.vy > 0 && b.y > GROUNDY - 96 && canTossNow(p)) {
+    p.tossEdge = true;
   }
 }
 
@@ -5629,6 +5946,7 @@ function stepSim(dt) {
   }
   for (i = 0; i < 2; i++) { if (G.scorePop[i] > 0) G.scorePop[i] -= dt * 2.6; }
   if (ball.hitCd > 0) ball.hitCd -= dt;
+  if (ball.retouchCd > 0) { ball.retouchCd -= dt; if (ball.retouchCd < 0) ball.retouchCd = 0; }
   G.sweatT -= dt;
   if (G.sweatT <= 0) {
     G.sweatT = 0.09;
@@ -5638,6 +5956,7 @@ function stepSim(dt) {
   for (i = 0; i < 2; i++) {
     var p = P[i];
     if (isAI(i) && (G.phase === 'serve' || G.phase === 'rally')) updateAI(p, dt);
+    else if (i === 0 && G.benchProxy && (G.phase === 'serve' || G.phase === 'rally')) updateAI(p, dt, G.benchProxy);
     else if (!isAI(i)) p.spdMul = 1;
     updatePlayer(p, dt);
   }
@@ -5673,6 +5992,9 @@ function stepSim(dt) {
   // v2.0: live auto-spike telegraph for each side (drives the glowing SPIKE button)
   G.spikeTele[0] = spikeTelegraph(P[0]);
   G.spikeTele[1] = spikeTelegraph(P[1]);
+  // v1.0.1: TOSS pad glow when the ball is on my side inside the TOSS reach (and a 4th touch isn't coming)
+  G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0]));
+  G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1]));
 }
 
 /* ---------------- frame update & render ---------------- */
@@ -5805,7 +6127,7 @@ function netBlank() {
     state: 'idle',       // idle | menu | hostConnecting | waiting | joining | lobby | match
     code: '', peer: null, conn: null, isOpen: false, connected: false, guestInfo: false,
     inMatch: false, down: false, leaving: false,
-    gin: { l: 0, r: 0, j: 0, s: 0, u: 0, aim: 0 },      // last guest input packet (host side)
+    gin: { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 },      // last guest input packet (host side; o = TOSS edge)
     // v3.2 blind pick: opponent picks are NEVER sent before the host's start handshake
     myLock: false, oppLocked: false, oppPick: null, pendingStart: false,
     snapT: 0, inT: 0, lastInKey: '', snapSeen: false, hostVw: 0,
@@ -5814,7 +6136,7 @@ function netBlank() {
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
     copyT: 0, copied: false, rejects: [],
     saved: null,                                 // pre-online title settings (restored on leave)
-    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, go: 0, rm: 0, rmgo: 0, pz: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0 }
+    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, go: 0, rm: 0, rmgo: 0, pz: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0 }
   };
 }
 G.net = netBlank();
@@ -6287,7 +6609,7 @@ function onlineHostCommitStart() {
   if (net.oppPick) G.p2Char = rosterIdOr(net.oppPick, G.p2Char);
   net.pendingStart = false;
   net.inMatch = true; net.state = 'match'; net.snapT = 0; net.lastInKey = '';
-  net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, aim: 0 };
+  net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
   G.mode = 'online';
   applyChars();
@@ -6321,13 +6643,14 @@ function onlineGuestApplyMatch(m) {
   G.hitSeq = 0; G.rally = 0; G.lastHitter = -1; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.rallyPopN = 0; G.rallyPopT = 0;
   G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0;
+  G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
   clearFx(); clearInputs();
   for (i = 0; i < 2; i++) {
     var p = P[i];
     p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.hitFlash = 0; p.diveT = 0; p.recoverT = 0; p.spikeT = 0; p.spikeBuf = 0;
     p.sq = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY; p._tx = undefined; p._ty = undefined;
-    p.jumpEdge = false; p.spikeEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false;
+    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false;
     p.sg = 0; p.sk = null; p.skT = 0; p.skPow = 1; p.skillEdge = false; p.knockT = 0; p.knockDir = 0; p.skTipT = 0; p.skTipShown = false;
   }
   ball._tx = undefined; ball._ty = undefined; ball.trail.length = 0; ball.fiery = 0; ball.spin = 0; ball.flame = null;
@@ -6371,7 +6694,7 @@ function hostStartRematch() {
   if (!net || net.role !== 'host') return false;
   net.myRematch = false; net.oppRematch = false;
   netSend({ t: 'rmgo' });
-  net.snapT = 0; net.lastInKey = ''; net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, aim: 0 };
+  net.snapT = 0; net.lastInKey = ''; net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   startMatch({ reveal: true });
   return true;
@@ -6385,6 +6708,7 @@ function applyGuestInput() {
   P[1].holdL = !!g.l; P[1].holdR = !!g.r;
   if (g.j) { P[1].jumpEdge = true; g.j = 0; }
   if (g.s) { P[1].spikeEdge = true; g.s = 0; }
+  if (g.o) { P[1].tossEdge = true; g.o = 0; }    // v1.0.1 guest TOSS press → host pops the ball up for P2
   if (g.u) { P[1].skillEdge = true; g.u = 0; }   // v3.2 guest SKILL press → host fires P2's ultimate
 }
 function netPackPlayerSnap(p) {
@@ -6403,8 +6727,9 @@ function netBuildSnapshot() {
     b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0, SKSHOT_CODES[b.skShot || ''] || 0, b.skDropped ? 1 : 0],
     p0: netPackPlayerSnap(P[0]), p1: netPackPlayerSnap(P[1]),
     sc: [G.score[0], G.score[1]], clk: r1(G.stateT), tl: G.target,
-    sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : 0, wn: G.winner,
+    sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : (G.lastPointKind === 'overTouch' ? 2 : 0), wn: G.winner,
     rl: G.rally | 0, w: r1(G.vw),
+    tc: [G.sideTouches[0] | 0, G.sideTouches[1] | 0],   // v1.0.1 3-touch counts per side (host-authoritative)
     skf: G.skFlash > 0 ? 1 : 0, mf: G.matchupFlashT > 0 ? r1(G.matchupFlashT) : 0
   };
 }
@@ -6457,8 +6782,17 @@ function netApplySnapshot(s) {
   net.stateTBase = G.stateT; net.stateTAt = net.clkLocal;
   if (s.tl) G.target = s.tl;
   G.lastScorer = s.ls | 0;
-  G.lastPointKind = s.lk ? 'doubleFault' : 'normal';
+  G.lastPointKind = s.lk === 1 ? 'doubleFault' : (s.lk === 2 ? 'overTouch' : 'normal');
   G.winner = (s.wn === 0 || s.wn === 1) ? s.wn : -1;
+  // v1.0.1 3-touch rule sync: mirror the host's sideTouches and flash the small badge when a count grows
+  if (s.tc && s.tc.length === 2) {
+    for (i = 0; i < 2; i++) {
+      var tn = s.tc[i] | 0;
+      var prevT = (G.sideTouches && G.sideTouches[i]) | 0;
+      if (!first && tn > prevT && tn > 0) spawnTouchBadge(i, tn);
+      G.sideTouches[i] = tn;
+    }
+  }
   // v3.1 RALLY RUSH sync: the host's rally count drives the guest's aura, trail & popup identically
   if (typeof s.rl === 'number') {
     var prevRally = G.rally | 0;
@@ -6491,17 +6825,18 @@ function netGuestSendInput(rdt) {
   if (G.screen !== 'playing') return;
   var p = P[1];
   var l = p.holdL ? 1 : 0, r = p.holdR ? 1 : 0;
-  var j = p.jumpEdge ? 1 : 0, s = p.spikeEdge ? 1 : 0, u = p.skillEdge ? 1 : 0;
+  var j = p.jumpEdge ? 1 : 0, s = p.spikeEdge ? 1 : 0, u = p.skillEdge ? 1 : 0, o = p.tossEdge ? 1 : 0;
   if (j) p.jumpEdge = false;
   if (s) p.spikeEdge = false;
   if (u) p.skillEdge = false;
+  if (o) p.tossEdge = false;
   var dir = r - l;
   var aim = -dir * p.side;           // +1 = toward the net, -1 = away, 0 = neutral diagonal
-  var key = '' + l + r + j + s + u;
+  var key = '' + l + r + j + s + u + o;
   net.inT += rdt;
-  if (j || s || u || key !== net.lastInKey || net.inT >= ONLINE_IN_DT) {
+  if (j || s || u || o || key !== net.lastInKey || net.inT >= ONLINE_IN_DT) {
     net.inT = 0; net.lastInKey = key;
-    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, aim: aim });
+    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, aim: aim });
   }
 }
 function updateGuest(rdt) {
@@ -6543,6 +6878,9 @@ function updateGuest(rdt) {
   updateParticles(rdt);
   G.spikeTele[0] = spikeTelegraph(P[0]);
   G.spikeTele[1] = spikeTelegraph(P[1]);
+  // v1.0.1: guest TOSS pad glow (same reach rule as the host, driven by the mirrored ball + touch counts)
+  G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0]));
+  G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1]));
   if (G.screen === 'ended') {
     G.confettiT -= rdt;
     if (G.confettiT <= 0) { G.confettiT = 0.22; spawnConfetti(5); }
@@ -6553,11 +6891,14 @@ function updateGuest(rdt) {
 function netApplyPoint(m) {
   var net = G.net;
   var s = m.s === 1 ? 1 : 0;
-  var dbl = !!m.d;
+  var dbl = m.d === 1 || m.d === true;
+  var over = m.d === 2;
   G.phase = 'point'; G.stateT = 0; G.lastScorer = s;
-  G.lastPointKind = dbl ? 'doubleFault' : 'normal';
+  G.lastPointKind = dbl ? 'doubleFault' : (over ? 'overTouch' : 'normal');
   G.serveActive = false; G.serveFaults = 0;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: the rally ends on a point
+  G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
+  if (over) spawnOverTouchCallout(P[1 - s]);   // v1.0.1: same "4터치!" callout on the guest
   if (m.sc) { G.score[0] = m.sc[0] | 0; G.score[1] = m.sc[1] | 0; }
   G.scorePop[s] = 1;
   spawnConfetti(dbl ? 24 : 16);
@@ -6586,6 +6927,12 @@ function handleNetEvent(m) {
     var idx = m.i === 1 ? 1 : 0;
     var kx = (net.hostVw && net.hostVw > 0) ? (G.vw / net.hostVw) : 1;
     passiveCallout(P[idx], (m.x || 0) * kx, m.y);
+  }
+  else if (m.k === 'toss') {
+    // v1.0.1: host used the TOSS pad → mirror the small "띄우기! / TOSS!" callout on the guest
+    net.rx.toss++;
+    var kxt = (net.hostVw && net.hostVw > 0) ? (G.vw / net.hostVw) : 1;
+    spawnTossCallout((m.x || 0) * kxt, m.y);
   }
   else if (m.k === 'pt') { net.rx.pt++; netApplyPoint(m); }
   else if (m.k === 'flt') {
@@ -6689,6 +7036,7 @@ function handleNetData(m) {
       net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
       if (m.j) net.gin.j = 1;
       if (m.s) net.gin.s = 1;
+      if (m.o) net.gin.o = 1;
       if (m.u) net.gin.u = 1;
       net.gin.aim = m.aim > 0 ? 1 : (m.aim < 0 ? -1 : 0);
       break;
@@ -6825,7 +7173,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'v1.0.0';   // v1.0.0 release label (title corner + <meta name="version">)
+var GAME_VERSION = 'Beta 1.0.0';   // open-beta release label (title corner + <meta name="version">) — per user: beta test 1.0.0
 var el = {};
 var helpPausedGame = false;
 
@@ -6916,7 +7264,9 @@ function pickCharInUI(id) {
     return true;
   }
   setCharacter(G.pickSlot, id);
-  G.pickSlot = 1 - G.pickSlot;     // auto-advance to the other slot so picking P1 → P2 is two taps
+  // v1.0.0 UX fix (user report): NO auto-advance to the other slot — picking a card keeps editing the
+  // SAME slot (e.g. P1 stays P1 when trying several characters in 1P).  The target slot changes only
+  // when the user taps the P1 / P2 panel (selectPickSlot).  Blind pick above keeps its own sequence.
   sfx('ui');
   return true;
 }
@@ -7133,7 +7483,7 @@ function applyLang() {
   }
   if (el.helpList) {
     el.helpList.innerHTML = '<li>' + tr('helpLi1') + '</li><li>' + tr('helpLi2') + '</li><li>' + tr('helpLi3') + '</li>' +
-      '<li>' + tr('helpLi4') + '</li><li>' + tr('helpLi5') + '</li><li>' + tr('helpLi6') + '</li><li>' + tr('helpLi7') + '</li>';
+      '<li>' + tr('helpLi4') + '</li><li>' + tr('helpLi5') + '</li><li>' + tr('helpLi6') + '</li><li>' + tr('helpLi7') + '</li><li>' + tr('helpLi8') + '</li>';
   }
   // pause panel
   setText('pauseTitle', tr('pauseTitle'));
@@ -7480,7 +7830,18 @@ window.__jv = {
   GAME_VERSION: GAME_VERSION,
   // v3.2.3 physics/audio fixes: boomerang wall rebound limits + -2.0 dB master limiter ceiling
   WALL_REST: WALL_REST, WALL_REBOUND_VX_MAX: WALL_REBOUND_VX_MAX,
-  SFX_CEILING_DB: SFX_CEILING_DB, SFX_CEILING_GAIN: SFX_CEILING_GAIN
+  SFX_CEILING_DB: SFX_CEILING_DB, SFX_CEILING_GAIN: SFX_CEILING_GAIN,
+  // v1.0.1 additions: 3-touch rule (same-side re-touch → 4터치! fault) + TOSS (띄우기) pad
+  TOUCH_MAX: TOUCH_MAX, TOUCH_RETOUCH_CD: TOUCH_RETOUCH_CD, TOUCH_BADGE_DUR: TOUCH_BADGE_DUR,
+  TOSS_R: TOSS_R, TOSS_VY: TOSS_VY, TOSS_VX: TOSS_VX,
+  CTRL_HIT_PAD: CTRL_HIT_PAD, CTRL_SPIKE_HIT_PAD: CTRL_SPIKE_HIT_PAD, CTRL_TOSS_HIT_PAD: CTRL_TOSS_HIT_PAD,
+  clearTouchLocks: clearTouchLocks, canTossNow: canTossNow, tryToss: tryToss, overTouchFault: overTouchFault,
+  spawnTouchBadge: spawnTouchBadge, touchBadgeText: touchBadgeText, spawnTossFx: spawnTossFx,
+  spawnTossCallout: spawnTossCallout, spawnOverTouchCallout: spawnOverTouchCallout,
+  forceToss: function (idx) { return tryToss(P[idx]); },
+  drawTouchBadges: drawTouchBadges,
+  // v1.0.1 AI difficulty ladder (benchmark hook: G.benchProxy = AI_CFG.normal drives P1 as the player proxy)
+  AI_CFG: AI_CFG, updateAI: updateAI, aiCfg: aiCfg
 };
 
 initJelly();
