@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.0">
+<meta name="version" content="Beta 1.0.1">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -279,7 +279,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.0</div>
+        <div class="verTag" id="verTag">Beta 1.0.1</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -296,7 +296,7 @@
                 <div class="skillHowTitle" id="skillHowTitle">⚡ 스킬 쓰는 법</div>
                 <ol class="skillHowList" id="skillHowList">
                   <li>공을 주고받으면 스킬 게이지가 찹니다.</li>
-                  <li>100% (MAX!)일 때 <b>스킬 버튼</b>(PC E/Shift, 2P / · .)을 누르면 고유 스킬이 발동!</li>
+                  <li>게이지 <b>MAX!</b> → <b>스킬 버튼 한 번만</b> 누르면 필살기 즉시 발동!</li>
                 </ol>
               </div>
             </div>
@@ -307,7 +307,7 @@
                 <li><b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요!</li>
                 <li>공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!</li>
                 <li>서브는 토스된 공을 치면 시작돼요. 서브 권은 득점한 쪽이 가져가요.</li>
-                <li><b>스킬</b> — 터치·스파이크·랠리 통과·실점으로 게이지가 차고 100%가 되면 스킬 버튼으로 궁극기를 발동!</li>
+                <li><b>스킬</b> — 터치·스파이크·랠리 통과·실점으로 게이지가 차고 <b>MAX!</b>가 되면 스킬 버튼을 <b>한 번만</b> 눌러 즉시 발동!</li>
                 <li><b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%!</li>
                 <li><b>3터치 · 띄우기</b> — 자기 진영에서는 공을 3번까지 터치할 수 있어요. <b>띄우기</b>로 공을 높이 띄운 뒤 <b>점프 + 스파이크</b>로 마무리! 4번째 터치는 <b>4터치!</b> 실점이에요.</li>
               </ul>
@@ -490,8 +490,10 @@ var SPIKE_IN_BOT = 60;        // in-range zone: lowest ball this far above the s
 var TOUCH_MAX = 3;              // max consecutive touches per side (a 4th touch is an over-touch fault)
 var TOUCH_RETOUCH_CD = 0.24;    // min same-side re-touch cooldown (s) unless a net/wall/ceiling bounce clears it
 var TOSS_R = 62;                // generous TOSS catch radius from the hand centre (normal hit reach = 40)
-var TOSS_VY = 400;              // upward TOSS speed (px/s) → ~1.0–1.2s hang into the spike zone (peak ≈ jump apex)
-var TOSS_VX = 110;              // gentle drift toward the net (clamped so the ball never crosses the net)
+var TOSS_VY = 560;              // Beta 1.0.1: high near-vertical pop → peak ≈ 253px above the hand (ball rises to y≈190),
+                                //           high enough for Matcha's Sky Shadow turbo-jump slam on the way up
+var TOSS_VX = 56;               // Beta 1.0.1: only a slight drift forward (was 110) — the ball goes UP, not forward
+                                //           (clamped so the ball never crosses the net)
 var TOUCH_BADGE_DUR = 0.8;      // small "1/3 · 2/3 · 3/3 마지막!" touch badge lifetime (s)
 
 /* ---------------- v3.2 RALLY RUSH (랠리 가속) — stepped milestones at 5 / 10 / 15 ---------------- */
@@ -690,15 +692,31 @@ var SKILL_GAIN_TOUCH = 20;      // +20% per own touch
 var SKILL_GAIN_SPIKE = 28;      // +28% per spike (replaces the touch gain on a spike contact)
 var SKILL_GAIN_CROSS = 15;      // +15% per rally net crossing (both players)
 var SKILL_GAIN_CONCEDE = 25;    // +25% comeback hype when conceding a point
+// Beta 1.0.1 — ONE-TAP ultimate design: every SKILL is fired by ONE tap at MAX!.
+//   • attack kinds (thunder/meteor/shadow/vortex) strike IMMEDIATELY if the ball is in reach, otherwise they
+//     auto-jump/prepare and the next contact is GUARANTEED to be that jelly's skill shot (never a plain bump);
+//   • guard kinds (shield/dome) unfold their bubble / rewind ring on the tap itself.
+var SKILL_HITSTOP_ACT = 0.10;   // 0.08–0.12s micro hitstop on the SKILL tap (impact feel)
+var SKILL_HITSTOP_HIT = 0.12;   // skill-shot strike hitstop (meteor: 0.14)
+var SKILL_CUTIN_DUR = 0.98;     // top cut-in banner lifetime (s)
+var SKILL_TAP_R = 150;          // tap-to-strike horizontal window on the ball's own half (px)
+var SKILL_ARM_BUF = 0.46;       // wide spike buffer while an attack skill is armed / auto-jumping
+var SKILL_MIN_VX = 820;         // hard horizontal speed floor for every attack-skill shot (px/s at 1.00×)
+var SKILL_MAX_VY = 1150;        // steepest downward slam speed (px/s)
+var SKILL_SPD_HEADROOM = 1440;  // keep sqrt(vx²+vy²) under BALL_SPD_CAP so the solver trajectory is exact
+var SKILL_ARM_DUR = 3.2;        // armed (waiting-for-contact) window for every attack skill (s)
 var SKILLS = {
-  lemong: { kind: 'thunder', dur: 3.2, spanMix: 1.30, spdMix: 1.28 },
-  berry:  { kind: 'meteor',  dur: 3.2, spanMix: 0.56, spdMix: 1.10 },
-  soda:   { kind: 'shield',  dur: 2.2, radiusMul: 1.40 },
-  peach:  { kind: 'dome',    dur: 2.4, jumpMul: 1.18 },
-  matcha: { kind: 'shadow',  dur: 1.2, spanMix: 0.80, spdMix: 1.24, hopMul: 1.12, buf: 0.32 },
-  grape:  { kind: 'vortex',  dur: 3.2, spanMix: 0.44, spdMix: 1.04, dropGrav: 1500 }
+  lemong: { kind: 'thunder', dur: SKILL_ARM_DUR, spanMix: 1.30, spdMix: 1.34, floor: 1150 },
+  berry:  { kind: 'meteor',  dur: SKILL_ARM_DUR, spanMix: 0.62, spdMix: 1.18, floor: 1080 },
+  soda:   { kind: 'shield',  dur: 2.2, radiusMul: 1.55 },
+  peach:  { kind: 'dome',    dur: 2.4, jumpMul: 1.20, radiusMul: 1.16 },
+  matcha: { kind: 'shadow',  dur: SKILL_ARM_DUR, spanMix: 0.86, spdMix: 1.28, hopMul: 1.32, buf: 0.46, floor: 1120 },
+  grape:  { kind: 'vortex',  dur: SKILL_ARM_DUR, spanMix: 0.52, spdMix: 1.10, dropGrav: 1700, floor: 1000 }
 };
 function skillDef(charId) { return SKILLS[charId] || SKILLS.lemong; }
+// attack ultimates (thrown as a skill shot) vs guard ultimates (active shield / dome)
+function skillIsAttack(kind) { return kind === 'thunder' || kind === 'meteor' || kind === 'shadow' || kind === 'vortex'; }
+function skillIsGuard(kind) { return kind === 'shield' || kind === 'dome'; }
 // Skill-shot tags carried on the ball (also the online snapshot codes).
 var SKSHOT_CODES = { '': 0, thunder: 1, meteor: 2, shadow: 3, vortex: 4 };
 var SKSHOT_NAMES = ['', 'thunder', 'meteor', 'shadow', 'vortex'];
@@ -766,11 +784,11 @@ var I18N = {
     helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요! 공중에서 방향을 안 누르고 스파이크를 치면 정면 대각선 강타, 방향을 누르면 더 깎거나 더 깊게!',
     helpLi4: '공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
     helpLi5: '서브는 토스된 공을 쳐서 넣어요. 실패하면 <b>폴트</b> — 한 번 더! 두 번째도 실패하면 <b>더블 폴트</b>: 상대가 1점을 얻고 서브 권을 가져가요.',
-    helpLi6: '<b>스킬</b> — 터치(+20%)·스파이크(+28%)·랠리 통과(+15%)·실점(+25%)으로 게이지가 차고, 100%면 빛나는 스킬 버튼(PC: E/Shift, P2: / ·)으로 젤리마다 다른 궁극기 발동!',
+    helpLi6: '<b>스킬</b> — 터치(+20%)·스파이크(+28%)·랠리 통과(+15%)·실점(+25%)으로 게이지가 차고, <b>MAX!</b>일 때 스킬 버튼(PC: E/Shift, P2: / ·)을 <b>한 번만</b> 누르면 즉시 발동! 가까이에 공이 있으면 바로 필살기, 멀면 다음 터치에 확실히 터져요!',
     helpLi7: '<b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%! 블라인드 픽에선 시작 전까지 상대 선택이 숨겨져요.',
     helpLi8: '<b>3터치 · 띄우기</b> — 자기 진영에서는 공을 3번까지 터치할 수 있어요. <b>띄우기</b>로 공을 높이 띄운 뒤 <b>점프 + 스파이크</b>로 마무리! 4번째 터치는 <b>4터치!</b> 실점이에요.',
     ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!',
-    skillTip: '눌러서 필살기!',
+    skillTip: '한 번만 누르면 즉시 발동!',
     btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택',
     charCurrently: '지금: ', charPick0: 'P1 선택 중', charPick1: 'P2 선택 중',
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
@@ -817,7 +835,7 @@ var I18N = {
     // v3.2.3 — readability patch: rules-modal "스킬 쓰는 법" 2-line guide + SKILL pad cue + live skill preview
     skillHowTitle: '⚡ 스킬 쓰는 법',
     skillHow1: '공을 주고받으면 스킬 게이지가 찹니다.',
-    skillHow2: '100% (MAX!)일 때 <b>스킬 버튼</b>(PC E/Shift, 2P / · .)을 누르면 고유 스킬이 발동!',
+    skillHow2: '게이지 <b>MAX!</b> → <b>스킬 버튼 한 번만</b> 누르면 필살기 즉시 발동!',
     skillCue: '발동!',
     skillPreviewBtn: '스킬 보기',
     skillPreviewTitle: '스킬 보기',
@@ -850,11 +868,11 @@ var I18N = {
     helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball! In the air, no direction = a clean diagonal spike; hold a direction to aim steeper or deeper.',
     helpLi4: 'Ball on the opponent\'s sand = 1 point. Reach the target first and lead by <b>2</b> to win!',
     helpLi5: 'Hit the tossed ball over the net to serve. Miss it and that\'s a <b>fault</b> — one more try. Fail twice and it\'s a <b>double fault</b>: the opponent gets the point and the serve.',
-    helpLi6: '<b>Skill</b> — touches (+20%), spikes (+28%), rally crossings (+15%) and conceding a point (+25%) fill the gauge. At 100% press the glowing SKILL button (PC: E/Shift, P2: / ·) for each jelly\'s ultimate!',
+    helpLi6: '<b>Skill</b> — touches (+20%), spikes (+28%), rally crossings (+15%) and conceding a point (+25%) fill the gauge. At <b>MAX!</b> tap SKILL (PC: E/Shift, P2: / ·) <b>once</b> to unleash! Near the ball = instant strike; far = guaranteed on the next touch!',
     helpLi7: '<b>Matchup</b> — 🔥 Power &gt; 💧 Guard &gt; ⚡ Tech &gt; 🔥 Power: the advantaged side gets +12% gauge charge and +10% skill power! Blind pick hides the opponent\'s choice until the start.',
     helpLi8: '<b>3 Touches · TOSS</b> — each side may touch the ball up to 3 times. Pop it up with <b>TOSS</b>, then finish with a <b>jump + SPIKE</b>! A 4th touch is a <b>4 TOUCHES!</b> fault.',
     ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!',
-    skillTip: 'Tap for SKILL!',
+    skillTip: 'Tap once to unleash!',
     btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY',
     charCurrently: 'Now: ', charPick0: 'Picking P1', charPick1: 'Picking P2',
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
@@ -901,7 +919,7 @@ var I18N = {
     // v3.2.3 — readability patch: rules-modal "How to Use Skills" 2-line guide + SKILL pad cue + live skill preview
     skillHowTitle: '⚡ How to Use Skills',
     skillHow1: 'Rally back and forth to charge your skill gauge.',
-    skillHow2: 'At 100% (MAX!) press the <b>SKILL button</b> (PC E/Shift, 2P / · .) to fire your jelly\'s unique skill!',
+    skillHow2: 'At <b>MAX!</b> tap <b>SKILL once</b> to unleash!',
     skillCue: 'USE!',
     skillPreviewBtn: 'PREVIEW',
     skillPreviewTitle: 'Preview Skill',
@@ -1176,7 +1194,7 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
   var g = grav || BGRAV;
   var cx = vw / 2, nL = cx - NETHALF, nR = cx + NETHALF;
   var b = { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy };
-  var out = { strikeT: null, strikeX: 0, jumpT: null, jumpX: 0, groundT: null, groundX: 0, valid: false };
+  var out = { strikeT: null, strikeX: 0, jumpT: null, jumpX: 0, groundT: null, groundX: 0, valid: false, wallHit: false };
   var dt = 1 / 60, t = 0, r = BR, i, steps = Math.ceil(maxT / dt);
   // standing body centre sits 26px above the feet: the ball reaches full horizontal reach there
   var strikeY = GROUNDY - 30;
@@ -1188,10 +1206,10 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
     b.x += b.vx * dt; b.y += b.vy * dt;
     t += dt;
     if (b.y - r < 4) { b.y = 4 + r; if (b.vy < 0) b.vy = -b.vy * 0.72; }
-    // v1.0.1: predict the REAL wall rebound (low restitution + |vx| cap — same as stepBall), so the AI
-    // can read back-wall rebounds accurately instead of expecting an old 84% elastic bounce.
-    if (b.x - r < 0) { b.x = r; if (b.vx < 0) { b.vx = Math.min(WALL_REBOUND_VX_MAX, -b.vx * WALL_REST); if (b.vy < 0) b.vy *= 0.5; } }
-    if (b.x + r > vw) { b.x = vw - r; if (b.vx > 0) { b.vx = -Math.min(WALL_REBOUND_VX_MAX, b.vx * WALL_REST); if (b.vy < 0) b.vy *= 0.5; } }
+    // v1.0.1: predict the REAL wall rebound (same WALL_REST / cap as stepBall) so the AI and the skill-shot
+    // solver can read back-wall rebounds accurately.  Beta 1.0.1: crisp 0.78 restitution is back.
+    if (b.x - r < 0) { b.x = r; if (b.vx < 0) { b.vx = Math.min(WALL_REBOUND_VX_MAX, -b.vx * WALL_REST); if (b.vy < 0) b.vy *= 0.5; out.wallHit = true; } }
+    if (b.x + r > vw) { b.x = vw - r; if (b.vx > 0) { b.vx = -Math.min(WALL_REBOUND_VX_MAX, b.vx * WALL_REST); if (b.vy < 0) b.vy *= 0.5; out.wallHit = true; } }
     // crossing guard (same rule as collideNet): the net plane blocks anything below the tape
     var blocked = false;
     if ((prevX < cx && b.x >= cx) || (prevX > cx && b.x <= cx)) {
@@ -2192,10 +2210,13 @@ function drawBall(ctx, b, t) {
   // trail
   var tl = b.trail;
   var tcol = tier >= 3 ? '255,90,140' : (tier >= 2 ? '255,140,50' : '255,214,90');
+  // Beta 1.0.1: thick, skill-colored comet tail for the 4 attack ultimates
+  var skCol = b.skShot === 'thunder' ? '255,226,74' : (b.skShot === 'meteor' ? '255,90,60' : (b.skShot === 'shadow' ? '100,235,130' : (b.skShot === 'vortex' ? '176,120,255' : '')));
   for (i = 0; i < tl.length; i++) {
     var q = tl[i], a = (i + 1) / tl.length;
-    ctx.beginPath(); ctx.arc(q.x, q.y, BR * (0.35 + 0.55 * a), 0, TAU);
-    ctx.fillStyle = b.fiery > 0 ? 'rgba(' + fl.b + ',' + (a * 0.46).toFixed(3) + ')' : (tier > 0 ? 'rgba(' + tcol + ',' + (a * 0.42).toFixed(3) + ')' : 'rgba(255,255,255,' + (a * 0.20).toFixed(3) + ')');
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, skCol ? BR * (0.45 + 0.75 * a) : BR * (0.35 + 0.55 * a), 0, TAU);
+    ctx.fillStyle = skCol ? 'rgba(' + skCol + ',' + (a * 0.55).toFixed(3) + ')' : (b.fiery > 0 ? 'rgba(' + fl.b + ',' + (a * 0.46).toFixed(3) + ')' : (tier > 0 ? 'rgba(' + tcol + ',' + (a * 0.42).toFixed(3) + ')' : 'rgba(255,255,255,' + (a * 0.20).toFixed(3) + ')'));
     ctx.fill();
   }
   ctx.save();
@@ -2495,6 +2516,67 @@ function drawArcadeText(ctx, text, x, y, size, fill, alpha) {
   ctx.restore();
 }
 
+// Beta 1.0.1: SKILL cut-in banner — a char-colored ribbon that whips in from the player's side with the
+// ultimate's callout (e.g. 🍓 메테오 스파이크!) for ~1s right on the one-tap activation.
+function hexToRgba(hex, a) {
+  if (typeof hex !== 'string' || hex.charAt(0) !== '#' || hex.length < 7) return 'rgba(255,255,255,' + (a || 1).toFixed(3) + ')';
+  var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + (a === undefined ? 1 : a).toFixed(3) + ')';
+}
+function drawSkillCutin(ctx, t) {
+  var c = G.cutin;
+  if (!c) return;
+  var k = clamp(c.t / c.dur, 0, 1);
+  var inK = clamp(c.t / 0.14, 0, 1), outK = clamp((k - 0.70) / 0.30, 0, 1);
+  var alpha = inK * (1 - outK);
+  if (alpha <= 0.01) return;
+  var R = rosterOf(c.char);
+  var col = SKILL_ACT_COL[c.kind] || '#ffe066';
+  var vw = G.vw, cx = vw / 2;
+  var txt = charSkillCall(c.char);
+  var size = curLang() === 'en' ? 30 : 36;
+  var side = c.idx === 0 ? -1 : 1;
+  var slide = (1 - easeOutCubic(inK)) * side * 170;
+  var y = 106;   // clear of the scoreboard (was 78 → sat over its bottom edge)
+  ctx.save();
+  ctx.font = 'bold ' + size + 'px Galmuri11, "Press Start 2P", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var tw = ctx.measureText(txt).width || (txt.length * size * 0.82);
+  var bw = Math.min(vw - 36, Math.max(250, tw + 112));
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx + slide, y);
+  // speed lines (cut-in feel)
+  ctx.fillStyle = hexToRgba(col, 0.85);
+  var off = (1 - inK) * 60;
+  for (var i = 0; i < 3; i++) {
+    var lx = -bw / 2 - 26 - i * 16 - off * (i + 1) * 0.3;
+    ctx.fillRect(lx, -20 + i * 14, 22 + i * 8, 5);
+    ctx.fillRect(-lx - 22 - i * 8, -20 + i * 14, 22 + i * 8, 5);
+  }
+  // ribbon
+  ctx.fillStyle = 'rgba(13,27,42,0.94)';
+  roundRect(ctx, -bw / 2 - 3, -27, bw + 6, 54, 18); ctx.fill();
+  ctx.fillStyle = hexToRgba(col, 0.96);
+  roundRect(ctx, -bw / 2, -24, bw, 48, 15); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.30)';
+  roundRect(ctx, -bw / 2 + 6, -21, bw - 12, 12, 8); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff';
+  roundRect(ctx, -bw / 2 + 2, -22, bw - 4, 44, 14); ctx.stroke();
+  // "SKILL!" tag on the ribbon's left cap
+  ctx.save();
+  ctx.font = 'bold 12px Galmuri11, sans-serif';
+  ctx.fillStyle = '#0d1b2a';
+  roundRect(ctx, -bw / 2 - 1, -11, 58, 22, 11); ctx.fill();
+  ctx.fillStyle = col; ctx.fillText('SKILL!', -bw / 2 + 28, 1);
+  ctx.restore();
+  // callout text with the dark ink outline
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = size * 0.36; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(txt, 24, 2);
+  ctx.lineWidth = size * 0.16; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(txt, 24, 2);
+  ctx.fillStyle = '#ffffff'; ctx.fillText(txt, 24, 1);
+  ctx.restore();
+}
+
 function drawBanners(ctx, t) {
   var cx = G.vw / 2;
   if (G.screen === 'playing' && G.phase === 'point') {
@@ -2786,7 +2868,8 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
     ctx.fillStyle = '#ffffff'; ctx.fillText(cue, c.x, ccy + 1);
   } else {
     setFitFont(ctx, lbl, r * (curLang() === 'en' ? 1.7 : 2.2), 17);
-    ctx.lineWidth = 3.5; ctx.strokeStyle = INK;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
     ctx.strokeText(lbl, c.x, c.y - 6);
     ctx.fillStyle = '#ffffff';
     ctx.fillText(lbl, c.x, c.y - 6);
@@ -2948,8 +3031,11 @@ function drawControls(ctx, t) {
       ctx.stroke();
       ctx.lineCap = 'butt';
       var tlb = tr('ctrlToss');
-      setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.72 : 2.05), 17);
-      ctx.lineWidth = 3.2; ctx.strokeStyle = INK;
+      // Beta 1.0.1 UI polish: slightly larger label + a thin, crisp ink outline (was a chunky 3.2px
+      // stroke on 17px Korean glyphs → cramped at 844×390).
+      setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.80 : 2.30), 19);
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.0; ctx.strokeStyle = INK;
       ctx.strokeText(tlb, c.x, c.y + r * 0.30);
       ctx.fillStyle = labelCol;
       ctx.fillText(tlb, c.x, c.y + r * 0.30);
@@ -3784,54 +3870,91 @@ function drawSkillPreview(ctx, t) {
 function drawSkillBallFx(ctx, b, t) {
   var sk = b.skShot;
   ctx.save();
+  var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+  var ux = b.vx / sp, uy = b.vy / sp;      // direction of travel
   if (sk === 'thunder') {
+    // Beta 1.0.1: zigzag golden lightning tail + crackling arcs + white-hot core
     ctx.globalCompositeOperation = 'lighter';
-    var g = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.0);
-    g.addColorStop(0, 'rgba(255,255,220,0.95)'); g.addColorStop(0.45, 'rgba(255,230,70,0.6)'); g.addColorStop(1, 'rgba(255,200,0,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, BR * 3.0, 0, TAU); ctx.fill();
+    var g = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.4);
+    g.addColorStop(0, 'rgba(255,255,220,0.98)'); g.addColorStop(0.42, 'rgba(255,232,70,0.72)'); g.addColorStop(1, 'rgba(255,200,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, BR * 3.4, 0, TAU); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
-    var seed = Math.floor(t * 28);
-    for (var k = 0; k < 4; k++) {
-      var a = k * TAU / 4 + t * 6 + hash01(seed + k) * 0.4;
-      var r0 = BR * 1.1, r1 = BR * (2.4 + hash01(seed * 3 + k) * 1.1);
+    var seed = Math.floor(t * 34);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (var tail = 0; tail < 2; tail++) {
+      var seg = 5, len = 46 + tail * 28;
+      ctx.strokeStyle = tail ? 'rgba(255,220,60,0.55)' : 'rgba(255,255,210,0.95)';
+      ctx.lineWidth = tail ? 7 : 3.4;
+      ctx.beginPath(); ctx.moveTo(-ux * BR, -uy * BR);
+      for (var s = 1; s <= seg; s++) {
+        var d = (len / seg) * s;
+        var j = (hash01(seed + s * 7 + tail * 13) - 0.5) * (16 + tail * 8);
+        ctx.lineTo(-ux * d - uy * j, -uy * d + ux * j);
+      }
+      ctx.stroke();
+    }
+    for (var k = 0; k < 5; k++) {
+      var a = k * TAU / 5 + t * 6 + hash01(seed + k) * 0.4;
+      var r0 = BR * 1.1, r1 = BR * (2.6 + hash01(seed * 3 + k) * 1.2);
       ctx.strokeStyle = k % 2 ? '#fff06a' : '#ffd21a'; ctx.lineWidth = 2.8; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
       ctx.lineTo(Math.cos(a + 0.28) * (r0 + r1) * 0.5, Math.sin(a + 0.28) * (r0 + r1) * 0.5);
       ctx.lineTo(Math.cos(a - 0.18) * r1, Math.sin(a - 0.18) * r1); ctx.stroke();
     }
   } else if (sk === 'meteor') {
-    var pulse = 0.8 + 0.2 * Math.sin(t * 20);
+    // Beta 1.0.1: real blazing meteor — red/orange flame tail + roaring core rings
+    var pulse = 0.8 + 0.2 * Math.sin(t * 22);
     ctx.globalCompositeOperation = 'lighter';
-    var g2 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.6);
-    g2.addColorStop(0, 'rgba(255,240,200,0.95)'); g2.addColorStop(0.42, 'rgba(255,70,60,0.65)'); g2.addColorStop(1, 'rgba(180,10,40,0)');
-    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, 0, BR * 3.6, 0, TAU); ctx.fill();
+    var g2 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 4.2);
+    g2.addColorStop(0, 'rgba(255,245,200,0.98)'); g2.addColorStop(0.35, 'rgba(255,110,50,0.75)'); g2.addColorStop(1, 'rgba(190,10,30,0)');
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, 0, BR * 4.2, 0, TAU); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
-    ctx.beginPath(); ctx.arc(0, 0, BR * 2.5 * pulse, 0, TAU);
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,90,70,0.9)'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, BR * 3.2 * pulse, 0, TAU);
-    ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(255,190,120,0.75)'; ctx.stroke();
+    for (var f = 1; f <= 5; f++) {
+      var fd = f * 15 + (hash01(Math.floor(t * 30) + f) * 6);
+      var wob = Math.sin(t * 26 + f) * 5;
+      var fr = BR * (0.95 - f * 0.13);
+      ctx.fillStyle = f % 2 ? 'rgba(255,90,40,' + (0.70 - f * 0.09).toFixed(2) + ')' : 'rgba(255,190,70,' + (0.62 - f * 0.08).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(-ux * fd - uy * wob, -uy * fd + ux * wob, Math.max(2, fr), 0, TAU); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, BR * 2.7 * pulse, 0, TAU);
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,90,70,0.95)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, BR * 3.5 * pulse, 0, TAU);
+    ctx.lineWidth = 2.8; ctx.strokeStyle = 'rgba(255,190,120,0.8)'; ctx.stroke();
   } else if (sk === 'shadow') {
-    var g3 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 2.6);
-    g3.addColorStop(0, 'rgba(235,255,210,0.9)'); g3.addColorStop(0.5, 'rgba(90,235,120,0.5)'); g3.addColorStop(1, 'rgba(20,150,80,0)');
-    ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(0, 0, BR * 2.6, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(200,255,170,0.85)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    // Beta 1.0.1: emerald wind-blade crescents streaming behind the ball
+    var g3 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.0);
+    g3.addColorStop(0, 'rgba(235,255,210,0.95)'); g3.addColorStop(0.5, 'rgba(90,235,120,0.55)'); g3.addColorStop(1, 'rgba(20,150,80,0)');
+    ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(0, 0, BR * 3.0, 0, TAU); ctx.fill();
+    var ang = Math.atan2(uy, ux);
+    ctx.lineCap = 'round';
+    for (var bl = 0; bl < 3; bl++) {
+      var off = 16 + bl * 14, span = 0.9 - bl * 0.12;
+      ctx.strokeStyle = bl === 0 ? 'rgba(235,255,210,0.95)' : 'rgba(110,235,140,0.7)';
+      ctx.lineWidth = 7 - bl * 1.6;
+      ctx.beginPath(); ctx.arc(-ux * off, -uy * off, BR * (2.2 + bl * 0.5), ang - span, ang + span); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.4;
     for (var s2 = 0; s2 < 3; s2++) {
       var ox = (s2 - 1) * 8;
       ctx.beginPath(); ctx.moveTo(ox, -BR * 1.9); ctx.lineTo(ox + 3, BR * 1.7); ctx.stroke();
     }
   } else if (sk === 'vortex') {
+    // Beta 1.0.1: purple vortex — spiral arcs, spinning ring + spark
     var seed2 = Math.floor(t * 20);
-    var g4 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.0);
-    g4.addColorStop(0, 'rgba(240,215,255,0.9)'); g4.addColorStop(0.5, 'rgba(150,80,255,0.55)'); g4.addColorStop(1, 'rgba(80,20,200,0)');
-    ctx.fillStyle = g4; ctx.beginPath(); ctx.arc(0, 0, BR * 3.0, 0, TAU); ctx.fill();
-    ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-    for (var v2 = 0; v2 < 3; v2++) {
-      var aa = t * 9 + v2 * TAU / 3;
+    var g4 = ctx.createRadialGradient(0, 0, 2, 0, 0, BR * 3.4);
+    g4.addColorStop(0, 'rgba(240,215,255,0.95)'); g4.addColorStop(0.5, 'rgba(150,80,255,0.6)'); g4.addColorStop(1, 'rgba(80,20,200,0)');
+    ctx.fillStyle = g4; ctx.beginPath(); ctx.arc(0, 0, BR * 3.4, 0, TAU); ctx.fill();
+    ctx.lineCap = 'round';
+    for (var v2 = 0; v2 < 4; v2++) {
+      var aa = t * 10 + v2 * TAU / 4;
       ctx.strokeStyle = v2 % 2 ? '#d9a8ff' : '#a66bff';
-      ctx.beginPath(); ctx.arc(0, 0, BR * (1.4 + v2 * 0.5), aa, aa + 1.7); ctx.stroke();
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(0, 0, BR * (1.3 + v2 * 0.42), aa, aa + 1.8); ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.beginPath(); ctx.arc(Math.cos(-t * 11 + seed2) * BR * 1.6, Math.sin(-t * 11 + seed2) * BR * 1.6, 2.4, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(0, 0, BR * 2.7, t * 8, t * 8 + 2.4); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.beginPath(); ctx.arc(Math.cos(-t * 11 + seed2) * BR * 1.6, Math.sin(-t * 11 + seed2) * BR * 1.6, 2.6, 0, TAU); ctx.fill();
   }
   ctx.restore();
 }
@@ -3852,52 +3975,101 @@ function drawAfterimages(ctx, t) {
     ctx.restore();
   }
 }
-// active-skill aura around the jelly (shield bubble / golden dome / armed glow)
+// active-skill aura around the jelly (shield bubble / rewind clock / ARMED blazing ring) — Beta 1.0.1
+// makes every state unmistakable:
+//   • body flash right on the SKILL tap (p.skillFlash) in the ultimate's colour
+//   • ARMED attack ultimate (waiting for the next contact): blazing flashing ring + orbiting stars + chevrons
+//   • Soda Aqua Shield: giant translucent water bubble, rotating wave bands, rising droplets
+//   • Peach Rewind Guard: pink clock ring (rotating ticks + rewinding hands) + rising hearts
 function drawSkillAuras(ctx, t) {
   for (var i = 0; i < 2; i++) {
     var p = P[i];
-    if (!p.sk || !(p.skT > 0)) continue;
-    var d = skillDef(p.sk);
+    if (!p) continue;
     var cx = p.x, cy = p.y - 26;
     var pulse = 0.5 + 0.5 * Math.sin(t * 9 + i * 1.3);
+    if (p.skillFlash > 0) {
+      var fk = clamp(p.skillFlash / 0.36, 0, 1);
+      var fcol = SKILL_ACT_COL[skillDef(p.sk || p.char).kind] || '#ffe066';
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      var fg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 96);
+      fg.addColorStop(0, hexToRgba('#ffffff', 0.78 * fk));
+      fg.addColorStop(0.45, hexToRgba(fcol, 0.58 * fk));
+      fg.addColorStop(1, hexToRgba(fcol, 0));
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(cx, cy, 96, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    if (!p.sk || !(p.skT > 0)) continue;
+    var d = skillDef(p.sk);
+    var col = SKILL_ACT_COL[d.kind] || '#ffe066';
     ctx.save();
     if (d.kind === 'shield') {
-      var R2 = (HITR + 12) * d.radiusMul * (p.skPow || 1);
+      // Beta 1.0.1: a giant translucent water bubble (visual radius ≈ 2.6× the body half-width)
+      var R2 = (HITR + 16) * d.radiusMul * (p.skPow || 1);
       var g = ctx.createRadialGradient(cx, cy, R2 * 0.35, cx, cy, R2);
-      g.addColorStop(0, 'rgba(180,245,255,0.10)');
-      g.addColorStop(0.75, 'rgba(90,210,255,0.22)');
-      g.addColorStop(1, 'rgba(120,230,255,0.50)');
+      g.addColorStop(0, 'rgba(180,245,255,0.08)');
+      g.addColorStop(0.72, 'rgba(90,210,255,0.22)');
+      g.addColorStop(1, 'rgba(120,230,255,0.52)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R2, 0, TAU); ctx.fill();
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(210,250,255,' + (0.65 + 0.3 * pulse).toFixed(3) + ')';
+      ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(210,250,255,' + (0.65 + 0.3 * pulse).toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(cx, cy, R2 * (0.97 + 0.03 * pulse), 0, TAU); ctx.stroke();
-      // shimmering bubbles
-      for (var b2 = 0; b2 < 5; b2++) {
-        var ba = t * 2 + b2 * TAU / 5;
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.beginPath(); ctx.arc(cx + Math.cos(ba) * R2 * 0.8, cy + Math.sin(ba) * R2 * 0.8 - (t * 22 + b2 * 13) % 26 + 13, 2.6, 0, TAU); ctx.fill();
+      ctx.lineCap = 'round';
+      for (var wv = 0; wv < 3; wv++) {
+        var wa = t * 2.6 + wv * TAU / 3;
+        ctx.strokeStyle = 'rgba(190,246,255,' + (0.45 + 0.3 * pulse).toFixed(3) + ')';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, cy, R2 * (0.80 + wv * 0.09), wa, wa + 1.15); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath(); ctx.ellipse(cx - R2 * 0.45, cy - R2 * 0.52, R2 * 0.16, R2 * 0.08, -0.6, 0, TAU); ctx.fill();
+      for (var b2 = 0; b2 < 7; b2++) {
+        var ba = t * 1.8 + b2 * TAU / 7;
+        var by2 = cy + Math.sin(ba) * R2 * 0.86 - ((t * 26 + b2 * 15) % 30) + 15;
+        ctx.fillStyle = 'rgba(235,252,255,0.8)';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ba) * R2 * 0.86, by2, 2.8, 0, TAU); ctx.fill();
       }
     } else if (d.kind === 'dome') {
-      var R3 = 46 * (p.skPow || 1);
+      var R3 = 58 * (p.skPow || 1);
       ctx.beginPath(); ctx.arc(cx, p.y - 4, R3, PI, TAU);
       var g2 = ctx.createLinearGradient(0, p.y - 4 - R3, 0, p.y - 4);
-      g2.addColorStop(0, 'rgba(255,236,150,' + (0.26 + 0.12 * pulse).toFixed(3) + ')');
-      g2.addColorStop(1, 'rgba(255,180,90,0.10)');
+      g2.addColorStop(0, 'rgba(255,170,205,' + (0.32 + 0.14 * pulse).toFixed(3) + ')');
+      g2.addColorStop(1, 'rgba(255,180,120,0.12)');
       ctx.fillStyle = g2; ctx.fill();
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,120,' + (0.7 + 0.28 * pulse).toFixed(3) + ')'; ctx.stroke();
-      for (var s3 = 0; s3 < 3; s3++) {
-        var sa = PI + (s3 + 0.5) * PI / 3 + Math.sin(t * 2 + s3) * 0.15;
-        drawStar(ctx, cx + Math.cos(sa) * R3, p.y - 4 + Math.sin(sa) * R3, 5 + 2 * pulse, 2.2, 4, '#fff3b0', null);
+      ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(255,160,200,' + (0.72 + 0.28 * pulse).toFixed(3) + ')'; ctx.stroke();
+      ctx.save(); ctx.translate(cx, cy);
+      for (var tk = 0; tk < 8; tk++) {
+        var ta = -t * 1.6 + tk * TAU / 8;
+        ctx.strokeStyle = 'rgba(255,220,235,0.85)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(Math.cos(ta) * (R3 - 8), Math.sin(ta) * (R3 - 8) * 0.75);
+        ctx.lineTo(Math.cos(ta) * (R3 - 1), Math.sin(ta) * (R3 - 1) * 0.75); ctx.stroke();
+      }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-t * 3.2) * 20, Math.sin(-t * 3.2) * 15); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-t * 7.6) * 12, Math.sin(-t * 7.6) * 9); ctx.stroke();
+      ctx.restore();
+      for (var s3 = 0; s3 < 4; s3++) {
+        var sa = PI + (s3 + 0.5) * PI / 4 + Math.sin(t * 2 + s3) * 0.15;
+        drawHeart(ctx, cx + Math.cos(sa) * R3 * 0.92, p.y - 4 + Math.sin(sa) * R3 * 0.92 - (t * 14 + s3 * 9) % 16, 6 + 2 * pulse, '#ffc2d6', '#7a2c4a');
       }
     } else {
-      var col = charArchInfo(p.char).color;
-      ctx.globalAlpha = 0.5 + 0.3 * pulse;
-      ctx.lineWidth = 3.5; ctx.strokeStyle = col; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.ellipse(cx, cy + 4, 34, 30, 0, 0, TAU); ctx.stroke();
-      for (var s4 = 0; s4 < 4; s4++) {
-        var an = t * 5 + s4 * TAU / 4;
-        drawStar(ctx, cx + Math.cos(an) * 38, cy + Math.sin(an) * 32, 5.5, 2.4, 4, col, null);
+      // ARMED attack ultimate: blazing flashing ring + orbiting stars + ready chevrons
+      var big = 44 + 6 * pulse;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = hexToRgba(col, 0.10 + 0.12 * pulse);
+      ctx.beginPath(); ctx.arc(cx, cy, big + 10, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineWidth = 5.5; ctx.strokeStyle = hexToRgba(col, 0.95); ctx.beginPath(); ctx.arc(cx, cy, big, 0, TAU); ctx.stroke();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.setLineDash([10, 10]); ctx.lineDashOffset = -t * 60;
+      ctx.beginPath(); ctx.arc(cx, cy, big + 5, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      for (var s4 = 0; s4 < 5; s4++) {
+        var an = t * 5 + s4 * TAU / 5;
+        drawStar(ctx, cx + Math.cos(an) * (big + 2), cy + Math.sin(an) * (big + 2), 6.5, 2.8, 4, col, '#33204a');
       }
-      ctx.globalAlpha = 1;
+      ctx.strokeStyle = hexToRgba(col, 0.9); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (var cv = 0; cv < 2; cv++) {
+        var cy2 = cy - big - 8 - cv * 10 - ((t * 30) % 10);
+        ctx.beginPath(); ctx.moveTo(cx - 12, cy2 + 6); ctx.lineTo(cx, cy2 - 4); ctx.lineTo(cx + 12, cy2 + 6); ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -3998,6 +4170,15 @@ function drawWorld(ctx, t) {
     ctx.fillStyle = 'rgba(255,242,205,' + clamp(G.flash * 1.5, 0, 0.75).toFixed(3) + ')';
     ctx.fillRect(0, 0, vw, VH);
   }
+  // Beta 1.0.1: colored SKILL flash + brief backdrop dim (every ultimate flashes its own colour)
+  if (G.skFlash > 0 && G.screen !== 'select') {
+    var sfA = clamp(G.skFlash / 0.26, 0, 1);
+    ctx.save();
+    ctx.fillStyle = 'rgba(6,10,26,' + (0.30 * sfA).toFixed(3) + ')'; ctx.fillRect(0, 0, vw, VH);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = hexToRgba(G.skFlashCol || '#ffe066', 0.22 * sfA); ctx.fillRect(0, 0, vw, VH);
+    ctx.restore();
+  }
   if (G.screen === 'select') { drawCharacterSelect(ctx, t); return; }
   drawKstTag(ctx);
   drawScoreboard(ctx, t);
@@ -4005,6 +4186,7 @@ function drawWorld(ctx, t) {
   drawBanners(ctx, t);
   drawRallyRush(ctx, t);
   drawCallouts(ctx, t);
+  drawSkillCutin(ctx, t);
   drawTouchBadges(ctx, t);
   drawControls(ctx, t);
   drawReveal(ctx, t);
@@ -4037,6 +4219,7 @@ var G = {
   callouts: [], calloutCd: [0, 0],   // v2.1: floating passive-trigger popups + per-player cooldown
   rallyPopN: 0, rallyPopT: 0,        // v3.1 RALLY RUSH: escalating rally popup (number + lifetime)
   skFlash: 0, reveal: null, matchupFlashT: 0, afterimages: [],   // v3.2: skill flash / VS reveal / matchup badge / leaf decoys
+  skFlashCol: '#ffe066', cutin: null,                            // Beta 1.0.1: colored skill flash + top cut-in banner
   blindPref: '', blindStage: 2, blindRevealT: 0,                  // v3.2: local 2P blind pick ('' auto, '1' on, '0' off)
   skillPrev: null, skillPrevStart: 0,                            // v3.2.3: [스킬 보기] live preview modal (char id + open time)
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
@@ -4057,8 +4240,10 @@ function makePlayer(idx) {
     aiTossWill: false, aiAimRoll: 0, aiSkillSeq: -1, aiSkillRoll: 1, aiOverRolled: false, aiOverBlunder: false,
     // v3.2 active ultimate skill state
     sg: 0, sk: null, skT: 0, skPow: 1, skillEdge: false, archEdge: 0, knockT: 0, knockDir: 0,
-    // v3.2.1 first-MAX! skill tooltip ("눌러서 필살기!") — shown once per match per side until used
-    skTipT: 0, skTipShown: false
+    // v3.2.1 first-MAX! skill tooltip ("한 번만 누르면 즉시 발동!") — shown once per match per side until used
+    skTipT: 0, skTipShown: false,
+    // Beta 1.0.1: brief character-colored flash on the body when a SKILL is tapped
+    skillFlash: 0
   };
 }
 var P = [makePlayer(0), makePlayer(1)];
@@ -4484,6 +4669,42 @@ function sfx(name) {
     case 'vortex':
       tone('sine', 240, 720, 0.22, 0.16); tone('sine', 720, 260, 0.22, 0.14, 0.16); noiseBurst(0.18, 0.14, 0, 1200, 2200, true);
       break;
+    // Beta 1.0.1: dedicated one-tap activation voices (each ultimate sounds unmistakably different)
+    case 'actThunder':
+      // 쩌렁한 전기 팡: sharp high-voltage crack + crackling tail + bright ping
+      noiseBurst(0.10, 0.34, 0, 7000, 2400, true); noiseBurst(0.22, 0.22, 0.02, 4200, 900, false);
+      tone('sawtooth', 1900, 300, 0.15, 0.20); tone('square', 880, 1760, 0.10, 0.13, 0.02);
+      break;
+    case 'actMeteor':
+      // 묵직한 운석 굉음: falling rumble + low thump
+      tone('sawtooth', 150, 42, 0.34, 0.28); noiseBurst(0.30, 0.34, 0, 1900, 110, false);
+      tone('square', 72, 36, 0.30, 0.16, 0.02);
+      break;
+    case 'actShadow':
+      // 바람 칼날: quick rising slash + cutting whoosh
+      noiseBurst(0.15, 0.28, 0, 600, 4200, true); tone('triangle', 520, 1750, 0.12, 0.15);
+      tone('sine', 1650, 620, 0.11, 0.11, 0.08);
+      break;
+    case 'actVortex':
+      // 휙! 휘어지는 스핀: swirl up → curl down
+      tone('sine', 210, 920, 0.22, 0.15); tone('sine', 920, 250, 0.24, 0.13, 0.17);
+      noiseBurst(0.20, 0.15, 0, 900, 2500, true);
+      break;
+    case 'bubblepop':
+      // 맑은 물방울 퐁!: clear pop + tiny droplet bounce
+      tone('sine', 320, 1150, 0.07, 0.20); tone('sine', 1450, 900, 0.06, 0.12, 0.05);
+      noiseBurst(0.06, 0.12, 0, 3600, 1500, true);
+      break;
+    case 'rewind':
+      // 반짝이는 역재생 차임: descending then rewinding back up
+      tone('triangle', 1568, 1568, 0.06, 0.11); tone('triangle', 1319, 1319, 0.06, 0.11, 0.05);
+      tone('triangle', 1047, 1047, 0.06, 0.11, 0.10); tone('triangle', 1319, 1319, 0.06, 0.12, 0.15);
+      tone('triangle', 1568, 1568, 0.10, 0.13, 0.20); tone('sine', 2637, 2637, 0.22, 0.07, 0.20);
+      break;
+    case 'boomlow':
+      // heavy meteor court-impact low boom
+      tone('sine', 92, 34, 0.32, 0.30); noiseBurst(0.28, 0.30, 0, 900, 90, false);
+      break;
     case 'rally5':
       tone('square', 659, 659, 0.08, 0.13); tone('square', 880, 880, 0.12, 0.15, 0.08); tone('sine', 1319, 1319, 0.16, 0.10, 0.17);
       break;
@@ -4785,17 +5006,62 @@ function spawnSkillCallout(p) {
   G.callouts.push(c);
   return c;
 }
+// Beta 1.0.1: per-skill activation colour + dedicated launch voice (all 6 feel different within 0.3s)
+var SKILL_ACT_COL = { thunder: '#ffe24a', meteor: '#ff5a3c', shield: '#5cd8ff', dome: '#ff8fb0', shadow: '#7be08a', vortex: '#b47cff' };
+var SKILL_ACT_SFX = { thunder: 'actThunder', meteor: 'actMeteor', shield: 'bubble', dome: 'rewind', shadow: 'actShadow', vortex: 'actVortex' };
 // visual + audio fanfare for a fired skill (host also relays the 'sk' event to the guest)
 function skillAnnounce(p) {
   var d = skillDef(p.char);
   spawnSkillBurst(p, d);
   spawnSkillCallout(p);
-  G.skFlash = Math.max(G.skFlash || 0, 0.22);
-  G.shake = Math.max(G.shake, 8); G.shakeT = Math.max(G.shakeT, 0.22);
+  // Beta 1.0.1: ONE-TAP fanfare — 0.10s micro hitstop + colored screen flash + top cut-in banner +
+  // character flash + shake + dedicated per-skill voice (every jelly reads differently in 0.3s).
+  G.skFlash = Math.max(G.skFlash || 0, 0.26);
+  G.skFlashCol = SKILL_ACT_COL[d.kind] || '#ffe066';
+  G.hitstop = Math.max(G.hitstop, SKILL_HITSTOP_ACT);
+  G.cutin = { idx: p.idx, char: p.char, kind: d.kind, t: 0, dur: SKILL_CUTIN_DUR };
+  p.skillFlash = 0.36;
+  G.shake = Math.max(G.shake, d.kind === 'meteor' ? 13 : 9); G.shakeT = Math.max(G.shakeT, 0.26);
   sfx('skill');
-  var subSfx = { thunder: 'zap', meteor: 'boom', shield: 'bubble', dome: 'chime', shadow: 'whoosh', vortex: 'vortex' };
-  if (subSfx[d.kind]) sfx(subSfx[d.kind]);
+  if (SKILL_ACT_SFX[d.kind]) sfx(SKILL_ACT_SFX[d.kind]);
   if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'sk', i: p.idx, c: p.char });
+}
+// Beta 1.0.1: is the ball on my side inside the one-tap instant-strike window?
+function skillTapInfo(p) {
+  var b = ball, cx = G.vw / 2;
+  var res = { own: false, touching: false, near: false, dx: 999 };
+  if (!p || G.phase !== 'rally') return res;
+  res.own = p.side < 0 ? b.x < cx : b.x > cx;
+  if (!res.own) return res;
+  var mods = p.mods || charMods(p.char);
+  var dx = Math.abs(b.x - p.x), dy = b.y - (p.y - 26);
+  res.dx = dx;
+  var touchR = HITR + (mods.hitBonus || 0) + BR + 24;
+  // a ball that is still rocketing UP (e.g. just after TOSS) is not "touching": let the tap launch the
+  // jump so Matcha meets it high in the sky instead of smashing it at hand height.
+  res.touching = (dx * dx + dy * dy) <= touchR * touchR && b.vy > -160;
+  res.near = dx <= SKILL_TAP_R && b.y >= 18 && b.y <= GROUNDY - 4;
+  return res;
+}
+// Beta 1.0.1: tap-time launch of an attack ultimate — auto-jump + wide buffered spike so the very next
+// contact is that jelly's skill shot (Matcha: the towering Sky Shadow hop with stacked leaf afterimages).
+function skillTapLaunch(p, d, pm) {
+  var mods = p.mods || charMods(p.char);
+  var isShadow = d.kind === 'shadow';
+  var hop = isShadow ? (d.hopMul || 1.32) : 1.08;        // the ultimate's own springy jump ((berry ×0.92 still clears)
+  if (p.onGround) {
+    p.vy = -JUMPV * mods.jumpMul * hop;
+    p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.3;
+    spawnDust(p.x, GROUNDY - 2, isShadow ? 7 : 3, 0);
+    sfx('jump');
+  }
+  p.spikeT = Math.max(p.spikeT, 0.55);                    // long swing window
+  p.spikeBuf = Math.max(p.spikeBuf, (isShadow ? (d.buf || SKILL_ARM_BUF) : SKILL_ARM_BUF) * pm);
+  p.spikeAim = isShadow ? 1 : 0;
+  p.pendingSpike = false;
+  if (isShadow) {
+    for (var k = 0; k < 2; k++) G.afterimages.push({ x: p.x, y: p.y + k * 12, t: 0, dur: 0.55 + k * 0.14, idx: p.idx, char: p.char });
+  }
 }
 function fireSkill(idx) {
   var p = P[idx];
@@ -4803,27 +5069,98 @@ function fireSkill(idx) {
   var d = skillDef(p.char);
   var pm = skillPowerMulOf(p);
   p.sg = 0; p.sk = p.char; p.skT = d.dur * pm; p.skPow = pm; p.skTipT = 0;
-  if (d.kind === 'shadow') {
-    // Matcha Sky Shadow: instant turbo hop + leaf afterimage + armed steep cut spike
-    p.vy = -JUMPV * d.hopMul * (p.mods && p.mods.jumpMul ? p.mods.jumpMul : 1);
-    p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.3;
-    p.spikeT = SPIKE_T; p.spikeBuf = d.buf * pm; p.spikeAim = 1;
-    p.pendingSpike = false;
-    G.afterimages.push({ x: p.x, y: p.y, t: 0, dur: 0.55, idx: idx, char: p.char });
-    spawnDust(p.x, GROUNDY - 2, 4, 0);
-  }
   skillAnnounce(p);
+  var out = p.idx === 0 ? 1 : -1;
+  if (skillIsGuard(d.kind)) {
+    // Soda Aqua Shield / Peach Rewind Guard — the giant bubble / pink clock ring unfolds on the tap itself
+    spawnGuardOpenFx(p, d);
+    return true;
+  }
+  // Attack ultimates — ONE TAP:
+  //   ball in reach now  → strike immediately from here
+  //   ball close on my side → auto-jump + wide buffered spike (the next contact IS the skill shot)
+  //   ball far / other side → stay armed with a blazing aura; the next contact is GUARANTEED to fire
+  //                            (doHit routes any attack-skill contact into powerSpike — never a plain bump)
+  var tap = skillTapInfo(p);
+  if (tap.touching) {
+    if (powerSpike(p, out)) { p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; return true; }
+  }
+  if (tap.near && skillLaunchReady(d)) skillTapLaunch(p, d, pm);
   return true;
 }
-// Peach Rewind Guard: cushions an incoming rocket spike into a soft high lob
+// should the tap itself start the jump right now?  A ball still rocketing up (e.g. just after TOSS)
+// is left to rise: the armed auto-hop (updatePlayer) jumps when it reaches the sky-slam zone.
+function skillLaunchReady(d) {
+  var b = ball;
+  if (d.kind === 'shadow') return b.y <= GROUNDY - 230 || b.vy > -60;
+  return b.vy > 30 && b.y <= GROUNDY - 240 && b.y > GROUNDY - 345;
+}
+// Beta 1.0.1: big unfold FX for the guard ultimates (water bubble / pink rewind clock ring)
+function spawnGuardOpenFx(p, d) {
+  var cx = p.x, cy = Math.max(40, p.y - 30);
+  var isDome = d.kind === 'dome';
+  var col = isDome ? 'rgba(255,150,195,1)' : 'rgba(120,225,255,1)';
+  addPart({ type: 'ring', x: cx, y: cy, vx: 0, vy: 0, life: 0.52, max: 0.52, size: 14, grow: isDome ? 120 : 150, color: col });
+  addPart({ type: 'ring', x: cx, y: cy, vx: 0, vy: 0, life: 0.34, max: 0.34, size: 8, grow: 84, color: '#ffffff' });
+  for (var i = 0; i < 16; i++) {
+    var a = i * TAU / 16 + rnd(-0.1, 0.1), sp = rnd(180, 400);
+    addPart({ type: 'spark', x: cx + Math.cos(a) * 20, y: cy + Math.sin(a) * 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rnd(0.3, 0.5), max: 0.5, size: 5, color: i % 2 ? col : '#ffffff', drag: 3.2 });
+  }
+  if (isDome) {
+    for (var h = 0; h < 6; h++) {
+      var ha = h * TAU / 6 + rnd(-0.2, 0.2);
+      addPart({ type: 'star', x: cx + Math.cos(ha) * 38, y: cy + Math.sin(ha) * 38, vx: Math.cos(ha) * 120, vy: Math.sin(ha) * 120 - 50, g: 140, life: rnd(0.45, 0.78), max: 0.78, size: rnd(6, 9), rot: rnd(0, TAU), vr: rnd(-6, 6), color: '#ffc2d6', line: '#33204a' });
+    }
+  } else {
+    for (var q = 0; q < 8; q++) {
+      var qa = q * TAU / 8;
+      addPart({ type: 'spark', x: cx + Math.cos(qa) * 30, y: cy + Math.sin(qa) * 30, vx: -Math.sin(qa) * 260, vy: Math.cos(qa) * 260, life: 0.45, max: 0.45, size: 4.2, color: '#e6fbff', drag: 2.4 });
+    }
+  }
+}
+// Beta 1.0.1: deflect FX when a guard bubble cushions a strong shot into a chance ball
+function spawnGuardDeflectFx(p, b, strong, kind) {
+  var isDome = kind === 'dome' || (p.sk && skillDef(p.sk).kind === 'dome');
+  var col = isDome ? 'rgba(255,170,200,1)' : 'rgba(140,230,255,1)';
+  addPart({ type: 'ring', x: b.x, y: b.y, vx: 0, vy: 0, life: 0.42, max: 0.42, size: 10, grow: strong ? 120 : 70, color: col });
+  addPart({ type: 'ring', x: b.x, y: b.y, vx: 0, vy: 0, life: 0.3, max: 0.3, size: 5, grow: 52, color: '#ffffff' });
+  var n = strong ? 16 : 8;
+  for (var i = 0; i < n; i++) {
+    var a = i * TAU / n + rnd(-0.15, 0.15), sp = rnd(120, strong ? 420 : 240);
+    addPart({ type: 'spark', x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rnd(0.25, 0.45), max: 0.45, size: 4.5, color: i % 2 ? col : '#ffffff', drag: 3.4 });
+  }
+  if (isDome) {
+    for (var h = 0; h < 4; h++) {
+      var ha = rnd(0, TAU);
+      addPart({ type: 'star', x: b.x + rnd(-16, 16), y: b.y + rnd(-16, 16), vx: Math.cos(ha) * 80, vy: Math.sin(ha) * 80 - 60, g: 120, life: rnd(0.4, 0.66), max: 0.66, size: rnd(5, 8), rot: rnd(0, TAU), vr: rnd(-5, 5), color: '#ffc2d6', line: '#33204a' });
+    }
+  }
+}
+// Beta 1.0.1: high, stable "chance ball" return — a clean lob that lands at the target spot in the
+// opponent court (used by Aqua Shield deflects and Rewind Guard cushions).
+function highLobReturn(p, out, vyUp) {
+  var b = ball, cx = G.vw / 2, half = cx, landY = GROUNDY - BR;
+  var eg = BGRAV * rallyGravMul(G.rally);
+  var fwd = clamp((b.x - p.x) * out / 30, -1.25, 1.25);
+  var span = clamp(half * 0.5 + 90 * fwd, 120, half - 70);
+  var target = cx + out * span;
+  var vy = -Math.abs(vyUp);
+  var T = (-vy + Math.sqrt(vy * vy + 2 * eg * Math.max(1, landY - b.y))) / eg;
+  T = clamp(T, 0.2, 2.6);
+  b.vx = (target - b.x) / T;
+  b.vy = vy;
+  b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  return { vx: b.vx, vy: b.vy, T: T };
+}
+// Peach Rewind Guard: cushions ANY touched ball (a rocket spike, a skill shot, or a ball about to be
+// missed) into a soft, stable high lob — the "rewind" save chance ball.
 function cushionLob(p, out, b) {
   var pm = p.skPow || 1;
-  b.vx = out * 300 * pm;
-  b.vy = -640 * pm;
-  b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
-  sfx('chime');
-  addPart({ type: 'ring', x: b.x, y: b.y, vx: 0, vy: 0, life: 0.4, max: 0.4, size: 10, grow: 96, color: 'rgba(255,224,120,1)' });
+  highLobReturn(p, out, 620 * pm);
+  sfx('chime'); sfx('rewind');
+  spawnGuardDeflectFx(p, b, true, 'dome');
   spawnHitSpark(b.x, b.y);
+  addPart({ type: 'ring', x: p.x, y: p.y - 30, vx: 0, vy: 0, life: 0.46, max: 0.46, size: 12, grow: 120, color: 'rgba(255,150,195,1)' });
 }
 // VS reveal flash (online start / blind pick): 1.0s freeze with both picks + 상성 우위!
 function beginReveal() {
@@ -4965,9 +5302,9 @@ function resetMatch() {
   G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
-  G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0;
+  G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0; G.cutin = null; G.skFlashCol = '#ffe066';
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
-  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; P[i].skTipT = 0; P[i].skTipShown = false; }
+  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; P[i].skTipT = 0; P[i].skTipShown = false; P[i].skillFlash = 0; }
   ball.skShot = ''; ball.skDropped = false;
   G.skillPrev = null; G.skillPrevStart = 0;   // v3.2.3: close any open [스킬 보기] preview
   clearFx(); clearInputs();
@@ -5171,6 +5508,33 @@ function updatePlayer(p, dt) {
     if (canPlay && G.phase === 'rally' && p.recoverT <= 0 && p.diveT <= 0) tryToss(p);
   }
 
+  // Beta 1.0.1: an ARMED attack ultimate readies its own jump so the next contact is ALWAYS an air spike:
+  //   • Matcha Sky Shadow: towering hop the instant the ball enters the sky zone (b.y < GROUNDY-110)
+  //   • Lemong / Berry / Grape: normal hop when a falling ball drops into the jump-spike zone
+  // Combined with the doHit fallback this makes the one-tap ultimate completely timing-free.
+  if (canPlay && G.phase === 'rally' && p.sk && p.skT > 0 && p.recoverT <= 0 && p.diveT <= 0) {
+    var skD = skillDef(p.sk);
+    if (skillIsAttack(skD.kind)) {
+      var sb = ball, scx = G.vw / 2;
+      var ownS = p.side < 0 ? sb.x < scx : sb.x > scx;
+      // Beta 1.0.1: gentle lock-on — while the ultimate is armed the jelly slides under the ball
+      // (so the next contact IS the skill shot, even after a drifting TOSS).
+      if (ownS && Math.abs(sb.x - p.x) <= 150) {
+        var bndA = playerBounds(p.idx);
+        var stepA = clamp(sb.x - p.x, -AIRSPD * 0.92 * dt, AIRSPD * 0.92 * dt);
+        p.x = clamp(p.x + stepA, bndA.lo, bndA.hi);
+      }
+      var dxA = Math.abs(sb.x - p.x);
+      if (p.onGround && ownS && sb.y >= 22 && dxA <= (skD.kind === 'shadow' ? 86 : 70)) {
+        if (skD.kind === 'shadow') {
+          if (sb.y <= GROUNDY - 230) skillTapLaunch(p, skD, p.skPow || 1);
+        } else if (sb.vy > 30 && sb.y <= GROUNDY - 240 && sb.y > GROUNDY - 345) {
+          skillTapLaunch(p, skD, p.skPow || 1);
+        }
+      }
+    }
+  }
+
   // dive / recover / normal move
   if (p.diveT > 0) {
     p.diveT -= dt;
@@ -5222,6 +5586,7 @@ function updatePlayer(p, dt) {
   // timers & anim
   if (p.spikeT > 0) { p.spikeT -= dt; if (p.spikeT < 0 || p.onGround) p.spikeT = 0; }
   if (p.hitFlash > 0) p.hitFlash -= dt;
+  if (p.skillFlash > 0) { p.skillFlash -= dt; if (p.skillFlash < 0) p.skillFlash = 0; }
   if (p.sweatT > 0) p.sweatT -= dt;
   if (p.cheerT > 0) p.cheerT -= dt;
   if (p.dizzyT > 0) p.dizzyT -= dt;
@@ -5233,10 +5598,13 @@ function updatePlayer(p, dt) {
 }
 
 /* ---------------- ball physics ---------------- */
-// v3.2.3: backward-wall rebound limits — a ball can never boomerang back over the net to the attacker's
-// side.  max 120 px/s inward drift can travel at most ~0.2×court-width before gravity drops it on the sand.
-var WALL_REST = 0.14;
-var WALL_REBOUND_VX_MAX = 120;
+// v3.2.3: backward-wall rebound — Beta 1.0.1 restores the pre-patch crisp wall bounce: the board used
+// to return at 84%; the boomerang patch had crushed it to 14% + a 120 px/s cap, which made every wall
+// touch feel dead ("벽에 튕기면 공 속도가 너무 줄어든다").  Now WALL_REST = 0.78 with no practical vx cap
+// (re-touch after a wall bounce is handled by clearTouchLocks + the 3-touch rule, so a rebound ball is
+// always playable).  BALL_SPD_CAP still clamps the total speed every step (no runaway acceleration).
+var WALL_REST = 0.78;
+var WALL_REBOUND_VX_MAX = 99999;
 function netHitFx(side) {
   if (G.netWobble <= 0.02) sfx('net');
   G.netWobble = 0.22;
@@ -5463,14 +5831,17 @@ function tryToss(p) {
   var cx = G.vw / 2, out = p.idx === 0 ? 1 : -1;
   var gm = rallyGravMul(G.rally);
   var eg = BGRAV * gm;
-  var vy = -TOSS_VY * Math.sqrt(gm);          // same peak height at every RALLY RUSH tier
-  var flight = 2 * Math.abs(vy) / eg;         // ~1.0–1.2s hang time into the spike zone
-  // gentle drift toward the net, clamped so the toss NEVER crosses the net plane
+  // Beta 1.0.1: near-vertical HIGH pop — vy up to TOSS_VY, clamped so the peak never reaches the ceiling
+  // (ball top stays ≥ 30px from the top edge → it can never vanish / bounce off the roof and die).
+  var vyMag = Math.min(TOSS_VY * Math.sqrt(gm), Math.sqrt(2 * eg * Math.max(40, b.y - 30)));
+  var vy = -vyMag;                            // peak ≈ 253px above the hand at 1.00× gravity
+  var flight = 2 * Math.abs(vy) / eg;         // ~1.8s hang — slow enough for a full jump-skill slam
+  // only a gentle drift toward the net (TOSS_VX), clamped so the toss NEVER crosses the net plane
   var room = out > 0 ? (cx - NETHALF - BR - b.x) : (b.x - (cx + NETHALF + BR));
   room = Math.max(0, room);
-  var drift = Math.min(TOSS_VX * flight, room * 0.6);
+  var drift = Math.min(TOSS_VX * flight, room * 0.5);
   var vx = out * (drift / Math.max(0.05, flight));
-  b.vx = vx + p.vx * 0.10;
+  b.vx = vx + p.vx * 0.06;
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
   b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOUCH_RETOUCH_CD; b.netTouch = 0;
@@ -5507,10 +5878,16 @@ function collidePlayersBall() {
       // and taller jellies (JMP) block a little higher.
       // On the serve's first touch the buffer assist is OFF: SPIKE_BUF must never auto-fire
       // the serve toss — a real jump-serve has to jump and meet the ball in the spike reach.
-      hr = (HITR + 6 + mods.blockR + mods.hitBonus) * cs + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R * cs : 0);
+      // Beta 1.0.1: while an ATTACK ULTIMATE is armed the +18 assist stays on for the whole swing,
+      // so the one-tap skill shot never whiffs its air contact.
+      var armedAtk = !!(p.sk && p.skT > 0 && skillIsAttack(skillDef(p.sk).kind));
+      hr = (HITR + 6 + mods.blockR + mods.hitBonus) * cs + (((p.spikeBuf > 0 || armedAtk) && G.phase !== 'serve') ? SPIKE_ASSIST_R * cs : 0);
     }
     // v3.2 Soda Aqua Shield: +40% catch radius shimmering water barrier while active
+    // Beta 1.0.1: the bubble is even wider (+55%) and the Rewind Guard dome adds +16% reach to catch
+    // the ball it was "about to miss" and rewind it into a soft chance ball.
     if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'shield') hr *= skillDef(p.sk).radiusMul * (p.skPow || 1);
+    else if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'dome') hr *= (skillDef(p.sk).radiusMul || 1.16) * (p.skPow || 1);
     var dx = b.x - hx, dy = b.y - hy, rr = hr + BR;
     if (dx * dx + dy * dy <= rr * rr) { doHit(p); return; }
   }
@@ -5529,15 +5906,27 @@ function doHit(p) {
   var inShot = b.skShot || '';
   // v2.1: did Peach just save/dig a ball ONLY her +6px extended reach could get?
   var peachWide = !serveTouch && p.char === 'peach' && peachWideSave(p);
-  if (!serveTouch && skKind === 'dome' && (b.fiery > 0 || inShot)) {
-    // Peach Rewind Guard: the golden dome cushions an incoming rocket spike into a soft high lob
+  if (!serveTouch && skKind === 'dome') {
+    // Beta 1.0.1 Peach Rewind Guard: ANY touched ball (rocket spike, skill shot, or one about to be
+    // missed) is softly rewound into a stable high chance-ball lob while the pink clock ring is up.
     cushionLob(p, out, b);
     kind = 'cushion';
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
   } else if (!serveTouch && skKind === 'shield') {
-    // Soda Aqua Shield: auto pop-up save (always a clean, high defensive pop-up)
+    // Beta 1.0.1 Soda Aqua Shield: the giant water bubble pops the ball up — a rocket / skill shot is
+    // deflected into a HIGH, stable counter chance ball (clean lob landing in the opponent court).
+    var strong = b.fiery > 0 || !!inShot || Math.hypot(b.vx, b.vy) > 700;
     normalHit(p, out);
-    if (b.vy > -280) b.vy = -360 * (p.skPow || 1);
+    if (strong) {
+      highLobReturn(p, out, 470 * (p.skPow || 1));
+      G.shake = Math.max(G.shake, 9); G.shakeT = Math.max(G.shakeT, 0.22);
+      spawnGuardDeflectFx(p, b, true, 'shield');
+      sfx('bubblepop');
+    } else {
+      if (b.vy > -360 * (p.skPow || 1)) b.vy = -360 * (p.skPow || 1);
+      spawnGuardDeflectFx(p, b, false, 'shield');
+      sfx('bubble');
+    }
     kind = 'shieldhit';
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
   } else if (serveTouch) {
@@ -5550,6 +5939,11 @@ function doHit(p) {
   } else if (p.spikeT > 0 && !p.onGround && G.phase === 'rally') {
     if (powerSpike(p, out)) kind = 'spike';
     else { normalHit(p, out); p.spikeT = 0; }
+  } else if (skillIsAttack(skKind) && G.phase === 'rally') {
+    // Beta 1.0.1: an armed attack ultimate NEVER evaporates into a plain bump — any contact
+    // (ground receive, late swipe, dive) launches that jelly's guaranteed skill shot from here.
+    if (powerSpike(p, out)) kind = 'spike';
+    else { normalHit(p, out); p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; }
   } else if (p.diveT > 0) { kind = 'dig'; digHit(p, out); }
   else normalHit(p, out);
   b.ownerSide = p.side;
@@ -5645,6 +6039,79 @@ function normalHit(p, out) {
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
 }
+// Beta 1.0.1: designed landing offset (from the net) for an attack-skill shot.
+function skillShotSpan(p, out, skShot, skDef, mods) {
+  var half = G.vw / 2;
+  var aim = clamp((ball.x - p.x) * out / 34, -1, 1);
+  var baseSpan = clamp(half * 0.5 + 105 * aim, 96, half - 44);
+  var span;
+  if (p.spikeAim > 0) span = baseSpan * 0.62;
+  else if (p.spikeAim < 0) span = baseSpan * 1.24;
+  else span = half * 0.56;
+  span = clamp(span * mods.steep, 82, half - 30);
+  if (skShot === 'thunder') span = half - 70;                      // far-corner flat rocket (stops short of the board)
+  else span = clamp(span * (skDef.spanMix || 1), 74, half - 30);
+  return span;
+}
+function landInOpponentCourt(gx, cx, out, margin) {
+  // Beta 1.0.1: keep a wall pad — with the crisp 0.78 board a shot that lands right against the far wall
+  // would clip the wall first and rebound back over the net, so skill shots aim at least ~50px inside it.
+  var wallPad = BR + 36;
+  return out > 0 ? (gx > cx + margin && gx < G.vw - wallPad) : (gx < cx - margin && gx > wallPad);
+}
+// Beta 1.0.1 FAST skill-shot solver.  The old code tried to hit a short near-net landing marker by
+// keeping the marker fixed and shrinking vx = dist / T until the arc landed on it — for the short-span
+// ultimates (meteor 0.56 / vortex 0.44 / shadow 0.80) that turned the "ultimate" into a 150–460 px/s
+// floaty lob, SLOWER than a plain spike (that is the Berry meteor bug from the Beta 1.0.0 clip).
+// Now the horizontal speed is ALWAYS the ultimate's full blazing vx (floor SKILL_MIN_VX); we instead
+// pick the STEEPEST downward vy that still clears the tape (netVyLimit) — capped at the landing marker
+// when it is reachable, otherwise at the tape limit. The ball keeps its speed and smashes down.
+function trySkillVy(bx, by, out, vxs, vy, vmax, velCap, cx, eg, allowWall) {
+  if (vy > vmax) vy = vmax;
+  if (vy > velCap) vy = velCap;
+  if (vy < -velCap) vy = -velCap;
+  if (vy > vmax + 1e-6) return null;             // cannot clear the tape at this speed
+  var pr = predictBall({ x: bx, y: by, vx: out * vxs, vy: vy }, G.vw, netTopY(), 4.8, out, eg);
+  if (pr.groundT !== null && landInOpponentCourt(pr.groundX, cx, out, 26) && (allowWall || !pr.wallHit)) {
+    return { vx: out * vxs, vy: vy, groundX: pr.groundX, t: pr.groundT };
+  }
+  return null;
+}
+function solveSkillShot(bx, by, out, vxAbs, span, eg) {
+  var cx = G.vw / 2, landY = GROUNDY - BR;
+  var vxTry = [vxAbs, vxAbs * 0.90, vxAbs * 0.80, vxAbs * 0.72, Math.max(SKILL_MIN_VX, vxAbs * 0.62)];
+  var v, j, c, sol;
+  for (v = 0; v < vxTry.length; v++) {
+    var vxs = vxTry[v];
+    if (v > 0 && vxs >= vxTry[v - 1] - 1) continue;
+    var vmax = netVyLimit(bx, by, out, vxs, 8, eg);      // largest downward vy that still clears the tape
+    var velCap = Math.sqrt(Math.max(0, SKILL_SPD_HEADROOM * SKILL_SPD_HEADROOM - vxs * vxs));
+    var dist = (cx + out * span - bx) * out;
+    if (dist < 30) dist = 30;
+    var tLand = dist / vxs;
+    var vyIdeal = (landY - by - 0.5 * eg * tLand * tLand) / tLand;
+    // 1) the steepest arc that lands on the marker (else the tape-limited arc)
+    sol = trySkillVy(bx, by, out, vxs, Math.min(vyIdeal, vmax), vmax, velCap, cx, eg, false) ||
+          trySkillVy(bx, by, out, vxs, vmax, vmax, velCap, cx, eg, false);
+    if (sol) return sol;
+    // 2) awkward low / near-net contact → lift a higher arc at the SAME fast horizontal speed
+    for (j = 0; j < 26; j++) {
+      sol = trySkillVy(bx, by, out, vxs, vmax - 40 - j * 70, vmax, velCap, cx, eg, false);
+      if (sol) return sol;
+    }
+  }
+  // 3) last resort: accept a far-wall rebound that still drops inside the opponent court
+  for (v = 0; v < vxTry.length; v++) {
+    var vx2 = vxTry[v];
+    var vmax2 = netVyLimit(bx, by, out, vx2, 8, eg);
+    var velCap2 = Math.sqrt(Math.max(0, SKILL_SPD_HEADROOM * SKILL_SPD_HEADROOM - vx2 * vx2));
+    for (j = 0; j < 26; j++) {
+      sol = trySkillVy(bx, by, out, vx2, vmax2 - 40 - j * 70, vmax2, velCap2, cx, eg, true);
+      if (sol) return sol;
+    }
+  }
+  return null;
+}
 function powerSpike(p, out) {
   var b = ball, cx = G.vw / 2, half = cx;
   var landY = GROUNDY - BR;
@@ -5654,41 +6121,66 @@ function powerSpike(p, out) {
   var sk = (p.sk && p.skT > 0) ? p.sk : null;
   var skDef = sk ? skillDef(sk) : null;
   var skKind = skDef ? skDef.kind : '';
-  var skShot = (skKind === 'thunder' || skKind === 'meteor' || skKind === 'shadow' || skKind === 'vortex') ? skKind : '';
+  var skShot = skillIsAttack(skKind) ? skKind : '';
   var skPow = p.skPow || 1;
-  var spanMix = skShot ? (skDef.spanMix || 1) : 1;
-  var spdMix = skShot ? (skDef.spdMix || 1) * skPow : 1;
-  var aim = clamp((b.x - p.x) * out / 34, -1, 1);
-  var baseSpan = clamp(half * 0.5 + 105 * aim, 96, half - 44);
-  var span;
-  // Aiming (v2.0): no direction held = clean forward diagonal to mid court;
-  // holding toward the net = steeper / shorter; holding away from the net = deeper.
-  if (p.spikeAim > 0) span = baseSpan * 0.62;
-  else if (p.spikeAim < 0) span = baseSpan * 1.24;
-  else span = half * 0.56;
-  // a steep cut dips harder with a slightly slower horizontal ball; grape always cuts sharper
-  var aimSpeed = (p.spikeAim > 0 ? 0.74 : 1) * mods.steep;
-  span = clamp(span * mods.steep, 82, half - 30);
-  if (skShot === 'thunder') span = half - 38;                      // far-corner flat rocket
-  else if (skShot) span = clamp(span * spanMix, 74, half - 30);
-  var target = cx + out * span;
-  var dist = Math.abs(target - b.x);
-  var gap = (cx + out * (NETHALF + BR + 3) - b.x) * out;
-  // a jump serve is a little softer than a rally spike so the receiver has a fair chance
   var spd = TEMPO_BALL * rallySpeedMul(G.rally);
   var eg = BGRAV * rallyGravMul(G.rally);
-  var baseVx = (G.phase === 'serve' ? 760 : 940) * mods.spikeMul * aimSpeed * spd * spdMix;
-  var T = clamp(dist / Math.max(120, baseVx), skShot ? 0.16 : 0.22, 0.62);
-  var vx = out * baseVx, vy = (landY - b.y - 0.5 * eg * T * T) / T;
-  var k, vmax, pr;
+  var vx, vy, pr, k, vmax;
+  if (skShot) {
+    // ---- Beta 1.0.1 ULTIMATE SHOT: fast, steep, never a slow lob ----
+    var vxAbs = 940 * mods.spikeMul * spd * (skDef.spdMix || 1) * skPow;
+    vxAbs = Math.max(vxAbs, (skDef.floor || SKILL_MIN_VX) * spd, SKILL_MIN_VX * spd);   // hard speed floor
+    vxAbs = Math.min(vxAbs, SKILL_SPD_HEADROOM - 120);
+    var span = skillShotSpan(p, out, skShot, skDef, mods);
+    var sol = solveSkillShot(b.x, b.y, out, vxAbs, span, eg);
+    if (!sol) return false;
+    vx = sol.vx; vy = sol.vy;
+    b.vx = vx; b.vy = vy;
+    b.fiery = 1.1; b.flame = fl;
+    b.spin = mods.spin ? out * (mods.spinRate || 26) : 0;
+    b.skShot = skShot; b.skDropped = false;
+    if (skShot === 'vortex') { b.spin = out * 60; b.skDropGrav = skDef.dropGrav || 1700; }
+    else if (skShot === 'meteor') b.spin = out * 30;
+    else if (skShot === 'thunder') b.spin = out * 14;
+    if (p.sk === sk) { p.sk = null; p.skT = 0; p.skPow = 1; }
+    var heavy = skShot === 'meteor';
+    G.hitstop = Math.max(G.hitstop, heavy ? 0.14 : SKILL_HITSTOP_HIT);
+    G.flash = 0.22;
+    G.shake = Math.max(G.shake, heavy ? 20 : 15); G.shakeT = 0.34;
+    G.skFlash = Math.max(G.skFlash || 0, 0.24); G.skFlashCol = SKILL_ACT_COL[skShot] || '#ffe066';
+    spawnSkillShotFx(b.x, b.y, skShot, fl);
+    sfx('pow');
+    sfx(skShot === 'thunder' ? 'zap' : (skShot === 'meteor' ? 'boom' : (skShot === 'shadow' ? 'whoosh' : 'vortex')));
+    if (heavy) sfx('boomlow');
+    p.spikeT = 0; p.spikeBuf = 0; p.sq = -0.22; p.spikeAim = 0; p.skillFlash = Math.max(p.skillFlash || 0, 0.24);
+    for (var i2 = 0; i2 < 12; i2++) spawnFlame(b.x, b.y, fl);
+    if (p.char === 'berry' || p.char === 'grape' || p.char === 'lemong') passiveCallout(p, b.x, b.y - 42);
+    return true;
+  }
+  // ---- normal (non-ultimate) power spike — unchanged v3.2 physics ----
+  var aim = clamp((b.x - p.x) * out / 34, -1, 1);
+  var baseSpan = clamp(half * 0.5 + 105 * aim, 96, half - 44);
+  var spanN;
+  // Aiming (v2.0): no direction held = clean forward diagonal to mid court;
+  // holding toward the net = steeper / shorter; holding away from the net = deeper.
+  if (p.spikeAim > 0) spanN = baseSpan * 0.62;
+  else if (p.spikeAim < 0) spanN = baseSpan * 1.24;
+  else spanN = half * 0.56;
+  // a steep cut dips harder with a slightly slower horizontal ball; grape always cuts sharper
+  var aimSpeed = (p.spikeAim > 0 ? 0.74 : 1) * mods.steep;
+  spanN = clamp(spanN * mods.steep, 82, half - 30);
+  var target = cx + out * spanN;
+  var dist = Math.abs(target - b.x);
+  // a jump serve is a little softer than a rally spike so the receiver has a fair chance
+  var baseVx = (G.phase === 'serve' ? 760 : 940) * mods.spikeMul * aimSpeed * spd;
+  var T = clamp(dist / Math.max(120, baseVx), 0.22, 0.62);
+  vx = out * baseVx; vy = (landY - b.y - 0.5 * eg * T * T) / T;
   // 1) straight blazing spike — arcs just over the tape if the ball sits low
   vmax = netVyLimit(b.x, b.y, out, baseVx, 8, eg);
   if (vy > vmax) vy = vmax;
   vy = clamp(vy, -620 * spd, 480 * spd);
   pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
   var good = pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24);
-  // v3.2 skill shots must actually reach their designed spot (far corner vs steep near-net drop)
-  if (skShot && good) good = Math.abs(Math.abs(pr.groundX - cx) - span) < 46;
   // 2) awkward (low / too close to the net) contact → lift a higher arc to the open spot
   if (!good) {
     good = false;
@@ -5699,9 +6191,7 @@ function powerSpike(p, out) {
       vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8, eg);
       if (vy > vmax) continue;
       pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
-      if (pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24)) {
-        if (!skShot || Math.abs(Math.abs(pr.groundX - cx) - span) < 46) { good = true; break; }
-      }
+      if (pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24)) { good = true; break; }
       if (T >= 1.5) break;
     }
   }
@@ -5710,17 +6200,7 @@ function powerSpike(p, out) {
   b.fiery = 1.1;
   b.flame = fl;
   b.spin = mods.spin ? out * (mods.spinRate || 26) : 0;   // grape: strong spin on the fiery drop-spin ball
-  b.skShot = skShot || ''; b.skDropped = false;
-  if (skShot) {
-    // v3.2 skill shot: tag the ball for drop/VFX, consume the armed ultimate, fanfare
-    if (skShot === 'vortex') { b.spin = out * 60; b.skDropGrav = skDef.dropGrav || 1500; }
-    else if (skShot === 'meteor') b.spin = out * 30;
-    else if (skShot === 'thunder') b.spin = out * 14;
-    if (p.sk === sk) { p.sk = null; p.skT = 0; p.skPow = 1; }
-    G.shake = Math.max(G.shake, skShot === 'meteor' ? 18 : 13); G.shakeT = 0.34; G.skFlash = 0.24;
-    spawnSkillShotFx(b.x, b.y, skShot, fl);
-    sfx(skShot === 'thunder' ? 'zap' : (skShot === 'meteor' ? 'boom' : (skShot === 'shadow' ? 'whoosh' : 'vortex')));
-  }
+  b.skShot = ''; b.skDropped = false;
   G.hitstop = 0.075; G.flash = 0.22;
   G.shake = Math.max(G.shake, 14); G.shakeT = 0.34;
   spawnStarburst(b.x, b.y, fl);
@@ -6009,6 +6489,7 @@ function update(rdt) {
   if (G.shakeT > 0) { G.shakeT -= rdt; if (G.shakeT <= 0) { G.shakeT = 0; G.shake = 0; } }
   if (G.flash > 0) { G.flash -= rdt; if (G.flash < 0) G.flash = 0; }
   if (G.matchupFlashT > 0) { G.matchupFlashT -= rdt; if (G.matchupFlashT < 0) G.matchupFlashT = 0; }
+  if (G.cutin) { G.cutin.t += rdt; if (G.cutin.t >= G.cutin.dur) G.cutin = null; }   // Beta 1.0.1: skill cut-in banner
   if (G.blindRevealT > 0) { G.blindRevealT -= rdt; if (G.blindRevealT < 0) G.blindRevealT = 0; }
   if (G.reveal) tickReveal(rdt);
   tickSkillTips(rdt);                // v3.2.1: first-MAX! tooltip fades out cleanly
@@ -6852,6 +7333,7 @@ function updateGuest(rdt) {
     if (Math.abs(p.vx) > 30 && p.onGround) p.walkPhase += Math.abs(p.vx) * rdt * 0.05;
     // v3.2 guest mirror: let active-skill timers tick locally between snapshots
     if (p.skT > 0) { p.skT -= rdt; if (p.skT <= 0) { p.skT = 0; p.sk = null; p.skPow = 1; } }
+    if (p.skillFlash > 0) { p.skillFlash -= rdt; if (p.skillFlash < 0) p.skillFlash = 0; }
   }
   if (G.skFlash > 0) { G.skFlash -= rdt; if (G.skFlash < 0) G.skFlash = 0; }
   if (G.afterimages && G.afterimages.length) {
@@ -6952,11 +7434,16 @@ function handleNetEvent(m) {
 function skillGuestAnnounce(idx, charId) {
   var p = P[idx];
   if (!p || G.attract) return;
-  var d = skillDef(rosterIdOr(charId, p.char));
+  var id = rosterIdOr(charId, p.char);
+  var d = skillDef(id);
   spawnSkillBurst(p, d);
   spawnSkillCallout(p);
-  G.skFlash = Math.max(G.skFlash || 0, 0.22);
-  G.shake = Math.max(G.shake, 8); G.shakeT = Math.max(G.shakeT, 0.22);
+  // Beta 1.0.1: mirror the one-tap cut-in banner + colored flash + body flash on the guest
+  G.skFlash = Math.max(G.skFlash || 0, 0.26);
+  G.skFlashCol = SKILL_ACT_COL[d.kind] || '#ffe066';
+  G.cutin = { idx: idx, char: p.char, kind: d.kind, t: 0, dur: SKILL_CUTIN_DUR };
+  p.skillFlash = 0.36;
+  G.shake = Math.max(G.shake, d.kind === 'meteor' ? 13 : 9); G.shakeT = Math.max(G.shakeT, 0.26);
 }
 
 /* ---------------- guest pause mirror (host pressed pause) ---------------- */
@@ -7173,7 +7660,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.0';   // open-beta release label (title corner + <meta name="version">) — per user: beta test 1.0.0
+var GAME_VERSION = 'Beta 1.0.1';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.1: one-tap skills + high TOSS + crisp wall bounce
 var el = {};
 var helpPausedGame = false;
 
@@ -7841,7 +8328,16 @@ window.__jv = {
   forceToss: function (idx) { return tryToss(P[idx]); },
   drawTouchBadges: drawTouchBadges,
   // v1.0.1 AI difficulty ladder (benchmark hook: G.benchProxy = AI_CFG.normal drives P1 as the player proxy)
-  AI_CFG: AI_CFG, updateAI: updateAI, aiCfg: aiCfg
+  AI_CFG: AI_CFG, updateAI: updateAI, aiCfg: aiCfg,
+  // Beta 1.0.1 additions: ONE-TAP ultimate activation + fast skill-shot solver + guard deflect lobs + cut-in banner
+  SKILL_HITSTOP_ACT: SKILL_HITSTOP_ACT, SKILL_HITSTOP_HIT: SKILL_HITSTOP_HIT, SKILL_CUTIN_DUR: SKILL_CUTIN_DUR,
+  SKILL_TAP_R: SKILL_TAP_R, SKILL_ARM_BUF: SKILL_ARM_BUF, SKILL_MIN_VX: SKILL_MIN_VX, SKILL_MAX_VY: SKILL_MAX_VY,
+  SKILL_SPD_HEADROOM: SKILL_SPD_HEADROOM, SKILL_ARM_DUR: SKILL_ARM_DUR,
+  SKILL_ACT_COL: SKILL_ACT_COL, SKILL_ACT_SFX: SKILL_ACT_SFX,
+  skillIsAttack: skillIsAttack, skillIsGuard: skillIsGuard, skillTapInfo: skillTapInfo, skillTapLaunch: skillTapLaunch,
+  solveSkillShot: solveSkillShot, skillShotSpan: skillShotSpan, highLobReturn: highLobReturn, landInOpponentCourt: landInOpponentCourt,
+  spawnGuardOpenFx: spawnGuardOpenFx, spawnGuardDeflectFx: spawnGuardDeflectFx,
+  drawSkillCutin: drawSkillCutin, hexToRgba: hexToRgba, predictBall: predictBall
 };
 
 initJelly();
