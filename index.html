@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.3">
+<meta name="version" content="Beta 1.0.4">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -296,7 +296,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.3</div>
+        <div class="verTag" id="verTag">Beta 1.0.4</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -811,7 +811,7 @@ var I18N = {
     helpLi6: '<b>스킬</b> — 터치(+10%)·스파이크(+14%)·랠리 통과(+8%)·실점(+13%)으로 게이지가 차고, <b>MAX!</b>일 때 스킬 버튼(PC: E/Shift, P2: / ·)을 <b>한 번만</b> 누르면 즉시 발동! 가까이에 공이 있으면 바로 필살기, 멀면 다음 터치에 확실히 터져요!',
     helpLi7: '<b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%! 블라인드 픽에선 시작 전까지 상대 선택이 숨겨져요.',
     helpLi8: '<b>3터치 · 띄우기</b> — 자기 진영에서는 공을 3번까지 터치할 수 있어요. <b>띄우기</b>로 공을 높이 띄운 뒤 <b>점프 + 스파이크</b>로 마무리! 4번째 터치는 <b>4터치!</b> 실점이에요.',
-    ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!',
+    ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!', touchWarnSub: '다음 터치가 마지막!',
     skillTip: '한 번만 누르면 즉시 발동!',
     btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택',
     charCurrently: '지금: ', charPick0: 'P1 선택 중', charPick1: 'P2 선택 중',
@@ -897,7 +897,7 @@ var I18N = {
     helpLi6: '<b>Skill</b> — touches (+10%), spikes (+14%), rally crossings (+8%) and conceding a point (+13%) fill the gauge. At <b>MAX!</b> tap SKILL (PC: E/Shift, P2: / ·) <b>once</b> to unleash! Near the ball = instant strike; far = guaranteed on the next touch!',
     helpLi7: '<b>Matchup</b> — 🔥 Power &gt; 💧 Guard &gt; ⚡ Tech &gt; 🔥 Power: the advantaged side gets +12% gauge charge and +10% skill power! Blind pick hides the opponent\'s choice until the start.',
     helpLi8: '<b>3 Touches · TOSS</b> — each side may touch the ball up to 3 times. Pop it up with <b>TOSS</b>, then finish with a <b>jump + SPIKE</b>! A 4th touch is a <b>4 TOUCHES!</b> fault.',
-    ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!',
+    ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!', touchWarnSub: 'Next touch is the LAST!',
     skillTip: 'Tap once to unleash!',
     btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY',
     charCurrently: 'Now: ', charPick0: 'Picking P1', charPick1: 'Picking P2',
@@ -2702,9 +2702,10 @@ function drawRallyRush(ctx, t) {
 function calloutPose(c) {
   var k = clamp(c.t / c.dur, 0, 1);
   var rise = 1 - (1 - k) * (1 - k);
-  var alpha = k < 0.12 ? k / 0.12 : (k > 0.62 ? clamp(1 - (k - 0.62) / 0.38, 0, 1) : 1);
+  var hold = c.last ? 0.68 : 0.62;             // Beta 1.0.4: the LAST! callout lingers a touch longer
+  var alpha = k < 0.12 ? k / 0.12 : (k > hold ? clamp(1 - (k - hold) / (1 - hold), 0, 1) : 1);
   var scale = k < 0.14 ? lerp(0.72, 1, easeOutBack(k / 0.14)) : 1;
-  return { k: k, x: c.x, y: c.y - CALLOUT_RISE * rise, alpha: alpha, scale: scale };
+  return { k: k, x: c.x, y: c.y - (c.rise || CALLOUT_RISE) * rise, alpha: alpha, scale: scale };
 }
 function drawCallouts(ctx, t) {
   var arr = G.callouts;
@@ -2721,14 +2722,22 @@ function drawCallouts(ctx, t) {
     var px = clamp(po.x, tw / 2 + 10, G.vw - tw / 2 - 10);
     ctx.translate(px, po.y);
     ctx.scale(po.scale, po.scale);
+    if (c.last) { var ls = 1 + 0.045 * Math.sin(c.t * 24); ctx.scale(ls, ls); }   // Beta 1.0.4: urgent pulse
     ctx.globalAlpha = po.alpha;
     ctx.lineJoin = 'round';
     // v3.2.3: thick dark ink outline (#0d1b2a) — no washed-out white inner ring, crisp over bright sky/sea
     ctx.fillStyle = 'rgba(13,27,42,0.55)';
     ctx.fillText(c.text, 2, 4);
-    ctx.lineWidth = size * 0.42; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(c.text, 0, 0);
-    ctx.lineWidth = size * 0.20; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(c.text, 0, 0);
-    ctx.fillStyle = c.col; ctx.fillText(c.text, 0, 0);
+    if (c.last) {
+      // Beta 1.0.4 LAST! danger callout: red outer halo → dark ink outline → bright gold fill
+      ctx.lineWidth = size * 0.76; ctx.strokeStyle = 'rgba(255,58,36,0.95)'; ctx.strokeText(c.text, 0, 0);
+      ctx.lineWidth = size * 0.44; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(c.text, 0, 0);
+      ctx.fillStyle = c.col; ctx.fillText(c.text, 0, 0);
+    } else {
+      ctx.lineWidth = size * 0.42; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(c.text, 0, 0);
+      ctx.lineWidth = size * 0.20; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(c.text, 0, 0);
+      ctx.fillStyle = c.col; ctx.fillText(c.text, 0, 0);
+    }
     ctx.restore();
   }
 }
@@ -2767,6 +2776,84 @@ function drawTouchBadges(ctx, t) {
     ctx.fillText(txt, 0, 0);
     ctx.restore();
   }
+}
+
+/* ---------------- Beta 1.0.4 LAST-TOUCH WARNING (after 2/3 → the next touch is the last) ---------------- */
+// Visible while a side has used 2 of its 3 touches and the ball is still on their half:
+//  • a soft pulsing red/orange ring around the ball (kept tight so the ball stays fully readable)
+//  • a bold orange→red pill above the jelly's head: "마지막! / LAST!" + "다음 터치가 마지막! / Next touch is the LAST!"
+// Crossing the net (sideTouches reset to 0) or a point clears it instantly — the state is derived live.
+function drawLastTouchWarn(ctx, t) {
+  var side = lastTouchWarnSide();
+  if (side < 0) return;
+  var p = P[side], b = ball;
+  var isEn = curLang() === 'en';
+  var pulse = 0.5 + 0.5 * Math.sin(t * 8.5);
+  // (a) pulsing warning ring around the ball
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.arc(b.x, b.y, BR + 8 + pulse * 5, 0, TAU);
+  ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,84,32,' + (0.55 + 0.35 * pulse).toFixed(3) + ')'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(b.x, b.y, BR + 13 + pulse * 6, 0, TAU);
+  ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(255,200,64,' + (0.30 + 0.40 * (1 - pulse)).toFixed(3) + ')'; ctx.stroke();
+  ctx.restore();
+  // (b) head-top LAST! warning badge
+  var main = tr('touchLast');        // 마지막! / LAST!
+  var sub = tr('touchWarnSub');      // 다음 터치가 마지막! / Next touch is the LAST!
+  var mainSize = isEn ? 21 : 22;
+  var subSize = isEn ? 10 : 11;
+  ctx.save();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold ' + mainSize + 'px Galmuri11, "Press Start 2P", sans-serif';
+  var mw = ctx.measureText(main).width || (main.length * mainSize * 0.8);
+  ctx.font = 'bold ' + subSize + 'px Galmuri11, sans-serif';
+  var sw = ctx.measureText(sub).width || (sub.length * subSize * 0.8);
+  var iconW = 22;
+  var pw = Math.ceil(Math.max(mw + iconW, sw) + 24);
+  var ph = mainSize + subSize + 24;
+  var bob = Math.sin(t * 6.5) * 2.4;
+  var sc = 1 + 0.04 * Math.sin(t * 9);
+  var bx = clamp(p.x, pw / 2 + 6, G.vw - pw / 2 - 6);
+  var by = clamp(p.y - 168 + bob, 78, 404);
+  ctx.globalAlpha = 0.97;
+  ctx.translate(bx, by); ctx.scale(sc, sc);
+  // dark ink outline + orange→red body + light inner rim
+  ctx.fillStyle = '#0d1b2a';
+  roundRect(ctx, -pw / 2 - 3, -ph / 2 - 3, pw + 6, ph + 6, 15); ctx.fill();
+  var gr = ctx.createLinearGradient(0, -ph / 2, 0, ph / 2);
+  gr.addColorStop(0, '#ff8a1f'); gr.addColorStop(1, '#e8261c');
+  ctx.fillStyle = gr;
+  roundRect(ctx, -pw / 2, -ph / 2, pw, ph, 12); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,236,150,' + (0.65 + 0.35 * pulse).toFixed(3) + ')';
+  roundRect(ctx, -pw / 2 + 2.5, -ph / 2 + 2.5, pw - 5, ph - 5, 10); ctx.stroke();
+  // line layout
+  var mainCy = -ph / 2 + 11 + mainSize / 2;
+  var subCy = ph / 2 - 9 - subSize / 2;
+  // warning triangle icon (vector — no font glyph dependency)
+  var rowX = -(mw + iconW) / 2;
+  var icx = rowX + 9;
+  ctx.beginPath();
+  ctx.moveTo(icx, mainCy - 8.5); ctx.lineTo(icx + 9, mainCy + 7); ctx.lineTo(icx - 9, mainCy + 7); ctx.closePath();
+  ctx.fillStyle = '#ffe066'; ctx.fill();
+  ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d1b2a'; ctx.stroke();
+  ctx.fillStyle = '#0d1b2a';
+  ctx.fillRect(icx - 1.3, mainCy - 3.6, 2.6, 5.6);
+  ctx.beginPath(); ctx.arc(icx, mainCy + 4.4, 1.4, 0, TAU); ctx.fill();
+  // main line: LAST!
+  ctx.font = 'bold ' + mainSize + 'px Galmuri11, "Press Start 2P", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.lineWidth = mainSize * 0.26; ctx.strokeStyle = '#0d1b2a';
+  ctx.strokeText(main, rowX + iconW, mainCy);
+  ctx.fillStyle = '#fff9e0';
+  ctx.fillText(main, rowX + iconW, mainCy);
+  // sub line: 다음 터치가 마지막! / Next touch is the LAST!
+  ctx.font = 'bold ' + subSize + 'px Galmuri11, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(13,27,42,0.55)';
+  ctx.fillText(sub, 1, subCy + 1);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.fillText(sub, 0, subCy);
+  ctx.restore();
 }
 
 /* ---------------- touch buttons (canvas) ---------------- */
@@ -4298,6 +4385,7 @@ function drawWorld(ctx, t) {
   drawCallouts(ctx, t);
   drawSkillCutin(ctx, t);
   drawTouchBadges(ctx, t);
+  drawLastTouchWarn(ctx, t);
   drawControls(ctx, t);
   drawReveal(ctx, t);
 }
@@ -4368,7 +4456,7 @@ function applyChars() {
   var edge = matchupEdge(G.p1Char, G.p2Char);
   P[0].archEdge = edge; P[1].archEdge = -edge;
 }
-var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, retouchCd: 0, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false };
+var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, retouchCd: 0, tossLock: false, tossLockSide: -1, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false };
 G.ball = ball;
 
 /* ---------------- audio ---------------- */
@@ -4746,6 +4834,10 @@ function sfx(name) {
       // v1.0.1 TOSS (띄우기): soft bubbly "뽕~" pop — clearly different from the sharp spike smash
       tone('sine', 240, 660, 0.17, 0.22); tone('sine', 660, 990, 0.12, 0.12, 0.07);
       tone('triangle', 330, 520, 0.12, 0.09);
+      break;
+    case 'lastTouch':
+      // Beta 1.0.4: the 3rd (LAST!) touch — short two-note "위험!" warning chime, clear but never harsh
+      tone('triangle', 784, 784, 0.08, 0.16); tone('square', 988, 1175, 0.14, 0.13, 0.075);
       break;
     case 'overtouch':
       // v1.0.1 4-touch fault: quick descending two-note "too many!" blip
@@ -5376,7 +5468,7 @@ function resetBallForServe() {
   var b = ball, s = P[G.server];
   b.x = s.x; b.y = s.y - 88; b.vx = 0; b.vy = 0; b.rot = 0; b.spin = 0; b.flame = null;
   b.ownerSide = 0; b.hitCd = 0; b.retouchCd = 0; b.fiery = 0; b.trail.length = 0; b.netTouch = 0; b.hold = true;
-  b.skShot = ''; b.skDropped = false;
+  b.skShot = ''; b.skDropped = false; b.tossLock = false; b.tossLockSide = -1;
 }
 function startServe(serverIdx) {
   G.server = serverIdx;
@@ -5405,6 +5497,7 @@ function doToss() {
   G.serveActive = true;       // serve is live: it must clear the net or it is a fault
   b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.retouchCd = 0; b.ownerSide = 0;
   b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0; b.skShot = ''; b.skDropped = false;
+  b.tossLock = false; b.tossLockSide = -1;
   G.hitSeq++;
   sfx('toss');
 }
@@ -5749,7 +5842,7 @@ function rallyOnCross() {
 }
 // v1.0.1: a net / wall / ceiling bounce releases the contact + same-side re-touch locks immediately,
 // so a ball that rebounds off the net or the boards can be played again right away.
-function clearTouchLocks() { ball.hitCd = 0; ball.retouchCd = 0; }
+function clearTouchLocks() { ball.hitCd = 0; ball.retouchCd = 0; ball.tossLock = false; ball.tossLockSide = -1; }
 function collideNet(prevX, dt) {
   var b = ball, cx = G.vw / 2, nL = cx - NETHALF, nR = cx + NETHALF, nT = netTopY();
   // crossing guard — never tunnel through the net plane
@@ -5895,12 +5988,55 @@ function canTossNow(p) {
   var b = ball, cx = G.vw / 2;
   if (p.side < 0 ? b.x >= cx : b.x <= cx) return false;
   if (p.recoverT > 0 || p.diveT > 0) return false;
+  // Beta 1.0.4 ONE-CONTACT-ONE-TOUCH: TOSS now obeys the same contact locks as a body touch, plus a
+  // leave-the-zone latch — mashing TOSS on the SAME contact can never add two touches (the 1/3 → 3/3 bug).
+  if (b.hitCd > 0) return false;                                   // just touched (0.16s universal contact lock)
+  if (b.ownerSide === p.side && b.retouchCd > 0) return false;      // same-side re-touch cooldown (0.24s)
+  if (b.tossLock && b.tossLockSide === p.idx) return false;         // ball must leave the hand zone / bounce first
   var dx = b.x - p.x, dy = b.y - (p.y - 30);
   return dx * dx + dy * dy <= TOSS_R * TOSS_R;
 }
-function spawnTouchBadge(idx, n) {
+function spawnTouchBadge(idx, n, silent) {
   if (!G.touchBadge) G.touchBadge = [null, null];
-  G.touchBadge[idx] = { n: n | 0, t: 0, dur: TOUCH_BADGE_DUR };
+  n = n | 0;
+  if (n >= TOUCH_MAX) {
+    // Beta 1.0.4: the 3rd touch is the LAST — swap the tiny floating badge for a big unmistakable
+    // "3/3 마지막! / 3/3 LAST!" danger callout + a short warning chime.
+    G.touchBadge[idx] = null;
+    spawnLastTouchCallout(idx);
+    if (!silent) sfx('lastTouch');
+    return;
+  }
+  G.touchBadge[idx] = { n: n, t: 0, dur: TOUCH_BADGE_DUR };
+}
+// Beta 1.0.4: big "3/3 마지막! / 3/3 LAST!" callout fired on the 3rd touch (red halo + dark ink + gold fill).
+function spawnLastTouchCallout(idx) {
+  var p = P[idx];
+  if (!p || G.attract) return null;
+  if (!G.callouts) G.callouts = [];
+  while (G.callouts.length >= CALLOUT_MAX) G.callouts.shift();
+  var isEn = curLang() === 'en';
+  var c = {
+    idx: idx, last: true, text: touchBadgeText(TOUCH_MAX), col: '#ffe066',
+    x: clamp(p.x, 118, G.vw - 118), y: clamp(p.y - 124, 96, 398),
+    t: 0, dur: 1.05, size: isEn ? 26 : 30, rise: 34
+  };
+  G.callouts.push(c);
+  return c;
+}
+// Beta 1.0.4: which side is currently on its LAST allowed touch (2/3 done → next touch is 3/3) and the
+// ball is still on that side. Crossing the net / a point resets sideTouches to 0 → warning clears instantly.
+function lastTouchWarnSide() {
+  if (G.screen !== 'playing' || G.attract) return -1;
+  if (G.phase !== 'rally') return -1;
+  var cx = G.vw / 2;
+  for (var i = 0; i < 2; i++) {
+    if ((G.sideTouches[i] | 0) === TOUCH_MAX - 1) {
+      var own = i === 0 ? ball.x < cx : ball.x > cx;
+      if (own) return i;
+    }
+  }
+  return -1;
 }
 function touchBadgeText(n) {
   n = n | 0;
@@ -5963,6 +6099,7 @@ function tryToss(p) {
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
   b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOUCH_RETOUCH_CD; b.netTouch = 0;
+  b.tossLock = true; b.tossLockSide = p.idx;
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
   G.sideTouches[p.idx] = touchNo;
@@ -6072,6 +6209,7 @@ function doHit(p) {
   b.hitCd = 0.16;
   b.retouchCd = TOUCH_RETOUCH_CD;
   b.netTouch = 0;
+  b.tossLock = true; b.tossLockSide = p.idx;
   p.hitFlash = 0.16;
   G.hitSeq++;
   G.lastHitter = p.idx;
@@ -6549,6 +6687,13 @@ function stepSim(dt) {
   for (i = 0; i < 2; i++) { if (G.scorePop[i] > 0) G.scorePop[i] -= dt * 2.6; }
   if (ball.hitCd > 0) ball.hitCd -= dt;
   if (ball.retouchCd > 0) { ball.retouchCd -= dt; if (ball.retouchCd < 0) ball.retouchCd = 0; }
+  // Beta 1.0.4 TOSS latch: released as soon as the ball leaves the latched player's hand zone (it came
+  // back down / was chased) — so a natural TOSS → TOSS → TOSS chain still works, but the same contact can't repeat.
+  if (ball.tossLock && ball.tossLockSide >= 0) {
+    var ltp = P[ball.tossLockSide], ltR = TOSS_R + 16;
+    var ltDx = ball.x - ltp.x, ltDy = ball.y - (ltp.y - 30);
+    if (ltDx * ltDx + ltDy * ltDy > ltR * ltR) { ball.tossLock = false; ball.tossLockSide = -1; }
+  }
   G.sweatT -= dt;
   if (G.sweatT <= 0) {
     G.sweatT = 0.09;
@@ -7393,7 +7538,7 @@ function netApplySnapshot(s) {
     for (i = 0; i < 2; i++) {
       var tn = s.tc[i] | 0;
       var prevT = (G.sideTouches && G.sideTouches[i]) | 0;
-      if (!first && tn > prevT && tn > 0) spawnTouchBadge(i, tn);
+      if (!first && tn > prevT && tn > 0) spawnTouchBadge(i, tn, true);   // Beta 1.0.4: silent — the host already relayed the 'lastTouch' chime
       G.sideTouches[i] = tn;
     }
   }
@@ -7783,7 +7928,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.3';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.3: Beta 1.0.1 gameplay restored (crisp 0.78 wall, one-tap skill feel, no auto-block) + Beta 1.0.2 half-speed skill gauge, serve-state fix and victory result screen
+var GAME_VERSION = 'Beta 1.0.4';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.4: TOSS same-contact double-count fix (no more 1/3 → 3/3 skip on mash) + LAST! touch warning badge / ball ring / big 3/3 LAST! callout
 var el = {};
 var helpPausedGame = false;
 
@@ -8474,6 +8619,8 @@ window.__jv = {
   clearTouchLocks: clearTouchLocks, canTossNow: canTossNow, tryToss: tryToss, overTouchFault: overTouchFault,
   spawnTouchBadge: spawnTouchBadge, touchBadgeText: touchBadgeText, spawnTossFx: spawnTossFx,
   spawnTossCallout: spawnTossCallout, spawnOverTouchCallout: spawnOverTouchCallout,
+  // Beta 1.0.4 additions: LAST-touch big callout + persistent 2/3 → LAST! warning (badge + ball ring)
+  spawnLastTouchCallout: spawnLastTouchCallout, lastTouchWarnSide: lastTouchWarnSide, drawLastTouchWarn: drawLastTouchWarn,
   forceToss: function (idx) { return tryToss(P[idx]); },
   drawTouchBadges: drawTouchBadges,
   // v1.0.1 AI difficulty ladder (benchmark hook: G.benchProxy = AI_CFG.normal drives P1 as the player proxy)
