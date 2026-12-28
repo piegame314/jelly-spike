@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.12">
+<meta name="version" content="Beta 1.0.13">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -242,6 +242,39 @@
   #hud:not(.padOn) #btnPadH{box-sizing:border-box;min-width:62px;padding:0 5px;font-size:12px !important;}
   #btnPadH.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:#2d1b45;border-color:#2d1b45;}
 
+  /* ================= Beta 1.0.13 ⚙ 조작 설정 (floating glass control-settings drawer) ================= */
+  #btnCtrlH{font-size:26px;line-height:1;}
+  #hud:not(.padOn) #btnCtrlH{font-size:18px;}
+  .ctrlDrawer{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:346px;max-width:calc(100% - 16px);max-height:calc(100% - 58px);overflow-y:auto;
+    z-index:8;pointer-events:auto;box-sizing:border-box;padding:7px 10px 8px;border-radius:16px;border:3px solid var(--ink);
+    background:rgba(9,30,54,.80);box-shadow:0 6px 0 rgba(0,0,0,.30), 0 10px 24px rgba(0,0,0,.32), inset 0 0 0 1.5px rgba(255,255,255,.10);
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);color:#f2fbff;font-family:var(--f-pix);text-align:left;}
+  .ctrlHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;}
+  .ctrlTitle{font-size:18px;color:#ffe066;text-shadow:1.5px 1.5px 0 var(--ink);letter-spacing:0;white-space:nowrap;}
+  .ctrlClose{min-height:30px;padding:0 10px;font-size:15px;border-radius:9px;}
+  .ctrlSec{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:4px 7px 5px;margin-top:4px;}
+  .ctrlLabel{font-size:13.5px;color:#bfe9ff;text-shadow:1px 1px 0 rgba(0,0,0,.45);white-space:nowrap;}
+  .ctrlLabelRow{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .ctrlQuick{display:flex;gap:4px;}
+  .ctrlSeg{display:flex;gap:5px;margin-top:3px;}
+  .ctrlSeg .ctrlOpt{flex:1;}
+  .ctrlOpt{min-height:30px;padding:0 6px;border-radius:9px;border:2.5px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;
+    font-family:var(--f-pix);font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.32);white-space:nowrap;}
+  .ctrlOpt.sm{min-height:26px;font-size:12.5px;padding:0 4px;}
+  .ctrlOpt.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 3px 0 #9a5a12;}
+  .ctrlOpt:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.32);}
+  .ctrlMini{min-height:24px;padding:0 7px;border-radius:8px;border:2px solid var(--ink);background:rgba(140,220,255,.20);color:#dff6ff;
+    font-family:var(--f-pix);font-size:12px;box-shadow:0 2px 0 rgba(0,0,0,.30);white-space:nowrap;}
+  .ctrlMini:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.30);}
+  .ctrlShapeRow{display:flex;align-items:center;gap:6px;margin-top:3px;}
+  .ctrlShapeName{flex:0 0 58px;font-size:13.5px;color:#fff3c4;text-shadow:1px 1px 0 rgba(0,0,0,.5);white-space:nowrap;}
+  .ctrlShapeSeg{flex:1;display:flex;gap:5px;min-width:0;}
+  .ctrlShapeSeg .ctrlOpt{flex:1;min-width:0;}
+  .ctrlVal{font-family:var(--f-arc);font-size:13px;color:#ffe066;letter-spacing:0;text-shadow:1px 1px 0 var(--ink);}
+  .ctrlRange{display:block;width:100%;margin:2px 0 0;height:22px;accent-color:#ffd34d;touch-action:pan-x;}
+  .ctrlFoot{display:flex;justify-content:center;margin-top:5px;}
+  .ctrlReset{min-height:32px;padding:0 14px;font-size:14px;border-radius:10px;border-color:#f0b64a;color:#ffe9a8;background:rgba(60,46,10,.55);}
+
   /* ================= Beta 1.0.9 PC keyboard hint bar (thin translucent glass strip at the bottom edge) ================= */
   #keyBar{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:5;
     display:flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
@@ -286,6 +319,7 @@
         <button id="btnPause" class="iconBtn" aria-label="일시정지">II</button>
         <div class="hudRight">
           <button id="btnPadH" class="iconBtn" aria-label="터치패드 켜기/끄기">패드 ON</button>
+          <button id="btnCtrlH" class="iconBtn" aria-label="조작 설정">⚙</button>
           <button id="btnHelp" class="iconBtn" aria-label="조작법">?</button>
           <button id="btnLangH" class="iconBtn en" aria-label="언어 바꾸기">EN</button>
           <button id="btnMuteH" class="iconBtn" aria-label="소리">🔊</button>
@@ -334,12 +368,13 @@
             <button id="btnMuteT" class="chip">🔊 소리</button>
             <button id="btnRotT" class="chip">가로</button>
             <button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한</span><span class="lg" id="lgEn">EN</span></button>
+            <button id="btnCtrlT" class="chip">⚙ 조작 설정</button>
             <button id="btnHelpT" class="chip">? 조작법</button>
           </div>
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.12</div>
+        <div class="verTag" id="verTag">Beta 1.0.13</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -499,6 +534,49 @@
       </div>
 
       <div id="toast" class="hidden"></div>
+
+      <!-- ===== Beta 1.0.13 ⚙ 조작 설정 (control settings) floating glass drawer — live preview over the real overlay ===== -->
+      <div id="ctrlDrawer" class="ctrlDrawer hidden" role="dialog" aria-label="조작 설정">
+        <div class="ctrlHead">
+          <span class="ctrlTitle" id="ctrlTitle">⚙ 조작 설정</span>
+          <button id="btnCtrlClose" class="chip ctrlClose" aria-label="닫기">✕</button>
+        </div>
+        <div class="ctrlSec">
+          <div class="ctrlLabel" id="ctrlMoveLabel">이동 방식</div>
+          <div class="ctrlSeg">
+            <button id="ctrlMove-joy" class="ctrlOpt" data-v="joystick">🕹️ 조이스틱</button>
+            <button id="ctrlMove-split" class="ctrlOpt" data-v="split">◀▶ 2분할</button>
+          </div>
+        </div>
+        <div class="ctrlSec">
+          <div class="ctrlLabelRow">
+            <span class="ctrlLabel" id="ctrlShapeLabel">버튼 모양</span>
+            <span class="ctrlQuick">
+              <button id="btnCtrlAllRound" class="ctrlMini">전체 원형</button>
+              <button id="btnCtrlAllCustom" class="ctrlMini">전체 특성형</button>
+            </span>
+          </div>
+          <div class="ctrlShapeRow"><span class="ctrlShapeName" id="ctrlName-jump">점프</span>
+            <div class="ctrlShapeSeg"><button id="ctrlShape-jump-round" class="ctrlOpt sm">⭕ 원형</button><button id="ctrlShape-jump-custom" class="ctrlOpt sm">✨ 특성형</button></div></div>
+          <div class="ctrlShapeRow"><span class="ctrlShapeName" id="ctrlName-toss">띄우기</span>
+            <div class="ctrlShapeSeg"><button id="ctrlShape-toss-round" class="ctrlOpt sm">⭕ 원형</button><button id="ctrlShape-toss-custom" class="ctrlOpt sm">✨ 특성형</button></div></div>
+          <div class="ctrlShapeRow"><span class="ctrlShapeName" id="ctrlName-spike">스파이크</span>
+            <div class="ctrlShapeSeg"><button id="ctrlShape-spike-round" class="ctrlOpt sm">⭕ 원형</button><button id="ctrlShape-spike-custom" class="ctrlOpt sm">✨ 특성형</button></div></div>
+          <div class="ctrlShapeRow"><span class="ctrlShapeName" id="ctrlName-skill">스킬</span>
+            <div class="ctrlShapeSeg"><button id="ctrlShape-skill-round" class="ctrlOpt sm">⭕ 원형</button><button id="ctrlShape-skill-custom" class="ctrlOpt sm">✨ 특성형</button></div></div>
+        </div>
+        <div class="ctrlSec">
+          <div class="ctrlLabelRow"><span class="ctrlLabel" id="ctrlOpacityLabel">버튼 투명도</span><span class="ctrlVal" id="ctrlOpacityVal">18%</span></div>
+          <input id="ctrlOpacity" class="ctrlRange" type="range" min="10" max="70" step="1" value="18" aria-label="버튼 투명도">
+        </div>
+        <div class="ctrlSec">
+          <div class="ctrlLabelRow"><span class="ctrlLabel" id="ctrlScaleLabel">버튼 크기</span><span class="ctrlVal" id="ctrlScaleVal">88%</span></div>
+          <input id="ctrlScale" class="ctrlRange" type="range" min="70" max="120" step="1" value="88" aria-label="버튼 크기">
+        </div>
+        <div class="ctrlFoot">
+          <button id="btnCtrlReset" class="chip ctrlReset">↺ 기본값 복원</button>
+        </div>
+      </div>
 
       <!-- ===== Beta 1.0.8 15-second tutorial: always-visible skip (top right) + completion card ===== -->
       <button id="btnTutSkip" class="hidden" aria-label="튜토리얼 건너뛰기">건너뛰기 ▶</button>
@@ -1085,6 +1163,13 @@ var I18N = {
     skillPreviewBack: '밖을 눌러 닫기',
     // Beta 1.0.8/1.0.9 — top HUD 패드 ON/OFF toggle + 15-second hands-on tutorial
     padOn: '패드 ON', padOff: '패드 OFF', padAria: '터치패드 켜기/끄기',
+    // Beta 1.0.13 — ⚙ 조작 설정 (control settings drawer) + dynamic 스파이크/슬라이딩 label
+    btnCtrlT: '⚙ 조작 설정', ctrlTitle: '⚙ 조작 설정', ctrlAria: '조작 설정', ctrlCloseAria: '닫기',
+    ctrlMove: '이동 방식', ctrlMoveJoy: '🕹️ 조이스틱', ctrlMoveSplit: '◀▶ 2분할',
+    ctrlShape: '버튼 모양', ctrlAllRound: '전체 원형', ctrlAllCustom: '전체 특성형',
+    ctrlRound: '⭕ 원형', ctrlCustom: '✨ 특성형',
+    ctrlOpacity: '버튼 투명도', ctrlScale: '버튼 크기', ctrlReset: '↺ 기본값 복원',
+    ctrlSlide: '슬라이딩',
     keyBarAria: '키보드 조작 안내', keyYou: '내 조작',
     keyMove: '이동', keyJump: '점프', keyToss: '띄우기', keySpike: '스파이크', keySkill: '스킬', keyDive: '다이빙',
     keyDiveVal: '지상 방향 + 스파이크',
@@ -1185,6 +1270,13 @@ var I18N = {
     skillPreviewBack: 'Tap outside to close',
     // Beta 1.0.8/1.0.9 — top HUD 패드 ON/OFF toggle + 15-second hands-on tutorial
     padOn: 'PAD ON', padOff: 'PAD OFF', padAria: 'Toggle touch pad',
+    // Beta 1.0.13 — ⚙ Controls drawer + dynamic SPIKE/SLIDE label
+    btnCtrlT: '⚙ Controls', ctrlTitle: '⚙ Controls', ctrlAria: 'Control settings', ctrlCloseAria: 'Close',
+    ctrlMove: 'Move style', ctrlMoveJoy: '🕹️ Joystick', ctrlMoveSplit: '◀▶ 2-Button',
+    ctrlShape: 'Button shapes', ctrlAllRound: 'All Round', ctrlAllCustom: 'All Custom',
+    ctrlRound: '⭕ Round', ctrlCustom: '✨ Custom',
+    ctrlOpacity: 'Button opacity', ctrlScale: 'Button size', ctrlReset: '↺ Reset defaults',
+    ctrlSlide: 'SLIDE',
     keyBarAria: 'Keyboard controls', keyYou: 'YOUR KEYS',
     keyMove: 'Move', keyJump: 'Jump', keyToss: 'Toss', keySpike: 'Spike', keySkill: 'Skill', keyDive: 'Dive',
     keyDiveVal: 'ground: dir + Spike',
@@ -1286,20 +1378,118 @@ var JOY_KNOB_R = 0.62;         // thumb knob radius = 62% of the capsule half-he
 var JOY_FOLLOW = 30;           // knob follow spring rate (1/s) while held / dragged
 var JOY_RETURN = 16;           // knob snap-back spring rate (1/s) after release
 var CTRL_SHAPES = { jump: 'arrow', toss: 'bowl', spike: 'octagon', skill: 'hex' };
+
+/* ================= Beta 1.0.13: ⚙ 조작 설정 (control settings) — persisted in localStorage ================= */
+// Friend playtest: "버튼들이 화면을 너무 가린다는 의견이 많은데" → "사용자들이 직접 투명도랑 버튼 크기를 조절할 수 있게 할까?"
+// + "이동 버튼도 지금처럼 슬라이드 형인지 아니면 이 전처럼 두개 분할 식인지 정할 수 있게" + "각 버튼 생김새도 다 자기가 고를 수 있게 해주자. 기본은 다 동그랗게 하고".
+// Everything is stored as ONE JSON blob under js314_ctrl_opts_v1; every setter clamps, saves and applies live.
+var CTRL_OPTS_KEY = 'js314_ctrl_opts_v1';
+var CTRL_OPACITY_MIN = 0.10, CTRL_OPACITY_MAX = 0.70, CTRL_OPACITY_DEF = 0.18;
+var CTRL_SCALE_MIN = 0.70, CTRL_SCALE_MAX = 1.20, CTRL_SCALE_DEF = 0.88;
+var CTRL_BTN_IDS = ['jump', 'toss', 'spike', 'skill'];
+function ctrlDefaultOpts() {
+  return { moveStyle: 'joystick', shapes: { jump: 'round', toss: 'round', spike: 'round', skill: 'round' }, opacity: CTRL_OPACITY_DEF, scale: CTRL_SCALE_DEF };
+}
+var ctrlOpts = ctrlDefaultOpts();
+function clampCtrlOpacity(v) {
+  v = +v; if (!isFinite(v)) return CTRL_OPACITY_DEF;
+  return Math.round(Math.max(CTRL_OPACITY_MIN, Math.min(CTRL_OPACITY_MAX, v)) * 100) / 100;
+}
+function clampCtrlScale(v) {
+  v = +v; if (!isFinite(v)) return CTRL_SCALE_DEF;
+  return Math.round(Math.max(CTRL_SCALE_MIN, Math.min(CTRL_SCALE_MAX, v)) * 100) / 100;
+}
+function loadCtrlOpts() {
+  var o = ctrlDefaultOpts();
+  var raw = store.get(CTRL_OPTS_KEY, '');
+  if (raw) {
+    try {
+      var j = JSON.parse(raw);
+      if (j && typeof j === 'object') {
+        if (j.moveStyle === 'split' || j.moveStyle === 'joystick') o.moveStyle = j.moveStyle;
+        if (j.shapes && typeof j.shapes === 'object') {
+          for (var i = 0; i < CTRL_BTN_IDS.length; i++) {
+            var id = CTRL_BTN_IDS[i];
+            if (j.shapes[id] === 'round' || j.shapes[id] === 'custom') o.shapes[id] = j.shapes[id];
+          }
+        }
+        if (j.opacity !== undefined) o.opacity = clampCtrlOpacity(j.opacity);
+        if (j.scale !== undefined) o.scale = clampCtrlScale(j.scale);
+      }
+    } catch (e) { /* corrupt / unavailable storage → defaults */ }
+  }
+  // mutate the SAME object in place (window.__jv.ctrlOpts keeps pointing at the live options)
+  ctrlOpts.moveStyle = o.moveStyle; ctrlOpts.shapes = o.shapes; ctrlOpts.opacity = o.opacity; ctrlOpts.scale = o.scale;
+  return ctrlOpts;
+}
+function saveCtrlOpts() { store.set(CTRL_OPTS_KEY, JSON.stringify(ctrlOpts)); }
+function resetCtrlOpts() {
+  var d = ctrlDefaultOpts();
+  ctrlOpts.moveStyle = d.moveStyle; ctrlOpts.shapes = d.shapes; ctrlOpts.opacity = d.opacity; ctrlOpts.scale = d.scale;
+  saveCtrlOpts();
+  return ctrlOpts;
+}
+function setMoveStyle(v) {
+  ctrlOpts.moveStyle = (v === 'split') ? 'split' : 'joystick';
+  saveCtrlOpts();
+  if (typeof clearInputs === 'function') clearInputs();   // switching mid-hold never leaves a stuck direction
+  return ctrlOpts.moveStyle;
+}
+function setButtonShape(id, v) {
+  if (CTRL_BTN_IDS.indexOf(id) < 0) return '';
+  ctrlOpts.shapes[id] = (v === 'custom') ? 'custom' : 'round';
+  saveCtrlOpts();
+  return ctrlOpts.shapes[id];
+}
+function setAllButtonShapes(v) {
+  var m = (v === 'custom') ? 'custom' : 'round';
+  for (var i = 0; i < CTRL_BTN_IDS.length; i++) ctrlOpts.shapes[CTRL_BTN_IDS[i]] = m;
+  saveCtrlOpts();
+  return m;
+}
+function setCtrlOpacity(v) { ctrlOpts.opacity = clampCtrlOpacity(v); saveCtrlOpts(); return ctrlOpts.opacity; }
+function setCtrlScale(v) { ctrlOpts.scale = clampCtrlScale(v); saveCtrlOpts(); return ctrlOpts.scale; }
+// "round" (default) = plain circle; "custom" = the button's own attribute silhouette (arrow / bowl / octagon / hex)
+function ctrlShapeOf(id) { return ctrlOpts.shapes[id] === 'custom' ? (CTRL_SHAPES[id] || 'circle') : 'circle'; }
+// Scale actually used by the layout: the user's 70–120% choice, safely clamped so the clusters can never overlap
+// or clip outside the field on narrow screens (2P mirrored clusters share the width; 1P joystick + action cluster too).
+function ctrlLayoutScale(vw, mode) {
+  var cs = Math.max(0.62, Math.min(1, vw / 900));
+  var sc = clampCtrlScale(ctrlOpts.scale);
+  var split = (ctrlOpts.moveStyle === 'split');
+  var maxSc;
+  if (mode === '2p') {
+    var span2p = 378 * cs;                                  // cluster outer-edge → inner-most drawn edge (2P): SPIKE 336+42, or the split ▶ 202+46? max(378, 186) = 378
+    maxSc = (vw / 2 - 8) / span2p;                          // leave a ≥16px centre gap between the mirrored clusters
+  } else {
+    var spanL = (split ? 248 : 248) * cs;                   // left cluster right edge (split ▶ 202+46 / joystick 138+110)
+    var spanR = 262 * cs;                                   // right cluster left edge (toss 228+34)
+    maxSc = (vw - 8) / (spanL + spanR);
+  }
+  if (sc > maxSc) sc = Math.max(0.5, maxSc);
+  return sc;
+}
+var _ctrlLayoutCache = null, _ctrlLayoutKey = '';
 function controlLayout(vw, mode) {
   vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
   mode = mode || (typeof G !== 'undefined' && G && G.mode) || '2p';
   var cs = Math.max(0.62, Math.min(1, vw / 900));
+  var sc = ctrlLayoutScale(vw, mode);
+  // Beta 1.0.13 perf: controlLayout() runs every rendered frame — cache the built list per (vw, mode, options, lang)
+  // instead of allocating 10 fresh objects + closures per frame.
+  var key = vw + '|' + mode + '|' + ctrlOpts.moveStyle + '|' + sc + '|' + curLang() + '|' + (mode === 'online' ? onlineSide() : '-') +
+    '|' + ctrlOpts.shapes.jump + ctrlOpts.shapes.toss + ctrlOpts.shapes.spike + ctrlOpts.shapes.skill;
+  if (_ctrlLayoutCache && _ctrlLayoutKey === key) return _ctrlLayoutCache;
   var list = [];
   function add(side, id, dx, dy, r, label, sub, fromRight) {
     var pad = (id === 'spike' ? CTRL_SPIKE_HIT_PAD : (id === 'toss' ? CTRL_TOSS_HIT_PAD : CTRL_HIT_PAD));
     list.push({
       side: side, id: id,
-      x: fromRight ? vw - dx * cs : dx * cs,
-      y: VH - dy * cs,
-      r: r * cs,
-      hit: (r + pad) * cs,
-      shape: CTRL_SHAPES[id] || 'circle',
+      x: fromRight ? vw - dx * cs * sc : dx * cs * sc,
+      y: VH - dy * cs * sc,
+      r: r * cs * sc,
+      hit: (r + pad) * cs * sc,
+      shape: ctrlShapeOf(id),
       label: label, sub: sub
     });
   }
@@ -1307,24 +1497,42 @@ function controlLayout(vw, mode) {
   // `r` stays the capsule half-height so generic pad checks (screen fit, +8 rim, no-overlap) still hold;
   // `rx` gives the full horizontal reach and `travel` is how far the thumb knob slides from the centre.
   function addJoy(side, cx, cy, rx, ry, fromRight) {
-    var X = fromRight ? vw - cx * cs : cx * cs;
-    var Y = VH - cy * cs;
-    var RX = rx * cs, RY = ry * cs;
+    var X = fromRight ? vw - cx * cs * sc : cx * cs * sc;
+    var Y = VH - cy * cs * sc;
+    var RX = rx * cs * sc, RY = ry * cs * sc;
     var knob = RY * JOY_KNOB_R;
     list.push({
       side: side, id: 'move', joy: true, shape: 'joystick',
       x: X, y: Y,
       r: RY, rx: RX, ry: RY,
-      hit: RY + CTRL_HIT_PAD, hitPad: CTRL_HIT_PAD,
+      hit: RY + CTRL_HIT_PAD * sc, hitPad: CTRL_HIT_PAD * sc,
       knobR: knob,
       travel: RX - knob - 5 * cs,
       label: '', sub: ''
     });
   }
+  // Beta 1.0.13: ◀ ▶ 2-button split movement (the Beta 1.0.10 layout, scaled by the same size option). Each button is a
+  // round glass pad with a big chevron — drag a thumb from ◀ to ▶ and it slides between them exactly like before.
+  function addSplit(side, modeKind, os) {
+    if (modeKind === '2p') {
+      if (side === 0) {
+        add(0, 'left',  60, 42, 38, '◀', 'A');
+        add(0, 'right', 148, 42, 38, '▶', 'D');
+      } else {
+        add(1, 'left',  148, 42, 38, '◀', '←', true);
+        add(1, 'right', 60, 42, 38, '▶', '→', true);
+      }
+    } else {
+      var kl = os === 1 ? '←' : 'A', kr = os === 1 ? '→' : 'D';
+      add(side, 'left',  74, 50, 46, '◀', kl);
+      add(side, 'right', 202, 50, 46, '▶', kr);
+    }
+  }
+  var splitMove = (ctrlOpts.moveStyle === 'split');
   if (mode === '1p' || mode === 'online') {
     // v2.0 classic one-thumb-each-hand ergonomics (1P vs AI):
-    // LEFT  = horizontal joystick (was ◀ ▶)
-    // RIGHT = thumb ARC of 4 distinct action buttons: SPIKE bottom-right, JUMP bottom-left,
+    // LEFT  = horizontal joystick (was ◀ ▶) or the ◀ ▶ split buttons per ⚙ 조작 설정
+    // RIGHT = thumb ARC of 4 action buttons: SPIKE bottom-right, JUMP bottom-left,
     //         TOSS upper-left, SKILL upper-right (2-row bottom-aligned fan — never overlaps)
     // v3.0 ONLINE: the host (P1) and the guest (P2) each get this exact same ergonomic pair of
     // thumb clusters on their own phone — the cluster belongs to the LOCAL human side.
@@ -1334,33 +1542,33 @@ function controlLayout(vw, mode) {
     if (mode === 'online') {
       var os = onlineSide();
       var kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F', kt = os === 1 ? '↓' : 'S';
-      addJoy(os, 138, 50, 110, 46);
+      if (splitMove) addSplit(os, 'online', os); else addJoy(os, 138, 50, 110, 46);
       add(os, 'jump',  200, 58, 38, tr('ctrlJump'), kj, true);
       add(os, 'spike', 94, 54, 50, tr('ctrlSpike'), ks, true);
       add(os, 'toss',  228, 150, 34, tr('ctrlToss'), kt, true);
       add(os, 'skill', 80, 150, 32, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
-      return list;
+      _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
     }
-    addJoy(0, 138, 50, 110, 46);
+    if (splitMove) addSplit(0, '1p', 0); else addJoy(0, 138, 50, 110, 46);
     add(0, 'jump',  200, 62, 38, tr('ctrlJump'), 'W', true);
     add(0, 'spike', 94, 60, 50, tr('ctrlSpike'), 'F', true);
     add(0, 'toss',  228, 150, 34, tr('ctrlToss'), 'S', true);
     add(0, 'skill', 80, 150, 32, tr('ctrlSkill'), 'E', true);
-    return list;
+    _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
   }
-  // 2P same-phone: compact mirrored cluster on each player's own half (joystick + 4 distinct action buttons)
+  // 2P same-phone: compact mirrored cluster on each player's own half (joystick or ◀▶ split + 4 action buttons)
   // Beta 1.0.6: shrunk ~20% like 1P (joy half-height 38 / rx 82, JUMP 34, SPIKE 42, TOSS 29, SKILL 27).
-  addJoy(0, 104, 42, 82, 38);
+  if (splitMove) addSplit(0, '2p', 0); else addJoy(0, 104, 42, 82, 38);
   add(0, 'jump',  232, 48, 34, tr('ctrlJump'), 'W');
   add(0, 'spike', 336, 46, 42, tr('ctrlSpike'), 'F');
   add(0, 'toss',  170, 118, 29, tr('ctrlToss'), 'S');
   add(0, 'skill', 338, 126, 27, tr('ctrlSkill'), 'E');
-  addJoy(1, 104, 42, 82, 38, true);
+  if (splitMove) addSplit(1, '2p', 1); else addJoy(1, 104, 42, 82, 38, true);
   add(1, 'jump',  232, 48, 34, tr('ctrlJump'), '↑', true);
   add(1, 'spike', 336, 46, 42, tr('ctrlSpike'), 'Enter', true);
   add(1, 'toss',  170, 118, 29, tr('ctrlToss'), '↓', true);
   add(1, 'skill', 338, 126, 27, tr('ctrlSkill'), '/', true);
-  return list;
+  _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
 }
 
 // Beta 1.0.11: distance from a point to a control's drawn face (0 = centre / on the shape).
@@ -1812,12 +2020,11 @@ function drawKstSky(ctx, vw, t, pal) {
       a = wn * (0.5 + 0.5 * tw) * (0.65 + 0.35 * hash01(i * 5.9 + 7));
       var sz = 1.2 + hash01(i * 2.3 + 11) * 1.8;
       if (i % 5 === 0) {
-        // hero star: soft radial glow + crisp 4-point pixel sparkle
-        var sg = ctx.createRadialGradient(x, y, 0.4, x, y, sz * 5.2);
-        sg.addColorStop(0, 'rgba(255,248,214,' + (a * 0.80).toFixed(3) + ')');
-        sg.addColorStop(0.5, 'rgba(200,220,255,' + (a * 0.28).toFixed(3) + ')');
-        sg.addColorStop(1, 'rgba(160,190,255,0)');
-        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, sz * 5.2, 0, TAU); ctx.fill();
+        // hero star: soft glow halo built from 2 flat rings (Beta 1.0.13 perf: no per-frame radial gradient) + crisp 4-point sparkle
+        ctx.fillStyle = 'rgba(150,190,255,' + (a * 0.15).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(x, y, sz * 5.2, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,248,214,' + (a * 0.34).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(x, y, sz * 2.3, 0, TAU); ctx.fill();
         drawStar(ctx, x, y, sz * 3.0, sz * 1.05, 4, i % 10 === 0 ? 'rgba(255,246,214,' + Math.min(1, a * 1.15).toFixed(3) + ')' : 'rgba(230,240,255,' + Math.min(1, a * 1.1).toFixed(3) + ')', null);
       } else {
         ctx.fillStyle = i % 7 === 0 ? 'rgba(255,244,208,' + a.toFixed(3) + ')' : 'rgba(234,242,255,' + a.toFixed(3) + ')';
@@ -3105,9 +3312,14 @@ function drawLastTouchWarn(ctx, t) {
   // dark ink outline + orange→red body + light inner rim
   ctx.fillStyle = '#0d1b2a';
   roundRect(ctx, -pw / 2 - 3, -ph / 2 - 3, pw + 6, ph + 6, 15); ctx.fill();
-  var gr = ctx.createLinearGradient(0, -ph / 2, 0, ph / 2);
-  gr.addColorStop(0, '#ff8a1f'); gr.addColorStop(1, '#e8261c');
-  ctx.fillStyle = gr;
+  // Beta 1.0.13 perf: the orange→red pill gradient is cached per pill height instead of rebuilt every frame
+  var _lwKey = Math.round(ph);
+  if (!drawLastTouchWarn._grad || drawLastTouchWarn._gradKey !== _lwKey) {
+    var _lg = ctx.createLinearGradient(0, -ph / 2, 0, ph / 2);
+    _lg.addColorStop(0, '#ff8a1f'); _lg.addColorStop(1, '#e8261c');
+    drawLastTouchWarn._grad = _lg; drawLastTouchWarn._gradKey = _lwKey;
+  }
+  ctx.fillStyle = drawLastTouchWarn._grad;
   roundRect(ctx, -pw / 2, -ph / 2, pw, ph, 12); ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,236,150,' + (0.65 + 0.35 * pulse).toFixed(3) + ')';
   roundRect(ctx, -pw / 2 + 2.5, -ph / 2 + 2.5, pw - 5, ph - 5, 10); ctx.stroke();
@@ -3152,20 +3364,27 @@ function setFitFont(ctx, text, maxW, base) {
   }
 }
 /* ---------------- v3.2 compact glowing SKILL pad (gauge ring + ready halo) ---------------- */
-// Beta 1.0.6: even lighter translucent glass idle opacity for the touch pads (0.28; 0.20 mid-serve, 0.15 during
-// point/end) so the sand, the jellies and the ball path show cleanly through the controls — press / glow / MAX!
-// / lock ring / deny pulse always snap back to full 1.0.
+// Beta 1.0.13: the glass idle opacity is now the user's ⚙ 조작 설정 「버튼 투명도」 (10–70%, default 18%) — the ancient
+// Beta 1.0.6 fixed steps (0.28 normal / 0.20 serve / 0.15 point-end) are kept as exact RATIOS of the chosen value
+// (×1 / ×0.72 / ×0.54) so serve & point screens still dim proportionally. Press / glow / MAX! / lock ring / deny pulse
+// always snap back to full 1.0.
 function padIdleAlpha(serveScene, fades) {
-  if (fades) return 0.15;
-  if (serveScene) return 0.20;
-  return 0.28;
+  var base = (typeof ctrlOpts !== 'undefined' && ctrlOpts) ? ctrlOpts.opacity : 0.28;
+  if (fades) return base * 0.54;
+  if (serveScene) return base * 0.72;
+  return base;
 }
-// Beta 1.0.6: glyphs & icons stay a step brighter than the glass body so even the faint idle pad reads at a glance.
+// Glyphs & icons stay a step brighter than the glass body so even the faintest 10% pad reads at a glance.
 function padLabelAlpha(serveScene, fades) {
-  if (fades) return 0.42;
-  if (serveScene) return 0.52;
-  return 0.68;
+  var op = (typeof ctrlOpts !== 'undefined' && ctrlOpts) ? ctrlOpts.opacity : 0.28;
+  var base = clamp(op * 1.5 + 0.26, 0.44, 0.95);   // 0.28 → 0.68 (Beta 1.0.6 look) · 0.18 → 0.53 · 0.70 → 0.95
+  if (fades) return base * 0.618;
+  if (serveScene) return base * 0.765;
+  return base;
 }
+// Shared dash patterns (Beta 1.0.13 perf: no per-frame array literals in setLineDash)
+var DASH_READY = [7, 6];
+var DASH_EMPTY = [];
 function drawSkillTagPill(ctx, c, p, r, ready, pulse) {
   var tag = charSkillTag(p.char);
   var R = rosterOf(p.char);
@@ -3279,58 +3498,81 @@ function shapePath(ctx, shape, cx, cy, r, lift) {
 }
 
 // Sampled closed outline (clockwise) of the same silhouettes — used for contour strokes (TOSS buffer drain,
-// hexagon SKILL gauge) and for hit-coverage checks.
-function shapeOutline(shape, cx, cy, r) {
-  var pts = [], i;
+// SKILL charge gauge) and for hit-coverage checks.
+// Beta 1.0.13 perf: the subdivision of every silhouette is computed ONCE into a unit-radius outline (flat x,y array +
+// cumulative edge lengths) and cached; per-frame contour strokes read the cache instead of re-subdividing the shape
+// (previously every gauge / buffer / charge ring allocated 30–80 fresh points and ran Math.hypot on each segment,
+// every frame, at 60 fps).
+var _outlineUnitCache = {};
+function shapeUnitOutline(shape) {
+  var key = shape || 'circle';
+  if (_outlineUnitCache[key]) return _outlineUnitCache[key];
+  var pts = [], i;                       // unit radius r = 1, flat [x0,y0,x1,y1,...]
   function line(x0, y0, x1, y1) {
-    var steps = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / Math.max(2, r * 0.16)));
-    for (var s = 0; s < steps; s++) { var t = s / steps; pts.push({ x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t }); }
+    var steps = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 0.16));   // same 0.16·r density as before
+    for (var s = 0; s < steps; s++) { var t = s / steps; pts.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t); }
   }
   function quad(x0, y0, qx, qy, x1, y1) {
     var steps = 12;
     for (var s = 0; s < steps; s++) {
       var t = s / steps, u = 1 - t;
-      pts.push({ x: u * u * x0 + 2 * u * t * qx + t * t * x1, y: u * u * y0 + 2 * u * t * qy + t * t * y1 });
+      pts.push(u * u * x0 + 2 * u * t * qx + t * t * x1, u * u * y0 + 2 * u * t * qy + t * t * y1);
     }
   }
   if (shape === 'arrow') {
-    var w = r * 0.82, top = cy - r * 1.00, sh = cy - r * 0.12, bot = cy + r * 0.80;
-    var cr = r * 0.22, ar = r * 0.20;
+    var w = 0.82, top = -1.00, sh = -0.12, bot = 0.80;
+    var cr = 0.22, ar = 0.20;
     var len = Math.sqrt(w * w + (sh - top) * (sh - top));
     var ux = w / len, uy = (sh - top) / len;
     var ax = ux * ar, ay = top + uy * ar, qy = top - uy * ar;
-    line(cx - w + cr, bot, cx + w - cr, bot);
-    quad(cx + w - cr, bot, cx + w, bot, cx + w, bot - cr);
-    line(cx + w, bot - cr, cx + w, sh);
-    line(cx + w, sh, cx + ax, ay);
-    quad(cx + ax, ay, cx, qy, cx - ax, ay);
-    line(cx - ax, ay, cx - w, sh);
-    line(cx - w, sh, cx - w, bot - cr);
-    quad(cx - w, bot - cr, cx - w, bot, cx - w + cr, bot);
+    line(-w + cr, bot, w - cr, bot);
+    quad(w - cr, bot, w, bot, w, bot - cr);
+    line(w, bot - cr, w, sh);
+    line(w, sh, ax, ay);
+    quad(ax, ay, 0, qy, -ax, ay);
+    line(-ax, ay, -w, sh);
+    line(-w, sh, -w, bot - cr);
+    quad(-w, bot - cr, -w, bot, -w + cr, bot);
   } else if (shape === 'bowl') {
-    var bw = r * 0.96, ty = cy - r * 0.74, by = cy + r * 0.96;
-    var rimC = cy - r * 0.02, bellyC = cy + r * 0.50;
-    quad(cx - bw, ty, cx, rimC, cx + bw, ty);
-    quad(cx + bw, ty, cx + bw, bellyC, cx, by);
-    quad(cx, by, cx - bw, bellyC, cx - bw, ty);
+    var bw = 0.96, ty = -0.74, by = 0.96;
+    var rimC = -0.02, bellyC = 0.50;
+    quad(-bw, ty, 0, rimC, bw, ty);
+    quad(bw, ty, bw, bellyC, 0, by);
+    quad(0, by, -bw, bellyC, -bw, ty);
   } else if (shape === 'octagon' || shape === 'hex') {
     var V = shape === 'octagon' ? SHAPE_OCT : SHAPE_HEX, n = V.length;
     for (i = 0; i < n; i++) {
       var a = V[i], b = V[(i + 1) % n];
-      line(cx + a[0] * r, cy + a[1] * r, cx + b[0] * r, cy + b[1] * r);
+      line(a[0], a[1], b[0], b[1]);
     }
   } else {
-    var N = 48;
-    for (i = 0; i < N; i++) { var an = i / N * TAU; pts.push({ x: cx + Math.cos(an) * r, y: cy + Math.sin(an) * r }); }
+    var N = 48;                          // round: start at the TOP (12 o'clock) and go clockwise so the gauge starts at top
+    for (i = 0; i < N; i++) { var an = -PI / 2 + i / N * TAU; pts.push(Math.cos(an), Math.sin(an)); }
   }
-  return pts;
+  var count = pts.length / 2;
+  var cum = new Float64Array(count);
+  var total = 0;
+  for (i = 0; i < count; i++) {
+    var j = (i + 1) % count;
+    total += Math.hypot(pts[j * 2] - pts[i * 2], pts[j * 2 + 1] - pts[i * 2 + 1]);
+    cum[i] = total;
+  }
+  var u = { pts: pts, n: count, cum: cum, total: total };
+  _outlineUnitCache[key] = u;
+  return u;
+}
+function shapeOutline(shape, cx, cy, r) {
+  var u = shapeUnitOutline(shape), up = u.pts, out = [], i;
+  for (i = 0; i < u.n; i++) out.push({ x: cx + up[i * 2] * r, y: cy + up[i * 2 + 1] * r });
+  return out;
 }
 function contourLength(pts) {
   var total = 0, i;
   for (i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; total += Math.hypot(b.x - a.x, b.y - a.y); }
   return total;
 }
-// Stroke the first `frac` (0..1) of a closed outline clockwise — TOSS buffer drain contour + hexagon SKILL gauge.
+// Stroke the first `frac` (0..1) of a closed outline clockwise — TOSS buffer drain contour + SKILL charge gauge.
+// (kept for callers/tests that pass an explicit point array)
 function strokeContourPart(ctx, pts, frac, lw, color) {
   frac = clamp(frac, 0, 1);
   if (frac <= 0.001 || !pts.length) return;
@@ -3342,6 +3584,26 @@ function strokeContourPart(ctx, pts, frac, lw, color) {
     if (!started) { ctx.moveTo(a.x, a.y); started = true; }
     if (run + seg <= want) { ctx.lineTo(b.x, b.y); run += seg; }
     else { var t = (want - run) / seg; ctx.lineTo(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t); run = want; }
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = lw; ctx.strokeStyle = color; ctx.stroke();
+  ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+}
+// Beta 1.0.13 perf: zero-allocation contour stroke straight from the cached unit outline (no point array, no hypot).
+function strokeUnitContour(ctx, shape, cx, cy, r, frac, lw, color) {
+  frac = clamp(frac, 0, 1);
+  if (frac <= 0.001) return;
+  var u = shapeUnitOutline(shape), up = u.pts, n = u.n, cum = u.cum;
+  var want = u.total * r * frac, run = 0, started = false, i;   // pixel arc length along the (r-scaled) outline
+  ctx.beginPath();
+  for (i = 0; i < n && run < want; i++) {
+    var j = (i + 1) % n;
+    var x0 = cx + up[i * 2] * r, y0 = cy + up[i * 2 + 1] * r;
+    var x1 = cx + up[j * 2] * r, y1 = cy + up[j * 2 + 1] * r;
+    var seg = (cum[i] - (i === 0 ? 0 : cum[i - 1])) * r;
+    if (!started) { ctx.moveTo(x0, y0); started = true; }
+    if (run + seg <= want) { ctx.lineTo(x1, y1); run += seg; }
+    else { var t = (want - run) / seg; ctx.lineTo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t); run = want; }
   }
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.lineWidth = lw; ctx.strokeStyle = color; ctx.stroke();
@@ -3377,19 +3639,24 @@ function drawJoystick(ctx, c, t, fades, serveScene) {
   // ---- ◀ / ▶ tick hints + centre rest dot ----
   ctx.globalAlpha = active ? 1 : padLabelAlpha(serveScene, fades);
   var tickX = rx - ry * 0.62;
-  var tick = function (sign, lit) {
-    var bx = c.x + sign * tickX;
-    ctx.beginPath();
-    ctx.moveTo(bx + sign * ry * 0.20, c.y);
-    ctx.lineTo(bx - sign * ry * 0.16, c.y - ry * 0.30);
-    ctx.lineTo(bx - sign * ry * 0.16, c.y + ry * 0.30);
-    ctx.closePath();
-    ctx.fillStyle = lit ? col : '#ffffff';
-    ctx.fill();
-    ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.stroke();
-  };
-  tick(-1, dir < 0);
-  tick(1, dir > 0);
+  var tickBx = c.x - tickX;             // Beta 1.0.13 perf: inlined tick helper (no per-frame closure allocation)
+  ctx.beginPath();
+  ctx.moveTo(tickBx - ry * 0.20, c.y);
+  ctx.lineTo(tickBx + ry * 0.16, c.y - ry * 0.30);
+  ctx.lineTo(tickBx + ry * 0.16, c.y + ry * 0.30);
+  ctx.closePath();
+  ctx.fillStyle = (dir < 0) ? col : '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.stroke();
+  tickBx = c.x + tickX;
+  ctx.beginPath();
+  ctx.moveTo(tickBx + ry * 0.20, c.y);
+  ctx.lineTo(tickBx - ry * 0.16, c.y - ry * 0.30);
+  ctx.lineTo(tickBx - ry * 0.16, c.y + ry * 0.30);
+  ctx.closePath();
+  ctx.fillStyle = (dir > 0) ? col : '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.stroke();
   ctx.beginPath(); ctx.arc(c.x, c.y, ry * 0.16, 0, TAU);
   ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(13,27,42,0.55)'; ctx.stroke();
@@ -3427,27 +3694,28 @@ function drawJoystick(ctx, c, t, fades, serveScene) {
 }
 
 /* ---------------- Beta 1.0.11 action buttons: 4 distinct glass silhouettes ---------------- */
-// 점프 — upward-pointing rounded arrow-cap. Pressed = subtle upward lift + upward motion streak.
+// 점프 — upward-pointing rounded arrow-cap (custom) or plain round glass (default ⭕ 원형). Pressed = subtle upward lift + streak.
 function drawJumpPad(ctx, c, t, pressed, fades, serveScene) {
   var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
   var INK = '#2d1b45';
+  var sh = c.shape || 'arrow';        // Beta 1.0.13: per-button shape (⭕ 원형 ↔ ✨ 특성형)
   var r = c.r * (pressed ? 1.06 : 1);
   var lift = pressed ? 3.5 : 0;       // upward lift while pressed
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.globalAlpha = pressed ? 1 : padIdleAlpha(serveScene, fades);
   // drop shadow stays on the ground while the arrow lifts
-  shapePath(ctx, 'arrow', c.x, c.y + 5, r, 0);
+  shapePath(ctx, sh, c.x, c.y + 5, r, 0);
   ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
   if (pressed) {
-    shapePath(ctx, 'arrow', c.x, c.y, r + 7, lift);
+    shapePath(ctx, sh, c.x, c.y, r + 7, lift);
     ctx.fillStyle = c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'; ctx.fill();
   }
-  shapePath(ctx, 'arrow', c.x, c.y, r, lift);
+  shapePath(ctx, sh, c.x, c.y, r, lift);
   ctx.fillStyle = pressed ? col : 'rgba(14,34,62,0.86)';
   ctx.fill();
   ctx.lineWidth = pressed ? 6 : 5; ctx.strokeStyle = INK; ctx.stroke();
-  shapePath(ctx, 'arrow', c.x, c.y, r - 5, lift);
+  shapePath(ctx, sh, c.x, c.y, r - 5, lift);
   ctx.lineWidth = pressed ? 4 : 3.5; ctx.strokeStyle = pressed ? INK : col; ctx.stroke();
   // glyphs — a step brighter than the glass body
   ctx.globalAlpha = pressed ? 1 : padLabelAlpha(serveScene, fades);
@@ -3495,6 +3763,7 @@ function drawJumpPad(ctx, c, t, pressed, fades, serveScene) {
 function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
   var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
   var INK = '#2d1b45';
+  var sh = c.shape || 'bowl';                    // Beta 1.0.13: per-button shape (⭕ 원형 ↔ ✨ 특성형)
   var SEND_COL = '#ffb347';                      // warm amber/coral accent for 넘기기
   var sendMode = !!(tossP && !fades && G.phase === 'rally' && isSendOverNet(tossP));
   var charging = !!(tossP && !fades && tossP.sendCharging);
@@ -3515,11 +3784,11 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
   ctx.lineJoin = 'round';
   ctx.globalAlpha = glassA;
   // bowl drop shadow + translucent glass body
-  shapePath(ctx, 'bowl', c.x, c.y + 5, r);
+  shapePath(ctx, sh, c.x, c.y + 5, r);
   ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
   // Beta 1.0.12 넘기기 highlight: crisp warm amber outer ring + soft warm core while the net-front send is armed
   if (sendMode && !pressed) {
-    shapePath(ctx, 'bowl', c.x, c.y, r + 5);
+    shapePath(ctx, sh, c.x, c.y, r + 5);
     ctx.fillStyle = 'rgba(255,164,72,0.16)'; ctx.fill();
     ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,179,71,0.90)'; ctx.stroke();
   }
@@ -3528,20 +3797,20 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
     var tp = 0.5 + 0.5 * Math.sin(t * 8);
     ctx.save();
     ctx.globalAlpha = 0.50 + 0.28 * tp;
-    shapePath(ctx, 'bowl', c.x, c.y, r + 3);
-    ctx.lineWidth = 2.4; ctx.setLineDash([7, 6]); ctx.strokeStyle = sendMode ? 'rgba(255,179,71,0.92)' : 'rgba(150,230,255,0.88)'; ctx.stroke();
-    ctx.setLineDash([]);
+    shapePath(ctx, sh, c.x, c.y, r + 3);
+    ctx.lineWidth = 2.4; ctx.setLineDash(DASH_READY); ctx.strokeStyle = sendMode ? 'rgba(255,179,71,0.92)' : 'rgba(150,230,255,0.88)'; ctx.stroke();
+    ctx.setLineDash(DASH_EMPTY);
     ctx.restore();
   }
   if (pressed) {
-    shapePath(ctx, 'bowl', c.x, c.y, r + 7);
+    shapePath(ctx, sh, c.x, c.y, r + 7);
     ctx.fillStyle = sendMode ? 'rgba(255,170,80,0.40)' : (c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'); ctx.fill();
   }
-  shapePath(ctx, 'bowl', c.x, c.y, r);
+  shapePath(ctx, sh, c.x, c.y, r);
   ctx.fillStyle = pressed ? (sendMode ? SEND_COL : col) : (sendMode ? 'rgba(46,26,16,0.86)' : 'rgba(14,34,62,0.86)');
   ctx.fill();
   ctx.lineWidth = pressed ? 6 : 5; ctx.strokeStyle = INK; ctx.stroke();
-  shapePath(ctx, 'bowl', c.x, c.y, r - 5);
+  shapePath(ctx, sh, c.x, c.y, r - 5);
   ctx.lineWidth = pressed ? 4 : 3.5; ctx.strokeStyle = pressed ? INK : accent; ctx.stroke();
   // Beta 1.0.5 TOSS lock ring (drains over TOSS_INPUT_CD) + red deny pulse — full alpha on the dimmed glass
   if (tossLocked || tossDeny > 0) {
@@ -3559,26 +3828,26 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
     }
     ctx.globalAlpha = gaPad;
   }
-  // Beta 1.0.10 buffered early press: bright cyan drain arc traced along the bowl contour
+  // Beta 1.0.10 buffered early press: bright cyan drain arc traced along the bowl contour (cached outline — no per-frame subdivision)
   if (tossBufT > 0) {
     var gaBuf = ctx.globalAlpha;
     ctx.globalAlpha = 1;
-    strokeContourPart(ctx, shapeOutline('bowl', c.x, c.y, r + 4), clamp(tossBufT / TOSS_BUF, 0, 1), 4, 'rgba(140,235,255,0.95)');
+    strokeUnitContour(ctx, sh, c.x, c.y, r + 4, clamp(tossBufT / TOSS_BUF, 0, 1), 4, 'rgba(140,235,255,0.95)');
     ctx.globalAlpha = gaBuf;
   }
   // Beta 1.0.12 hold-charge ring: fills toward 0.18s (soft mint → peach) → bright gold flash when 길게 (deep) is reached
   if (charging) {
     var gaCh = ctx.globalAlpha;
     ctx.globalAlpha = 1;
-    strokeContourPart(ctx, shapeOutline('bowl', c.x, c.y, r + 8), 1, 2.4, 'rgba(255,255,255,0.22)');
+    strokeUnitContour(ctx, sh, c.x, c.y, r + 8, 1, 2.4, 'rgba(255,255,255,0.22)');
     var chCol = deepReady ? 'rgba(255,217,74,0.98)' : (chargeF < 0.55 ? 'rgba(182,244,216,0.96)' : 'rgba(255,208,150,0.97)');
-    strokeContourPart(ctx, shapeOutline('bowl', c.x, c.y, r + 8), Math.max(0.03, chargeF), 5, chCol);
+    strokeUnitContour(ctx, sh, c.x, c.y, r + 8, Math.max(0.03, chargeF), 5, chCol);
     ctx.globalAlpha = gaCh;
   } else if (chargedFlash || deepBuf) {
     var gaFl = ctx.globalAlpha;
     ctx.globalAlpha = 1;
     var fl = deepBuf ? 1 : clamp((tossP.sendFlashT || 0) / SEND_FLASH_T, 0, 1);
-    shapePath(ctx, 'bowl', c.x, c.y, r + 9);
+    shapePath(ctx, sh, c.x, c.y, r + 9);
     ctx.lineWidth = 3.4 + 1.6 * fl; ctx.strokeStyle = 'rgba(255,217,74,' + (0.55 + 0.45 * fl).toFixed(3) + ')'; ctx.stroke();
     ctx.globalAlpha = gaFl;
   }
@@ -3628,88 +3897,126 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
   ctx.restore();
 }
 
-// 스파이크 — crisp chamfered octagon power badge (largest primary button) with the golden "지금!" telegraph glow.
+// 스파이크(공중) / 슬라이딩(지상) — crisp chamfered octagon power badge (✨ 특성형) or plain round glass (⭕ 원형, default).
+// Beta 1.0.13 live label: on the ground the SAME button reads 슬라이딩 / SLIDE with a calm cool blue-white slide cue
+// (ground press = dive/slide); in the air it flips to 스파이크 / SPIKE with the star + the golden "지금!" telegraph glow.
 function drawSpikePad(ctx, c, t, pressed, fades, serveScene) {
   var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
   var INK = '#2d1b45';
+  var sh = c.shape || 'octagon';                 // Beta 1.0.13: per-button shape (⭕ 원형 ↔ ✨ 특성형)
+  var p = P[c.side];
+  var grounded = !!(p && p.onGround);            // ground = 슬라이딩 (dive) · air = 스파이크
   var r = c.r;
-  // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range
-  var tele = (!fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
+  // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range — AIRBORNE only
+  var tele = (!grounded && !fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
   var teleOn = !!(tele && tele.on);
   var teleReady = !!(teleOn && tele.level === 2);   // v2.1: ball in range RIGHT NOW → press this!
   var pulse = 0.5 + 0.5 * Math.sin(t * 13);
   if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
   else if (teleOn && !pressed) r *= 1 + 0.035 * pulse;
   var glowOn = teleOn;
+  var SLIDE_COL = '#c9f3ff', SLIDE_RING = '#d8f4ff';
   ctx.save();
   ctx.lineJoin = 'round';
-  // Beta 1.0.6: very light translucent glass idle (0.28; 0.20 serve, 0.15 point/end) — full 1.0 on press / glow
+  // Beta 1.0.13: translucent glass idle = the user's ⚙ opacity (default 18%) — full 1.0 on press / glow
   ctx.globalAlpha = (pressed || glowOn) ? 1 : padIdleAlpha(serveScene, fades);
-  shapePath(ctx, 'octagon', c.x, c.y + 5, r);
+  shapePath(ctx, sh, c.x, c.y + 5, r);
   ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
-  // spike telegraph glow rings (pulsing golden-orange halo — octagon contour)
+  // spike telegraph glow rings (pulsing golden-orange halo along the silhouette)
   if (teleOn) {
     var lv = teleReady ? 1 : 0.62;
-    shapePath(ctx, 'octagon', c.x, c.y, r + 14 + pulse * 8);
+    shapePath(ctx, sh, c.x, c.y, r + 14 + pulse * 8);
     ctx.fillStyle = 'rgba(255,176,46,' + (lv * (0.16 + 0.24 * pulse)).toFixed(3) + ')'; ctx.fill();
-    shapePath(ctx, 'octagon', c.x, c.y, r + 6 + pulse * 4);
+    shapePath(ctx, sh, c.x, c.y, r + 6 + pulse * 4);
     ctx.fillStyle = 'rgba(255,214,80,' + (lv * (0.20 + 0.28 * pulse)).toFixed(3) + ')'; ctx.fill();
   }
   // v2.1 "NOW!" cue: bold bright pulsing golden outer ring when level 2 is live
   if (teleReady) {
     var ringR = r + 6 + pulse * 4;
-    shapePath(ctx, 'octagon', c.x, c.y, ringR);
+    shapePath(ctx, sh, c.x, c.y, ringR);
     ctx.lineWidth = 6 + pulse * 3;
     ctx.strokeStyle = 'rgba(255,196,24,' + (0.80 + 0.20 * pulse).toFixed(3) + ')';
     ctx.stroke();
-    shapePath(ctx, 'octagon', c.x, c.y, ringR);
+    shapePath(ctx, sh, c.x, c.y, ringR);
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = 'rgba(255,250,190,0.95)';
     ctx.stroke();
   }
   // pressed halo + glow
   if (pressed) {
-    shapePath(ctx, 'octagon', c.x, c.y, r + 7);
-    ctx.fillStyle = c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'; ctx.fill();
+    shapePath(ctx, sh, c.x, c.y, r + 7);
+    ctx.fillStyle = grounded ? 'rgba(180,230,255,0.36)' : (c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'); ctx.fill();
   }
   // body + thick dark ink outline so it pops against the pale sand
-  shapePath(ctx, 'octagon', c.x, c.y, r);
-  if (pressed) ctx.fillStyle = col;
+  shapePath(ctx, sh, c.x, c.y, r);
+  if (pressed) ctx.fillStyle = grounded ? SLIDE_COL : col;
   else if (teleOn) ctx.fillStyle = 'rgba(255,' + Math.round(146 + 72 * pulse) + ',42,0.96)';
+  else if (grounded) ctx.fillStyle = 'rgba(16,44,76,0.88)';       // calm cool blue-white glass for 슬라이딩
   else ctx.fillStyle = 'rgba(14,34,62,0.86)';
   ctx.fill();
   ctx.lineWidth = (pressed || glowOn) ? 6 : 5;
   ctx.strokeStyle = INK; ctx.stroke();
   // bright inner chamfer ring + subtle diamond-cut hairline
-  shapePath(ctx, 'octagon', c.x, c.y, r - 5);
+  shapePath(ctx, sh, c.x, c.y, r - 5);
   ctx.lineWidth = (pressed || glowOn) ? 4 : 3.5;
-  ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : col); ctx.stroke();
-  shapePath(ctx, 'octagon', c.x, c.y, r - 11);
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = (pressed || glowOn) ? 'rgba(13,27,42,0.35)' : 'rgba(255,255,255,0.16)'; ctx.stroke();
+  ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : (grounded ? SLIDE_RING : col)); ctx.stroke();
+  if (r > 18) {
+    shapePath(ctx, sh, c.x, c.y, r - 11);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = (pressed || glowOn) ? 'rgba(13,27,42,0.35)' : 'rgba(255,255,255,0.16)'; ctx.stroke();
+  }
   // glyphs — drawn a step brighter than the glass body
   ctx.globalAlpha = (pressed || glowOn) ? 1 : padLabelAlpha(serveScene, fades);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  var labelCol = (pressed || glowOn) ? INK : '#ffffff';
+  var labelCol = grounded ? (pressed ? INK : '#eaf9ff') : ((pressed || glowOn) ? INK : '#ffffff');
   var subCol = (pressed || glowOn) ? INK : 'rgba(255,255,255,0.92)';
-  drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
-  // v2.1: label flips to an urgent "지금!" / "HIT!" while the ball is in spike range
-  var sl = teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike');
-  setFitFont(ctx, sl, r * (curLang() === 'en' ? 1.62 : 2.4), teleReady ? 23 : 19);
+  if (grounded) {
+    // low sliding/dash chevron cue (» toward the net) — calm cool glass, NEVER the golden spike star
+    var dirS = c.side === 0 ? 1 : -1;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2.6, r * 0.10); ctx.strokeStyle = pressed ? INK : '#d8f4ff';
+    ctx.beginPath();
+    for (var ci = 0; ci < 2; ci++) {
+      var cx0 = c.x + dirS * (r * 0.10) - dirS * ci * r * 0.30;
+      ctx.moveTo(cx0 - dirS * r * 0.16, c.y - r * 0.58);
+      ctx.lineTo(cx0 + dirS * r * 0.14, c.y - r * 0.42);
+      ctx.lineTo(cx0 - dirS * r * 0.16, c.y - r * 0.26);
+    }
+    ctx.stroke();
+    // low ground slide line under the chevrons
+    ctx.beginPath();
+    ctx.moveTo(c.x - r * 0.42, c.y - r * 0.10);
+    ctx.lineTo(c.x + r * 0.42, c.y - r * 0.10);
+    ctx.lineWidth = Math.max(2.0, r * 0.07); ctx.strokeStyle = pressed ? INK : 'rgba(190,235,255,0.82)';
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+    ctx.restore();
+  } else {
+    drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
+  }
+  // live label: grounded → 슬라이딩 / SLIDE · airborne → 스파이크 / SPIKE · in spike range → 지금! / HIT!
+  var sl = grounded ? tr('ctrlSlide') : (teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike'));
+  var baseFs = grounded ? 17 : (teleReady ? 23 : 19);
+  var maxW = r * (curLang() === 'en' ? (grounded ? 1.72 : 1.62) : (grounded ? 2.35 : 2.4));
+  setFitFont(ctx, sl, maxW, baseFs);
   ctx.lineJoin = 'round';
   ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
-  ctx.strokeText(sl, c.x, c.y + r * 0.22);
+  ctx.strokeText(sl, c.x, c.y + r * 0.26);
   ctx.fillStyle = labelCol;
-  ctx.fillText(sl, c.x, c.y + r * 0.22);
-  ctx.font = 'bold 14px Galmuri11, sans-serif';
+  ctx.fillText(sl, c.x, c.y + r * 0.26);
+  ctx.font = 'bold ' + Math.max(10, Math.min(14, Math.round(r * 0.36))) + 'px Galmuri11, sans-serif';
   ctx.fillStyle = subCol;
   ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
-  ctx.strokeText(c.sub, c.x, c.y + r - 14);
-  ctx.fillText(c.sub, c.x, c.y + r - 14);
+  ctx.strokeText(c.sub, c.x, c.y + r * 0.66);
+  ctx.fillText(c.sub, c.x, c.y + r * 0.66);
   ctx.restore();
 }
 
-/* ---------------- Beta 1.0.11: sleek hexagon SKILL emblem (hex contour charge gauge + MAX! glow) ---------------- */
+/* ---------------- Beta 1.0.11: sleek hexagon SKILL emblem (contour charge gauge + MAX! glow) — ⭕ 원형 or ✨ 육각 ---------------- */
+// Beta 1.0.13: shape follows ⚙ 조작 설정 (c.shape = 'circle' for the new default ⭕ 원형, 'hex' for ✨ 특성형) and the
+// per-frame work is lighter: cached unit contour for the gauge, flat glow rings instead of a per-frame radial gradient,
+// flat body fill instead of a per-frame linear gradient.
 function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   var p = P[c.side];
   var sg = p ? clamp(p.sg / SKILL_MAX, 0, 1) : 0;
@@ -3719,23 +4026,25 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   var r = c.r * (pressed ? 1.08 : (ready ? 1.04 + 0.05 * pulse : 1));
   var INK = '#2d1b45';
   var OUT = '#0d1b2a';
+  var sh = c.shape || 'hex';                     // Beta 1.0.13: per-button shape (⭕ 원형 ↔ ✨ 특성형)
   var archCol = p ? charArchInfo(p.char).color : '#38b6ff';
   ctx.save();
-  // Beta 1.0.6: very light glass idle (0.28) so the jelly behind stays visible — pops to 1.0 on press / ready;
+  // Beta 1.0.13: translucent glass idle = the user's ⚙ opacity (default 18%) — pops to 1.0 on press / ready;
   // the gauge + label + % readout are painted a step brighter (padLabelAlpha) so the pad is still legible.
   var skGlassA = (pressed || ready) ? 1 : padIdleAlpha(serveScene, fades);
   var skLabelA = (pressed || ready) ? 1 : padLabelAlpha(serveScene, fades);
   ctx.globalAlpha = skGlassA;
-  shapePath(ctx, 'hex', c.x, c.y + 4, r);       // hexagon drop shadow
+  shapePath(ctx, sh, c.x, c.y + 4, r);          // drop shadow
   ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
   if (ready) {
-    // v3.2.3 crisp pulsing MAX! aura: wide glow + rotating sparkle dots + dark/gold/white triple HEX ring
+    // v3.2.3 crisp pulsing MAX! aura: flat layered glow rings (Beta 1.0.13: no per-frame radial gradient) + sparkle dots + triple ring
     var h1 = r + 16 + pulse * 10;
-    var gr = ctx.createRadialGradient(c.x, c.y, r * 0.6, c.x, c.y, h1);
-    gr.addColorStop(0, 'rgba(255,244,150,' + (0.66 + 0.24 * pulse).toFixed(3) + ')');
-    gr.addColorStop(0.55, 'rgba(90,225,255,' + (0.40 + 0.22 * pulse).toFixed(3) + ')');
-    gr.addColorStop(1, 'rgba(90,225,255,0)');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(c.x, c.y, h1, 0, TAU); ctx.fill();
+    shapePath(ctx, sh, c.x, c.y, h1);
+    ctx.fillStyle = 'rgba(90,225,255,' + (0.10 + 0.07 * pulse).toFixed(3) + ')'; ctx.fill();
+    shapePath(ctx, sh, c.x, c.y, r + 17 + pulse * 6);
+    ctx.fillStyle = 'rgba(255,244,150,' + (0.20 + 0.12 * pulse).toFixed(3) + ')'; ctx.fill();
+    shapePath(ctx, sh, c.x, c.y, r + 9 + pulse * 2);
+    ctx.fillStyle = 'rgba(255,244,150,' + (0.32 + 0.18 * pulse).toFixed(3) + ')'; ctx.fill();
     ctx.fillStyle = 'rgba(255,250,190,' + (0.72 + 0.28 * pulse).toFixed(3) + ')';
     for (var sp = 0; sp < 8; sp++) {
       var sa = t * 1.6 + sp * TAU / 8;
@@ -3743,37 +4052,36 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
       ctx.beginPath(); ctx.arc(c.x + Math.cos(sa) * srad, c.y + Math.sin(sa) * srad, 2.2 + 1.4 * pulse + (sp % 2) * 0.8, 0, TAU); ctx.fill();
     }
     var rr = r + 5 + pulse * 3.5;
-    shapePath(ctx, 'hex', c.x, c.y, rr);
+    shapePath(ctx, sh, c.x, c.y, rr);
     ctx.lineWidth = 8 + pulse * 3; ctx.strokeStyle = OUT; ctx.stroke();
-    shapePath(ctx, 'hex', c.x, c.y, rr);
+    shapePath(ctx, sh, c.x, c.y, rr);
     ctx.lineWidth = 4.5 + pulse * 2; ctx.strokeStyle = 'rgba(255,236,110,' + (0.82 + 0.18 * pulse).toFixed(3) + ')'; ctx.stroke();
-    shapePath(ctx, 'hex', c.x, c.y, r + 1.8);
+    shapePath(ctx, sh, c.x, c.y, r + 1.8);
     ctx.lineWidth = 2.2; ctx.strokeStyle = '#fffbe0'; ctx.stroke();
   }
-  shapePath(ctx, 'hex', c.x, c.y, r);
-  if (pressed || ready) {
-    var bg = ctx.createLinearGradient(c.x, c.y - r, c.x, c.y + r);
-    bg.addColorStop(0, ready ? '#fffbe0' : '#c9f3ff'); bg.addColorStop(0.6, ready ? '#ffe066' : '#7fd6f8'); bg.addColorStop(1, ready ? '#ffb02e' : '#58c4f2');
-    ctx.fillStyle = bg;
-  } else ctx.fillStyle = 'rgba(14,34,62,0.88)';
+  shapePath(ctx, sh, c.x, c.y, r);
+  if (pressed || ready) ctx.fillStyle = ready ? '#ffe066' : '#7fd6f8';
+  else ctx.fillStyle = 'rgba(14,34,62,0.88)';
   ctx.fill();
   ctx.lineWidth = ready ? 6 : 4.5; ctx.strokeStyle = ready ? OUT : INK; ctx.stroke();
   // Beta 1.0.6: crisp state feedback (active ring + charge gauge + label/%/key) draws at the brighter label alpha
   ctx.globalAlpha = skLabelA;
   if (active) {
     ctx.globalAlpha = 1;
-    shapePath(ctx, 'hex', c.x, c.y, r + 5);
+    shapePath(ctx, sh, c.x, c.y, r + 5);
     ctx.lineWidth = 5; ctx.strokeStyle = archCol; ctx.stroke();
     ctx.globalAlpha = skLabelA;
   }
-  // hexagonal charge gauge tracing around the emblem's perimeter (clockwise from the top vertex)
-  strokeContourPart(ctx, shapeOutline('hex', c.x, c.y, r + 4), Math.max(0.001, sg), ready ? 6 : 5,
-    ready ? '#fffde8' : (active ? '#ffffff' : archCol));
+  // charge gauge tracing around the emblem's perimeter (clockwise from the top) — cached unit outline, zero allocations
+  if (sg > 0.001 || ready) {
+    strokeUnitContour(ctx, sh, c.x, c.y, r + 4, Math.max(0.001, sg), ready ? 6 : 5,
+      ready ? '#fffde8' : (active ? '#ffffff' : archCol));
+  }
   // label + % readout / MAX! cue + key hint
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   var lbl = tr('ctrlSkill');
   if (ready) {
-    // ready layout fitted to the hexagon: 스킬 (small, upper) / MAX! (big, centre) / 발동! pill cue (lower)
+    // ready layout fitted to the emblem: 스킬 (small, upper) / MAX! (big, centre) / 발동! pill cue (lower)
     setFitFont(ctx, lbl, r * 0.94, 10);
     ctx.lineWidth = 2.4; ctx.strokeStyle = OUT;
     ctx.strokeText(lbl, c.x, c.y - r * 0.52);
@@ -3784,7 +4092,7 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
     ctx.fillStyle = '#ffffff'; ctx.fillText('MAX!', c.x, c.y - r * 0.02);
     var cue = tr('skillCue');
     var cueFs = Math.max(8, Math.round(r * 0.26));
-    var maxCw = r * 1.28;
+    var maxCw = r * (sh === 'circle' ? 1.08 : 1.28);
     ctx.font = 'bold ' + cueFs + 'px Galmuri11, sans-serif';
     var ctw = ctx.measureText(cue).width || (cue.length * cueFs);
     if (ctw + 8 > maxCw) {
@@ -3848,8 +4156,47 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   }
 }
 
+// Beta 1.0.13: ◀ / ▶ split movement button (⚙ 조작 설정 「이동 방식: ◀▶ 2분할」) — round glass pad + big chevron + key hint.
+function drawMovePad(ctx, c, t, pressed, fades, serveScene) {
+  var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
+  var INK = '#2d1b45';
+  var r = c.r * (pressed ? 1.08 : 1);
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = pressed ? 1 : padIdleAlpha(serveScene, fades);
+  ctx.beginPath(); ctx.arc(c.x, c.y + 5, r, 0, TAU); ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
+  if (pressed) {
+    ctx.beginPath(); ctx.arc(c.x, c.y, r + 7, 0, TAU);
+    ctx.fillStyle = c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'; ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU);
+  ctx.fillStyle = pressed ? col : 'rgba(14,34,62,0.86)'; ctx.fill();
+  ctx.lineWidth = pressed ? 6 : 5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, 0, TAU);
+  ctx.lineWidth = pressed ? 4 : 3.5; ctx.strokeStyle = pressed ? INK : col; ctx.stroke();
+  ctx.globalAlpha = pressed ? 1 : padLabelAlpha(serveScene, fades);
+  // big chevron glyph (◀ / ▶ direction)
+  var d = (c.id === 'right') ? 1 : -1;
+  ctx.beginPath();
+  ctx.moveTo(c.x - d * r * 0.14, c.y - r * 0.36);
+  ctx.lineTo(c.x + d * r * 0.24, c.y);
+  ctx.lineTo(c.x - d * r * 0.14, c.y + r * 0.36);
+  ctx.closePath();
+  ctx.fillStyle = pressed ? INK : '#ffffff'; ctx.fill();
+  ctx.lineWidth = Math.max(3, r * 0.085); ctx.strokeStyle = INK; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold ' + Math.max(10, Math.min(13, Math.round(r * 0.32))) + 'px Galmuri11, sans-serif';
+  ctx.fillStyle = pressed ? INK : 'rgba(255,255,255,0.92)';
+  ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
+  ctx.strokeText(c.sub, c.x, c.y + r * 0.64);
+  ctx.fillText(c.sub, c.x, c.y + r * 0.64);
+  ctx.restore();
+}
+
 function drawControls(ctx, t) {
-  if (G.screen !== 'playing' || G.paused) return;
+  // Beta 1.0.13: while the ⚙ 조작 설정 drawer is open during a match the physics is paused but the translucent overlay
+  // stays LIVE on screen (behind/around the glass drawer) so opacity / size / shape changes are visible in real time.
+  if (G.screen !== 'playing' || (G.paused && !G.ctrlOpen)) return;
   if (!padOverlayOn()) return;   // Beta 1.0.9: fullscreen canvas overlay pads — hidden while 패드 OFF (PC keyboard mode)
   var list = controlLayout(G.vw);
   var fades = (G.phase === 'point' || G.phase === 'ended');
@@ -3862,13 +4209,14 @@ function drawControls(ctx, t) {
   for (var i = 0; i < list.length; i++) {
     var c = list[i];
     if (G.mode === '1p' && c.side === 1) continue;   // 1P: P2's buttons belong to the AI
-    // Beta 1.0.11: left thumb = horizontal virtual joystick; right thumb = 4 distinct glass silhouettes
+    // Beta 1.0.11: left thumb = horizontal virtual joystick (or ◀ ▶ split buttons per ⚙ 조작 설정); right thumb = 4 action buttons
     if (c.joy) { drawJoystick(ctx, c, t, fades, serveScene); continue; }
     var pressed = controlPressed(c.side, c.id);
-    if (c.id === 'skill') { drawSkillPad(ctx, c, t, pressed, fades, serveScene); continue; }              // hexagon emblem
-    if (c.id === 'jump') { drawJumpPad(ctx, c, t, pressed, fades, serveScene); continue; }                // up arrow-cap
-    if (c.id === 'toss') { drawTossPad(ctx, c, t, pressed, fades, serveScene, P[c.side]); continue; }     // cradle bowl
-    drawSpikePad(ctx, c, t, pressed, fades, serveScene);                                                  // chamfered octagon
+    if (c.id === 'left' || c.id === 'right') { drawMovePad(ctx, c, t, pressed, fades, serveScene); continue; }
+    if (c.id === 'skill') { drawSkillPad(ctx, c, t, pressed, fades, serveScene); continue; }              // hexagon / round emblem
+    if (c.id === 'jump') { drawJumpPad(ctx, c, t, pressed, fades, serveScene); continue; }                // arrow-cap / round
+    if (c.id === 'toss') { drawTossPad(ctx, c, t, pressed, fades, serveScene, P[c.side]); continue; }     // bowl / round
+    drawSpikePad(ctx, c, t, pressed, fades, serveScene);                                                  // octagon / round (live 스파이크 ↔ 슬라이딩)
   }
   ctx.restore();
 }
@@ -5176,6 +5524,8 @@ var G = {
   phase: 'serve',         // serve | rally | point | ended
   servePhase: 'ready',    // ready | toss | fault
   serveActive: false,     // true from toss until the served ball clears the net
+  serveReturnPending: false,   // Beta 1.0.13: true from the server's serve touch until the receiver's first contact (blocks direct serve-return spikes / attack skills)
+  ctrlOpen: false,        // Beta 1.0.13: ⚙ 조작 설정 drawer open (pauses physics but keeps the overlay live for preview)
   serveFaults: 0,         // 0 = first serve, 1 = on 2nd serve after a fault
   lastPointKind: 'normal',// normal | doubleFault (drives the point banner)
   readyT: READY_T,
@@ -5979,6 +6329,8 @@ function onKeyDown(e) {
     if (code === 'Space' || code === 'Enter' || code.indexOf('Arrow') === 0) { if (e.preventDefault) e.preventDefault(); }
     return;
   }
+  // Beta 1.0.13: the ⚙ 조작 설정 drawer owns the keyboard while open — Esc closes it, game keys are swallowed
+  if (G.ctrlOpen) { if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); closeCtrlDrawer(); } return; }
   unlockAudio();
   if (code === 'KeyM') { toggleMute(); return; }
   if (G.screen === 'select') {
@@ -6093,11 +6445,23 @@ function tickSkillTips(rdt) {
 function canFireSkill(p) {
   // v3.2.3 serve-spike-leak fix: ultimates can only be fired during a live RALLY — never while the
   // ball is still being served/tossed (Matcha's Sky Shadow arms a spike, which leaked into the serve).
-  return !!p && G.screen === 'playing' && !G.paused && !G.attract && G.phase === 'rally' && p.sg >= SKILL_MAX && !p.sk;
+  // Beta 1.0.13 (bug 8402): ALSO blocked while the serve is still un-returned (serveReturnPending) — the
+  // receiver's first contact of a serve must be a clean receive/toss, never an instant attack-skill slam
+  // (Podo's 커브 마구! on the serve). After that first receive/toss the rally is wide open.
+  return !!p && G.screen === 'playing' && !G.paused && !G.attract && G.phase === 'rally' && !G.serveReturnPending && p.sg >= SKILL_MAX && !p.sk;
+}
+// Beta 1.0.13 (user: "말차는 처음에 서브할 때는 패시브인 하늘 점프 발동 안되게 해줘"):
+// Matcha's 하늘 점프 passive (+15% jump, higher air-block reach, callout) is OFF during the serve phase and
+// until the receiver's first serve return is settled — only a normal single jump while serving.
+function skyJumpActive(p) {
+  if (!p || p.char !== 'matcha') return false;
+  if (G.phase === 'serve' || G.serveReturnPending) return false;
+  return true;
 }
 // effective jump velocity multiplier: character jumpMul × Peach dome boost while active
 function jumpVelMul(p) {
   var m = p.mods ? p.mods.jumpMul : 1;
+  if (p.char === 'matcha' && !skyJumpActive(p)) m = 1;   // Beta 1.0.13: no 하늘 점프 boost during serve / first serve return
   if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'dome') m *= skillDef(p.sk).jumpMul * (p.skPow || 1);
   return m;
 }
@@ -6427,6 +6791,7 @@ function startServe(serverIdx) {
   G.phase = 'serve'; G.servePhase = 'ready'; G.readyT = READY_T; G.stateT = 0; G.rally = 0;
   G.rallyPopN = 0; G.rallyPopT = 0;
   G.serveActive = false;      // armed again in doToss() when the ball is released
+  G.serveReturnPending = false;   // Beta 1.0.13: a fresh serve starts with no pending serve-return guard
   G.lastPointKind = 'normal';
   // v1.0.1: a fresh serve starts a fresh 3-touch possession
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
@@ -6448,6 +6813,7 @@ function doToss() {
   var b = ball, s = P[G.server];
   G.servePhase = 'toss'; G.stateT = 0;
   G.serveActive = true;       // serve is live: it must clear the net or it is a fault
+  G.serveReturnPending = false;   // Beta 1.0.13: cleared on every toss (armed again by the server's serve touch)
   b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.retouchCd = 0; b.ownerSide = 0;
   b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0; b.skShot = ''; b.skDropped = false;
   b.tossLock = false; b.tossLockSide = -1;
@@ -6458,7 +6824,7 @@ function resetMatch() {
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.hitSeq = 0; G.rally = 0;
   G.maxRally = 0; G.skillUses = [0, 0];
   G.rallyPopN = 0; G.rallyPopT = 0;
-  G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
+  G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0; G.cutin = null; G.skFlashCol = '#ffe066';
@@ -6472,6 +6838,7 @@ function resetMatch() {
 // opts.reveal = true → 1.0s hype VS reveal flash (online start / blind pick) before the first serve
 function startMatch(opts) {
   unlockAudio();
+  resetCtrlDrawer();          // Beta 1.0.13: never leave the ⚙ 조작 설정 drawer / pause flag behind
   G.attract = false; G.screen = 'playing'; G.paused = false;
   G.tut = null;
   if (el.title) el.title.classList.add('hidden');
@@ -6488,6 +6855,7 @@ function startMatch(opts) {
   sfx('start');
 }
 function goTitle() {
+  resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when returning to the title
   G.attract = true; G.screen = 'title'; G.paused = false;
   G.tut = null;
   if (el.title) el.title.classList.remove('hidden');
@@ -6706,7 +7074,7 @@ function scorePoint(scorer, kind) {
   if (G.tut) { tutOnBallDead(); return; }   // Beta 1.0.8: tutorial never scores — a dead ball just re-feeds
   G.phase = 'point'; G.stateT = 0; G.lastScorer = scorer;
   G.lastPointKind = (kind === 'doubleFault' || kind === 'overTouch') ? kind : 'normal';
-  G.serveActive = false; G.serveFaults = 0;
+  G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: the rally ends on a point
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   P[0].tossBuf = 0; P[1].tossBuf = 0;   // Beta 1.0.10: a point ends any buffered 띄우기 press
@@ -6883,7 +7251,7 @@ function updatePlayer(p, dt) {
         // smart auto-assist: no direction under a hanging ball → jump + buffered spike
         p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.28;
         sfx('jump'); spawnDust(p.x, GROUNDY - 2, 3, 0);
-        if (p.char === 'matcha') passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프
+        if (p.char === 'matcha' && skyJumpActive(p)) passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프 (Beta 1.0.13: off during serve / first serve return)
         armSpike(p, 0);
       } else {
         startDive(p, dir);
@@ -6941,7 +7309,7 @@ function updatePlayer(p, dt) {
     p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.coyote = 0; p.jumpBuf = 0;
     p.sq = -0.28; sfx('jump');
     spawnDust(p.x, GROUNDY - 2, 3, 0);
-    if (p.char === 'matcha') passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프
+    if (p.char === 'matcha' && skyJumpActive(p)) passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프 (Beta 1.0.13: off during serve / first serve return)
   }
 
   // gravity
@@ -7293,7 +7661,7 @@ function overTouchFault(p) {
 function tryToss(p) {
   if (!canTossNow(p)) return false;
   var wantDeep = !!(p.sendDeep || p.sendBufDeep);
-  if (isSendOverNet(p)) return sendOverNet(p, wantDeep);
+  if (isSendOverNet(p)) { var okSend = sendOverNet(p, wantDeep); if (okSend) G.serveReturnPending = false; return okSend; }   // Beta 1.0.13: first serve return played as a 띄우기/넘기기
   var b = ball;
   var touchNo = (G.sideTouches[p.idx] | 0) + 1;
   if (touchNo > TOUCH_MAX) { overTouchFault(p); return false; }
@@ -7349,6 +7717,7 @@ function tryToss(p) {
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
   G.sideTouches[p.idx] = touchNo;
+  G.serveReturnPending = false;   // Beta 1.0.13: the receiver's first serve return played as a 띄우기 → rally opens (jump-spike next)
   spawnTouchBadge(p.idx, touchNo);
   addSkillCharge(p, SKILL_GAIN_TOUCH);
   sfx('tossup');
@@ -7446,6 +7815,7 @@ function sendOverNet(p, deep) {
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
   G.sideTouches[p.idx] = touchNo;
+  G.serveReturnPending = false;   // Beta 1.0.13: the first serve return played as 넘기기 → rally opens
   spawnTouchBadge(p.idx, touchNo);
   addSkillCharge(p, SKILL_GAIN_TOUCH);
   sfx(deep ? 'sendup' : 'tossup');
@@ -7512,7 +7882,8 @@ function collidePlayersBall() {
       // Beta 1.0.1: while an ATTACK ULTIMATE is armed the +18 assist stays on for the whole swing,
       // so the one-tap skill shot never whiffs its air contact.
       var armedAtk = !!(p.sk && p.skT > 0 && skillIsAttack(skillDef(p.sk).kind));
-      hr = (HITR + RECEIVE_R_BONUS + 6 + mods.blockR + mods.hitBonus) * cs + (((p.spikeBuf > 0 || armedAtk) && G.phase !== 'serve') ? SPIKE_ASSIST_R * cs : 0);
+      var liveBlockR = (p.char === 'matcha' && !skyJumpActive(p)) ? 0 : mods.blockR;   // Beta 1.0.13: 하늘 점프 air-block reach off during serve / first serve return
+      hr = (HITR + RECEIVE_R_BONUS + 6 + liveBlockR + mods.hitBonus) * cs + (((p.spikeBuf > 0 || armedAtk) && G.phase !== 'serve' && !G.serveReturnPending) ? SPIKE_ASSIST_R * cs : 0);
     }
     // v3.2 Soda Aqua Shield: +40% catch radius shimmering water barrier while active
     // Beta 1.0.1: the bubble is even wider (+55%) and the Rewind Guard dome adds +16% reach to catch
@@ -7528,6 +7899,9 @@ function doHit(p) {
   var b = ball;
   var kind = 'hit';
   var serveTouch = G.phase === 'serve';   // the server's FIRST touch of the toss
+  // Beta 1.0.13 (bug 8402): the RECEIVER's very first contact of a live serve is a clean receive/toss ONLY —
+  // no direct jump-spike / attack-skill slam off the serve. Captured before the flag is cleared below.
+  var firstServeReturn = G.serveReturnPending && !serveTouch;
   // Beta 1.0.12 CONTACT FALLBACK: the ball reached the body while the 넘기기 button is still held (charging < 0.18s)
   // → resolve the send RIGHT NOW (짧게 if < 0.18s, 길게 if ≥ 0.18s) so the held press is never dropped and normalHit
   // can never steal the ball. A power spike / active attack / guard skill still wins.
@@ -7575,6 +7949,7 @@ function doHit(p) {
   // return, a block, a second touch…) the serve has resolved. A later drop on the server's own sand is
   // a normal rally point — NEVER a serve fault ("서브 성공 → 상대 리턴 → 서버가 못 받음 = 실점").
   if (G.serveActive && !serveTouch) { G.serveActive = false; G.serveFaults = 0; }
+  if (!serveTouch && G.serveReturnPending) G.serveReturnPending = false;   // Beta 1.0.13: the first serve return has now been played
   // v1.0.1 3-touch rule: a 4th consecutive touch by the same side is an immediate over-touch fault
   var touchNo = (G.sideTouches[p.idx] | 0) + 1;
   if (!serveTouch && touchNo > TOUCH_MAX) { overTouchFault(p); return; }
@@ -7614,6 +7989,13 @@ function doHit(p) {
     // spike window or buffer was somehow set is cleared so it cannot leak into the rally either.
     normalHit(p, out);
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+  } else if (firstServeReturn) {
+    // SERVE-RETURN RULE (Beta 1.0.13, bug 8402): the receiver's first contact of the serve is ALWAYS a clean
+    // normal receive (or a dive dig) — a jump + SPIKE / an armed attack skill on the incoming serve can no longer
+    // slam it straight back. This contact counts as touch 1/3; from the NEXT touch on, 띄우기 → jump-spike works as usual.
+    if (p.diveT > 0) { kind = 'dig'; digHit(p, out); }
+    else normalHit(p, out);
+    p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
   } else if (p.spikeT > 0 && !p.onGround && G.phase === 'rally') {
     if (powerSpike(p, out)) kind = 'spike';
     else { normalHit(p, out); p.spikeT = 0; }
@@ -7636,7 +8018,7 @@ function doHit(p) {
   // Beta 1.0.8 tutorial step 3: a successful airborne spike over the slow hanging ball clears the step
   if (G.tut && p.idx === 0 && G.tut.step === 3 && kind === 'spike' && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
   // v1.0.1 3-touch counter: the serve itself is NOT a touch (resets to 0); every rally touch counts 1→2→3
-  if (serveTouch) G.sideTouches[p.idx] = 0;
+  if (serveTouch) { G.sideTouches[p.idx] = 0; G.serveReturnPending = true; }   // Beta 1.0.13: arm the serve-return guard until the receiver's first contact
   else { G.sideTouches[p.idx] = touchNo; spawnTouchBadge(p.idx, touchNo); }
   // v3.2 skill gauge: +28 on a spike, +20 on any other touch
   addSkillCharge(p, kind === 'spike' ? SKILL_GAIN_SPIKE : SKILL_GAIN_TOUCH);
@@ -7661,7 +8043,7 @@ function doHit(p) {
   else if (kind === 'dig') { sfx('dig'); }
   // v2.1 passive callouts that fire on contact (spike hitters already fired inside powerSpike)
   if (p.char === 'peach' && peachWide) passiveCallout(p, p.x, p.y - 90);      // Peach: 철벽 세이브
-  else if (p.char === 'matcha' && !p.onGround) passiveCallout(p, p.x, p.y - 92); // Matcha: air block
+  else if (p.char === 'matcha' && !p.onGround && !firstServeReturn) passiveCallout(p, p.x, p.y - 92); // Matcha: air block
 }
 // True when the ball is within Peach's contact range but outside the base reach a
 // non-Peach jelly would have (her +6px hitBonus / digBonus actually made the save),
@@ -8017,7 +8399,8 @@ function updateAI(p, dt, cfgOverride) {
   var strikeSpot = clamp(pred && pred.strikeX !== undefined ? pred.strikeX : homeX, bnd.lo, bnd.hi);
   // only jump-spike if the jump spot is actually reachable before the ball drops there (no doomed leaps)
   var canReachJump = !!(pred && pred.jumpT !== null && Math.abs(jumpSpot - p.x) <= 296 * Math.max(0, pred.jumpT - Math.max(0, p.aiWait)) + 30);
-  var wantJump = !!(pred && pred.jumpT !== null && p.aiWillSpike && p.aiCanJump && canReachJump && p.aiHotOk) && active;
+  // Beta 1.0.13 (bug 8402): never jump-spike the incoming serve (serveReturnPending) — the first serve return is a clean receive/toss
+  var wantJump = !!(pred && pred.jumpT !== null && p.aiWillSpike && p.aiCanJump && canReachJump && p.aiHotOk) && active && !G.serveReturnPending;
   if (active) {
     if (!p.onGround) targetX = clamp(b.x + b.vx * 0.12, bnd.lo, bnd.hi);       // steer in the air toward the ball
     else if (wantJump && b.y < GROUNDY - 150) targetX = jumpSpot;              // run under the jump spot
@@ -8048,8 +8431,8 @@ function updateAI(p, dt, cfgOverride) {
       p.holdL = dxg < 0; p.holdR = dxg > 0; p.pendingSpike = true; p.aiDiveCd = 0.85;
     }
   }
-  // jump and spike (with corner aim)
-  if (active && p.aiWait <= 0 && (G.phase === 'rally' || (G.phase === 'serve' && G.servePhase === 'toss'))) {
+  // jump and spike (with corner aim) — Beta 1.0.13: NEVER during the serve toss (G.phase === 'serve') and never on the first serve return
+  if (active && p.aiWait <= 0 && G.phase === 'rally' && !G.serveReturnPending) {
     var dyb = b.y - p.y, dbx = b.x - p.x;
     var bandHi = GROUNDY - (G.phase === 'serve' ? 88 : 92), bandLo = GROUNDY - (G.phase === 'serve' ? 152 : 165);
     if (p.onGround && p.aiCanJump && p.aiWillSpike && canReachJump && p.aiHotOk && b.vy > 0 && onMySide && Math.abs(dbx) < 40 && b.y > bandLo && b.y < bandHi) {
@@ -8069,7 +8452,7 @@ function updateAI(p, dt, cfgOverride) {
   }
   // ultimates: attack types right as the ball comes into our hitting zone; guard types the instant a
   // dangerous shot / skill shot arrives (soda shield, peach dome)
-  if (p.sg >= SKILL_MAX && !p.sk && !G.attract && G.screen === 'playing' && G.phase === 'rally' && cfg.skill > 0) {
+  if (p.sg >= SKILL_MAX && !p.sk && !G.attract && G.screen === 'playing' && G.phase === 'rally' && !G.serveReturnPending && cfg.skill > 0) {
     if (p.aiSkillSeq !== G.hitSeq) { p.aiSkillSeq = G.hitSeq; p.aiSkillRoll = Math.random(); }
     if (onMySide && active && p.aiWait <= 0 && p.aiSkillRoll < cfg.skill) {
       var skKind = skillDef(p.char).kind;
@@ -9650,15 +10033,23 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.12';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.12: net-front 넘기기 (NET_PASS_ZONE 92px + holding toward the net → deep over-the-net clear, warm amber bowl accent + ↷ cue + 넘기기! callout) · everywhere else 띄우기 is a PURE VERTICAL pop (b.vx 0) with only a gentle ±26 px/s directional nudge while holding fwd/back (net-safe & back-wall clamped); everything from Beta 1.0.11 kept (horizontal virtual joystick + 4 distinct action-button silhouettes) and Beta 1.0.10 (0.22s 띄우기 input buffer, tossReason, buffer contour ring) and all earlier features
+var GAME_VERSION = 'Beta 1.0.13';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.13: ⚙ 조작 설정 (control settings drawer: 이동 방식 🕹️ 조이스틱 ↔ ◀▶ 2분할 · per-button ⭕ 원형(default)/✨ 특성형 shapes · 버튼 투명도 10–70% default 18% · 버튼 크기 70–120% default 88% · 기본값 복원 · localStorage js314_ctrl_opts_v1) + live 스파이크↔슬라이딩 button label + Matcha 하늘 점프 off during serve + serve-return spike/skill guard (bug 8402) + overlay render perf caching; everything from Beta 1.0.12 kept (net-front 넘기기, pure-vertical 띄우기 ±26 nudge, toss intent) and Beta 1.0.11/1.0.10 and all earlier features
 var el = {};
 var helpPausedGame = false;
+var ctrlPausedGame = false;   // Beta 1.0.13: ⚙ 조작 설정 opened during a live match paused the physics (restored on close)
 
 function setText(id, s) { var e = el[id]; if (e && e.textContent !== s) e.textContent = s; }
 function setAria(id, s) { var e = el[id]; if (e && e.setAttribute) e.setAttribute('aria-label', s); }
 
 function grabEls() {
   var ids = ['stage', 'safeProbe', 'game', 'ui', 'hud', 'btnPause', 'btnHelp', 'btnHelpH', 'btnMuteH', 'btnRotH', 'btnLangH', 'title', 'rowAi',
+    // Beta 1.0.13 ⚙ 조작 설정 drawer
+    'btnCtrlH', 'btnCtrlT', 'ctrlDrawer', 'btnCtrlClose', 'ctrlTitle', 'ctrlMoveLabel', 'ctrlMove-joy', 'ctrlMove-split',
+    'ctrlShapeLabel', 'btnCtrlAllRound', 'btnCtrlAllCustom', 'ctrlOpacityLabel', 'ctrlOpacityVal', 'ctrlOpacity',
+    'ctrlScaleLabel', 'ctrlScaleVal', 'ctrlScale', 'btnCtrlReset',
+    'ctrlName-jump', 'ctrlName-toss', 'ctrlName-spike', 'ctrlName-skill',
+    'ctrlShape-jump-round', 'ctrlShape-jump-custom', 'ctrlShape-toss-round', 'ctrlShape-toss-custom',
+    'ctrlShape-spike-round', 'ctrlShape-spike-custom', 'ctrlShape-skill-round', 'ctrlShape-skill-custom',
     'btnStart', 'btnMuteT', 'btnRotT', 'btnHelpT', 'btnLangT', 'lgKo', 'lgEn', 'logoEn', 'logoKo', 'logoSub', 'lblMode', 'lblAi', 'lblPts',
     'tBest', 'tBestL', 'tFootTail', 'bgmPill', 'verTag', 'help', 'helpTitle', 'helpGrid', 'helpList', 'btnHelpClose',
     'skillHow', 'skillHowTitle', 'skillHowList', 'pause', 'pauseTitle', 'pauseScore', 'btnResume', 'btnQuit',
@@ -9789,6 +10180,7 @@ function handleSelectTap(vx, vy) {
   return null;
 }
 function openSelect() {
+  resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when opening character select
   G.screen = 'select'; G.attract = true; G.paused = false; G.pickSlot = 0;
   G.blindRevealT = 0;
   G.skillPrev = null; G.skillPrevStart = 0;
@@ -10001,8 +10393,89 @@ function applyLang() {
   netRenderLobby();
   updateOnlineEndUI();
   updateTutUI();
+  paintCtrlUI();
   updateTitleUI();
   updateBgmUI();
+}
+
+/* ============================================================
+   Beta 1.0.13 — ⚙ 조작 설정 (control settings drawer)
+   Floating glass drawer over the live translucent overlay. Every control applies + saves instantly.
+   ============================================================ */
+function paintCtrlUI() {
+  if (!el.ctrlDrawer) return;
+  setText('ctrlTitle', tr('ctrlTitle'));
+  setAria('btnCtrlH', tr('ctrlAria'));
+  setText('btnCtrlT', tr('btnCtrlT')); setAria('btnCtrlT', tr('ctrlAria'));
+  setAria('btnCtrlClose', tr('ctrlCloseAria'));
+  setText('ctrlMoveLabel', tr('ctrlMove'));
+  setText('ctrlMove-joy', tr('ctrlMoveJoy')); setText('ctrlMove-split', tr('ctrlMoveSplit'));
+  setText('ctrlShapeLabel', tr('ctrlShape'));
+  setText('btnCtrlAllRound', tr('ctrlAllRound')); setText('btnCtrlAllCustom', tr('ctrlAllCustom'));
+  var names = { jump: 'ctrlJump', toss: 'ctrlToss', spike: 'ctrlSpike', skill: 'ctrlSkill' };
+  for (var i = 0; i < CTRL_BTN_IDS.length; i++) {
+    var id = CTRL_BTN_IDS[i];
+    setText('ctrlName-' + id, tr(names[id]));
+    setText('ctrlShape-' + id + '-round', tr('ctrlRound'));
+    setText('ctrlShape-' + id + '-custom', tr('ctrlCustom'));
+  }
+  setText('ctrlOpacityLabel', tr('ctrlOpacity'));
+  setText('ctrlScaleLabel', tr('ctrlScale'));
+  setText('btnCtrlReset', tr('ctrlReset'));
+  syncCtrlUI();
+}
+function syncCtrlUI() {
+  if (!el.ctrlDrawer) return;
+  var on = function (id, v) { if (el[id] && el[id].classList) el[id].classList.toggle('on', !!v); };
+  on('ctrlMove-joy', ctrlOpts.moveStyle === 'joystick'); on('ctrlMove-split', ctrlOpts.moveStyle === 'split');
+  var allRound = true, allCustom = true;
+  for (var i = 0; i < CTRL_BTN_IDS.length; i++) {
+    var id = CTRL_BTN_IDS[i], cu = ctrlOpts.shapes[id] === 'custom';
+    on('ctrlShape-' + id + '-round', !cu); on('ctrlShape-' + id + '-custom', cu);
+    if (cu) allRound = false; else allCustom = false;
+  }
+  on('btnCtrlAllRound', allRound); on('btnCtrlAllCustom', allCustom);
+  var opPct = Math.round(ctrlOpts.opacity * 100), scPct = Math.round(ctrlOpts.scale * 100);
+  setText('ctrlOpacityVal', opPct + '%'); setText('ctrlScaleVal', scPct + '%');
+  if (el.ctrlOpacity && String(el.ctrlOpacity.value) !== String(opPct)) el.ctrlOpacity.value = String(opPct);
+  if (el.ctrlScale && String(el.ctrlScale.value) !== String(scPct)) el.ctrlScale.value = String(scPct);
+  setAria('ctrlOpacity', tr('ctrlOpacity')); setAria('ctrlScale', tr('ctrlScale'));
+}
+function ctrlDrawerOpen() { return !!(el.ctrlDrawer && el.ctrlDrawer.classList && !el.ctrlDrawer.classList.contains('hidden')); }
+function openCtrlDrawer() {
+  if (!el.ctrlDrawer) return false;
+  paintCtrlUI();
+  el.ctrlDrawer.classList.remove('hidden');
+  G.ctrlOpen = true;
+  // pause the match physics cleanly but KEEP the live translucent overlay drawn underneath for real-time preview
+  if (G.screen === 'playing' && !G.paused) {
+    ctrlPausedGame = true; G.paused = true; clearInputs();
+    if (isOnlineGuest() && G.net && G.net.inMatch) netSend({ t: 'in', l: 0, r: 0, j: 0, s: 0, aim: 0 });
+    netSyncPause();
+  }
+  sfx('ui');
+  return true;
+}
+function closeCtrlDrawer() {
+  if (!el.ctrlDrawer) return false;
+  if (el.ctrlDrawer.classList) el.ctrlDrawer.classList.add('hidden');
+  G.ctrlOpen = false;
+  if (ctrlPausedGame) {
+    ctrlPausedGame = false;
+    if (G.screen === 'playing') { G.paused = false; netSyncPause(); }
+  }
+  sfx('ui');
+  return true;
+}
+// used when leaving the playing screen (startMatch / goTitle / openSelect) — never leaves a paused flag behind
+function resetCtrlDrawer() {
+  if (el.ctrlDrawer && el.ctrlDrawer.classList) el.ctrlDrawer.classList.add('hidden');
+  G.ctrlOpen = false;
+  if (ctrlPausedGame) { ctrlPausedGame = false; if (G.screen === 'playing') G.paused = false; }
+}
+function applyCtrlOptionChange() {
+  syncCtrlUI();
+  sfx('ui');
 }
 
 /* ---------------- actions ---------------- */
@@ -10236,6 +10709,7 @@ function initJelly() {
   if (G.padPref !== '1' && G.padPref !== '0') G.padPref = '';
   G.touchDevice = detectTouchDefault();
   G.padOn = (G.padPref === '1') || (G.padPref === '' && G.touchDevice);
+  loadCtrlOpts();     // Beta 1.0.13: ⚙ 조작 설정 (js314_ctrl_opts_v1) — defaults: joystick · all round · 18% · 88%
   G.pts = 15; G.target = 15;
   applyChars();      // picked jellies drive the attract demo + every later match
 
@@ -10300,6 +10774,34 @@ function initJelly() {
   bindButton('btnTutPlay', function () { tutDonePlay(); });
   bindButton('btnTutHome', function () { tutDoneHome(); });
   bindButton('btnPadH', function () { togglePad(); });
+  bindButton('btnCtrlH', function () { openCtrlDrawer(); });
+  bindButton('btnCtrlT', function () { openCtrlDrawer(); });
+  bindButton('btnCtrlClose', function () { closeCtrlDrawer(); });
+  bindButton('btnCtrlReset', function () { resetCtrlOpts(); applyCtrlOptionChange(); });
+  bindButton('ctrlMove-joy', function () { setMoveStyle('joystick'); applyCtrlOptionChange(); });
+  bindButton('ctrlMove-split', function () { setMoveStyle('split'); applyCtrlOptionChange(); });
+  bindButton('btnCtrlAllRound', function () { setAllButtonShapes('round'); applyCtrlOptionChange(); });
+  bindButton('btnCtrlAllCustom', function () { setAllButtonShapes('custom'); applyCtrlOptionChange(); });
+  for (var bi = 0; bi < CTRL_BTN_IDS.length; bi++) {
+    (function (id) {
+      bindButton('ctrlShape-' + id + '-round', function () { setButtonShape(id, 'round'); applyCtrlOptionChange(); });
+      bindButton('ctrlShape-' + id + '-custom', function () { setButtonShape(id, 'custom'); applyCtrlOptionChange(); });
+    })(CTRL_BTN_IDS[bi]);
+  }
+  if (el.ctrlOpacity && el.ctrlOpacity.addEventListener) {
+    el.ctrlOpacity.addEventListener('input', function () {
+      setCtrlOpacity((parseInt(el.ctrlOpacity.value, 10) || 18) / 100);
+      setText('ctrlOpacityVal', Math.round(ctrlOpts.opacity * 100) + '%');   // live while dragging — no value write-back
+    });
+    el.ctrlOpacity.addEventListener('change', function () { syncCtrlUI(); });
+  }
+  if (el.ctrlScale && el.ctrlScale.addEventListener) {
+    el.ctrlScale.addEventListener('input', function () {
+      setCtrlScale((parseInt(el.ctrlScale.value, 10) || 88) / 100);
+      setText('ctrlScaleVal', Math.round(ctrlOpts.scale * 100) + '%');
+    });
+    el.ctrlScale.addEventListener('change', function () { syncCtrlUI(); });
+  }
   bindButton('btnChars', function () { openSelect(); });
   // v3.0: in an online match 재경기 requests a mutual rematch, and 메인으로 leaves the session
   bindButton('btnRematch', function () { if (isOnline() && G.net.inMatch) onRematchClick(); else startMatch(); });
@@ -10498,6 +11000,16 @@ window.__jv = {
   joyState: joyState, joyDir: joyDir, joyCtrlFor: joyCtrlFor, tickJoystick: tickJoystick,
   ctrlFaceDist: ctrlFaceDist, shapePath: shapePath, shapeOutline: shapeOutline, strokeContourPart: strokeContourPart,
   drawJoystick: drawJoystick, drawJumpPad: drawJumpPad, drawTossPad: drawTossPad, drawSpikePad: drawSpikePad,
+  drawSkillPad: drawSkillPad, drawMovePad: drawMovePad,
+  // Beta 1.0.13 additions: ⚙ 조작 설정 (move style · per-button shapes · opacity · scale · reset) + live 스파이크↔슬라이딩 label
+  CTRL_OPTS_KEY: CTRL_OPTS_KEY, CTRL_OPACITY_MIN: CTRL_OPACITY_MIN, CTRL_OPACITY_MAX: CTRL_OPACITY_MAX, CTRL_OPACITY_DEF: CTRL_OPACITY_DEF,
+  CTRL_SCALE_MIN: CTRL_SCALE_MIN, CTRL_SCALE_MAX: CTRL_SCALE_MAX, CTRL_SCALE_DEF: CTRL_SCALE_DEF, CTRL_BTN_IDS: CTRL_BTN_IDS,
+  ctrlOpts: ctrlOpts, ctrlDefaultOpts: ctrlDefaultOpts, loadCtrlOpts: loadCtrlOpts, saveCtrlOpts: saveCtrlOpts, resetCtrlOpts: resetCtrlOpts,
+  clampCtrlOpacity: clampCtrlOpacity, clampCtrlScale: clampCtrlScale, ctrlShapeOf: ctrlShapeOf, ctrlLayoutScale: ctrlLayoutScale,
+  setMoveStyle: setMoveStyle, setButtonShape: setButtonShape, setAllButtonShapes: setAllButtonShapes, setCtrlOpacity: setCtrlOpacity, setCtrlScale: setCtrlScale,
+  paintCtrlUI: paintCtrlUI, syncCtrlUI: syncCtrlUI, ctrlDrawerOpen: ctrlDrawerOpen, openCtrlDrawer: openCtrlDrawer, closeCtrlDrawer: closeCtrlDrawer, resetCtrlDrawer: resetCtrlDrawer,
+  shapeUnitOutline: shapeUnitOutline, strokeUnitContour: strokeUnitContour,
+  skyJumpActive: skyJumpActive,
   // Beta 1.0.12 additions: net-front 넘기기 zone / decision + gentle toss directional nudge constants
   NET_PASS_ZONE: NET_PASS_ZONE, TOSS_DIR_VX: TOSS_DIR_VX, TOSS_BACK_SAFE: TOSS_BACK_SAFE, TOSS_AWAY_VX: TOSS_AWAY_VX,
   SEND_FRAC: SEND_FRAC, SEND_DEEP_LO: SEND_DEEP_LO, SEND_DEEP_HI: SEND_DEEP_HI,
