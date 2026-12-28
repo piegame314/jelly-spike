@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.10">
+<meta name="version" content="Beta 1.0.11">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -339,7 +339,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.10</div>
+        <div class="verTag" id="verTag">Beta 1.0.11</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -349,8 +349,8 @@
           <div class="helpBody">
             <div class="helpLeft">
               <div class="helpGrid" id="helpGrid">
-                <div><b class="p1">P1 (왼쪽)</b>터치: ◀ ▶ · 점프 · 띄우기 · 스파이크<br>키보드: A D · W(점프) · S(띄우기) · F / Space</div>
-                <div><b class="p2">P2 (오른쪽)</b>터치: ◀ ▶ · 점프 · 띄우기 · 스파이크<br>키보드: ← → · ↑ · ↓(띄우기) · Enter</div>
+                <div><b class="p1">P1 (왼쪽)</b>터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크<br>키보드: A D · W(점프) · S(띄우기) · F / Space</div>
+                <div><b class="p2">P2 (오른쪽)</b>터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크<br>키보드: ← → · ↑ · ↓(띄우기) · Enter</div>
               </div>
               <div class="skillHow" id="skillHow">
                 <div class="skillHowTitle" id="skillHowTitle">⚡ 스킬 쓰는 법</div>
@@ -965,8 +965,8 @@ var I18N = {
     titleFootTail: '한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!',
     ariaPause: '일시정지', ariaHelp: '조작법', ariaMute: '소리', ariaRot: '가로 세로 전환', ariaLang: '언어 바꾸기 (한국어/English)',
     helpTitle: '조작법 & 규칙',
-    helpP1: 'P1 (왼쪽)', helpP1Body: '터치: ◀ ▶ · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: A D · W(점프) · S(띄우기) · F / Space(스파이크) · E / Shift(스킬)',
-    helpP2: 'P2 (오른쪽)', helpP2Body: '터치: ◀ ▶ · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: ← → · ↑(점프) · ↓(띄우기) · Enter(스파이크) · / . (스킬)',
+    helpP1: 'P1 (왼쪽)', helpP1Body: '터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: A D · W(점프) · S(띄우기) · F / Space(스파이크) · E / Shift(스킬)',
+    helpP2: 'P2 (오른쪽)', helpP2Body: '터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: ← → · ↑(점프) · ↓(띄우기) · Enter(스파이크) · / . (스킬)',
     helpLi1: '공이 몸에 닿으면 자동으로 받아넘겨요. (1P 모드에선 A/D/W 외에 ←→↑ 키도 함께 쓸 수 있어요!)',
     helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 사거리에 들어오면 스파이크 버튼이 커지며 <b>지금!</b>으로 바뀌어요. 조금 일찍 눌러도 0.16초까지 자동으로 이어져요!',
     helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요! 공중에서 방향을 안 누르고 스파이크를 치면 정면 대각선 강타, 방향을 누르면 더 깎거나 더 깊게!',
@@ -1041,7 +1041,7 @@ var I18N = {
     keyDiveVal: '지상 방향 + 스파이크',
     btnTutT: '⚡ 튜토리얼', tutSkip: '건너뛰기 ▶', tutSkipAria: '튜토리얼 건너뛰기',
     tutBadge: '⚡ 15초 튜토리얼',
-    tut1Title: '1. 이동', tut1Hint: '◀ ▶ (PC: A · D)로 좌우로 움직여 봐!',
+    tut1Title: '1. 이동', tut1Hint: '조이스틱 (PC: A · D)으로 좌우로 움직여 봐!',
     tut2Title: '2. 띄우기', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가!',
     tut3Title: '3. 점프 + 스파이크', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)!',
     tut4Title: '4. 스킬 (MAX!)', tut4Hint: '게이지 MAX! — 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
@@ -1065,8 +1065,8 @@ var I18N = {
     titleFootTail: 'Two players, one phone — thumbs on each side!',
     ariaPause: 'Pause', ariaHelp: 'Controls', ariaMute: 'Sound', ariaRot: 'Toggle wide / tall', ariaLang: 'Switch language (English/한국어)',
     helpTitle: 'Controls & Rules',
-    helpP1: 'P1 (Left)', helpP1Body: 'Touch: ◀ ▶ · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: A D · W (JUMP) · S (TOSS) · F / Space (SPIKE) · E / Shift (SKILL)',
-    helpP2: 'P2 (Right)', helpP2Body: 'Touch: ◀ ▶ · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: ← → · ↑ (JUMP) · ↓ (TOSS) · Enter (SPIKE) · / . (SKILL)',
+    helpP1: 'P1 (Left)', helpP1Body: 'Touch: JOYSTICK (left/right) · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: A D · W (JUMP) · S (TOSS) · F / Space (SPIKE) · E / Shift (SKILL)',
+    helpP2: 'P2 (Right)', helpP2Body: 'Touch: JOYSTICK (left/right) · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: ← → · ↑ (JUMP) · ↓ (TOSS) · Enter (SPIKE) · / . (SKILL)',
     helpLi1: 'The ball bounces off your body automatically. (In 1P mode, arrow keys ←→↑ work alongside A/D/W!)',
     helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash! When the ball is in range the SPIKE button pops gold and says <b>HIT!</b>, and an early tap buffers up to 0.16s!',
     helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball! In the air, no direction = a clean diagonal spike; hold a direction to aim steeper or deeper.',
@@ -1141,7 +1141,7 @@ var I18N = {
     keyDiveVal: 'ground: dir + Spike',
     btnTutT: '⚡ Tutorial', tutSkip: 'Skip ▶', tutSkipAria: 'Skip tutorial',
     tutBadge: '⚡ 15-SEC TUTORIAL',
-    tut1Title: '1. Move', tut1Hint: 'Move left / right with ◀ ▶ (PC: A · D)!',
+    tut1Title: '1. Move', tut1Hint: 'Move left / right with the JOYSTICK (PC: A · D)!',
     tut2Title: '2. Toss', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high!',
     tut3Title: '3. Jump + SPIKE', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)!',
     tut4Title: '4. Skill (MAX!)', tut4Hint: 'Gauge is MAX! — tap SKILL (PC: E) to fire your ultimate!',
@@ -1224,6 +1224,19 @@ var CTRL_HIT_PAD = 8;          // invisible hit radius beyond the drawn circle (
 var CTRL_SPIKE_HIT_PAD = 8;    // SPIKE keeps the same small rim (+8, was +24)
 var CTRL_TOSS_HIT_PAD = 8;     // TOSS small rim (+8, was +22)
 var CTRL_SPAN = 376;           // x of the inner-most drawn edge of one side's cluster (cs = 1) — 2P SPIKE 336+42 (was 418)
+// Beta 1.0.11 — friend playtest: "버튼이 다 똥그란데 점프 버튼 생김새를 다르게 하면 좋을거같대 그리고 움직이는 키를
+// 조이스틱으로 하면 좋을거같대" + "그냥 버튼을 다 다르게 만드는건 어때? 생김새를 그 버튼 특성에 맞게":
+//  · LEFT thumb cluster = ONE translucent horizontal VIRTUAL JOYSTICK per side (drag left/right; tapping a half
+//    of the base sets the direction instantly). Replaces the two separate ◀ / ▶ round buttons.
+//  · RIGHT thumb arc = 4 DISTINCT silhouettes, each drawn inside its old bounding circle (r) so every Beta 1.0.6
+//    clearance / +8 hit rim stays valid: 점프 = upward arrow-cap · 띄우기 = upward-cradling bowl
+//    · 스파이크 = crisp chamfered octagon power badge · 스킬 = sleek hexagon emblem (hex charge gauge)
+// JOY_DEAD = joystick deadzone as a fraction of the horizontal track travel (12–16% → neutral, no jitter).
+var JOY_DEAD = 0.14;           // 14% of the joystick travel → neutral
+var JOY_KNOB_R = 0.62;         // thumb knob radius = 62% of the capsule half-height
+var JOY_FOLLOW = 30;           // knob follow spring rate (1/s) while held / dragged
+var JOY_RETURN = 16;           // knob snap-back spring rate (1/s) after release
+var CTRL_SHAPES = { jump: 'arrow', toss: 'bowl', spike: 'octagon', skill: 'hex' };
 function controlLayout(vw, mode) {
   vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
   mode = mode || (typeof G !== 'undefined' && G && G.mode) || '2p';
@@ -1237,52 +1250,63 @@ function controlLayout(vw, mode) {
       y: VH - dy * cs,
       r: r * cs,
       hit: (r + pad) * cs,
+      shape: CTRL_SHAPES[id] || 'circle',
       label: label, sub: sub
+    });
+  }
+  // Beta 1.0.11: translucent horizontal virtual joystick — capsule track (half-length rx, half-height ry).
+  // `r` stays the capsule half-height so generic pad checks (screen fit, +8 rim, no-overlap) still hold;
+  // `rx` gives the full horizontal reach and `travel` is how far the thumb knob slides from the centre.
+  function addJoy(side, cx, cy, rx, ry, fromRight) {
+    var X = fromRight ? vw - cx * cs : cx * cs;
+    var Y = VH - cy * cs;
+    var RX = rx * cs, RY = ry * cs;
+    var knob = RY * JOY_KNOB_R;
+    list.push({
+      side: side, id: 'move', joy: true, shape: 'joystick',
+      x: X, y: Y,
+      r: RY, rx: RX, ry: RY,
+      hit: RY + CTRL_HIT_PAD, hitPad: CTRL_HIT_PAD,
+      knobR: knob,
+      travel: RX - knob - 5 * cs,
+      label: '', sub: ''
     });
   }
   if (mode === '1p' || mode === 'online') {
     // v2.0 classic one-thumb-each-hand ergonomics (1P vs AI):
-    // LEFT  = only ◀ ▶ (large, wide spacing, huge forgiving hitboxes)
-    // RIGHT = thumb ARC of 4 action pads (v1.0.1): SPIKE bottom-right, JUMP bottom-left,
+    // LEFT  = horizontal joystick (was ◀ ▶)
+    // RIGHT = thumb ARC of 4 distinct action buttons: SPIKE bottom-right, JUMP bottom-left,
     //         TOSS upper-left, SKILL upper-right (2-row bottom-aligned fan — never overlaps)
     // v3.0 ONLINE: the host (P1) and the guest (P2) each get this exact same ergonomic pair of
     // thumb clusters on their own phone — the cluster belongs to the LOCAL human side.
-    // v3.2.1: the whole pad row is nudged down to hug the bottom edge so the jelly standing on the
-    // sand stays clearly visible above/through the glass pads.
-    // Beta 1.0.6 slim layout: radii ~20% smaller (arrow 46, JUMP 38, SPIKE 50, TOSS 34, SKILL 32) and the
-    // whole cluster squeezed into the bottom-right corner: bottom row gap 4px (JUMP 20px), TOSS/SKILL arc
-    // lowered (y 390 instead of 354) and pulled outward to the right edge so the right-court jelly (P2 AI at
-    // its 0.71vw home / 0.74vw serve-ready spot) and its falling ball path stay clear.
+    // Beta 1.0.6 slim layout: the whole cluster squeezed into the bottom-right corner: bottom row gap 4px
+    // (JUMP 24px), TOSS/SKILL arc lowered (y 390) and pulled outward to the right edge so the right-court
+    // jelly (P2 AI at its 0.71vw home / 0.74vw serve-ready spot) and its falling ball path stay clear.
     if (mode === 'online') {
       var os = onlineSide();
-      var kl = os === 1 ? '←' : 'A', kr = os === 1 ? '→' : 'D', kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F', kt = os === 1 ? '↓' : 'S';
-      add(os, 'left',  74, 50, 46, '◀', kl);
-      add(os, 'right', 202, 50, 46, '▶', kr);
+      var kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F', kt = os === 1 ? '↓' : 'S';
+      addJoy(os, 138, 50, 110, 46);
       add(os, 'jump',  200, 58, 38, tr('ctrlJump'), kj, true);
       add(os, 'spike', 94, 54, 50, tr('ctrlSpike'), ks, true);
       add(os, 'toss',  228, 150, 34, tr('ctrlToss'), kt, true);
       add(os, 'skill', 80, 150, 32, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
       return list;
     }
-    add(0, 'left',  74, 50, 46, '◀', 'A');
-    add(0, 'right', 202, 50, 46, '▶', 'D');
+    addJoy(0, 138, 50, 110, 46);
     add(0, 'jump',  200, 62, 38, tr('ctrlJump'), 'W', true);
     add(0, 'spike', 94, 60, 50, tr('ctrlSpike'), 'F', true);
     add(0, 'toss',  228, 150, 34, tr('ctrlToss'), 'S', true);
     add(0, 'skill', 80, 150, 32, tr('ctrlSkill'), 'E', true);
     return list;
   }
-  // 2P same-phone: compact mirrored cluster on each player's own half (v1.0.1: 6 pads each incl. TOSS)
-  // arrows/SPIKE hug the thumb edge; JUMP beside SPIKE; TOSS in the upper thumb arc; SKILL above SPIKE.
-  // Beta 1.0.6: shrunk ~20% like 1P (arrow 38, JUMP 34, SPIKE 42, TOSS 29, SKILL 27) and tucked into the corner.
-  add(0, 'left',  60, 42, 38, '◀', 'A');
-  add(0, 'right', 148, 42, 38, '▶', 'D');
+  // 2P same-phone: compact mirrored cluster on each player's own half (joystick + 4 distinct action buttons)
+  // Beta 1.0.6: shrunk ~20% like 1P (joy half-height 38 / rx 82, JUMP 34, SPIKE 42, TOSS 29, SKILL 27).
+  addJoy(0, 104, 42, 82, 38);
   add(0, 'jump',  232, 48, 34, tr('ctrlJump'), 'W');
   add(0, 'spike', 336, 46, 42, tr('ctrlSpike'), 'F');
   add(0, 'toss',  170, 118, 29, tr('ctrlToss'), 'S');
   add(0, 'skill', 338, 126, 27, tr('ctrlSkill'), 'E');
-  add(1, 'left',  148, 42, 38, '◀', '←', true);
-  add(1, 'right', 60, 42, 38, '▶', '→', true);
+  addJoy(1, 104, 42, 82, 38, true);
   add(1, 'jump',  232, 48, 34, tr('ctrlJump'), '↑', true);
   add(1, 'spike', 336, 46, 42, tr('ctrlSpike'), 'Enter', true);
   add(1, 'toss',  170, 118, 29, tr('ctrlToss'), '↓', true);
@@ -1290,10 +1314,23 @@ function controlLayout(vw, mode) {
   return list;
 }
 
+// Beta 1.0.11: distance from a point to a control's drawn face (0 = centre / on the shape).
+// Round pads = circle distance; the joystick = capsule distance (horizontal segment swept by half-height ry).
+function ctrlFaceDist(c, vx, vy) {
+  var dx = vx - c.x, dy = vy - c.y;
+  if (c.joy) {
+    var straight = Math.abs(dx) - (c.rx - c.ry);
+    if (straight < 0) straight = 0;
+    return Math.sqrt(straight * straight + dy * dy);
+  }
+  return Math.sqrt(dx * dx + dy * dy);
+}
 // Which control (if any) is under a virtual point.
 // v1.0.1 boundary interpolation: (1) any pad whose DRAWN face covers the point wins (nearest
 // normalised), (2) otherwise the nearest invisible HIT area wins (d / hit) — so a thumb that
 // lands between two generous hit rims goes to the closer pad and never a dead gap.
+// Beta 1.0.11: the shaped action buttons keep a circular hit area (r + 8) that fully covers their
+// silhouette (every drawn point is within the hit circle → no dead corners); the joystick uses its capsule.
 function controlAt(vx, vy, list, sideOnly) {
   list = list || controlLayout();
   var i, c;
@@ -1302,15 +1339,14 @@ function controlAt(vx, vy, list, sideOnly) {
   for (i = 0; i < list.length; i++) {
     c = list[i];
     if (sideOnly !== undefined && c.side !== sideOnly) continue;
-    var dx = vx - c.x, dy = vy - c.y;
-    var d2 = dx * dx + dy * dy;
-    if (d2 <= c.r * c.r) {
-      var fn = d2 / (c.r * c.r);            // 0 centre … 1 rim
+    var d = ctrlFaceDist(c, vx, vy);
+    if (d <= c.r) {
+      var fn = d / c.r;                     // 0 centre … 1 rim
       if (fn < bestFaceD) { bestFaceD = fn; bestFace = c; }
     }
     var hr = c.hit || (c.r + 8);
-    if (d2 <= hr * hr) {
-      var hn = d2 / (hr * hr);              // normalised hit-area distance
+    if (d <= hr) {
+      var hn = d / hr;                      // normalised hit-area distance
       if (hn < bestHitD) { bestHitD = hn; bestHit = c; }
     }
   }
@@ -3113,6 +3149,468 @@ function drawSkillTagPill(ctx, c, p, r, ready, pulse) {
   ctx.fillText(tag, px + pw / 2, py + ph / 2 + 1);
   ctx.restore();
 }
+/* ================= Beta 1.0.11: DISTINCT ACTION-BUTTON SILHOUETTES + HORIZONTAL VIRTUAL JOYSTICK ================= */
+// Friend playtest: "버튼이 다 똥그란데 점프 버튼 생김새를 다르게 하면 좋을거같대 그리고 움직이는 키를 조이스틱으로 하면
+// 좋을거같대" → "그냥 버튼을 다 다르게 만드는건 어때? 생김새를 그 버튼 특성에 맞게".
+// Every right-thumb button keeps its Beta 1.0.6 bounding circle (r) and +8 hit rim, but draws its own silhouette:
+//   점프 = upward-pointing rounded arrow-cap (chevron cap)   띄우기 = upward-cradling bowl / shield-cup
+//   스파이크 = crisp chamfered octagon power badge              스킬 = sleek hexagon emblem (hex contour charge gauge)
+// The left thumb cluster is ONE translucent horizontal VIRTUAL JOYSTICK per side (replaces the ◀ ▶ round buttons).
+
+// Rounded capsule outline (joystick track). rx = half-length, ry = half-height (rx >= ry).
+function capsulePath(ctx, cx, cy, rx, ry) {
+  var hx = Math.max(0, rx - ry);
+  ctx.beginPath();
+  ctx.moveTo(cx - hx, cy - ry);
+  ctx.lineTo(cx + hx, cy - ry);
+  ctx.arc(cx + hx, cy, ry, -PI / 2, PI / 2);
+  ctx.lineTo(cx - hx, cy + ry);
+  ctx.arc(cx - hx, cy, ry, PI / 2, PI * 1.5);
+  ctx.closePath();
+}
+
+// Normalized silhouette vertices (unit circle coords).
+var SHAPE_OCT = [[-0.38268343, -0.92387953], [0.38268343, -0.92387953], [0.92387953, -0.38268343], [0.92387953, 0.38268343],
+                 [0.38268343, 0.92387953], [-0.38268343, 0.92387953], [-0.92387953, 0.38268343], [-0.92387953, -0.38268343]];
+var SHAPE_HEX = [[0, -1], [0.8660254, -0.5], [0.8660254, 0.5], [0, 1], [-0.8660254, 0.5], [-0.8660254, -0.5]];
+
+// Trace a control silhouette. All shapes are normalized to the pad radius `r` and stay inside the circle r + 8.
+// `lift` shifts only the arrow-cap upward (pressed jump lift highlight).
+function shapePath(ctx, shape, cx, cy, r, lift) {
+  var i, px, py;
+  cy -= (lift || 0);
+  if (shape === 'arrow') {
+    // upward-pointing rounded arrow-cap: rounded apex (top), sloped shoulders, straight sides, rounded base
+    var w = r * 0.82, top = cy - r * 1.00, sh = cy - r * 0.12, bot = cy + r * 0.80;
+    var cr = r * 0.22, ar = r * 0.20;
+    var len = Math.sqrt(w * w + (sh - top) * (sh - top));
+    var ux = w / len, uy = (sh - top) / len;           // apex → right shoulder direction
+    var ax = ux * ar, ay = top + uy * ar;              // rounded-apex tangent point (right)
+    var qy = top - uy * ar;                            // quadratic control so the curve touches the apex
+    ctx.beginPath();
+    ctx.moveTo(cx - w + cr, bot);
+    ctx.lineTo(cx + w - cr, bot);
+    ctx.quadraticCurveTo(cx + w, bot, cx + w, bot - cr);
+    ctx.lineTo(cx + w, sh);
+    ctx.lineTo(cx + ax, ay);
+    ctx.quadraticCurveTo(cx, qy, cx - ax, ay);
+    ctx.lineTo(cx - w, sh);
+    ctx.lineTo(cx - w, bot - cr);
+    ctx.quadraticCurveTo(cx - w, bot, cx - w + cr, bot);
+    ctx.closePath();
+  } else if (shape === 'bowl') {
+    // upward-cradling bowl / curved shield-cup: concave rim dipping in the middle, round bowl belly below
+    var bw = r * 0.96, ty = cy - r * 0.74, by = cy + r * 0.96;
+    var rimC = cy - r * 0.02, bellyC = cy + r * 0.50;
+    ctx.beginPath();
+    ctx.moveTo(cx - bw, ty);
+    ctx.quadraticCurveTo(cx, rimC, cx + bw, ty);
+    ctx.quadraticCurveTo(cx + bw, bellyC, cx, by);
+    ctx.quadraticCurveTo(cx - bw, bellyC, cx - bw, ty);
+    ctx.closePath();
+  } else if (shape === 'octagon') {
+    // crisp chamfered octagon (flat top/bottom/sides + 4 corner cuts) — diamond-cut power badge
+    ctx.beginPath();
+    for (i = 0; i < 8; i++) {
+      px = cx + SHAPE_OCT[i][0] * r; py = cy + SHAPE_OCT[i][1] * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  } else if (shape === 'hex') {
+    // sleek pointy-top hexagon emblem (vertex 0 = top → the charge gauge starts at the top, clockwise)
+    ctx.beginPath();
+    for (i = 0; i < 6; i++) {
+      px = cx + SHAPE_HEX[i][0] * r; py = cy + SHAPE_HEX[i][1] * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  } else {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU);
+  }
+}
+
+// Sampled closed outline (clockwise) of the same silhouettes — used for contour strokes (TOSS buffer drain,
+// hexagon SKILL gauge) and for hit-coverage checks.
+function shapeOutline(shape, cx, cy, r) {
+  var pts = [], i;
+  function line(x0, y0, x1, y1) {
+    var steps = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / Math.max(2, r * 0.16)));
+    for (var s = 0; s < steps; s++) { var t = s / steps; pts.push({ x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t }); }
+  }
+  function quad(x0, y0, qx, qy, x1, y1) {
+    var steps = 12;
+    for (var s = 0; s < steps; s++) {
+      var t = s / steps, u = 1 - t;
+      pts.push({ x: u * u * x0 + 2 * u * t * qx + t * t * x1, y: u * u * y0 + 2 * u * t * qy + t * t * y1 });
+    }
+  }
+  if (shape === 'arrow') {
+    var w = r * 0.82, top = cy - r * 1.00, sh = cy - r * 0.12, bot = cy + r * 0.80;
+    var cr = r * 0.22, ar = r * 0.20;
+    var len = Math.sqrt(w * w + (sh - top) * (sh - top));
+    var ux = w / len, uy = (sh - top) / len;
+    var ax = ux * ar, ay = top + uy * ar, qy = top - uy * ar;
+    line(cx - w + cr, bot, cx + w - cr, bot);
+    quad(cx + w - cr, bot, cx + w, bot, cx + w, bot - cr);
+    line(cx + w, bot - cr, cx + w, sh);
+    line(cx + w, sh, cx + ax, ay);
+    quad(cx + ax, ay, cx, qy, cx - ax, ay);
+    line(cx - ax, ay, cx - w, sh);
+    line(cx - w, sh, cx - w, bot - cr);
+    quad(cx - w, bot - cr, cx - w, bot, cx - w + cr, bot);
+  } else if (shape === 'bowl') {
+    var bw = r * 0.96, ty = cy - r * 0.74, by = cy + r * 0.96;
+    var rimC = cy - r * 0.02, bellyC = cy + r * 0.50;
+    quad(cx - bw, ty, cx, rimC, cx + bw, ty);
+    quad(cx + bw, ty, cx + bw, bellyC, cx, by);
+    quad(cx, by, cx - bw, bellyC, cx - bw, ty);
+  } else if (shape === 'octagon' || shape === 'hex') {
+    var V = shape === 'octagon' ? SHAPE_OCT : SHAPE_HEX, n = V.length;
+    for (i = 0; i < n; i++) {
+      var a = V[i], b = V[(i + 1) % n];
+      line(cx + a[0] * r, cy + a[1] * r, cx + b[0] * r, cy + b[1] * r);
+    }
+  } else {
+    var N = 48;
+    for (i = 0; i < N; i++) { var an = i / N * TAU; pts.push({ x: cx + Math.cos(an) * r, y: cy + Math.sin(an) * r }); }
+  }
+  return pts;
+}
+function contourLength(pts) {
+  var total = 0, i;
+  for (i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; total += Math.hypot(b.x - a.x, b.y - a.y); }
+  return total;
+}
+// Stroke the first `frac` (0..1) of a closed outline clockwise — TOSS buffer drain contour + hexagon SKILL gauge.
+function strokeContourPart(ctx, pts, frac, lw, color) {
+  frac = clamp(frac, 0, 1);
+  if (frac <= 0.001 || !pts.length) return;
+  var total = contourLength(pts), want = total * frac, run = 0, started = false, i;
+  ctx.beginPath();
+  for (i = 0; i < pts.length && run < want; i++) {
+    var a = pts[i], b = pts[(i + 1) % pts.length];
+    var seg = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!started) { ctx.moveTo(a.x, a.y); started = true; }
+    if (run + seg <= want) { ctx.lineTo(b.x, b.y); run += seg; }
+    else { var t = (want - run) / seg; ctx.lineTo(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t); run = want; }
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = lw; ctx.strokeStyle = color; ctx.stroke();
+  ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+}
+
+/* ---------------- Beta 1.0.11: translucent horizontal virtual joystick (left thumb) ---------------- */
+function drawJoystick(ctx, c, t, fades, serveScene) {
+  var side = c.side;
+  var j = joyState[side] || { pointerId: null, t: 0, vis: 0 };
+  var active = j.pointerId !== null;
+  var dir = joyDir(side);
+  var v = clamp(j.vis, -1, 1);
+  var col = side === 0 ? '#ffd94a' : '#7ad9f7';
+  var INK = '#2d1b45';
+  var rx = c.rx, ry = c.ry;
+  var kx = c.x + v * c.travel, ky = c.y;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  // ---- outer base track: translucent glass capsule (0.28 idle → full brightness while held) ----
+  ctx.globalAlpha = active ? 1 : padIdleAlpha(serveScene, fades);
+  capsulePath(ctx, c.x, c.y + 5, rx, ry);
+  ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
+  capsulePath(ctx, c.x, c.y, rx, ry);
+  ctx.fillStyle = active ? 'rgba(20,52,92,0.90)' : 'rgba(14,34,62,0.86)';
+  ctx.fill();
+  ctx.lineWidth = active ? 6 : 5; ctx.strokeStyle = INK; ctx.stroke();
+  // subtle top sheen inside the track
+  capsulePath(ctx, c.x, c.y - ry * 0.34, rx * 0.80, ry * 0.30);
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fill();
+  capsulePath(ctx, c.x, c.y, rx - 5, ry - 5);
+  ctx.lineWidth = active ? 4 : 3.5; ctx.strokeStyle = col; ctx.stroke();
+  // ---- ◀ / ▶ tick hints + centre rest dot ----
+  ctx.globalAlpha = active ? 1 : padLabelAlpha(serveScene, fades);
+  var tickX = rx - ry * 0.62;
+  var tick = function (sign, lit) {
+    var bx = c.x + sign * tickX;
+    ctx.beginPath();
+    ctx.moveTo(bx + sign * ry * 0.20, c.y);
+    ctx.lineTo(bx - sign * ry * 0.16, c.y - ry * 0.30);
+    ctx.lineTo(bx - sign * ry * 0.16, c.y + ry * 0.30);
+    ctx.closePath();
+    ctx.fillStyle = lit ? col : '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.stroke();
+  };
+  tick(-1, dir < 0);
+  tick(1, dir > 0);
+  ctx.beginPath(); ctx.arc(c.x, c.y, ry * 0.16, 0, TAU);
+  ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(13,27,42,0.55)'; ctx.stroke();
+  // ---- thumb knob: follows the pointer along the horizontal axis, bright while held ----
+  if (active) {
+    ctx.globalAlpha = 1;
+    var mag = Math.min(1, Math.abs(v) * 1.3);
+    ctx.beginPath(); ctx.arc(kx, ky, c.knobR + 6.5 + 2.5 * mag, 0, TAU);
+    ctx.fillStyle = side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'; ctx.fill();
+  }
+  ctx.globalAlpha = active ? 1 : padLabelAlpha(serveScene, fades);
+  ctx.beginPath(); ctx.arc(kx, ky, c.knobR, 0, TAU);
+  ctx.fillStyle = active ? col : 'rgba(14,34,62,0.86)';
+  ctx.fill();
+  ctx.lineWidth = active ? 5.5 : 5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.arc(kx, ky, c.knobR - 4.5, 0, TAU);
+  ctx.lineWidth = active ? 4 : 3.5; ctx.strokeStyle = active ? INK : col; ctx.stroke();
+  if (active) {
+    // tiny directional arrow on the knob shows the current tilt (dot when neutral)
+    if (dir !== 0) {
+      var ad = dir;
+      ctx.beginPath();
+      ctx.moveTo(kx + ad * c.knobR * 0.42, ky);
+      ctx.lineTo(kx - ad * c.knobR * 0.20, ky - c.knobR * 0.32);
+      ctx.lineTo(kx - ad * c.knobR * 0.12, ky);
+      ctx.lineTo(kx - ad * c.knobR * 0.20, ky + c.knobR * 0.32);
+      ctx.closePath();
+      ctx.fillStyle = INK; ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(kx, ky, c.knobR * 0.20, 0, TAU);
+      ctx.fillStyle = INK; ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------------- Beta 1.0.11 action buttons: 4 distinct glass silhouettes ---------------- */
+// 점프 — upward-pointing rounded arrow-cap. Pressed = subtle upward lift + upward motion streak.
+function drawJumpPad(ctx, c, t, pressed, fades, serveScene) {
+  var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
+  var INK = '#2d1b45';
+  var r = c.r * (pressed ? 1.06 : 1);
+  var lift = pressed ? 3.5 : 0;       // upward lift while pressed
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = pressed ? 1 : padIdleAlpha(serveScene, fades);
+  // drop shadow stays on the ground while the arrow lifts
+  shapePath(ctx, 'arrow', c.x, c.y + 5, r, 0);
+  ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
+  if (pressed) {
+    shapePath(ctx, 'arrow', c.x, c.y, r + 7, lift);
+    ctx.fillStyle = c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'; ctx.fill();
+  }
+  shapePath(ctx, 'arrow', c.x, c.y, r, lift);
+  ctx.fillStyle = pressed ? col : 'rgba(14,34,62,0.86)';
+  ctx.fill();
+  ctx.lineWidth = pressed ? 6 : 5; ctx.strokeStyle = INK; ctx.stroke();
+  shapePath(ctx, 'arrow', c.x, c.y, r - 5, lift);
+  ctx.lineWidth = pressed ? 4 : 3.5; ctx.strokeStyle = pressed ? INK : col; ctx.stroke();
+  // glyphs — a step brighter than the glass body
+  ctx.globalAlpha = pressed ? 1 : padLabelAlpha(serveScene, fades);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var labelCol = pressed ? INK : '#ffffff';
+  var subCol = pressed ? INK : 'rgba(255,255,255,0.92)';
+  var yl = c.y - lift;
+  // up-chevron inside the arrow roof
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(c.x - r * 0.24, yl - r * 0.40); ctx.lineTo(c.x, yl - r * 0.62); ctx.lineTo(c.x + r * 0.24, yl - r * 0.40);
+  ctx.lineWidth = Math.max(4.2, r * 0.11); ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(c.x - r * 0.24, yl - r * 0.40); ctx.lineTo(c.x, yl - r * 0.62); ctx.lineTo(c.x + r * 0.24, yl - r * 0.40);
+  ctx.lineWidth = Math.max(2.4, r * 0.075); ctx.strokeStyle = pressed ? INK : col; ctx.stroke();
+  ctx.lineCap = 'butt';
+  // label 점프 / JUMP
+  var jl = tr('ctrlJump');
+  setFitFont(ctx, jl, r * (curLang() === 'en' ? 1.42 : 2.1), 22);
+  ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
+  ctx.strokeText(jl, c.x, yl + r * 0.16);
+  ctx.fillStyle = labelCol;
+  ctx.fillText(jl, c.x, yl + r * 0.16);
+  ctx.font = 'bold 14px Galmuri11, sans-serif';
+  ctx.fillStyle = subCol;
+  ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
+  ctx.strokeText(c.sub, c.x, yl + r * 0.58);
+  ctx.fillText(c.sub, c.x, yl + r * 0.58);
+  // pressed: bright upward motion streak above the apex
+  if (pressed) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.beginPath();
+    ctx.moveTo(c.x - r * 0.30, yl - r * 1.14); ctx.lineTo(c.x, yl - r * 1.40); ctx.lineTo(c.x + r * 0.30, yl - r * 1.14);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+  ctx.restore();
+}
+
+// 띄우기 — upward-cradling rounded bowl / curved shield-cup. All 3 states live on its contour:
+//   ready = thin dashed cyan contour + 0.28 glass · buffered = bright cyan draining contour arc · pressed = yellow fill
+function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
+  var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
+  var INK = '#2d1b45';
+  var r = c.r * (pressed ? 1.08 : 1);
+  var tossCd = (tossP && !fades && tossP.tossInputCd > 0) ? tossP.tossInputCd : 0;
+  var tossLocked = tossCd > 0;
+  var tossDeny = (tossP && !fades && tossP.tossDenyT > 0) ? tossP.tossDenyT : 0;
+  var tossOn = !!(tossP && !fades && !tossLocked && G.tossTele && G.tossTele[c.side]);
+  var tossBufT = (tossP && !fades && tossP.tossBuf > 0) ? tossP.tossBuf : 0;
+  var glassA = (pressed ? 1 : padIdleAlpha(serveScene, fades)) * ((tossLocked && !pressed) ? 0.58 : 1);
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = glassA;
+  // bowl drop shadow + translucent glass body
+  shapePath(ctx, 'bowl', c.x, c.y + 5, r);
+  ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
+  // ready hint: subtle thin dashed cyan contour around the cup while the ball is in TOSS reach (never a press look)
+  if (tossOn && !pressed) {
+    var tp = 0.5 + 0.5 * Math.sin(t * 8);
+    ctx.save();
+    ctx.globalAlpha = 0.50 + 0.28 * tp;
+    shapePath(ctx, 'bowl', c.x, c.y, r + 3);
+    ctx.lineWidth = 2.4; ctx.setLineDash([7, 6]); ctx.strokeStyle = 'rgba(150,230,255,0.88)'; ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  if (pressed) {
+    shapePath(ctx, 'bowl', c.x, c.y, r + 7);
+    ctx.fillStyle = c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'; ctx.fill();
+  }
+  shapePath(ctx, 'bowl', c.x, c.y, r);
+  ctx.fillStyle = pressed ? col : 'rgba(14,34,62,0.86)';
+  ctx.fill();
+  ctx.lineWidth = pressed ? 6 : 5; ctx.strokeStyle = INK; ctx.stroke();
+  shapePath(ctx, 'bowl', c.x, c.y, r - 5);
+  ctx.lineWidth = pressed ? 4 : 3.5; ctx.strokeStyle = pressed ? INK : col; ctx.stroke();
+  // Beta 1.0.5 TOSS lock ring (drains over TOSS_INPUT_CD) + red deny pulse — full alpha on the dimmed glass
+  if (tossLocked || tossDeny > 0) {
+    var gaPad = ctx.globalAlpha;
+    ctx.globalAlpha = 1;
+    if (tossLocked) {
+      var cdF = clamp(tossCd / TOSS_INPUT_CD, 0, 1);
+      ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, -PI / 2, -PI / 2 + TAU * cdF);
+      ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(232,246,255,0.62)'; ctx.stroke(); ctx.lineCap = 'butt';
+    }
+    if (tossDeny > 0) {
+      var dn = clamp(tossDeny / 0.18, 0, 1);
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 4 + (1 - dn) * 5, 0, TAU);
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,120,100,' + (0.62 * dn).toFixed(3) + ')'; ctx.stroke();
+    }
+    ctx.globalAlpha = gaPad;
+  }
+  // Beta 1.0.10 buffered early press: bright cyan drain arc traced along the bowl contour
+  if (tossBufT > 0) {
+    var gaBuf = ctx.globalAlpha;
+    ctx.globalAlpha = 1;
+    strokeContourPart(ctx, shapeOutline('bowl', c.x, c.y, r + 4), clamp(tossBufT / TOSS_BUF, 0, 1), 4, 'rgba(140,235,255,0.95)');
+    ctx.globalAlpha = gaBuf;
+  }
+  // glyphs — a step brighter than the glass body
+  ctx.globalAlpha = (pressed ? 1 : padLabelAlpha(serveScene, fades)) * ((tossLocked && !pressed) ? 0.7 : 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var labelCol = pressed ? INK : '#ffffff';
+  var subCol = pressed ? INK : 'rgba(255,255,255,0.92)';
+  // compact double up-chevron icon (pop it up!)
+  var tx = c.x;
+  ctx.beginPath();
+  ctx.moveTo(tx - r * 0.20, c.y - r * 0.16); ctx.lineTo(tx, c.y - r * 0.30); ctx.lineTo(tx + r * 0.20, c.y - r * 0.16);
+  ctx.moveTo(tx - r * 0.20, c.y + r * 0.02); ctx.lineTo(tx, c.y - r * 0.12); ctx.lineTo(tx + r * 0.20, c.y + r * 0.02);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(2.6, r * 0.085); ctx.strokeStyle = pressed ? INK : '#d8f7ff';
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  var tlb = tr('ctrlToss');
+  setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.45 : 1.9), 15);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.0; ctx.strokeStyle = INK;
+  ctx.strokeText(tlb, c.x, c.y + r * 0.30);
+  ctx.fillStyle = labelCol;
+  ctx.fillText(tlb, c.x, c.y + r * 0.30);
+  ctx.font = 'bold 11px Galmuri11, sans-serif';
+  ctx.fillStyle = subCol;
+  ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
+  ctx.strokeText(c.sub, c.x, c.y + r * 0.70);
+  ctx.fillText(c.sub, c.x, c.y + r * 0.70);
+  ctx.restore();
+}
+
+// 스파이크 — crisp chamfered octagon power badge (largest primary button) with the golden "지금!" telegraph glow.
+function drawSpikePad(ctx, c, t, pressed, fades, serveScene) {
+  var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
+  var INK = '#2d1b45';
+  var r = c.r;
+  // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range
+  var tele = (!fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
+  var teleOn = !!(tele && tele.on);
+  var teleReady = !!(teleOn && tele.level === 2);   // v2.1: ball in range RIGHT NOW → press this!
+  var pulse = 0.5 + 0.5 * Math.sin(t * 13);
+  if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
+  else if (teleOn && !pressed) r *= 1 + 0.035 * pulse;
+  var glowOn = teleOn;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  // Beta 1.0.6: very light translucent glass idle (0.28; 0.20 serve, 0.15 point/end) — full 1.0 on press / glow
+  ctx.globalAlpha = (pressed || glowOn) ? 1 : padIdleAlpha(serveScene, fades);
+  shapePath(ctx, 'octagon', c.x, c.y + 5, r);
+  ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
+  // spike telegraph glow rings (pulsing golden-orange halo — octagon contour)
+  if (teleOn) {
+    var lv = teleReady ? 1 : 0.62;
+    shapePath(ctx, 'octagon', c.x, c.y, r + 14 + pulse * 8);
+    ctx.fillStyle = 'rgba(255,176,46,' + (lv * (0.16 + 0.24 * pulse)).toFixed(3) + ')'; ctx.fill();
+    shapePath(ctx, 'octagon', c.x, c.y, r + 6 + pulse * 4);
+    ctx.fillStyle = 'rgba(255,214,80,' + (lv * (0.20 + 0.28 * pulse)).toFixed(3) + ')'; ctx.fill();
+  }
+  // v2.1 "NOW!" cue: bold bright pulsing golden outer ring when level 2 is live
+  if (teleReady) {
+    var ringR = r + 6 + pulse * 4;
+    shapePath(ctx, 'octagon', c.x, c.y, ringR);
+    ctx.lineWidth = 6 + pulse * 3;
+    ctx.strokeStyle = 'rgba(255,196,24,' + (0.80 + 0.20 * pulse).toFixed(3) + ')';
+    ctx.stroke();
+    shapePath(ctx, 'octagon', c.x, c.y, ringR);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(255,250,190,0.95)';
+    ctx.stroke();
+  }
+  // pressed halo + glow
+  if (pressed) {
+    shapePath(ctx, 'octagon', c.x, c.y, r + 7);
+    ctx.fillStyle = c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'; ctx.fill();
+  }
+  // body + thick dark ink outline so it pops against the pale sand
+  shapePath(ctx, 'octagon', c.x, c.y, r);
+  if (pressed) ctx.fillStyle = col;
+  else if (teleOn) ctx.fillStyle = 'rgba(255,' + Math.round(146 + 72 * pulse) + ',42,0.96)';
+  else ctx.fillStyle = 'rgba(14,34,62,0.86)';
+  ctx.fill();
+  ctx.lineWidth = (pressed || glowOn) ? 6 : 5;
+  ctx.strokeStyle = INK; ctx.stroke();
+  // bright inner chamfer ring + subtle diamond-cut hairline
+  shapePath(ctx, 'octagon', c.x, c.y, r - 5);
+  ctx.lineWidth = (pressed || glowOn) ? 4 : 3.5;
+  ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : col); ctx.stroke();
+  shapePath(ctx, 'octagon', c.x, c.y, r - 11);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = (pressed || glowOn) ? 'rgba(13,27,42,0.35)' : 'rgba(255,255,255,0.16)'; ctx.stroke();
+  // glyphs — drawn a step brighter than the glass body
+  ctx.globalAlpha = (pressed || glowOn) ? 1 : padLabelAlpha(serveScene, fades);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var labelCol = (pressed || glowOn) ? INK : '#ffffff';
+  var subCol = (pressed || glowOn) ? INK : 'rgba(255,255,255,0.92)';
+  drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
+  // v2.1: label flips to an urgent "지금!" / "HIT!" while the ball is in spike range
+  var sl = teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike');
+  setFitFont(ctx, sl, r * (curLang() === 'en' ? 1.62 : 2.4), teleReady ? 23 : 19);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
+  ctx.strokeText(sl, c.x, c.y + r * 0.22);
+  ctx.fillStyle = labelCol;
+  ctx.fillText(sl, c.x, c.y + r * 0.22);
+  ctx.font = 'bold 14px Galmuri11, sans-serif';
+  ctx.fillStyle = subCol;
+  ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
+  ctx.strokeText(c.sub, c.x, c.y + r - 14);
+  ctx.fillText(c.sub, c.x, c.y + r - 14);
+  ctx.restore();
+}
+
+/* ---------------- Beta 1.0.11: sleek hexagon SKILL emblem (hex contour charge gauge + MAX! glow) ---------------- */
 function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   var p = P[c.side];
   var sg = p ? clamp(p.sg / SKILL_MAX, 0, 1) : 0;
@@ -3129,9 +3627,10 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   var skGlassA = (pressed || ready) ? 1 : padIdleAlpha(serveScene, fades);
   var skLabelA = (pressed || ready) ? 1 : padLabelAlpha(serveScene, fades);
   ctx.globalAlpha = skGlassA;
-  ctx.beginPath(); ctx.arc(c.x, c.y + 4, r, 0, TAU); ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
+  shapePath(ctx, 'hex', c.x, c.y + 4, r);       // hexagon drop shadow
+  ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
   if (ready) {
-    // v3.2.3 crisp pulsing MAX! aura: wide glow + rotating sparkle dots + dark/gold/white triple ring
+    // v3.2.3 crisp pulsing MAX! aura: wide glow + rotating sparkle dots + dark/gold/white triple HEX ring
     var h1 = r + 16 + pulse * 10;
     var gr = ctx.createRadialGradient(c.x, c.y, r * 0.6, c.x, c.y, h1);
     gr.addColorStop(0, 'rgba(255,244,150,' + (0.66 + 0.24 * pulse).toFixed(3) + ')');
@@ -3145,14 +3644,14 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
       ctx.beginPath(); ctx.arc(c.x + Math.cos(sa) * srad, c.y + Math.sin(sa) * srad, 2.2 + 1.4 * pulse + (sp % 2) * 0.8, 0, TAU); ctx.fill();
     }
     var rr = r + 5 + pulse * 3.5;
-    ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, TAU);
+    shapePath(ctx, 'hex', c.x, c.y, rr);
     ctx.lineWidth = 8 + pulse * 3; ctx.strokeStyle = OUT; ctx.stroke();
-    ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, TAU);
+    shapePath(ctx, 'hex', c.x, c.y, rr);
     ctx.lineWidth = 4.5 + pulse * 2; ctx.strokeStyle = 'rgba(255,236,110,' + (0.82 + 0.18 * pulse).toFixed(3) + ')'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(c.x, c.y, r + 1.8, 0, TAU);
+    shapePath(ctx, 'hex', c.x, c.y, r + 1.8);
     ctx.lineWidth = 2.2; ctx.strokeStyle = '#fffbe0'; ctx.stroke();
   }
-  ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU);
+  shapePath(ctx, 'hex', c.x, c.y, r);
   if (pressed || ready) {
     var bg = ctx.createLinearGradient(c.x, c.y - r, c.x, c.y + r);
     bg.addColorStop(0, ready ? '#fffbe0' : '#c9f3ff'); bg.addColorStop(0.6, ready ? '#ffe066' : '#7fd6f8'); bg.addColorStop(1, ready ? '#ffb02e' : '#58c4f2');
@@ -3164,40 +3663,43 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   ctx.globalAlpha = skLabelA;
   if (active) {
     ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.arc(c.x, c.y, r + 5, 0, TAU);
+    shapePath(ctx, 'hex', c.x, c.y, r + 5);
     ctx.lineWidth = 5; ctx.strokeStyle = archCol; ctx.stroke();
     ctx.globalAlpha = skLabelA;
   }
-  // charge gauge arc around the pad (clockwise from top)
-  ctx.lineWidth = ready ? 6 : 5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(c.x, c.y, r + 4, -PI / 2, -PI / 2 + TAU * Math.max(0.001, sg));
-  ctx.strokeStyle = ready ? '#fffde8' : (active ? '#ffffff' : archCol);
-  ctx.stroke();
+  // hexagonal charge gauge tracing around the emblem's perimeter (clockwise from the top vertex)
+  strokeContourPart(ctx, shapeOutline('hex', c.x, c.y, r + 4), Math.max(0.001, sg), ready ? 6 : 5,
+    ready ? '#fffde8' : (active ? '#ffffff' : archCol));
   // label + % readout / MAX! cue + key hint
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   var lbl = tr('ctrlSkill');
   if (ready) {
-    // v3.2.3 ready layout: 스킬 (small) / MAX! (big) / 발동! pill cue — Beta 1.0.6 re-proportioned for the slimmer
-    // pad (r 32): the cue pill moved down a hair and the key hint is skipped in the ready state so nothing collides
-    setFitFont(ctx, lbl, r * 1.5, 11);
-    ctx.lineWidth = 2; ctx.strokeStyle = OUT;
-    ctx.strokeText(lbl, c.x, c.y - r * 0.56);
-    ctx.fillStyle = INK;
-    ctx.fillText(lbl, c.x, c.y - r * 0.56);
-    ctx.font = 'bold ' + Math.round(r * 0.46) + 'px Galmuri11, sans-serif';
+    // ready layout fitted to the hexagon: 스킬 (small, upper) / MAX! (big, centre) / 발동! pill cue (lower)
+    setFitFont(ctx, lbl, r * 0.94, 10);
+    ctx.lineWidth = 2.4; ctx.strokeStyle = OUT;
+    ctx.strokeText(lbl, c.x, c.y - r * 0.52);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(lbl, c.x, c.y - r * 0.52);
+    ctx.font = 'bold ' + Math.round(r * 0.38) + 'px Galmuri11, sans-serif';
     ctx.lineWidth = 2.8; ctx.strokeStyle = OUT; ctx.strokeText('MAX!', c.x, c.y - r * 0.02);
     ctx.fillStyle = '#ffffff'; ctx.fillText('MAX!', c.x, c.y - r * 0.02);
     var cue = tr('skillCue');
-    var cueFs = Math.max(8, Math.round(r * 0.30));
+    var cueFs = Math.max(8, Math.round(r * 0.26));
+    var maxCw = r * 1.28;
     ctx.font = 'bold ' + cueFs + 'px Galmuri11, sans-serif';
     var ctw = ctx.measureText(cue).width || (cue.length * cueFs);
-    var cw = Math.round(Math.min(r * 1.9, Math.max(26, ctw + 12))), chh = Math.round(r * 0.36);
+    if (ctw + 8 > maxCw) {
+      cueFs = Math.max(6, Math.floor(cueFs * (maxCw - 8) / ctw));
+      ctx.font = 'bold ' + cueFs + 'px Galmuri11, sans-serif';
+      ctw = ctx.measureText(cue).width || (cue.length * cueFs);
+    }
+    var cw = Math.round(Math.min(maxCw, Math.max(20, ctw + 8))), chh = Math.round(r * 0.34);
     var ccy = Math.round(c.y + r * 0.44);
     ctx.fillStyle = OUT; roundRect(ctx, c.x - cw / 2 - 1.5, ccy - chh / 2 - 1.5, cw + 3, chh + 3, chh / 2 + 1.5); ctx.fill();
     ctx.fillStyle = '#d81b60'; roundRect(ctx, c.x - cw / 2, ccy - chh / 2, cw, chh, chh / 2); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.fillText(cue, c.x, ccy + 1);
   } else {
-    setFitFont(ctx, lbl, r * (curLang() === 'en' ? 1.7 : 2.2), 17);
+    setFitFont(ctx, lbl, r * (curLang() === 'en' ? 1.36 : 2.0), 16);
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
     ctx.strokeText(lbl, c.x, c.y - 6);
@@ -3215,7 +3717,7 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   ctx.restore();
   // v3.2.3: short skill tag pill right above the pad (e.g. 썬더 / 실드 / 강타 / 점프 / 드롭 / 철벽)
   if (p) drawSkillTagPill(ctx, c, p, r, ready, pulse);
-  // v3.2.1: first-MAX! friendly tooltip pill right above the tag pill (\"눌러서 필살기!\")
+  // v3.2.1: first-MAX! friendly tooltip pill right above the tag pill ("눌러서 필살기!")
   // vanishes cleanly once the ultimate is fired (gauge resets to 0 → `!p.sk` / sg < MAX).
   if (p && p.skTipT > 0 && p.sg >= SKILL_MAX && !p.sk) {
     var tip = tr('skillTip');
@@ -3246,6 +3748,7 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
     ctx.restore();
   }
 }
+
 function drawControls(ctx, t) {
   if (G.screen !== 'playing' || G.paused) return;
   if (!padOverlayOn()) return;   // Beta 1.0.9: fullscreen canvas overlay pads — hidden while 패드 OFF (PC keyboard mode)
@@ -3255,190 +3758,18 @@ function drawControls(ctx, t) {
   // at mid-court, right where the touch pads sit — so keep the pads translucent during the serve
   // (they still light up fully when pressed) to keep the serve scene readable.
   var serveScene = (G.phase === 'serve');
-  var INK = '#2d1b45';
   ctx.save();
   ctx.lineJoin = 'round';
   for (var i = 0; i < list.length; i++) {
     var c = list[i];
     if (G.mode === '1p' && c.side === 1) continue;   // 1P: P2's buttons belong to the AI
+    // Beta 1.0.11: left thumb = horizontal virtual joystick; right thumb = 4 distinct glass silhouettes
+    if (c.joy) { drawJoystick(ctx, c, t, fades, serveScene); continue; }
     var pressed = controlPressed(c.side, c.id);
-    if (c.id === 'skill') { drawSkillPad(ctx, c, t, pressed, fades, serveScene); continue; }
-    var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
-    var r = c.r * (pressed ? 1.08 : 1);
-    // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range
-    var tele = (c.id === 'spike' && !fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
-    var teleOn = !!(tele && tele.on);
-    var teleReady = !!(teleOn && tele.level === 2);   // v2.1: ball in range RIGHT NOW → press this!
-    // Beta 1.0.5 TOSS cooldown lock: while the 0.50s hard input lock runs the 띄우기 pad dims slightly and a
-    // draining ring shows the lock — "I just pressed it, it is briefly ignored" is felt at the fingertip.
-    var tossP = (c.id === 'toss') ? P[c.side] : null;
-    var tossCd = (tossP && !fades && tossP.tossInputCd > 0) ? tossP.tossInputCd : 0;
-    var tossLocked = tossCd > 0;
-    var tossDeny = (tossP && !fades && tossP.tossDenyT > 0) ? tossP.tossDenyT : 0;
-    // v1.0.1: TOSS reach hint when the ball is on my side inside the TOSS reach (never while locked)
-    var tossOn = !!(c.id === 'toss' && !fades && !tossLocked && G.tossTele && G.tossTele[c.side]);
-    // Beta 1.0.8: the TOSS reach hint is ONLY a subtle thin outline below — it never lights the pad body up,
-    // so "the ball is in TOSS reach" can never be mistaken for "TOSS was pressed / auto-fired".
-    var glowOn = teleOn;
-    var pulse = 0.5 + 0.5 * Math.sin(t * 13);
-    if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
-    else if (glowOn && !pressed) r *= 1 + 0.035 * pulse;
-    // Beta 1.0.6: very light translucent glass idle (0.28; 0.20 during the serve, 0.15 on point/end) so the court,
-    // the jellies and the ball path stay readable — full 1.0 brightness on press or golden-orange spike / cyan
-    // TOSS glow.
-    ctx.globalAlpha = (pressed || glowOn) ? 1 : padIdleAlpha(serveScene, fades);
-    if (tossLocked && !pressed) ctx.globalAlpha *= 0.58;   // Beta 1.0.5: slightly dimmed while locked
-    // drop shadow
-    ctx.beginPath(); ctx.arc(c.x, c.y + 5, r, 0, TAU);
-    ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
-    // spike telegraph glow rings (pulsing golden-orange halo)
-    if (teleOn) {
-      var lv = teleReady ? 1 : 0.62;
-      ctx.beginPath(); ctx.arc(c.x, c.y, r + 14 + pulse * 8, 0, TAU);
-      ctx.fillStyle = 'rgba(255,176,46,' + (lv * (0.16 + 0.24 * pulse)).toFixed(3) + ')'; ctx.fill();
-      ctx.beginPath(); ctx.arc(c.x, c.y, r + 6 + pulse * 4, 0, TAU);
-      ctx.fillStyle = 'rgba(255,214,80,' + (lv * (0.20 + 0.28 * pulse)).toFixed(3) + ')'; ctx.fill();
-    }
-    // v2.1 "NOW!" cue: bold bright pulsing golden outer ring when level 2 is live
-    if (teleReady) {
-      var ringR = r + 6 + pulse * 4;
-      ctx.beginPath(); ctx.arc(c.x, c.y, ringR, 0, TAU);
-      ctx.lineWidth = 6 + pulse * 3;
-      ctx.strokeStyle = 'rgba(255,196,24,' + (0.80 + 0.20 * pulse).toFixed(3) + ')';
-      ctx.stroke();
-      ctx.beginPath(); ctx.arc(c.x, c.y, ringR, 0, TAU);
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = 'rgba(255,250,190,0.95)';
-      ctx.stroke();
-    }
-    // Beta 1.0.8: subtle thin cyan outline while the ball is in TOSS reach (hint only — press colour, lock ring
-    // and red deny pulse remain unmistakable and look nothing like this)
-    if (tossOn && !pressed) {
-      var tp = 0.5 + 0.5 * Math.sin(t * 8);
-      ctx.save();
-      ctx.globalAlpha = 0.50 + 0.28 * tp;
-      ctx.beginPath(); ctx.arc(c.x, c.y, r + 3, 0, TAU);
-      ctx.lineWidth = 2.4; ctx.setLineDash([7, 6]); ctx.strokeStyle = 'rgba(150,230,255,0.88)'; ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    }
-    // pressed halo + glow
-    if (pressed) {
-      ctx.beginPath(); ctx.arc(c.x, c.y, r + 7, 0, TAU);
-      ctx.fillStyle = c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'; ctx.fill();
-    }
-    // body + thick dark ink outline so it pops against the pale sand
-    ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU);
-    if (pressed) ctx.fillStyle = col;
-    else if (teleOn) ctx.fillStyle = 'rgba(255,' + Math.round(146 + 72 * pulse) + ',42,0.96)';
-    else ctx.fillStyle = 'rgba(14,34,62,0.86)';
-    ctx.fill();
-    ctx.lineWidth = (pressed || glowOn) ? 6 : 5;
-    ctx.strokeStyle = INK; ctx.stroke();
-    // bright inner ring
-    ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, 0, TAU);
-    ctx.lineWidth = (pressed || glowOn) ? 4 : 3.5;
-    ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : col); ctx.stroke();
-    // Beta 1.0.5 TOSS lock ring (drains over TOSS_INPUT_CD) + short red deny pulse when a mash tap was ignored
-    // (drawn at full globalAlpha so they stay readable on the dimmed pad)
-    if (tossLocked || tossDeny > 0) {
-      var gaPad = ctx.globalAlpha;
-      ctx.globalAlpha = 1;
-      if (tossLocked) {
-        var cdF = clamp(tossCd / TOSS_INPUT_CD, 0, 1);
-        ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, -PI / 2, -PI / 2 + TAU * cdF);
-        ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(232,246,255,0.62)'; ctx.stroke(); ctx.lineCap = 'butt';
-      }
-      if (tossDeny > 0) {
-        var dn = clamp(tossDeny / 0.18, 0, 1);
-        ctx.beginPath(); ctx.arc(c.x, c.y, r + 4 + (1 - dn) * 5, 0, TAU);
-        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,120,100,' + (0.62 * dn).toFixed(3) + ')'; ctx.stroke();
-      }
-      ctx.globalAlpha = gaPad;
-    }
-    // Beta 1.0.10 TOSS input buffer ring: while an early 띄우기 press is queued (p.tossBuf > 0) a bright cyan arc
-    // drains around the pad — clearly different from both the subtle idle dashed hint and the yellow pressed fill.
-    var tossBufT = (tossP && !fades && tossP.tossBuf > 0) ? tossP.tossBuf : 0;
-    if (tossBufT > 0) {
-      var gaBuf = ctx.globalAlpha;
-      ctx.globalAlpha = 1;
-      var bufF = clamp(tossBufT / TOSS_BUF, 0, 1);
-      ctx.beginPath(); ctx.arc(c.x, c.y, r + 4, -PI / 2, -PI / 2 + TAU * bufF);
-      ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(140,235,255,0.95)'; ctx.stroke(); ctx.lineCap = 'butt';
-      ctx.globalAlpha = gaBuf;
-    }
-    // icon + label — Beta 1.0.6: drawn a step brighter than the glass body (padLabelAlpha) with thin crisp
-    // ink outlines so the faint 0.28 idle pad still reads at a glance
-    ctx.globalAlpha = (pressed || glowOn) ? 1 : padLabelAlpha(serveScene, fades);
-    if (tossLocked && !pressed) ctx.globalAlpha *= 0.7;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var labelCol = (pressed || glowOn) ? INK : '#ffffff';
-    var subCol = (pressed || glowOn) ? INK : 'rgba(255,255,255,0.92)';
-    var keyHint = function (txt, kx, ky) {
-      ctx.lineJoin = 'round'; ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
-      ctx.strokeText(txt, kx, ky);
-      ctx.fillText(txt, kx, ky);
-    };
-    if (c.id === 'left' || c.id === 'right') {
-      var dir = c.id === 'left' ? -1 : 1;
-      ctx.beginPath();
-      ctx.moveTo(c.x + dir * (r * 0.42), c.y - 5);
-      ctx.lineTo(c.x - dir * (r * 0.30), c.y - r * 0.44 - 5);
-      ctx.lineTo(c.x - dir * (r * 0.30), c.y + r * 0.34 - 5);
-      ctx.closePath();
-      ctx.fillStyle = labelCol; ctx.fill();
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke();
-      ctx.font = 'bold 14px Galmuri11, sans-serif';
-      ctx.fillStyle = subCol;
-      keyHint(c.sub, c.x, c.y + r - 14);
-    } else if (c.id === 'jump') {
-      var jl = tr('ctrlJump');
-      setFitFont(ctx, jl, r * (curLang() === 'en' ? 1.62 : 2.4), 24);
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
-      ctx.strokeText(jl, c.x, c.y - 6);
-      ctx.fillStyle = labelCol;
-      ctx.fillText(jl, c.x, c.y - 6);
-      ctx.font = 'bold 14px Galmuri11, sans-serif';
-      ctx.fillStyle = subCol;
-      keyHint(c.sub, c.x, c.y + r - 14);
-    } else if (c.id === 'toss') {
-      // v1.0.1 TOSS pad: compact double up-chevron icon (top) + 띄우기 / TOSS label + key hint
-      var tx = c.x, ty = c.y - r * 0.56;
-      ctx.beginPath();
-      ctx.moveTo(tx - r * 0.26, ty + r * 0.16); ctx.lineTo(tx, ty - r * 0.08); ctx.lineTo(tx + r * 0.26, ty + r * 0.16);
-      ctx.moveTo(tx - r * 0.26, ty + r * 0.42); ctx.lineTo(tx, ty + r * 0.18); ctx.lineTo(tx + r * 0.26, ty + r * 0.42);
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.lineWidth = Math.max(2.6, r * 0.085); ctx.strokeStyle = pressed ? INK : '#d8f7ff';
-      ctx.stroke();
-      ctx.lineCap = 'butt';
-      var tlb = tr('ctrlToss');
-      // Beta 1.0.1 UI polish: slightly larger label + a thin, crisp ink outline (was a chunky 3.2px
-      // stroke on 17px Korean glyphs → cramped at 844×390).
-      setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.80 : 2.30), 17);   // Beta 1.0.6: 17px fits the slim r34 pad cleanly
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 2.0; ctx.strokeStyle = INK;
-      ctx.strokeText(tlb, c.x, c.y + r * 0.28);
-      ctx.fillStyle = labelCol;
-      ctx.fillText(tlb, c.x, c.y + r * 0.28);
-      ctx.font = 'bold 11px Galmuri11, sans-serif';
-      ctx.fillStyle = subCol;
-      keyHint(c.sub, c.x, c.y + r - 9);
-    } else {
-      drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
-      // v2.1: label flips to an urgent "지금!" / "HIT!" while the ball is in spike range
-      var sl = teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike');
-      setFitFont(ctx, sl, r * (curLang() === 'en' ? 1.62 : 2.4), teleReady ? 23 : 19);
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
-      ctx.strokeText(sl, c.x, c.y + r * 0.22);
-      ctx.fillStyle = labelCol;
-      ctx.fillText(sl, c.x, c.y + r * 0.22);
-      ctx.font = 'bold 14px Galmuri11, sans-serif';
-      ctx.fillStyle = subCol;
-      keyHint(c.sub, c.x, c.y + r - 14);
-    }
+    if (c.id === 'skill') { drawSkillPad(ctx, c, t, pressed, fades, serveScene); continue; }              // hexagon emblem
+    if (c.id === 'jump') { drawJumpPad(ctx, c, t, pressed, fades, serveScene); continue; }                // up arrow-cap
+    if (c.id === 'toss') { drawTossPad(ctx, c, t, pressed, fades, serveScene, P[c.side]); continue; }     // cradle bowl
+    drawSpikePad(ctx, c, t, pressed, fades, serveScene);                                                  // chamfered octagon
   }
   ctx.restore();
 }
@@ -5296,6 +5627,57 @@ function sfx(name) {
 /* ---------------- input state ---------------- */
 var touchPtr = new Map();
 var keysDown = new Set();
+// Beta 1.0.11: horizontal virtual joystick state — one per side (left thumb cluster, replaces ◀ / ▶ buttons).
+//   pointerId = the finger currently holding the stick (null = released)
+//   t         = raw tilt −1..1 (clamped finger x relative to the track centre; deadzone applied by joyDir)
+//   vis       = smoothed visual tilt for the thumb knob (follows t, eases back to 0 on release)
+var joyState = [
+  { pointerId: null, t: 0, vis: 0 },
+  { pointerId: null, t: 0, vis: 0 }
+];
+function joyResetAll() {
+  for (var ji = 0; ji < joyState.length; ji++) { joyState[ji].pointerId = null; joyState[ji].t = 0; joyState[ji].vis = 0; }
+}
+// −1 = holding left, +1 = holding right, 0 = neutral (released or inside the JOY_DEAD deadzone)
+function joyDir(side) {
+  var j = joyState[side];
+  if (!j || j.pointerId === null) return 0;
+  if (j.t <= -JOY_DEAD) return -1;
+  if (j.t >= JOY_DEAD) return 1;
+  return 0;
+}
+function joyCtrlFor(side) {
+  var ls = controlLayout(G.vw);
+  for (var i = 0; i < ls.length; i++) if (ls[i].joy && ls[i].side === side) return ls[i];
+  return null;
+}
+function joyBegin(ctrl, pt, pointerId) {
+  var j = joyState[ctrl.side];
+  j.pointerId = pointerId;
+  j.t = clamp((pt.x - ctrl.x) / ctrl.travel, -1, 1);   // tapping a half of the base = instant direction
+  j.vis = j.t;                                         // knob jumps under the thumb on touch-down
+}
+function joyMoveTo(ctrl, pt) {
+  var j = joyState[ctrl.side];
+  if (!j || j.pointerId === null) return;
+  j.t = clamp((pt.x - ctrl.x) / ctrl.travel, -1, 1);   // horizontal axis only, clamped to the track
+}
+function joyRelease(side, pointerId) {
+  var j = joyState[side];
+  if (!j) return;
+  if (pointerId !== undefined && j.pointerId !== pointerId) return;
+  j.pointerId = null; j.t = 0;                         // vis eases back to the centre in tickJoystick()
+}
+function tickJoystick(rdt) {
+  for (var i = 0; i < joyState.length; i++) {
+    var j = joyState[i];
+    var target = (j.pointerId !== null) ? j.t : 0;
+    var rate = (j.pointerId !== null) ? JOY_FOLLOW : JOY_RETURN;
+    if (!(rdt > 0)) continue;
+    j.vis += (target - j.vis) * Math.min(1, rdt * rate);
+    if (Math.abs(target - j.vis) < 0.002) j.vis = target;
+  }
+}
 var KEY1 = { KeyA: 'left', KeyD: 'right', KeyW: 'jump', KeyS: 'toss', KeyF: 'spike', Space: 'spike', KeyE: 'skill', ShiftLeft: 'skill', ShiftRight: 'skill' };
 var KEY2 = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'jump', ArrowDown: 'toss', Enter: 'spike', NumpadEnter: 'spike', Slash: 'skill', Period: 'skill' };
 
@@ -5315,6 +5697,12 @@ function keyAction(code) {
   return null;
 }
 function controlPressed(side, id) {
+  // Beta 1.0.11: the joystick drives the same left / right booleans as the old ◀ ▶ buttons
+  if (id === 'left' || id === 'right') {
+    var jd = joyDir(side);
+    if (id === 'left' && jd < 0) return true;
+    if (id === 'right' && jd > 0) return true;
+  }
   var found = false;
   touchPtr.forEach(function (t) { if (t.side === side && t.id === id) found = true; });
   if (found) return true;
@@ -5328,6 +5716,12 @@ function gatherInputs() {
     var pp = P[act.side];
     if (act.id === 'left') pp.holdL = true; else if (act.id === 'right') pp.holdR = true;
   });
+  // Beta 1.0.11: the horizontal virtual joystick sets the exact same holdL / holdR booleans (online guest
+  // packets l/r stay identical — zero protocol change)
+  for (var js = 0; js < 2; js++) {
+    var jdir = joyDir(js);
+    if (jdir < 0) P[js].holdL = true; else if (jdir > 0) P[js].holdR = true;
+  }
   touchPtr.forEach(function (t) {
     var pp = P[t.side];
     if (t.id === 'left') pp.holdL = true; else if (t.id === 'right') pp.holdR = true;
@@ -5352,7 +5746,7 @@ function pressControl(side, id) {
   }
   else if (id === 'skill') p.skillEdge = true;
 }
-function clearInputs() { touchPtr.clear(); keysDown.clear(); }
+function clearInputs() { touchPtr.clear(); keysDown.clear(); joyResetAll(); }
 
 function clientToVirtual(cx, cy) {
   var rect = el.stage.getBoundingClientRect();
@@ -5382,13 +5776,23 @@ function onPointerDown(e) {
   // Beta 1.0.5 duplicate-event guard: a pointer that is already down cannot press a second time
   // (one tap = one press even if a browser repeats pointerdown for the same pointerId).
   if (touchPtr.has(e.pointerId)) return;
+  // Beta 1.0.11: one finger owns a joystick (a second thumb landing on it is ignored while the first holds it)
+  if (c.joy && joyState[c.side].pointerId !== null) return;
   touchPtr.set(e.pointerId, { side: c.side, id: c.id });
-  pressControl(c.side, c.id);
+  if (c.joy) joyBegin(c, pt, e.pointerId);
+  else pressControl(c.side, c.id);
 }
 function onPointerMove(e) {
   var t = touchPtr.get(e.pointerId);
   if (!t) return;
   if (!padOverlayOn()) return;
+  if (t.id === 'move') {
+    // Beta 1.0.11 joystick drag: follow the finger along the horizontal axis (clamped to the track)
+    if (joyState[t.side].pointerId !== e.pointerId) return;
+    var jc = joyCtrlFor(t.side);
+    if (jc) joyMoveTo(jc, clientToVirtual(e.clientX, e.clientY));
+    return;
+  }
   if (t.id !== 'left' && t.id !== 'right') return;
   var pt = clientToVirtual(e.clientX, e.clientY);
   var c = controlAt(pt.x, pt.y, controlLayout(G.vw), t.side);
@@ -5396,7 +5800,9 @@ function onPointerMove(e) {
 }
 function onPointerUp(e) {
   if (touchPtr.has(e.pointerId)) {
+    var t = touchPtr.get(e.pointerId);
     touchPtr.delete(e.pointerId);
+    if (t && t.id === 'move') joyRelease(t.side, e.pointerId);   // Beta 1.0.11: knob eases back to centre
     if (e.preventDefault) e.preventDefault();
   }
 }
@@ -7410,6 +7816,7 @@ var acc = 0, lastTs = 0;
 
 function update(rdt) {
   G.uiTime += rdt;
+  tickJoystick(rdt);                 // Beta 1.0.11: joystick knob follow / snap-back easing
   updateBgmDuck(rdt);
   netGlobalTick(rdt);                // v3.0: toast lifetime + online lobby timers (frame-driven)
   if (G.shakeT > 0) { G.shakeT -= rdt; if (G.shakeT <= 0) { G.shakeT = 0; G.shake = 0; } }
@@ -8854,7 +9261,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.10';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.10: 띄우기(TOSS) INPUT BUFFER (0.22s, fires the instant the ball enters TOSS_R before a body normalHit) + tossReason() split + cyan buffer ring on the toss pad; everything from Beta 1.0.9 kept (fullscreen overlay pads, PC key bar, 패드 toggle) and Beta 1.0.8 (TOSS vertical fix, 15-second tutorial, dig save, early-rally ease, JUMPV 650) and all Beta 1.0.7 netcode features
+var GAME_VERSION = 'Beta 1.0.11';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.11: horizontal virtual JOYSTICK replacing ◀ ▶ + 4 DISTINCT action-button silhouettes (점프 arrow-cap · 띄우기 cradling bowl · 스파이크 chamfered octagon · 스킬 hexagon emblem with hex charge gauge); everything from Beta 1.0.10 kept (띄우기 0.22s input buffer, tossReason, buffer contour ring) and Beta 1.0.9/1.0.8 (fullscreen overlay pads, PC key bar, 패드 toggle, TOSS vertical fix, 15-second tutorial, dig save, early-rally ease, JUMPV 650) and all Beta 1.0.7 netcode features
 var el = {};
 var helpPausedGame = false;
 
@@ -9363,6 +9770,7 @@ function togglePad(force) {
   G.padPref = to ? '1' : '0';
   store.set(KEYS.pad, G.padPref);
   G.padOn = to;
+  clearInputs();   // Beta 1.0.11: hide/show the pads cleanly — no stuck joystick tilt or held pad
   applyLayout();
   updatePadHudUI();
   sfx('ui');
@@ -9694,7 +10102,13 @@ window.__jv = {
   setupTutStep: setupTutStep, startTutorial: startTutorial, tickTutorial: tickTutorial, tutMarkSuccess: tutMarkSuccess,
   tutMarkRetry: tutMarkRetry, tutOnBallDead: tutOnBallDead, tutComplete: tutComplete, skipTutorial: skipTutorial,
   tutDonePlay: tutDonePlay, tutDoneHome: tutDoneHome, onStartPress: onStartPress,
-  updateTutUI: updateTutUI, showTutDoneUI: showTutDoneUI, drawTutorial: drawTutorial
+  updateTutUI: updateTutUI, showTutDoneUI: showTutDoneUI, drawTutorial: drawTutorial,
+  // Beta 1.0.11 additions: horizontal virtual joystick + 4 distinct action-button silhouettes
+  JOY_DEAD: JOY_DEAD, JOY_KNOB_R: JOY_KNOB_R, JOY_FOLLOW: JOY_FOLLOW, JOY_RETURN: JOY_RETURN,
+  JOY_DEADZONE_PCT: JOY_DEAD, CTRL_SHAPES: CTRL_SHAPES,
+  joyState: joyState, joyDir: joyDir, joyCtrlFor: joyCtrlFor, tickJoystick: tickJoystick,
+  ctrlFaceDist: ctrlFaceDist, shapePath: shapePath, shapeOutline: shapeOutline, strokeContourPart: strokeContourPart,
+  drawJoystick: drawJoystick, drawJumpPad: drawJumpPad, drawTossPad: drawTossPad, drawSpikePad: drawSpikePad
 };
 
 initJelly();
