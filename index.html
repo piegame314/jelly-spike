@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.15">
+<meta name="version" content="Beta 1.0.16">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -498,7 +498,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.15</div>
+        <div class="verTag" id="verTag">Beta 1.0.16</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -863,6 +863,10 @@ var EARLY_RALLY_MAX = 4;        // rallies 0–4 = eased window
 var EARLY_SPEED_MUL = 0.92;
 var EARLY_GRAV_MUL = 0.94;
 var RECEIVE_R_BONUS = 4;        // +4px resting receive / body contact radius
+// Beta 1.0.16: a ground contact only bounces (sound + dust + shake) when the impact is a REAL hit. A settled ball
+// resting on the sand line gets nudged 0.05px into the floor by gravity every 1/120s step — those micro-contacts
+// (impact ≈ 5.8 px/s) used to re-fire sfx('sand') 120×/s → the looping sand hiss on the point / match-end screen.
+var SAND_BOUNCE_MIN = 60;       // min downward impact (px/s) that counts as a real bounce
 function earlyRallyOn(r) { return (r | 0) <= EARLY_RALLY_MAX; }
 function ballSpeedMul(r) { return rallySpeedMul(r) * (earlyRallyOn(r) ? EARLY_SPEED_MUL : 1); }
 function ballGravMul(r) { return rallyGravMul(r) * (earlyRallyOn(r) ? EARLY_GRAV_MUL : 1); }
@@ -7954,7 +7958,7 @@ function updatePlayer(p, dt) {
 var WALL_REST = 0.78;
 var WALL_REBOUND_VX_MAX = 99999;
 function netHitFx(side) {
-  if (G.netWobble <= 0.02) sfx('net');
+  if (G.netWobble <= 0.02 && G.phase !== 'ended') sfx('net');   // Beta 1.0.16: match-end screen stays silent (victory fanfare only)
   G.netWobble = 0.22;
   for (var i = 0; i < 3; i++) {
     addPart({ type: 'spark', x: G.vw / 2 + side * 10, y: netTopY() + 4, vx: side * rnd(40, 160), vy: rnd(-120, 40), life: 0.2, max: 0.2, size: 3, color: '#ffffff', drag: 2 });
@@ -8066,7 +8070,7 @@ function stepBall(dt) {
   if (b.fiery > 0) { b.fiery -= dt; if (b.fiery <= 0) b.fiery = 0; }
 
   // ceiling
-  if (b.y - BR < 4) { b.y = 4 + BR; if (b.vy < 0) { b.vy = -b.vy * 0.72; clearTouchLocks(); sfx('wall'); } }
+  if (b.y - BR < 4) { b.y = 4 + BR; if (b.vy < 0) { b.vy = -b.vy * 0.72; clearTouchLocks(); if (G.phase !== 'ended') sfx('wall'); } }
   // side walls (the beach court has invisible side boards, like arcade volleyball)
   // v3.2.3 boomerang fix: a spike that reaches the far back wall used to rebound at 84% speed and
   // fly back OVER the net onto the attacker's own sand.  Now the board kills the horizontal rebound
@@ -8077,7 +8081,7 @@ function stepBall(dt) {
       b.vx = Math.min(WALL_REBOUND_VX_MAX, -b.vx * WALL_REST);
       if (b.vy < 0) b.vy *= 0.5;
       clearTouchLocks();   // board rebound → immediate re-touch allowed
-      sfx('wall'); spawnDust(6, Math.min(b.y, GROUNDY), 3, 1);
+      if (G.phase !== 'ended') { sfx('wall'); spawnDust(6, Math.min(b.y, GROUNDY), 3, 1); }
     }
   }
   if (b.x + BR > G.vw) {
@@ -8086,7 +8090,7 @@ function stepBall(dt) {
       b.vx = -Math.min(WALL_REBOUND_VX_MAX, b.vx * WALL_REST);
       if (b.vy < 0) b.vy *= 0.5;
       clearTouchLocks();   // board rebound → immediate re-touch allowed
-      sfx('wall'); spawnDust(G.vw - 6, Math.min(b.y, GROUNDY), 3, -1);
+      if (G.phase !== 'ended') { sfx('wall'); spawnDust(G.vw - 6, Math.min(b.y, GROUNDY), 3, -1); }
     }
   }
 
@@ -8097,11 +8101,19 @@ function stepBall(dt) {
     b.y = GROUNDY - BR;
     var impact = b.vy;
     b.vy = -b.vy * 0.56; b.vx *= 0.88;
-    if (Math.abs(b.vy) < 90) b.vy = 0;
+    if (Math.abs(b.vy) < 90) b.vy = 0;   // this bounce dies → the ball settles cleanly on the sand (vy = 0)
     b.fiery = 0;
-    spawnDust(b.x, GROUNDY - 3, 8, 0);
-    G.shake = Math.max(G.shake, clamp(impact / 120, 2, 7)); G.shakeT = 0.18;
-    sfx('sand');
+    // Beta 1.0.16 (user video 8407 — looping ground-bounce sound when the match ends with the ball on the sand):
+    // a SETTLED ball sits on the sand line while gravity nudges it 0.05px into the floor every 1/120s step. The old
+    // handler re-fired on EVERY one of those micro-contacts → sfx('sand') + dust + shake 120×/s, an endless sand
+    // hiss behind the point banner and, because the ball never leaves on the victory screen (phase 'ended'), forever.
+    // Now only a REAL impact bounces with dust / shake / sound, and the match-end screen is 100% silent (the
+    // victory fanfare / lose jingle is all you hear).
+    if (impact >= SAND_BOUNCE_MIN && G.phase !== 'ended') {
+      spawnDust(b.x, GROUNDY - 3, 8, 0);
+      G.shake = Math.max(G.shake, clamp(impact / 120, 2, 7)); G.shakeT = 0.18;
+      sfx('sand');
+    }
     // A served ball that lands on the server's own floor before clearing the net is a FAULT
     // (not a point).  Otherwise a rally ball on the sand scores for the opposite side.
     var ownHalf = G.server === 0 ? b.x < G.vw / 2 : b.x > G.vw / 2;
@@ -8161,6 +8173,32 @@ function spawnTouchBadge(idx, n, silent) {
     return;
   }
   G.touchBadge[idx] = { n: n, t: 0, dur: TOUCH_BADGE_DUR };
+}
+// Beta 1.0.16 — POSSESSION-CHANGE RESET (user report: "상대방이 공 터치하면 내 횟수는 0으로 초기화되게 해야할거같아"):
+// a valid contact by one side starts that side's possession, so the OPPONENT's counter is meaningless from that
+// instant. Every contact path (doHit — normal / spike / dig / skill / serve, tryToss, sendOverNet) calls this:
+//   · G.sideTouches[1 - p.idx] = 0 immediately — never waiting for the ball to cross the net plane (defense-in-depth:
+//     collideNet still resets both on a crossing)
+//   · the opponent's floating touch badge (1/3 · 2/3) is cleared
+//   · any lingering opponent "3/3 마지막! / 3/3 LAST!" callout is removed — it lasted 1.05s, so a fast spike that was
+//     returned and spiked straight back showed the old 3/3 right on top of the new 1/3 touch.
+function clearLastTouchCallout(idx) {
+  if (!G.callouts || !G.callouts.length) return 0;
+  var n = 0;
+  for (var i = G.callouts.length - 1; i >= 0; i--) {
+    if (G.callouts[i] && G.callouts[i].last && G.callouts[i].idx === idx) { G.callouts.splice(i, 1); n++; }
+  }
+  return n;
+}
+function registerSideTouch(p, touchNo) {
+  if (!p) return 0;
+  if (!G.sideTouches) G.sideTouches = [0, 0];
+  var opp = 1 - p.idx;
+  G.sideTouches[opp] = 0;
+  if (G.touchBadge) G.touchBadge[opp] = null;
+  clearLastTouchCallout(opp);
+  G.sideTouches[p.idx] = touchNo | 0;
+  return G.sideTouches[p.idx];
 }
 // Beta 1.0.4: big "3/3 마지막! / 3/3 LAST!" callout fired on the 3rd touch (red halo + dark ink + gold fill).
 function spawnLastTouchCallout(idx) {
@@ -8318,7 +8356,7 @@ function tryToss(p) {
   p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0;   // Beta 1.0.12: a 띄우기 resolved → charge state cleared
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
-  G.sideTouches[p.idx] = touchNo;
+  registerSideTouch(p, touchNo);   // Beta 1.0.16: my touch wipes the opponent's counter / badge / stale 3/3 callout at once
   G.serveReturnPending = false;   // Beta 1.0.13: the receiver's first serve return played as a 띄우기 → rally opens (jump-spike next)
   spawnTouchBadge(p.idx, touchNo);
   addSkillCharge(p, SKILL_GAIN_TOUCH);
@@ -8416,7 +8454,7 @@ function sendOverNet(p, deep) {
   p.sendFlashT = deep ? SEND_FLASH_T : 0;
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
-  G.sideTouches[p.idx] = touchNo;
+  registerSideTouch(p, touchNo);   // Beta 1.0.16: my touch wipes the opponent's counter / badge / stale 3/3 callout at once
   G.serveReturnPending = false;   // Beta 1.0.13: the first serve return played as 넘기기 → rally opens
   spawnTouchBadge(p.idx, touchNo);
   addSkillCharge(p, SKILL_GAIN_TOUCH);
@@ -8620,8 +8658,10 @@ function doHit(p) {
   // Beta 1.0.8 tutorial step 3: a successful airborne spike over the slow hanging ball clears the step
   if (G.tut && p.idx === 0 && G.tut.step === 3 && kind === 'spike' && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
   // v1.0.1 3-touch counter: the serve itself is NOT a touch (resets to 0); every rally touch counts 1→2→3
-  if (serveTouch) { G.sideTouches[p.idx] = 0; G.serveReturnPending = true; }   // Beta 1.0.13: arm the serve-return guard until the receiver's first contact
-  else { G.sideTouches[p.idx] = touchNo; spawnTouchBadge(p.idx, touchNo); }
+  // Beta 1.0.16: EVERY valid contact goes through registerSideTouch() → the opponent's counter, its badge and any
+  // lingering LAST callout are cleared the instant this side touches the ball (no more carried-over 3/3).
+  if (serveTouch) { registerSideTouch(p, 0); G.serveReturnPending = true; }   // Beta 1.0.13: arm the serve-return guard until the receiver's first contact
+  else { registerSideTouch(p, touchNo); spawnTouchBadge(p.idx, touchNo); }
   // v3.2 skill gauge: +28 on a spike, +20 on any other touch
   addSkillCharge(p, kind === 'spike' ? SKILL_GAIN_SPIKE : SKILL_GAIN_TOUCH);
   // v3.2 Berry Meteor: saving it knocks the defender back slightly (away from the net)
@@ -10196,6 +10236,9 @@ function netApplySnapshot(s) {
       var tn = s.tc[i] | 0;
       var prevT = (G.sideTouches && G.sideTouches[i]) | 0;
       if (!first && tn > prevT && tn > 0) spawnTouchBadge(i, tn, true);   // Beta 1.0.4: silent — the host already relayed the 'lastTouch' chime
+      // Beta 1.0.16: possession passed (the opponent touched the ball, or the ball crossed the net) → the host's
+      // counter dropped to 0 → drop my stale floating badge and the old "3/3 마지막!" callout on the guest too.
+      else if (prevT > 0 && tn === 0) { if (G.touchBadge) G.touchBadge[i] = null; if (typeof clearLastTouchCallout === 'function') clearLastTouchCallout(i); }
       G.sideTouches[i] = tn;
     }
   }
@@ -10715,7 +10758,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.15';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.15: nickname setup & online sync (js314_nick_v1; title pill · online lobby 내 닉네임 · ⚙ drawer) + GRAND victory celebration stage & orchestral victory fanfare (timpani roll · brass I–IV–V–I · bells · cymbal; beach BGM hushed during victory, restored on rematch/title/select) + ace/run stats; everything from Beta 1.0.14 kept (collapsible ≡ HUD menu, non-overlapping top HUD, ⚙ 조작 설정 drawer, live 스파이크↔슬라이딩, Matcha sky jump guard, serve-return guard, overlay perf) and all earlier features
+var GAME_VERSION = 'Beta 1.0.16';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.16: 3-touch counter reset on EVERY opponent touch (registerSideTouch in doHit / tryToss / sendOverNet: opponent's sideTouches + badge + stale 3/3 마지막! callout cleared immediately, online guest mirror too) + match-end / resting-ball silence (SAND_BOUNCE_MIN real-impact gate, phase 'ended' blocks sand / wall / net SFX — the looping ground-bounce hiss on the victory screen is gone); everything from Beta 1.0.15 kept (nickname setup & online sync, grand victory celebration, orchestral fanfare, collapsible ≡ HUD menu, ⚙ 조작 설정 drawer, live 스파이크↔슬라이딩, Matcha sky jump guard, serve-return guard) and all earlier features
 var el = {};
 var helpPausedGame = false;
 var ctrlPausedGame = false;   // Beta 1.0.13: ⚙ 조작 설정 opened during a live match paused the physics (restored on close)
@@ -11919,7 +11962,9 @@ window.__jv = {
   victoryCannonParticles: victoryCannonParticles, drawVictoryCrown: drawVictoryCrown, drawTrophyCup: drawTrophyCup,
   victoryFanfare: victoryFanfare, VICTORY_FANFARE_DUR: VICTORY_FANFARE_DUR,
   hushBgmForVictory: hushBgmForVictory, restoreBgmAfterVictory: restoreBgmAfterVictory,
-  VICTORY_CHORD_D: VICTORY_CHORD_D, VICTORY_CHORD_G: VICTORY_CHORD_G, VICTORY_CHORD_A: VICTORY_CHORD_A, VICTORY_CHORD_DF: VICTORY_CHORD_DF, VICTORY_BELL_NOTES: VICTORY_BELL_NOTES
+  VICTORY_CHORD_D: VICTORY_CHORD_D, VICTORY_CHORD_G: VICTORY_CHORD_G, VICTORY_CHORD_A: VICTORY_CHORD_A, VICTORY_CHORD_DF: VICTORY_CHORD_DF, VICTORY_BELL_NOTES: VICTORY_BELL_NOTES,
+  // Beta 1.0.16 additions: 3-touch possession-change reset (every contact clears the opponent's counter/badge/callout) + silent match-end ball
+  SAND_BOUNCE_MIN: SAND_BOUNCE_MIN, registerSideTouch: registerSideTouch, clearLastTouchCallout: clearLastTouchCallout
 };
 
 initJelly();
