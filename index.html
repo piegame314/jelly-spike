@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.7">
+<meta name="version" content="Beta 1.0.8">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -230,6 +230,79 @@
     max-width:88%;background:rgba(13,42,72,.96);border:3px solid var(--ink);border-radius:14px;padding:11px 18px;
     font-family:var(--f-pix);font-size:17px;color:#ffe066;text-align:center;line-height:1.35;
     box-shadow:0 5px 0 rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.08);}
+
+  /* ================= Beta 1.0.8 dedicated touch pad bar (mobile: court 73% + navy bar 27%) ================= */
+  #padBar{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;
+    background:#0e2032;border-top:2px solid #f0b64a;padding:5px 14px 4px;z-index:6;overflow:hidden;
+    box-shadow:0 -8px 22px rgba(0,0,0,.42), inset 0 2px 0 rgba(255,255,255,.05);
+    touch-action:none;user-select:none;-webkit-user-select:none;}
+  #padBar.hidden{display:none !important;}
+  .padSide{display:flex;align-items:center;height:100%;}
+  .padLeft{gap:14px;}
+  .padGrid{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;gap:5px 7px;height:100%;}
+  .padMid{font-family:var(--f-pix);font-size:calc(var(--padH, 100px) * 0.125);color:rgba(160,205,235,.40);letter-spacing:1px;
+    text-align:center;line-height:1.35;pointer-events:none;}
+  .padBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;
+    border:3px solid #07131f;border-radius:15px;margin:0;padding:0;color:#fff6dc;font-family:var(--f-pix);font-weight:700;
+    line-height:1.05;background:linear-gradient(180deg,#27496b 0%,#162e47 100%);
+    box-shadow:0 3px 0 #050e17, inset 0 2px 0 rgba(255,255,255,.13);
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
+    transition:transform .05s, box-shadow .05s, filter .08s;}
+  .padBtn .pbLbl{font-size:calc(var(--padH, 100px) * 0.19);pointer-events:none;}
+  .padBtn .pbSub{font-size:calc(var(--padH, 100px) * 0.125);color:#bfe9ff;opacity:.92;pointer-events:none;}
+  .padBtn.down{transform:translateY(2px);box-shadow:0 1px 0 #050e17, inset 0 2px 0 rgba(255,255,255,.13);filter:brightness(1.28);}
+  .padArrow{width:calc(var(--padH, 100px) * 0.80);height:calc(var(--padH, 100px) - 15px);font-size:calc(var(--padH, 100px) * 0.34);
+    color:#8fe3ff;font-family:var(--f-read);}
+  .padArrow .pbSub{display:none;}
+  .padGrid .padBtn{width:calc(var(--padH, 100px) * 1.04);height:100%;}
+  .padJump{background:linear-gradient(180deg,#2b567f 0%,#1a3a58 100%);}
+  .padToss{background:linear-gradient(180deg,#1e5f7e 0%,#123b53 100%);color:#d8f7ff;}
+  .padSkill{background:linear-gradient(180deg,#3a3f8c 0%,#252c66 100%);color:#ece7ff;}
+  .padSkill .pbSub{color:#ffe066;}
+  .padSpike{background:linear-gradient(180deg,#ffd94a 0%,#e08a00 100%);color:#2d1b45;border-color:#2d1b45;
+    box-shadow:0 4px 0 #8a4f00, inset 0 2px 0 rgba(255,255,255,.45);}
+  .padSpike .pbLbl{font-size:calc(var(--padH, 100px) * 0.215);}
+  .padSpike .pbSub{color:#5b3300;opacity:.95;}
+  .padSpike.tele{box-shadow:0 4px 0 #8a4f00, 0 0 0 3px rgba(255,176,46,.55), 0 0 18px rgba(255,176,46,.45);}
+  .padSpike.now{background:linear-gradient(180deg,#fff08a 0%,#ff9a1f 100%);border-color:#fffbe0;
+    box-shadow:0 4px 0 #8a4f00, 0 0 0 4px rgba(255,214,80,.85), 0 0 26px rgba(255,196,24,.9);}
+  .padSkill.ready{background:linear-gradient(180deg,#fffbe0 0%,#ffe066 55%,#ffb02e 100%);color:#2d1b45;border-color:#2d1b45;
+    box-shadow:0 4px 0 #8a4f00, 0 0 0 3px rgba(255,236,110,.85), 0 0 24px rgba(120,220,255,.75);}
+  .padSkill.ready .pbSub{color:#8a1d4a;opacity:1;}
+  .padSkill.on{background:linear-gradient(180deg,#ffe680 0%,#ff8a3c 100%);color:#2d1b45;}
+  .padToss.hint{box-shadow:0 3px 0 #050e17, inset 0 0 0 2px rgba(120,220,255,.62);}
+  .padToss.lock{filter:brightness(.74);}
+  .padToss.deny{border-color:#ff7a6a;box-shadow:0 0 0 3px rgba(255,120,100,.75), 0 3px 0 #050e17;}
+  .pbRing{display:none;position:absolute;inset:2px;border-radius:12px;pointer-events:none;
+    background:conic-gradient(rgba(232,246,255,.66) calc(var(--cd, 0) * 1turn), transparent 0);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;padding:4px;}
+  .padToss.lock .pbRing{display:block;}
+  /* HUD buttons grow back to real thumb size while the court is scaled down for the pad bar */
+  #hud.padOn .iconBtn{width:78px;height:78px;border-radius:18px;font-size:22px;}
+  #hud.padOn #btnPause{font-size:19px;}
+  #hud.padOn .hudRight{gap:7px;}
+  #btnPadH{width:auto !important;min-width:84px;padding:0 8px;font-size:15px !important;letter-spacing:0;border-color:#f0b64a;color:#ffe9a8;background:rgba(9,34,60,.82);}
+  /* Beta 1.0.8: the desktop HUD (pad OFF) uses a compact cluster so it never touches the canvas scoreboard */
+  #hud:not(.padOn) .iconBtn{box-sizing:border-box;width:44px;height:44px;border-radius:11px;font-size:14px;}
+  #hud:not(.padOn) .hudRight{gap:4px;}
+  #hud:not(.padOn) #btnPause{font-size:13px;letter-spacing:-1px;}
+  #hud:not(.padOn) #btnMuteH{font-size:19px;}
+  #hud:not(.padOn) #btnRotH{font-size:13px;}
+  #hud:not(.padOn) #btnPadH{box-sizing:border-box;min-width:62px;padding:0 5px;font-size:12px !important;}
+  #hud.padOn #btnPadH{font-size:20px !important;}
+  #btnPadH.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:#2d1b45;border-color:#2d1b45;}
+
+  /* ================= Beta 1.0.8 15-second tutorial chrome ================= */
+  #btnTutSkip{position:absolute;right:12px;top:10px;z-index:8;pointer-events:auto;box-sizing:border-box;min-height:46px;padding:0 16px;
+    font-family:var(--f-pix);font-size:18px;font-weight:700;color:#fff6dc;border:3px solid #2d1b45;border-radius:13px;
+    background:rgba(9,34,60,.88);box-shadow:0 3px 0 rgba(0,0,0,.42), inset 0 0 0 2px rgba(255,255,255,.08);white-space:nowrap;}
+  #btnTutSkip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.42);}
+  #tutDone{z-index:7;}
+  .panel.tutDonePanel{width:560px;max-width:94%;}
+  .panel.tutDonePanel h2{font-size:24px;line-height:1.25;}
+  .tutBtn{background:linear-gradient(180deg,#c8f3ff 0%,#5cc8f2 100%);color:var(--ink);box-shadow:0 3px 0 #1f6c96;}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
@@ -244,6 +317,7 @@
       <div id="hud" class="hidden">
         <button id="btnPause" class="iconBtn" aria-label="일시정지">II</button>
         <div class="hudRight">
+          <button id="btnPadH" class="iconBtn" aria-label="터치패드 켜기/끄기">패드 ON</button>
           <button id="btnHelp" class="iconBtn" aria-label="조작법">?</button>
           <button id="btnLangH" class="iconBtn en" aria-label="언어 바꾸기">EN</button>
           <button id="btnMuteH" class="iconBtn" aria-label="소리">🔊</button>
@@ -288,6 +362,7 @@
           </div>
           <div class="titleActions">
             <button id="btnStart" class="btn-arcade big">▶ 시작!</button>
+            <button id="btnTutT" class="chip tutBtn">⚡ 튜토리얼</button>
             <button id="btnMuteT" class="chip">🔊 소리</button>
             <button id="btnRotT" class="chip">가로</button>
             <button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한</span><span class="lg" id="lgEn">EN</span></button>
@@ -296,7 +371,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.7</div>
+        <div class="verTag" id="verTag">Beta 1.0.8</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -457,6 +532,37 @@
 
       <div id="toast" class="hidden"></div>
 
+      <!-- ===== Beta 1.0.8 15-second tutorial: always-visible skip (top right) + completion card ===== -->
+      <button id="btnTutSkip" class="hidden" aria-label="튜토리얼 건너뛰기">건너뛰기 ▶</button>
+      <div id="tutDone" class="overlay hidden">
+        <div class="panel tutDonePanel">
+          <div class="meEmoji">🎉</div>
+          <h2 id="tutDoneTitle">튜토리얼 완료! 이제 진짜 배구 시작!</h2>
+          <div class="meSub" id="tutDoneSub"></div>
+          <div class="rowBtns">
+            <button id="btnTutPlay" class="btn-arcade">▶ 바로 경기 시작</button>
+            <button id="btnTutHome" class="btn-arcade ghost">타이틀</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== Beta 1.0.8 dedicated touch pad bar (stage-local px, below the 100%-clean court) ===== -->
+    <div id="padBar" class="hidden" aria-label="전용 터치 조작 바">
+      <div class="padSide padLeft">
+        <button id="pbLeft" class="padBtn padArrow" aria-label="왼쪽">◀</button>
+        <button id="pbRight" class="padBtn padArrow" aria-label="오른쪽">▶</button>
+      </div>
+      <div class="padMid" id="padMid">코트 가림 0% · 전용 조작 바</div>
+      <div class="padSide padRight">
+        <div class="padGrid">
+          <button id="pbSkill" class="padBtn padSkill"><span class="pbLbl" id="pbSkillLbl">스킬</span><span class="pbSub" id="pbSkillSub">0%</span></button>
+          <button id="pbToss" class="padBtn padToss"><span class="pbRing"></span><span class="pbLbl" id="pbTossLbl">띄우기</span><span class="pbSub" id="pbTossSub">S</span></button>
+          <button id="pbJump" class="padBtn padJump"><span class="pbLbl" id="pbJumpLbl">점프</span><span class="pbSub" id="pbJumpSub">W</span></button>
+          <button id="pbSpike" class="padBtn padSpike"><span class="pbLbl" id="pbSpikeLbl">스파이크</span><span class="pbSub" id="pbSpikeSub">F</span></button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -482,7 +588,7 @@ function easeOutCubic(t) { var u = 1 - t; return 1 - u * u * u; }
 // comfortable & welcoming, and ALL the thrilling speed escalation comes from RALLY RUSH
 // at 5 / 10 / 15 consecutive rallies.  Only the snappy point→serve turnaround is kept.
 var TEMPO_BALL = 1.0;         // baseline ball gravity + flight / spike speed = 1.0× (pre-v3.1 feel: BGRAV 620)
-var TEMPO_MOVE = 1.0;         // baseline jelly run / air / jump / dive = 1.0× (MOVESPD 300, AIRSPD 262, JUMPV 600)
+var TEMPO_MOVE = 1.0;         // baseline jelly run / air / dive = 1.0× (MOVESPD 300, AIRSPD 262); Beta 1.0.8: JUMPV 600 → 650 (+17% jump height)
 var TEMPO_WAIT = 0.35;        // dead wait trimmed between points: point banner −0.25s + serve-ready −0.10s
 var READY_T = 0.45;           // serve-ready pause before the toss (was 0.55)
 
@@ -494,7 +600,7 @@ var NETHALF = 10;             // half thickness of net (physics box)
 var BR = 13;                  // ball radius
 var PW = 46, PH = 50;         // mascot body size
 var HITR = 27;                // standing hit circle radius
-var PGRAV = 1500, JUMPV = 600 * TEMPO_MOVE, MOVESPD = 300 * TEMPO_MOVE, AIRSPD = 262 * TEMPO_MOVE;
+var PGRAV = 1500, JUMPV = 650 * TEMPO_MOVE, MOVESPD = 300 * TEMPO_MOVE, AIRSPD = 262 * TEMPO_MOVE;   // Beta 1.0.8: JUMPV 600 → 650 (peak 120 → 141px) for high balls / TOSS
 var BGRAV = 620 * TEMPO_BALL; // ball gravity (×1.12 → 694.4, snappier arcs)
 var FIXED = 1 / 120;          // physics fixed step
 var POINT_DUR = 1.55;         // celebration length (scaled time; was 1.8 → −0.25s dead time)
@@ -513,10 +619,17 @@ var SPIKE_IN_BOT = 60;        // in-range zone: lowest ball this far above the s
 var TOUCH_MAX = 3;              // max consecutive touches per side (a 4th touch is an over-touch fault)
 var TOUCH_RETOUCH_CD = 0.24;    // min same-side re-touch cooldown (s) unless a net/wall/ceiling bounce clears it
 var TOSS_R = 62;                // generous TOSS catch radius from the hand centre (normal hit reach = 40)
-var TOSS_VY = 560;              // Beta 1.0.1: high near-vertical pop → peak ≈ 253px above the hand (ball rises to y≈190),
-                                //           high enough for Matcha's Sky Shadow turbo-jump slam on the way up
-var TOSS_VX = 56;               // Beta 1.0.1: only a slight drift forward (was 110) — the ball goes UP, not forward
-                                //           (clamped so the ball never crosses the net)
+var TOSS_VY = 580;              // Beta 1.0.8: high near-vertical pop → peak ≈ 271px above the hand (ball rises to y≈170),
+                                //           high enough for a full jump-spike / Matcha's Sky Shadow turbo-jump slam
+var TOSS_VX = 16;               // Beta 1.0.8: TOSS is a pure high pop — only a tiny forward drift (was 56), and the
+                                //           predicted landing x is HARD-CLAMPED to stay ≥ TOSS_NET_SAFE on our side of the net
+var TOSS_NET_SAFE = 48;         // Beta 1.0.8: the tossed ball's predicted landing x must stay at least 48px on OUR side of the
+                                //           net box — a TOSS can never carry the ball over to the opponent's court
+/* ---------------- Beta 1.0.8: sliding DIG pops the ball HIGH inside our own court ---------------- */
+var DIG_VY = 540;               // High pop like TOSS → ~1.7s hang (peak ≈ 235px) so the jelly stands up into a TOSS / jump-spike combo
+var DIG_VX = 64;                // only a tiny drift toward the middle of our own half (px/s)
+var DIG_NET_SAFE = 44;          // dig landing x stays at least 44px on OUR side of the net box
+var DIG_BACK_SAFE = 26;         // ... and inside our own back wall
 var TOSS_INPUT_CD = 0.50;       // Beta 1.0.5: 0.50s HARD TOSS input lock — set by a TOSS or by ANY body touch of that
                                 //           player, so mashing 띄우기 never adds a 2nd touch inside half a second
 var TOSS_BODY_CD = 0.50;        // Beta 1.0.5: right after a TOSS the same player's body cannot count another touch for 0.50s
@@ -546,6 +659,28 @@ var RALLY_CATCH_MIN = 0.76;     // tier-3 catch scale floor
 var RALLY_POP_DUR = 1.05;       // brief milestone popup lifetime (s)
 var RALLY_COUNT_MAX = 99;       // sanity cap on the rally counter
 var BALL_SPD_CAP = 1450;        // ball speed clamp (px/s) — 12.1px per 1/120s step, < ball radius 13px (no tunneling)
+/* ---------------- Beta 1.0.8: early-rally easing (rallies 0–4 only) ---------------- */
+// Friend-playtest fix: the first few rallies felt a little too hard. Rallies 0–4 now fly gently calmer
+// (speed ×0.92, gravity ×0.94) and the resting receive / body contact circle is +4px more forgiving, so a
+// first-time rally holds for 3–6 touches. From RALLY ×5 the full sizzling tiers (1.18 / 1.36 / 1.55) take over.
+var EARLY_RALLY_MAX = 4;        // rallies 0–4 = eased window
+var EARLY_SPEED_MUL = 0.92;
+var EARLY_GRAV_MUL = 0.94;
+var RECEIVE_R_BONUS = 4;        // +4px resting receive / body contact radius
+function earlyRallyOn(r) { return (r | 0) <= EARLY_RALLY_MAX; }
+function ballSpeedMul(r) { return rallySpeedMul(r) * (earlyRallyOn(r) ? EARLY_SPEED_MUL : 1); }
+function ballGravMul(r) { return rallyGravMul(r) * (earlyRallyOn(r) ? EARLY_GRAV_MUL : 1); }
+
+/* ---------------- Beta 1.0.8: dedicated touch pad bar + 15-second tutorial ---------------- */
+var PAD_BAR_FRAC = 0.27;        // share of the stage height taken by the dedicated navy pad bar (court = top 73%)
+var TUT_KEY = 'js314_tut_done_v1';   // "tutorial finished or skipped" flag (written ONLY on finish/skip, never at boot)
+var TUT_STEPS = 4;              // Move → TOSS → Jump+SPIKE → SKILL
+var TUT_DONE_DELAY = 0.95;      // green-check celebration before the next step (s)
+var TUT_RETRY_DELAY = 0.62;     // short pause before the ball is re-fed after a miss (s)
+// Dedicated bar belongs to a single local human (1P vs AI / online); 2P friend match keeps the mirrored canvas pads.
+function padBarActive() {
+  return !!(typeof G !== 'undefined' && G && G.padOn && G.mode !== '2p' && G.screen === 'playing');
+}
 function rallyTier(r) { r = r | 0; return r >= 15 ? 3 : (r >= 10 ? 2 : (r >= 5 ? 1 : 0)); }
 function rallySpeedMul(r) { return RALLY_TIERS[rallyTier(r)].speedMul; }
 function rallyGravMul(r) { return RALLY_TIERS[rallyTier(r)].gravMul; }
@@ -781,7 +916,7 @@ function charMods(id) {
 }
 
 /* ---------------- storage (per key) ---------------- */
-var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape', lang: 'jv_lang', p1: 'jv_p1', p2: 'jv_p2', blind: 'jv_blind' };
+var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape', lang: 'jv_lang', p1: 'jv_p1', p2: 'jv_p2', blind: 'jv_blind', pad: 'jv_pad' };
 var store = {
   get: function (k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
   set: function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) { /* storage unavailable */ } }
@@ -876,7 +1011,19 @@ var I18N = {
     skillPreviewMax: '스킬 MAX!',
     skillPreviewHint: '게이지 100% (MAX!)일 때 스킬 버튼으로 발동!',
     skillPreviewCharge: '스킬 게이지',
-    skillPreviewBack: '밖을 눌러 닫기'
+    skillPreviewBack: '밖을 눌러 닫기',
+    // Beta 1.0.8 — dedicated touch pad bar + 15-second hands-on tutorial
+    padOn: '패드 ON', padOff: '패드 OFF', padAria: '터치패드 켜기/끄기', padBarLabel: '전용 터치 조작 바',
+    padMid: '코트 가림 0% · 전용 조작 바',
+    btnTutT: '⚡ 튜토리얼', tutSkip: '건너뛰기 ▶', tutSkipAria: '튜토리얼 건너뛰기',
+    tutBadge: '⚡ 15초 튜토리얼',
+    tut1Title: '1. 이동', tut1Hint: '◀ ▶ (PC: A · D)로 좌우로 움직여 봐!',
+    tut2Title: '2. 띄우기', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가!',
+    tut3Title: '3. 점프 + 스파이크', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)!',
+    tut4Title: '4. 스킬 (MAX!)', tut4Hint: '게이지 MAX! — 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
+    tutSuccess: '좋아! 성공!', tutRetry2: '괜찮아, 한 번 더!', tutRetry3: '아쉽다! 다시 한 번!',
+    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동 → 띄우기 → 점프 스파이크 → 스킬, 4단계 모두 해냈어요!',
+    tutPlay: '▶ 바로 경기 시작', tutHome: '타이틀'
   },
   en: {
     docTitle: 'Jelly Spike',
@@ -962,7 +1109,19 @@ var I18N = {
     skillPreviewMax: 'SKILL MAX!',
     skillPreviewHint: 'At 100% (MAX!) press the SKILL button to fire!',
     skillPreviewCharge: 'Skill gauge',
-    skillPreviewBack: 'Tap outside to close'
+    skillPreviewBack: 'Tap outside to close',
+    // Beta 1.0.8 — dedicated touch pad bar + 15-second hands-on tutorial
+    padOn: 'PAD ON', padOff: 'PAD OFF', padAria: 'Toggle touch pad', padBarLabel: 'Touch control bar',
+    padMid: 'COURT 0% COVERED · DEDICATED PAD',
+    btnTutT: '⚡ Tutorial', tutSkip: 'Skip ▶', tutSkipAria: 'Skip tutorial',
+    tutBadge: '⚡ 15-SEC TUTORIAL',
+    tut1Title: '1. Move', tut1Hint: 'Move left / right with ◀ ▶ (PC: A · D)!',
+    tut2Title: '2. Toss', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high!',
+    tut3Title: '3. Jump + SPIKE', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)!',
+    tut4Title: '4. Skill (MAX!)', tut4Hint: 'Gauge is MAX! — tap SKILL (PC: E) to fire your ultimate!',
+    tutSuccess: 'Nice! Success!', tutRetry2: 'No worries, try again!', tutRetry3: 'Almost! One more try!',
+    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Jump Spike → Skill — all 4 steps cleared!',
+    tutPlay: '▶ Play now', tutHome: 'Title'
   }
 };
 function curLang() { return (typeof G !== 'undefined' && G && G.lang === 'en') ? 'en' : 'ko'; }
@@ -3063,6 +3222,7 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
 }
 function drawControls(ctx, t) {
   if (G.screen !== 'playing' || G.paused) return;
+  if (padBarActive()) return;   // Beta 1.0.8: the DOM pad bar owns the controls — the court stays 100% clean
   var list = controlLayout(G.vw);
   var fades = (G.phase === 'point' || G.phase === 'ended');
   // v2.2 real-volleyball serve formation: the server stands at the back baseline and the receiver
@@ -3089,9 +3249,11 @@ function drawControls(ctx, t) {
     var tossCd = (tossP && !fades && tossP.tossInputCd > 0) ? tossP.tossInputCd : 0;
     var tossLocked = tossCd > 0;
     var tossDeny = (tossP && !fades && tossP.tossDenyT > 0) ? tossP.tossDenyT : 0;
-    // v1.0.1: TOSS pad gently lights up when the ball is on my side inside the TOSS reach (never while locked)
+    // v1.0.1: TOSS reach hint when the ball is on my side inside the TOSS reach (never while locked)
     var tossOn = !!(c.id === 'toss' && !fades && !tossLocked && G.tossTele && G.tossTele[c.side]);
-    var glowOn = teleOn || tossOn;
+    // Beta 1.0.8: the TOSS reach hint is ONLY a subtle thin outline below — it never lights the pad body up,
+    // so "the ball is in TOSS reach" can never be mistaken for "TOSS was pressed / auto-fired".
+    var glowOn = teleOn;
     var pulse = 0.5 + 0.5 * Math.sin(t * 13);
     if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
     else if (glowOn && !pressed) r *= 1 + 0.035 * pulse;
@@ -3123,13 +3285,16 @@ function drawControls(ctx, t) {
       ctx.strokeStyle = 'rgba(255,250,190,0.95)';
       ctx.stroke();
     }
-    // v1.0.1 TOSS ready glow: soft cyan halo when the ball is inside the TOSS reach
+    // Beta 1.0.8: subtle thin cyan outline while the ball is in TOSS reach (hint only — press colour, lock ring
+    // and red deny pulse remain unmistakable and look nothing like this)
     if (tossOn && !pressed) {
-      var tp = 0.5 + 0.5 * Math.sin(t * 11);
-      ctx.beginPath(); ctx.arc(c.x, c.y, r + 10 + tp * 6, 0, TAU);
-      ctx.fillStyle = 'rgba(120,220,255,' + (0.16 + 0.20 * tp).toFixed(3) + ')'; ctx.fill();
-      ctx.beginPath(); ctx.arc(c.x, c.y, r + 5 + tp * 3, 0, TAU);
-      ctx.lineWidth = 4 + tp * 2; ctx.strokeStyle = 'rgba(150,230,255,' + (0.72 + 0.24 * tp).toFixed(3) + ')'; ctx.stroke();
+      var tp = 0.5 + 0.5 * Math.sin(t * 8);
+      ctx.save();
+      ctx.globalAlpha = 0.50 + 0.28 * tp;
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 3, 0, TAU);
+      ctx.lineWidth = 2.4; ctx.setLineDash([7, 6]); ctx.strokeStyle = 'rgba(150,230,255,0.88)'; ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     }
     // pressed halo + glow
     if (pressed) {
@@ -3140,7 +3305,6 @@ function drawControls(ctx, t) {
     ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU);
     if (pressed) ctx.fillStyle = col;
     else if (teleOn) ctx.fillStyle = 'rgba(255,' + Math.round(146 + 72 * pulse) + ',42,0.96)';
-    else if (tossOn) ctx.fillStyle = 'rgba(64,172,222,0.94)';
     else ctx.fillStyle = 'rgba(14,34,62,0.86)';
     ctx.fill();
     ctx.lineWidth = (pressed || glowOn) ? 6 : 5;
@@ -3148,7 +3312,7 @@ function drawControls(ctx, t) {
     // bright inner ring
     ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, 0, TAU);
     ctx.lineWidth = (pressed || glowOn) ? 4 : 3.5;
-    ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : (tossOn ? '#e8fbff' : col)); ctx.stroke();
+    ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : col); ctx.stroke();
     // Beta 1.0.5 TOSS lock ring (drains over TOSS_INPUT_CD) + short red deny pulse when a mash tap was ignored
     // (drawn at full globalAlpha so they stay readable on the dimmed pad)
     if (tossLocked || tossDeny > 0) {
@@ -3209,7 +3373,7 @@ function drawControls(ctx, t) {
       ctx.moveTo(tx - r * 0.26, ty + r * 0.16); ctx.lineTo(tx, ty - r * 0.08); ctx.lineTo(tx + r * 0.26, ty + r * 0.16);
       ctx.moveTo(tx - r * 0.26, ty + r * 0.42); ctx.lineTo(tx, ty + r * 0.18); ctx.lineTo(tx + r * 0.26, ty + r * 0.42);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.lineWidth = Math.max(2.6, r * 0.085); ctx.strokeStyle = (pressed || tossOn) ? INK : '#d8f7ff';
+      ctx.lineWidth = Math.max(2.6, r * 0.085); ctx.strokeStyle = pressed ? INK : '#d8f7ff';
       ctx.stroke();
       ctx.lineCap = 'butt';
       var tlb = tr('ctrlToss');
@@ -4408,6 +4572,84 @@ function drawVictoryStage(ctx, w, h, t) {
     drawStar(ctx, wx + Math.cos(sa) * 64, wy + Math.sin(sa) * 40 - 6, 6 + 2 * Math.sin(t * 7 + st2), 2.6, 5, '#fff3b0', OUTLINE_INK);
   }
 }
+/* ---------------- Beta 1.0.8: 15-second tutorial banner (top-center card + success / retry pop) ---------------- */
+function drawTutorial(ctx, t) {
+  var tut = G.tut;
+  if (!tut || tut.complete) return;
+  var cx = G.vw / 2;
+  var step = clamp(tut.step | 0, 1, TUT_STEPS);
+  var w = Math.min(760, Math.round(G.vw * 0.60)), h = 94, x = Math.round(cx - w / 2), y = 8;
+  var title = tr('tut' + step + 'Title'), hint = tr('tut' + step + 'Hint');
+  ctx.save();
+  // card
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; roundRect(ctx, x + 4, y + 6, w, h, 16); ctx.fill();
+  ctx.fillStyle = '#33204a'; roundRect(ctx, x - 3, y - 3, w + 6, h + 6, 18); ctx.fill();
+  ctx.fillStyle = '#fff6dc'; roundRect(ctx, x, y, w, h, 15); ctx.fill();
+  ctx.strokeStyle = '#f0b64a'; ctx.lineWidth = 3; roundRect(ctx, x + 5, y + 5, w - 10, h - 10, 11); ctx.stroke();
+  // badge (top-left) + progress dots (top-right)
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 14px Galmuri11, sans-serif';
+  ctx.fillStyle = '#b06a00';
+  ctx.fillText(tr('tutBadge'), x + 18, y + 20);
+  var dotsDone = (step - 1) + (tut.successT > 0 ? 1 : 0);
+  for (var i = 0; i < TUT_STEPS; i++) {
+    var dxp = x + w - 26 - (TUT_STEPS - 1 - i) * 24, dyp = y + 20;
+    var isDone = i < dotsDone, isCur = (i === step - 1) && !tut.complete && tut.successT <= 0;
+    ctx.beginPath(); ctx.arc(dxp, dyp, 9, 0, TAU);
+    ctx.fillStyle = isDone ? '#3fbf6a' : (isCur ? '#ffb433' : 'rgba(51,32,74,0.18)');
+    ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = isDone ? '#1d6b3a' : (isCur ? '#9a5a12' : 'rgba(51,32,74,0.35)');
+    ctx.stroke();
+    if (isDone) {
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Galmuri11, sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText('✓', dxp, dyp + 1); ctx.textAlign = 'left';
+      ctx.font = 'bold 14px Galmuri11, sans-serif';
+    }
+  }
+  // step title + hint
+  ctx.textAlign = 'center';
+  var ts = fitTextSize(ctx, title, w - 40, 28, 16);
+  ctx.font = 'bold ' + ts + 'px Galmuri11, sans-serif';
+  ctx.fillStyle = '#2d1b45';
+  ctx.fillText(title, cx, y + 42);
+  var hs = fitTextSize(ctx, hint, w - 36, 21, 12);
+  ctx.font = 'bold ' + hs + 'px Galmuri11, sans-serif';
+  ctx.fillStyle = '#4a3566';
+  ctx.fillText(hint, cx, y + 72);
+  // success pop (green check pill) / retry pop (soft orange pill)
+  if (tut.successT > 0) {
+    var age = tut.successT;
+    var pop = 0.82 + 0.18 * easeOutBack(clamp(age / 0.22, 0, 1));
+    var outA = clamp((TUT_DONE_DELAY - age) / 0.18, 0, 1);
+    var txt = '✓ ' + tr('tutSuccess');
+    ctx.save();
+    ctx.globalAlpha = outA;
+    ctx.font = 'bold 30px Galmuri11, sans-serif';
+    var tw = ctx.measureText(txt).width || (txt.length * 24);
+    var pw = Math.max(180, Math.round(tw + 44)), ph = 54;
+    var py = 128;
+    ctx.translate(cx, py + ph / 2); ctx.scale(pop, pop); ctx.translate(-cx, -(py + ph / 2));
+    ctx.fillStyle = '#0f3d24'; roundRect(ctx, cx - pw / 2 - 3, py - 3, pw + 6, ph + 6, 18); ctx.fill();
+    ctx.fillStyle = '#3fbf6a'; roundRect(ctx, cx - pw / 2, py, pw, ph, 15); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#bff5cf'; roundRect(ctx, cx - pw / 2 + 3, py + 3, pw - 6, ph - 6, 12); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff'; ctx.fillText(txt, cx, py + ph / 2 + 1);
+    ctx.restore();
+  } else if (tut.retryT > 0) {
+    var rtxt = tr(tut.retryKey || 'tutRetry3');
+    ctx.save();
+    ctx.globalAlpha = clamp(tut.retryT / 0.25, 0, 1) * (0.82 + 0.18 * Math.sin(t * 14));
+    ctx.font = 'bold 24px Galmuri11, sans-serif';
+    var rw = Math.max(150, Math.round((ctx.measureText(rtxt).width || rtxt.length * 18) + 40)), rh = 46, ry = 132;
+    ctx.fillStyle = '#5a2e12'; roundRect(ctx, cx - rw / 2 - 3, ry - 3, rw + 6, rh + 6, 16); ctx.fill();
+    ctx.fillStyle = '#ffb05a'; roundRect(ctx, cx - rw / 2, ry, rw, rh, 13); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#2d1b45'; ctx.fillText(rtxt, cx, ry + rh / 2 + 1);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 function drawWorld(ctx, t) {
   var vw = G.vw;
   var h = kstHour();
@@ -4446,16 +4688,17 @@ function drawWorld(ctx, t) {
   }
   if (G.screen === 'select') { drawCharacterSelect(ctx, t); return; }
   drawKstTag(ctx);
-  drawScoreboard(ctx, t);
+  if (!G.tut) drawScoreboard(ctx, t);
   drawNetPing(ctx);
-  drawMatchupFlash(ctx, t);
-  drawBanners(ctx, t);
-  drawRallyRush(ctx, t);
+  if (!G.tut) drawMatchupFlash(ctx, t);
+  if (!G.tut) drawBanners(ctx, t);
+  if (!G.tut) drawRallyRush(ctx, t);
   drawCallouts(ctx, t);
   drawSkillCutin(ctx, t);
   drawTouchBadges(ctx, t);
-  drawLastTouchWarn(ctx, t);
+  if (!G.tut) drawLastTouchWarn(ctx, t);
   drawControls(ctx, t);
+  drawTutorial(ctx, t);
   drawReveal(ctx, t);
 }
 /* ============================================================
@@ -4491,6 +4734,10 @@ var G = {
   blindPref: '', blindStage: 2, blindRevealT: 0,                  // v3.2: local 2P blind pick ('' auto, '1' on, '0' off)
   skillPrev: null, skillPrevStart: 0,                            // v3.2.3: [스킬 보기] live preview modal (char id + open time)
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
+  // Beta 1.0.8: 15-second hands-on tutorial + dedicated touch pad bar state
+  tut: null,                        // tutorial state (null when not in the tutorial)
+  padPref: '', padOn: false, touchDevice: false,   // pad preference '' auto / '1' on / '0' off; touch device detection
+  padBarOn: false, barPx: 0, worldH: 0,            // applied layout: dedicated bar height + court height (stage px)
   lay: null, s: 1, vw: 960, dpr: 1, cw: 0, ch: 0, winW: 0, winH: 0
 };
 
@@ -5084,6 +5331,8 @@ function onPointerDown(e) {
   }
   if (G.screen !== 'playing' || G.paused) return;
   if (G.phase !== 'serve' && G.phase !== 'rally') return;
+  if (padBarActive()) return;   // Beta 1.0.8: the DOM pad bar owns the controls — no invisible canvas pads on the court
+  if (e.pointerType === 'touch') noteTouchDevice();
   var pt = clientToVirtual(e.clientX, e.clientY);
   var c = controlAt(pt.x, pt.y, controlLayout(G.vw));
   if (!c) return;
@@ -5099,6 +5348,7 @@ function onPointerDown(e) {
 function onPointerMove(e) {
   var t = touchPtr.get(e.pointerId);
   if (!t) return;
+  if (padBarActive()) return;
   if (t.id !== 'left' && t.id !== 'right') return;
   var pt = clientToVirtual(e.clientX, e.clientY);
   var c = controlAt(pt.x, pt.y, controlLayout(G.vw), t.side);
@@ -5358,22 +5608,22 @@ function fireSkill(idx) {
   var pm = skillPowerMulOf(p);
   p.sg = 0; p.sk = p.char; p.skT = d.dur * pm; p.skPow = pm; p.skTipT = 0;
   skillAnnounce(p);
+  if (G.tut && idx === 0 && G.tut.step === 4) tutMarkSuccess();
   var out = p.idx === 0 ? 1 : -1;
   if (skillIsGuard(d.kind)) {
     // Soda Aqua Shield / Peach Rewind Guard — the giant bubble / pink clock ring unfolds on the tap itself
     spawnGuardOpenFx(p, d);
     return true;
   }
-  // Attack ultimates — ONE TAP:
-  //   ball in reach now  → strike immediately from here
-  //   ball close on my side → auto-jump + wide buffered spike (the next contact IS the skill shot)
-  //   ball far / other side → stay armed with a blazing aura; the next contact is GUARANTEED to fire
-  //                            (doHit routes any attack-skill contact into powerSpike — never a plain bump)
+  // Attack ultimates — Beta 1.0.8:
+  //   ball in reach right now → strike immediately from here (kept from Beta 1.0.1)
+  //   ball NOT in reach        → NO auto-jump: just light the aura; the player moves / jumps / spikes by hand and
+  //                              the next contact is GUARANTEED to fire (doHit routes any attack-skill contact
+  //                              into powerSpike — never a plain bump).
   var tap = skillTapInfo(p);
   if (tap.touching) {
     if (powerSpike(p, out)) { p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; return true; }
   }
-  if (tap.near && skillLaunchReady(d)) skillTapLaunch(p, d, pm);
   return true;
 }
 // should the tap itself start the jump right now?  A ball still rocketing up (e.g. just after TOSS)
@@ -5605,11 +5855,15 @@ function resetMatch() {
 function startMatch(opts) {
   unlockAudio();
   G.attract = false; G.screen = 'playing'; G.paused = false;
+  G.tut = null;
   if (el.title) el.title.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   if (el.pause) el.pause.classList.add('hidden');
   if (el.help) el.help.classList.add('hidden');
+  if (el.tutDone) el.tutDone.classList.add('hidden');
+  if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
   if (el.hud) el.hud.classList.remove('hidden');
+  applyLayout();             // Beta 1.0.8: screen = playing → the dedicated pad bar (if ON) takes its 27% share
   resetMatch();
   if (opts && opts.reveal) beginReveal();
   else G.matchupFlashT = matchupEdge(G.p1Char, G.p2Char) !== 0 ? 1.8 : 0;
@@ -5617,15 +5871,221 @@ function startMatch(opts) {
 }
 function goTitle() {
   G.attract = true; G.screen = 'title'; G.paused = false;
+  G.tut = null;
   if (el.title) el.title.classList.remove('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   if (el.pause) el.pause.classList.add('hidden');
   if (el.help) el.help.classList.add('hidden');
+  if (el.tutDone) el.tutDone.classList.add('hidden');
+  if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
   if (el.hud) el.hud.classList.add('hidden');
+  applyLayout();             // Beta 1.0.8: back to the full-size title stage (no pad bar)
   updateTitleUI();
   resetMatch();
 }
+
+/* ============================================================
+   Beta 1.0.8 — ⚡ 15-SECOND HANDS-ON TUTORIAL
+   Move → TOSS → Jump+SPIKE → SKILL. Every step is completed by actually pressing the control once
+   (green check pop → auto next step). A miss never costs a point: the ball is simply re-fed.
+   Always skippable via the top-right 건너뛰기 button; the done flag is written ONLY on finish/skip.
+   ============================================================ */
+function tutorialDoneFlag() { return store.get(TUT_KEY, '') === '1'; }
+function tutActive() { return !!(G.tut && !G.tut.complete); }
+// Slow-mo gravity for the auto-fed tutorial balls (returns to 1.0 the instant a step succeeds or outside the tutorial)
+function tutGravScale() {
+  if (!G.tut || G.tut.complete || G.tut.successT > 0) return 1;
+  if (G.tut.step === 2) return 0;      // hovering ball in TOSS reach (moved directly by tickTutorial)
+  if (G.tut.step === 3) return 0.32;   // slow hanging ball for jump → spike
+  if (G.tut.step === 4) return 0;      // hovering MAX! ball until SKILL is pressed
+  return 1;
+}
+function tutFeedBall(step) {
+  var b = ball, p = P[0];
+  b.trail.length = 0; b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.hitCd = 0; b.retouchCd = 0; b.tossLock = false; b.tossLockSide = -1; b.netTouch = 0; b.ownerSide = 0; b.hold = false;
+  var leftLimit = G.vw / 2 - 70;
+  if (step === 2) {
+    // a soft ball drifting into the TOSS reach and hovering there (never drops, never scores)
+    b.x = clamp(p.x + 24, 60, leftLimit); b.y = GROUNDY - 80; b.vx = 0; b.vy = 0;
+  } else if (step === 3) {
+    // a slow hanging ball high above the player — jump and spike it over
+    b.x = clamp(p.x + 6, 60, leftLimit); b.y = GROUNDY - 292; b.vx = 0; b.vy = 0;
+  } else if (step === 4) {
+    // a floating ball beside the player while the gauge is MAX! — press SKILL and the ultimate fires it
+    b.x = clamp(p.x + 26, 60, leftLimit); b.y = GROUNDY - 266; b.vx = 0; b.vy = 0;
+  } else {
+    b.x = clamp(p.x, BR, leftLimit); b.y = p.y - 88; b.vx = 0; b.vy = 0;
+  }
+  G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
+  if (G.tut) { G.tut.attemptT = 0; G.tut.spiked = false; }
+}
+function setupTutStep(step) {
+  var t = G.tut; if (!t) return;
+  step = clamp(step | 0, 1, TUT_STEPS);
+  t.step = step; t.t = 0; t.successT = 0; t.retryT = 0; t.retryKey = ''; t.moved = 0; t.attemptT = 0; t.resetting = 0; t.spiked = false;
+  var p = P[0], q = P[1];
+  // the partner jelly just stands still far away (no AI, no collision, no score)
+  q.x = G.vw * 0.84; q.y = GROUNDY; q.vx = 0; q.vy = 0; q.onGround = true; q.sg = 0; q.sk = null; q.skT = 0;
+  q.holdL = false; q.holdR = false; q.jumpEdge = false; q.spikeEdge = false; q.tossEdge = false; q.diveT = 0; q.spikeT = 0; q.recoverT = 0; q.spikeBuf = 0;
+  p.holdL = false; p.holdR = false; p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
+  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9;
+  p.knockT = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY;
+  G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0; G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
+  if (step === 1) {
+    // walk phase: frozen serve-ready pose (ball hovers overhead, no toss) — just move ◀ / ▶
+    G.phase = 'serve'; G.servePhase = 'ready'; G.readyT = 1e9; G.server = 0;
+    p.sg = 0; p.sk = null; p.skT = 0;
+    resetBallForServe();
+    t.startX = p.x;
+  } else if (step === 2) {
+    G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
+    p.sg = 0; p.sk = null; p.skT = 0;
+    tutFeedBall(2);
+  } else if (step === 3) {
+    G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
+    p.sg = 0; p.sk = null; p.skT = 0;
+    tutFeedBall(3);
+  } else if (step === 4) {
+    G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
+    p.sg = SKILL_MAX; p.sk = null; p.skT = 0; p.skTipT = 0; p.skTipShown = true;
+    tutFeedBall(4);
+  }
+  t.prevX = p.x;
+}
+function startTutorial(from) {
+  unlockAudio();
+  G.attract = false; G.screen = 'playing'; G.paused = false;
+  G.tut = { step: 1, t: 0, successT: 0, retryT: 0, retryKey: '', moved: 0, attemptT: 0, resetting: 0, spiked: false, prevX: 0, startX: 0, complete: false, from: from || 'title' };
+  if (el.title) el.title.classList.add('hidden');
+  if (el.matchEnd) el.matchEnd.classList.add('hidden');
+  if (el.pause) el.pause.classList.add('hidden');
+  if (el.help) el.help.classList.add('hidden');
+  if (el.tutDone) el.tutDone.classList.add('hidden');
+  if (el.hud) el.hud.classList.add('hidden');   // the tutorial has its own minimal chrome (skip button only)
+  if (el.btnTutSkip) el.btnTutSkip.classList.remove('hidden');
+  G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.hitSeq = 0; G.maxRally = 0; G.skillUses = [0, 0];
+  G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0; G.skFlash = 0; G.reveal = null; G.cutin = null;
+  G.matchupFlashT = 0; G.afterimages.length = 0;
+  G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
+  G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
+  clearFx(); clearInputs();
+  // give the player a clean starting spot on the left half
+  P[0].x = G.vw * 0.30;
+  for (var i = 0; i < 2; i++) {
+    var pp = P[i];
+    pp.y = GROUNDY; pp.vx = 0; pp.vy = 0; pp.onGround = true; pp.sq = 0; pp.hitFlash = 0;
+    pp.sg = 0; pp.sk = null; pp.skT = 0; pp.skPow = 1; pp.knockT = 0; pp.cheerT = 0; pp.dizzyT = 0; pp.skTipT = 0; pp.skTipShown = false; pp.skillFlash = 0;
+  }
+  applyLayout();            // screen is now 'playing' → the dedicated pad bar (when ON) takes its share before we place things
+  P[0].x = G.vw * 0.30; P[0].y = GROUNDY;
+  setupTutStep(1);
+  updateTutUI();
+  sfx('start');
+  return G.tut;
+}
+function tutMarkSuccess() {
+  var t = G.tut; if (!t || t.complete || t.successT > 0) return false;
+  t.successT = 0.0001; t.retryT = 0; t.retryKey = ''; t.resetting = 0;
+  var p = P[0];
+  for (var i = 0; i < 12; i++) {
+    addPart({ type: 'star', x: p.x + rnd(-34, 34), y: p.y - rnd(50, 120), vx: rnd(-110, 110), vy: rnd(-240, -90), g: 420, life: rnd(0.5, 0.85), max: 0.85, size: rnd(5, 8), rot: rnd(0, TAU), vr: rnd(-6, 6), color: i % 2 ? '#7be08a' : '#ffe066', line: '#33204a' });
+  }
+  spawnConfetti(10);
+  sfx('chime');
+  return true;
+}
+function tutMarkRetry(key) {
+  var t = G.tut; if (!t || t.complete || t.successT > 0 || t.resetting > 0) return;
+  t.retryT = 1.0; t.retryKey = key || 'tutRetry3'; t.resetting = TUT_RETRY_DELAY;
+  ball.vx = 0; ball.vy = 0; ball.hold = true;
+  sfx('ui');
+}
+// the ball died on the sand / left the play field during a tutorial step: no point, just re-feed it
+function tutOnBallDead() {
+  var t = G.tut; if (!t || t.complete || t.successT > 0 || t.resetting > 0) return;
+  tutMarkRetry(t.step === 2 ? 'tutRetry2' : 'tutRetry3');
+}
+function tickTutorial(dt) {
+  var t = G.tut; if (!t) return;
+  t.t += dt;
+  if (t.retryT > 0) { t.retryT -= dt; if (t.retryT < 0) t.retryT = 0; }
+  if (t.complete) return;
+  if (t.successT > 0) {
+    t.successT += dt;
+    if (t.successT >= TUT_DONE_DELAY) {
+      if (t.step >= TUT_STEPS) tutComplete();
+      else setupTutStep(t.step + 1);
+    }
+    return;
+  }
+  var p = P[0], b = ball;
+  if (t.resetting > 0) {
+    t.resetting -= dt;
+    if (t.resetting <= 0) { t.resetting = 0; tutFeedBall(t.step); }
+    return;
+  }
+  if (t.step === 1) {
+    t.moved += Math.abs(p.x - t.prevX); t.prevX = p.x;
+    if (t.moved >= 46) tutMarkSuccess();
+  } else if (t.step === 2) {
+    // the ball softly hovers in TOSS reach beside the player's hand and follows them
+    var hx2 = clamp(p.x + 24, 60, G.vw / 2 - 70), hy2 = GROUNDY - 80 + Math.sin(t.t * 2.6) * 3;
+    b.vx = clamp((hx2 - b.x) * 3.2, -140, 140);
+    b.vy = clamp((hy2 - b.y) * 3.2, -110, 110);
+    if (Math.abs(b.x - p.x) > 240 || b.y > GROUNDY + 20) tutFeedBall(2);
+  } else if (t.step === 3) {
+    t.attemptT += dt;
+    // the first half second the hanging ball gently drifts over the player so a wobbly walk-in never strands it
+    if (!t.spiked && t.attemptT < 0.5) b.x += (clamp(p.x + 6, 60, G.vw / 2 - 70) - b.x) * Math.min(1, dt * 10);
+  } else if (t.step === 4) {
+    // MAX! gauge is held full while the ball floats beside the player until SKILL is pressed
+    if (p.sg < SKILL_MAX && !p.sk) p.sg = SKILL_MAX;
+    var hx4 = clamp(p.x + 26, 60, G.vw / 2 - 70), hy4 = GROUNDY - 266 + Math.sin(t.t * 2.4) * 4;
+    b.vx = clamp((hx4 - b.x) * 3.0, -140, 140);
+    b.vy = clamp((hy4 - b.y) * 3.0, -110, 110);
+    if (Math.abs(b.x - p.x) > 240) tutFeedBall(4);
+  }
+}
+function tutComplete() {
+  var t = G.tut; if (!t) return;
+  t.complete = true; t.successT = 0;
+  store.set(TUT_KEY, '1');        // finished = never auto-shows again (written ONLY here or on skip)
+  clearInputs();
+  sfx('victory');
+  showTutDoneUI();
+}
+function skipTutorial() {
+  var from = G.tut ? G.tut.from : 'title';
+  store.set(TUT_KEY, '1');        // skipped = never auto-shows again
+  G.tut = null;
+  clearInputs();
+  if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
+  if (el.tutDone) el.tutDone.classList.add('hidden');
+  sfx('ui');
+  if (from === 'start') startMatch();   // came from ▶ 시작! → go straight into the real match
+  else goTitle();
+  return true;
+}
+function tutDonePlay() {
+  G.tut = null; clearInputs();
+  if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
+  if (el.tutDone) el.tutDone.classList.add('hidden');
+  startMatch();
+}
+function tutDoneHome() {
+  G.tut = null; clearInputs();
+  if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
+  if (el.tutDone) el.tutDone.classList.add('hidden');
+  goTitle();
+}
+// ▶ 시작! — a first-time 1P player (no js314_tut_done_v1 flag yet) starts with the 15-second tutorial instead
+function onStartPress() {
+  if (G.mode !== '2p' && !tutorialDoneFlag()) { startTutorial('start'); return; }
+  startMatch();
+}
 function scorePoint(scorer, kind) {
+  if (G.tut) { tutOnBallDead(); return; }   // Beta 1.0.8: tutorial never scores — a dead ball just re-feeds
   G.phase = 'point'; G.stateT = 0; G.lastScorer = scorer;
   G.lastPointKind = (kind === 'doubleFault' || kind === 'overTouch') ? kind : 'normal';
   G.serveActive = false; G.serveFaults = 0;
@@ -5678,6 +6138,7 @@ function endMatch(winner) {
   G.screen = 'ended'; G.phase = 'ended'; G.winner = winner; G.stateT = 0;
   G.reveal = null;
   clearInputs();
+  applyLayout();   // Beta 1.0.8: the victory screen gets the full stage back (the pad bar hides on 'ended')
   if (G.mode === '1p') {
     if (winner === 0) {
       G.streak++;
@@ -5697,8 +6158,15 @@ function endMatch(winner) {
 function startDive(p, dir) {
   var d = dir;
   if (!d) {
-    var bx = ball.x;
-    d = Math.abs(bx - p.x) > 24 ? (bx > p.x ? 1 : -1) : p.side;
+    // Beta 1.0.8: no direction held → slide toward where the ball will actually LAND (predictBall groundX),
+    // instead of blindly toward the net. This is only an aim assist — no auto-teleport / auto-catch: the player
+    // still times the dive by hand. If the prediction has no landing point within the window, fall back to the
+    // ball's current x + a short velocity lead (ball.x + vx·0.14); if that too is on us, keep the old net-side default.
+    var tx = ball.x + ball.vx * 0.14;
+    var pr = predictBall(ball, G.vw, netTopY(), 2.4, p.side, BGRAV * ballGravMul(G.rally));
+    if (pr && pr.groundT !== null && isFinite(pr.groundX)) tx = pr.groundX;   // groundX defaults to 0 when there is no landing point — only trust it when groundT exists
+    var dxT = tx - p.x;
+    d = Math.abs(dxT) > 6 ? (dxT > 0 ? 1 : -1) : p.side;
   }
   var mods = p.mods || charMods(p.char);
   p.diveDir = d; p.diveT = mods.diveDur; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = -0.1;
@@ -5802,32 +6270,10 @@ function updatePlayer(p, dt) {
     if (canPlay && G.phase === 'rally' && p.recoverT <= 0 && p.diveT <= 0) tryToss(p);
   }
 
-  // Beta 1.0.1: an ARMED attack ultimate readies its own jump so the next contact is ALWAYS an air spike:
-  //   • Matcha Sky Shadow: towering hop the instant the ball enters the sky zone (b.y < GROUNDY-110)
-  //   • Lemong / Berry / Grape: normal hop when a falling ball drops into the jump-spike zone
-  // Combined with the doHit fallback this makes the one-tap ultimate completely timing-free.
-  if (canPlay && G.phase === 'rally' && p.sk && p.skT > 0 && p.recoverT <= 0 && p.diveT <= 0) {
-    var skD = skillDef(p.sk);
-    if (skillIsAttack(skD.kind)) {
-      var sb = ball, scx = G.vw / 2;
-      var ownS = p.side < 0 ? sb.x < scx : sb.x > scx;
-      // Beta 1.0.1: gentle lock-on — while the ultimate is armed the jelly slides under the ball
-      // (so the next contact IS the skill shot, even after a drifting TOSS).
-      if (ownS && Math.abs(sb.x - p.x) <= 150) {
-        var bndA = playerBounds(p.idx);
-        var stepA = clamp(sb.x - p.x, -AIRSPD * 0.92 * dt, AIRSPD * 0.92 * dt);
-        p.x = clamp(p.x + stepA, bndA.lo, bndA.hi);
-      }
-      var dxA = Math.abs(sb.x - p.x);
-      if (p.onGround && ownS && sb.y >= 22 && dxA <= (skD.kind === 'shadow' ? 86 : 70)) {
-        if (skD.kind === 'shadow') {
-          if (sb.y <= GROUNDY - 230) skillTapLaunch(p, skD, p.skPow || 1);
-        } else if (sb.vy > 30 && sb.y <= GROUNDY - 240 && sb.y > GROUNDY - 345) {
-          skillTapLaunch(p, skD, p.skPow || 1);
-        }
-      }
-    }
-  }
+  // Beta 1.0.8 (user request: "스킬 누르면 공 위치로 자동 점프하는데 타이밍이 안 맞아서 스킬 쓰고 지는 경우가 있더라고"):
+  // NO auto-hop / auto slide for an armed attack ultimate anymore. Tapping SKILL only lights the aura — the
+  // player moves, jumps and spikes by themselves, and doHit still routes that next contact into powerSpike
+  // (so the ultimate is 100% guaranteed, just timed by the player's own hands).
 
   // dive / recover / normal move
   if (p.diveT > 0) {
@@ -5954,7 +6400,7 @@ function collideNet(prevX, dt) {
       }
       // v3.1 RALLY RUSH: every consecutive net crossing during an active rally (not the serve's
       // own clearing crossing) lengthens the rally → faster ball, tighter receive window.
-      if (G.phase === 'rally' && !serveClear) rallyOnCross();
+      if (G.phase === 'rally' && !serveClear && !G.tut) rallyOnCross();
       // v3.2 Grape Curve Pitch: the purple vortex ball drops sharply right past the net tape
       if (b.skShot === 'vortex' && !b.skDropped) { b.skDropped = true; b.vy = Math.max(b.vy, 90); b.vx *= 0.56; }
     }
@@ -5999,7 +6445,7 @@ function stepBall(dt) {
   // Beta 1.0.2 SERVE-STATE FIX: the instant the served ball is on the opponent's half of the court, the
   // serve is LIVE and resolved — fault checks no longer apply (covers net-cord crossings, tape pops, etc.).
   if (G.serveActive && (G.server === 0 ? b.x > G.vw / 2 : b.x < G.vw / 2)) { G.serveActive = false; G.serveFaults = 0; }
-  b.vy += BGRAV * rallyGravMul(G.rally) * dt;   // v3.1 RALLY RUSH: subtle gravity escalation past rally 3
+  b.vy += BGRAV * ballGravMul(G.rally) * tutGravScale() * dt;   // Beta 1.0.8: early-rally ease (0–4) + tutorial slow-mo feed
   if (b.skShot === 'vortex' && b.skDropped) b.vy += (b.skDropGrav || 1500) * dt;   // v3.2 Curve Pitch sharp drop
   var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
   if (sp > BALL_SPD_CAP) { b.vx *= BALL_SPD_CAP / sp; b.vy *= BALL_SPD_CAP / sp; sp = BALL_SPD_CAP; }
@@ -6160,6 +6606,7 @@ function spawnOverTouchCallout(p) {
 // v1.0.1: 4th consecutive touch by one side → immediate over-touch fault: opponent +1 point and the serve.
 function overTouchFault(p) {
   var b = ball;
+  if (G.tut) { G.sideTouches[p.idx] = 0; return true; }   // Beta 1.0.8: the tutorial never faults on a 4th touch
   b.hitCd = 0.5; b.retouchCd = 0.5;
   p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.tossEdge = false;
   scorePoint(1 - p.idx, 'overTouch');
@@ -6173,19 +6620,21 @@ function tryToss(p) {
   var touchNo = (G.sideTouches[p.idx] | 0) + 1;
   if (touchNo > TOUCH_MAX) { overTouchFault(p); return false; }
   var cx = G.vw / 2, out = p.idx === 0 ? 1 : -1;
-  var gm = rallyGravMul(G.rally);
+  var gm = ballGravMul(G.rally);
   var eg = BGRAV * gm;
-  // Beta 1.0.1: near-vertical HIGH pop — vy up to TOSS_VY, clamped so the peak never reaches the ceiling
-  // (ball top stays ≥ 30px from the top edge → it can never vanish / bounce off the roof and die).
+  // Beta 1.0.8 TOSS VERTICAL FIX — the ball goes UP, not over the net:
+  //   • the old `+ p.vx * 0.06` carry is GONE: a player sprinting toward the net (p.vx = +300) used to add
+  //     ~32px of drift on top of the clamped toss and pushed it over the tape.
+  //   • TOSS_VX is only 16 px/s (a tiny forward drift) and the predicted landing x (b.x + vx * flight) is
+  //     HARD-CLAMPED inside our own half: it can never pass cx − NETHALF − BR − TOSS_NET_SAFE (48px safe line).
   var vyMag = Math.min(TOSS_VY * Math.sqrt(gm), Math.sqrt(2 * eg * Math.max(40, b.y - 30)));
-  var vy = -vyMag;                            // peak ≈ 253px above the hand at 1.00× gravity
-  var flight = 2 * Math.abs(vy) / eg;         // ~1.8s hang — slow enough for a full jump-skill slam
-  // only a gentle drift toward the net (TOSS_VX), clamped so the toss NEVER crosses the net plane
-  var room = out > 0 ? (cx - NETHALF - BR - b.x) : (b.x - (cx + NETHALF + BR));
-  room = Math.max(0, room);
-  var drift = Math.min(TOSS_VX * flight, room * 0.5);
+  var vy = -vyMag;                            // peak ≈ 271px above the hand at 1.00× gravity
+  var flight = 2 * Math.abs(vy) / eg;         // ~1.93s hang — slow enough for a full jump-spike slam
+  var safeX = out > 0 ? (cx - NETHALF - BR - TOSS_NET_SAFE) : (cx + NETHALF + BR + TOSS_NET_SAFE);
+  var roomToSafe = out > 0 ? (safeX - b.x - 2) : (b.x - safeX - 2);   // 2px margin: discrete steps land a hair past the analytic prediction
+  var drift = Math.min(TOSS_VX * flight, Math.max(0, roomToSafe));    // hard clamp: landing x ≤ safeX
   var vx = out * (drift / Math.max(0.05, flight));
-  b.vx = vx + p.vx * 0.06;
+  b.vx = vx;                                  // no player-velocity carry: sprinting never changes the toss arc
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
   b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOSS_BODY_CD; b.netTouch = 0;   // Beta 1.0.5: 0.50s same-side guard (was 0.24)
@@ -6200,6 +6649,7 @@ function tryToss(p) {
   spawnTossFx(b.x, b.y);
   var c = spawnTossCallout(b.x, b.y - 34);
   if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'toss', i: p.idx, x: c.x, y: c.y });
+  if (G.tut && p.idx === 0 && G.tut.step === 2) tutMarkSuccess();
   return true;
 }
 function collidePlayersBall() {
@@ -6210,6 +6660,8 @@ function collidePlayersBall() {
   var cs = rallyCatchScale(G.rally);
   for (var i = 0; i < 2; i++) {
     var p = P[i];
+    // Beta 1.0.8 tutorial: the partner jelly never interferes, and step 2 (TOSS) only reacts to the TOSS button
+    if (G.tut && (i === 1 || (i === 0 && G.tut.step === 2))) continue;
     // v1.0.1 3-touch rule: the SAME side may touch again (up to 3 touches) once the short re-touch
     // cooldown has passed — or immediately after a net / wall / ceiling bounce (clearTouchLocks).
     // The old `ownerSide === p.side` hard lock that blocked every same-side re-touch is gone.
@@ -6217,9 +6669,24 @@ function collidePlayersBall() {
     // serve rules: a live serve that has not cleared the net cannot be re-touched by the serving side
     if (G.serveActive && G.phase === 'rally' && p.idx === G.server && b.ownerSide === p.side) continue;
     var mods = p.mods || charMods(p.char);
-    var hx = p.x, hy = p.y - 26, hr = (HITR + mods.hitBonus) * cs;
-    if (p.diveT > 0) { hx = p.x + p.diveDir * 18; hy = p.y - 19; hr = (31 + mods.digBonus + mods.hitBonus) * cs; }
-    else if (p.spikeT > 0 && !p.onGround) {
+    // Beta 1.0.8: sliding dive = DOUBLE CAPSULE (body circle + stretched hand circle). A ball that touches the
+    // body while the slide is running is saved too — previously only a small forward-shifted circle was checked,
+    // so a ball at the body (p.x) slipped through unless the slide was positioned perfectly.
+    var hiMul = 1;
+    if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'shield') hiMul = skillDef(p.sk).radiusMul * (p.skPow || 1);
+    else if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'dome') hiMul = (skillDef(p.sk).radiusMul || 1.16) * (p.skPow || 1);
+    if (p.diveT > 0) {
+      var diveBR = (HITR + RECEIVE_R_BONUS + mods.hitBonus) * cs * hiMul + BR;
+      var diveBDx = b.x - p.x, diveBDy = b.y - (p.y - 24);
+      var diveHx = p.x + p.diveDir * 22, diveHy = p.y - 18;
+      var diveHR = (36 + RECEIVE_R_BONUS + mods.digBonus + mods.hitBonus) * cs * hiMul + BR;
+      var diveHDx = b.x - diveHx, diveHDy = b.y - diveHy;
+      if (diveBDx * diveBDx + diveBDy * diveBDy <= diveBR * diveBR || diveHDx * diveHDx + diveHDy * diveHDy <= diveHR * diveHR) { doHit(p); return; }
+      continue;
+    }
+    // Beta 1.0.8: resting receive / body contact circle +4px (RECEIVE_R_BONUS) so first-time rallies hold longer
+    var hx = p.x, hy = p.y - 26, hr = (HITR + RECEIVE_R_BONUS + mods.hitBonus) * cs;
+    if (p.spikeT > 0 && !p.onGround) {
       // active spike: +6 base reach, +18 smart-assist radius while the input buffer is live (scaled by cs),
       // and taller jellies (JMP) block a little higher.
       // On the serve's first touch the buffer assist is OFF: SPIKE_BUF must never auto-fire
@@ -6227,7 +6694,7 @@ function collidePlayersBall() {
       // Beta 1.0.1: while an ATTACK ULTIMATE is armed the +18 assist stays on for the whole swing,
       // so the one-tap skill shot never whiffs its air contact.
       var armedAtk = !!(p.sk && p.skT > 0 && skillIsAttack(skillDef(p.sk).kind));
-      hr = (HITR + 6 + mods.blockR + mods.hitBonus) * cs + (((p.spikeBuf > 0 || armedAtk) && G.phase !== 'serve') ? SPIKE_ASSIST_R * cs : 0);
+      hr = (HITR + RECEIVE_R_BONUS + 6 + mods.blockR + mods.hitBonus) * cs + (((p.spikeBuf > 0 || armedAtk) && G.phase !== 'serve') ? SPIKE_ASSIST_R * cs : 0);
     }
     // v3.2 Soda Aqua Shield: +40% catch radius shimmering water barrier while active
     // Beta 1.0.1: the bubble is even wider (+55%) and the Rewind Guard dome adds +16% reach to catch
@@ -6305,6 +6772,8 @@ function doHit(p) {
   p.hitFlash = 0.16;
   G.hitSeq++;
   G.lastHitter = p.idx;
+  // Beta 1.0.8 tutorial step 3: a successful airborne spike over the slow hanging ball clears the step
+  if (G.tut && p.idx === 0 && G.tut.step === 3 && kind === 'spike' && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
   // v1.0.1 3-touch counter: the serve itself is NOT a touch (resets to 0); every rally touch counts 1→2→3
   if (serveTouch) G.sideTouches[p.idx] = 0;
   else { G.sideTouches[p.idx] = touchNo; spawnTouchBadge(p.idx, touchNo); }
@@ -6341,8 +6810,8 @@ function peachWideSave(p) {
   if (p.diveT > 0) return true;
   var cs = rallyCatchScale(G.rally);
   var hx = p.x, hy = p.y - 26, base;
-  if (p.spikeT > 0 && !p.onGround) base = HITR + 6 + mods.blockR + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R : 0);
-  else base = HITR;
+  if (p.spikeT > 0 && !p.onGround) base = HITR + RECEIVE_R_BONUS + 6 + mods.blockR + ((p.spikeBuf > 0 && G.phase !== 'serve') ? SPIKE_ASSIST_R : 0);
+  else base = HITR + RECEIVE_R_BONUS;
   var dx = b.x - hx, dy = b.y - hy;
   return Math.sqrt(dx * dx + dy * dy) > base * cs + BR + 0.01;
 }
@@ -6372,8 +6841,8 @@ function normalHit(p, out) {
   var landY = GROUNDY - BR;
   // v3.1 RALLY RUSH: faster ball + effective gravity past rally 2/3 (both 1.0 at rally <= 2)
   // v3.1 ARCADE TEMPO: the whole baseline arc flies ×1.12 faster (speed × TEMPO_BALL + BGRAV × TEMPO_BALL)
-  var spd = TEMPO_BALL * rallySpeedMul(G.rally);
-  var eg = BGRAV * rallyGravMul(G.rally);
+  var spd = TEMPO_BALL * ballSpeedMul(G.rally);
+  var eg = BGRAV * ballGravMul(G.rally);
   var speed = (700 - 250 * t) * spd;
   var T = clamp(Math.abs(target - b.x) / speed, 0.34, 1.25);
   var vx = 0, vy = 0, k, vmax;
@@ -6475,8 +6944,8 @@ function powerSpike(p, out) {
   var skKind = skDef ? skDef.kind : '';
   var skShot = skillIsAttack(skKind) ? skKind : '';
   var skPow = p.skPow || 1;
-  var spd = TEMPO_BALL * rallySpeedMul(G.rally);
-  var eg = BGRAV * rallyGravMul(G.rally);
+  var spd = TEMPO_BALL * ballSpeedMul(G.rally);
+  var eg = BGRAV * ballGravMul(G.rally);
   var vx, vy, pr, k, vmax;
   if (skShot) {
     // ---- Beta 1.0.1 ULTIMATE SHOT: fast, steep, never a slow lob ----
@@ -6565,9 +7034,22 @@ function powerSpike(p, out) {
 }
 function digHit(p, out) {
   var b = ball, mods = p.mods || charMods(p.char);
-  var spd = TEMPO_BALL * rallySpeedMul(G.rally);
-  b.vx = (out * 330 + p.diveDir * 100) * spd;
-  b.vy = -540 * spd;
+  // Beta 1.0.8: a sliding dig SAVES the ball inside OUR OWN court — it pops HIGH (like TOSS, ~1.5–1.8s hang)
+  // instead of flying straight over the net. The tiny horizontal drift heads for the middle of our half and the
+  // predicted landing x is hard-clamped between our own back wall and 44px short of the net box.
+  var cx = G.vw / 2;
+  var gm = ballGravMul(G.rally);
+  var eg = BGRAV * gm;
+  var vyMag = Math.min(DIG_VY * Math.sqrt(gm), Math.sqrt(2 * eg * Math.max(40, b.y - 30)));
+  var flight = 2 * vyMag / eg;
+  var netSafeX = out > 0 ? (cx - NETHALF - BR - DIG_NET_SAFE) : (cx + NETHALF + BR + DIG_NET_SAFE);
+  var backX = out > 0 ? (BR + DIG_BACK_SAFE) : (G.vw - BR - DIG_BACK_SAFE);
+  var midX = (netSafeX + backX) / 2;
+  var dirIn = midX > b.x ? 1 : (midX < b.x ? -1 : 0);
+  var room = dirIn > 0 ? (netSafeX - b.x) : (b.x - backX);
+  var drift = Math.min(DIG_VX * flight, Math.max(0, room), Math.abs(midX - b.x) * 0.6);
+  b.vx = dirIn * (drift / Math.max(0.05, flight));
+  b.vy = -vyMag;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
   p.diveT = 0; p.recoverT = 0.20 * (mods.recoverMul || 1); p.sq = 0.3;
   spawnDust(b.x, GROUNDY - 4, 8, p.diveDir);
@@ -6590,7 +7072,7 @@ var AI_CFG = {
     home: 0.42, predDt: 0.10, predMax: 2.2, hotJump: 0.55, aim: 0, skill: 0, toss: 0.70, overTouch: 0.30, serveErr: 18, diveRange: 110
   },
   normal: {
-    spd: 0.96, react: 0.13, reactTier: 0.05, err: 15, errTier: 0.45, jumpMiss: 0.06, spike: 0.70, dive: 0.62,
+    spd: 0.96, react: 0.13, reactTier: 0.05, err: 22, errTier: 0.45, jumpMiss: 0.06, spike: 0.70, dive: 0.62,   // Beta 1.0.8: aim error 15 → 22 (keeps NORMAL an even match after the early-rally ease + higher jump + dig save)
     home: 0.42, predDt: 0.05, predMax: 2.6, aim: 0.6, skill: 0.75, toss: 0.95, overTouch: 0.04, serveErr: 11, diveRange: 150, hotJump: 0.40
   },
   hard: {
@@ -6601,6 +7083,7 @@ var AI_CFG = {
 function aiCfg() { return AI_CFG[G.attract ? 'normal' : G.ai] || AI_CFG.normal; }
 function isAI(i) {
   if (G.attract) return true;
+  if (G.tut) return false;          // Beta 1.0.8: the tutorial partner jelly stands still (no AI)
   if (G.screen !== 'playing') return false;
   return G.mode === '1p' && i === 1;
 }
@@ -6623,7 +7106,7 @@ function updateAI(p, dt, cfgOverride) {
   p.aiPredT -= dt;
   if (p.aiPredT <= 0) {
     p.aiPredT = cfg.predDt;
-    p.aiPred = predictBall(b, G.vw, netTopY(), cfg.predMax, side, BGRAV * rallyGravMul(G.rally));
+    p.aiPred = predictBall(b, G.vw, netTopY(), cfg.predMax, side, BGRAV * ballGravMul(G.rally));
   }
   var pred = p.aiPred;
   var incoming = !!(pred && pred.strikeT !== null && pred.groundT !== null && (side < 0 ? pred.strikeX < cx : pred.strikeX > cx));
@@ -6756,7 +7239,7 @@ function updateSweat(p) {
   var cx = G.vw / 2, side = p.side;
   var mine = side < 0 ? ball.x < cx : ball.x > cx;
   if (!mine || ball.vy <= 0) return;
-  var pr = predictBall(ball, G.vw, netTopY(), 0.9, side, BGRAV * rallyGravMul(G.rally));
+  var pr = predictBall(ball, G.vw, netTopY(), 0.9, side, BGRAV * ballGravMul(G.rally));
   if (pr.groundT !== null && pr.groundT < 0.5 && Math.abs(pr.groundX - p.x) > 120) p.sweatT = 0.3;
 }
 
@@ -6819,8 +7302,8 @@ function stepSim(dt) {
       if (G.stateT > 1.15) { startServe(G.server); sfx('ready'); }
     }
   } else if (G.phase === 'rally') {
-    stepBall(dt);
-    collidePlayersBall();
+    // Beta 1.0.8: the tutorial freezes the ball during its short retry pause / completion card
+    if (!(G.tut && (G.tut.complete || G.tut.resetting > 0))) { stepBall(dt); collidePlayersBall(); }
   } else if (G.phase === 'point' || G.phase === 'ended') {
     stepBall(dt);
   }
@@ -6832,9 +7315,13 @@ function stepSim(dt) {
   // v2.0: live auto-spike telegraph for each side (drives the glowing SPIKE button)
   G.spikeTele[0] = spikeTelegraph(P[0]);
   G.spikeTele[1] = spikeTelegraph(P[1]);
+  // Beta 1.0.8: during the guided tutorial only the step's own control glows — step 2 (띄우기) and step 4 (스킬)
+  // never flash 지금! on the SPIKE button.
+  if (G.tut && (G.tut.step === 2 || G.tut.step === 4)) { G.spikeTele[0] = { on: false, level: 0 }; G.spikeTele[1] = { on: false, level: 0 }; }
   // v1.0.1: TOSS pad glow when the ball is on my side inside the TOSS reach (and a 4th touch isn't coming)
   G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0]));
   G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1]));
+  if (G.tut) tickTutorial(dt);   // Beta 1.0.8: step progress / auto re-feed / completion
 }
 
 /* ---------------- frame update & render ---------------- */
@@ -6925,6 +7412,7 @@ function frame(ts) {
   update(rdt);
   render();
   tickVictoryStage(rdt);   // Beta 1.0.2: animate the victory result stage inside the match-end panel
+  updatePadBarUI();        // Beta 1.0.8: dedicated touch pad bar state (지금! / MAX! / lock ring / deny pulse / pressed)
 }
 /* ============================================================
    젤리 스파이크 (Jelly Spike) — part 4b (v3.0, Beta 1.0.7 netcode):
@@ -7222,7 +7710,7 @@ function netPingTick(rdt) {
 // clamped inside the walls / ceiling / sand and never through the net below the tape.
 function onlineBallExtrapTarget(x, y, vx, vy, age, vw, grav) {
   age = clamp(age, 0, ONLINE_BALL_EXTRAP_MAX);
-  var g = (grav === undefined) ? BGRAV * rallyGravMul(G.rally) : grav;
+  var g = (grav === undefined) ? BGRAV * ballGravMul(G.rally) : grav;
   var r = BR;
   var nx = x + vx * age;
   var ny = y + vy * age + 0.5 * g * age * age;
@@ -8287,7 +8775,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.7';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.7: online netcode — dual channel (reliable events + unordered snapshots with seq), 60Hz compact snapshots, guest P2 local prediction, ball velocity extrapolation, RTT ping badge — all Beta 1.0.6 slim-pad / glass / TOSS anti-mash features kept
+var GAME_VERSION = 'Beta 1.0.8';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.8: dedicated mobile touch pad bar (2×2 right hand, court 0% covered, 패드 ON/OFF toggle), TOSS vertical fix (no p.vx carry, TOSS_VX 16, hard net-safe clamp), ⚡ 15-second hands-on tutorial (skip anytime, js314_tut_done_v1), early-rally easing (rallies 0–4 ×0.92 speed / ×0.94 gravity / +4px receive) — all Beta 1.0.7 netcode features kept
 var el = {};
 var helpPausedGame = false;
 
@@ -8308,7 +8796,11 @@ function grabEls() {
     'onKeypad', 'onKey-0', 'onKey-1', 'onKey-2', 'onKey-3', 'onKey-4', 'onKey-5', 'onKey-6', 'onKey-7', 'onKey-8', 'onKey-9', 'onKeyDel',
     'btnCopyCode', 'onWaiting', 'onSlot0', 'onSlot0Tag', 'onSlot0Name', 'onSlot1', 'onSlot1Tag', 'onSlot1Name',
     'onPickRow', 'onRoomStatus', 'btnOnlineStart', 'btnOnlineCancel', 'netDown', 'netDownTitle', 'netDownSub', 'btnNetDownTitle', 'toast',
-    'onPick-lemong', 'onPick-soda', 'onPick-berry', 'onPick-matcha', 'onPick-grape', 'onPick-peach'];
+    'onPick-lemong', 'onPick-soda', 'onPick-berry', 'onPick-matcha', 'onPick-grape', 'onPick-peach',
+    // Beta 1.0.8: dedicated touch pad bar + 15-second tutorial chrome
+    'btnPadH', 'btnTutT', 'btnTutSkip', 'tutDone', 'tutDoneTitle', 'tutDoneSub', 'btnTutPlay', 'btnTutHome',
+    'padBar', 'padMid', 'pbLeft', 'pbRight', 'pbSkill', 'pbToss', 'pbJump', 'pbSpike',
+    'pbSkillLbl', 'pbSkillSub', 'pbTossLbl', 'pbTossSub', 'pbJumpLbl', 'pbJumpSub', 'pbSpikeLbl', 'pbSpikeSub'];
   for (var i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
   el.canvas = el.game;
 }
@@ -8433,6 +8925,7 @@ function openSelect() {
   if (el.pause) el.pause.classList.add('hidden');
   if (el.help) el.help.classList.add('hidden');
   clearInputs();
+  applyLayout();             // Beta 1.0.8: character select uses the full stage (no pad bar)
   updateCharUI();
   sfx('ui');
   return G.screen;
@@ -8483,7 +8976,15 @@ function applyLayout() {
   st.style.transformOrigin = '0 0';
   st.style.transform = lay.rotated ? 'rotate(90deg) translateY(-100%)' : 'none';
   st.className = lay.rotated ? 'rotated' : '';
-  var s = v.h / VH;
+  // Beta 1.0.8: dedicated touch control bar. When it is ON the court gets the top (1 − PAD_BAR_FRAC) of the stage
+  // and the navy bar fills the bottom PAD_BAR_FRAC (court occlusion 0%). With the bar OFF (PC default) the court
+  // keeps 100% of the stage, exactly like Beta 1.0.7.
+  var barOn = padBarActive();
+  G.padBarOn = barOn;
+  var barPx = barOn ? Math.round(v.h * PAD_BAR_FRAC) : 0;
+  var worldH = Math.max(40, v.h - barPx);
+  G.barPx = barPx; G.worldH = worldH;
+  var s = worldH / VH;
   G.s = s; G.vw = v.w / s;
   if (el.ui) {
     el.ui.style.width = G.vw + 'px';
@@ -8491,16 +8992,27 @@ function applyLayout() {
     el.ui.style.transform = 'scale(' + s + ')';
     el.ui.style.transformOrigin = '0 0';
   }
+  if (el.padBar) {
+    if (el.padBar.classList) el.padBar.classList.toggle('hidden', !barOn);
+    if (barOn) {
+      el.padBar.style.left = '0px';
+      el.padBar.style.top = worldH + 'px';
+      el.padBar.style.width = v.w + 'px';
+      el.padBar.style.height = barPx + 'px';
+      if (el.padBar.style.setProperty) el.padBar.style.setProperty('--padH', barPx + 'px');
+    }
+  }
+  if (el.hud && el.hud.classList) el.hud.classList.toggle('padOn', barOn);
   // v3.2.1: native-DPR backing store — size = round(stage px × dpr), CSS box = exact integer stage px.
   var dpr = effectiveDpr(window.devicePixelRatio);
   G.dpr = dpr;
   if (el.canvas) {
     var cw = Math.max(1, Math.round(v.w * dpr));
-    var ch = Math.max(1, Math.round(v.h * dpr));
+    var ch = Math.max(1, Math.round(worldH * dpr));
     el.canvas.width = cw;
     el.canvas.height = ch;
     el.canvas.style.width = v.w + 'px';
-    el.canvas.style.height = v.h + 'px';
+    el.canvas.style.height = worldH + 'px';
     G.cw = cw; G.ch = ch;
     // the world renders straight into this native-resolution buffer — never a 1× canvas stretched up
     if (pixelCv) { pixelCv.width = cw; pixelCv.height = ch; }
@@ -8512,7 +9024,7 @@ function applyLayout() {
     P[i].y = GROUNDY;
   }
   ball.x = clamp(ball.x, BR, G.vw - BR);
-  if (G.phase === 'serve' && G.servePhase === 'ready') resetBallForServe();
+  if (G.phase === 'serve' && G.servePhase === 'ready' && !G.tut) resetBallForServe();
 }
 
 /* ---------------- UI state sync ---------------- */
@@ -8552,6 +9064,7 @@ function updateTitleUI() {
   if (el.tBest) el.tBest.textContent = String(G.bestWin || 0);
   updateMuteUI();
   updateLandUI();
+  updatePadHudUI();
   updateCharUI();
 }
 // Repaint every visible string (DOM + <title>) for the active language.  Canvas text
@@ -8624,6 +9137,7 @@ function applyLang() {
   netRenderNetDown();
   netRenderLobby();
   updateOnlineEndUI();
+  updateTutUI();
   updateTitleUI();
   updateBgmUI();
 }
@@ -8760,6 +9274,140 @@ function bindButton(id, fn) {
   });
 }
 
+/* ============================================================
+   Beta 1.0.8 — dedicated touch pad bar (DOM) + tutorial chrome
+   ============================================================ */
+// Touch hardware guess at boot (boot never writes localStorage): coarse pointer or any touch points.
+function detectTouchDefault() {
+  try { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true; } catch (e) {}
+  try { if (typeof navigator !== 'undefined' && navigator && (navigator.maxTouchPoints | 0) > 0) return true; } catch (e) {}
+  return false;
+}
+// A real finger touch (pointerType 'touch' or touchstart) promotes the auto default to "pad ON" once.
+function noteTouchDevice() {
+  if (G.touchDevice) return;
+  G.touchDevice = true;
+  if (G.padPref === '' && !G.padOn) { G.padOn = true; applyLayout(); updatePadHudUI(); }
+}
+// 패드 ON / OFF toggle (top HUD) — the user's choice is saved in localStorage (jv_pad)
+function togglePad(force) {
+  var to = (force === undefined) ? !G.padOn : !!force;
+  G.padPref = to ? '1' : '0';
+  store.set(KEYS.pad, G.padPref);
+  G.padOn = to;
+  applyLayout();
+  updatePadHudUI();
+  sfx('ui');
+  return to;
+}
+function updatePadHudUI() {
+  if (el.btnPadH) {
+    setText('btnPadH', G.padOn ? tr('padOn') : tr('padOff'));
+    if (el.btnPadH.classList) {
+      el.btnPadH.classList.toggle('on', !!G.padOn);
+      el.btnPadH.classList.toggle('hidden', G.mode === '2p');
+    }
+  }
+  setText('padMid', tr('padMid'));
+  if (el.padBar) setAria('padBar', tr('padBarLabel'));
+  setAria('btnPadH', tr('padAria'));
+}
+function updateTutUI() {
+  if (el.btnTutSkip) {
+    if (el.btnTutSkip.classList) el.btnTutSkip.classList.toggle('hidden', !G.tut);
+    setText('btnTutSkip', tr('tutSkip'));
+    setAria('btnTutSkip', tr('tutSkipAria'));
+  }
+  setText('btnTutT', tr('btnTutT'));
+  setText('tutDoneTitle', tr('tutDoneTitle'));
+  setText('tutDoneSub', tr('tutDoneSub'));
+  setText('btnTutPlay', tr('tutPlay'));
+  setText('btnTutHome', tr('tutHome'));
+}
+function showTutDoneUI() {
+  if (!el.tutDone) return;
+  updateTutUI();
+  if (el.btnTutSkip && el.btnTutSkip.classList) el.btnTutSkip.classList.add('hidden');
+  if (el.tutDone.classList) el.tutDone.classList.remove('hidden');
+}
+function initPadBar() {
+  var map = [['pbLeft', 'left'], ['pbRight', 'right'], ['pbSkill', 'skill'], ['pbToss', 'toss'], ['pbJump', 'jump'], ['pbSpike', 'spike']];
+  for (var i = 0; i < map.length; i++) {
+    (function (bid, id) {
+      var b = el[bid]; if (!b || !b.addEventListener) return;
+      b.addEventListener('pointerdown', function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        unlockAudio();
+        if (ev && ev.pointerType === 'touch') noteTouchDevice();
+        if (!padBarActive() || G.paused) return;
+        if (G.phase !== 'serve' && G.phase !== 'rally') return;
+        var side = (G.mode === 'online') ? onlineSide() : 0;
+        var pid = (ev && ev.pointerId !== undefined) ? ev.pointerId : ('pb_' + id);
+        if (touchPtr.has(pid)) return;
+        try { if (b.setPointerCapture) b.setPointerCapture(pid); } catch (e) {}
+        touchPtr.set(pid, { side: side, id: id });
+        if (b.classList) b.classList.add('down');
+        pressControl(side, id);
+      });
+      var release = function (ev) {
+        var pid = (ev && ev.pointerId !== undefined) ? ev.pointerId : ('pb_' + id);
+        var t = touchPtr.get(pid);
+        if (t && t.id === id) touchPtr.delete(pid);
+        if (b.classList) b.classList.remove('down');
+      };
+      b.addEventListener('pointerup', release);
+      b.addEventListener('pointercancel', release);
+      b.addEventListener('lostpointercapture', release);
+    })(map[i][0], map[i][1]);
+  }
+}
+// Per-frame state sync of the DOM pad bar: 지금! glow, MAX! glow, TOSS lock ring / red deny pulse, subtle toss hint, pressed.
+function updatePadBarUI() {
+  if (!el.padBar || !el.padBar.classList) return;
+  if (el.padBar.classList.contains('hidden')) return;
+  var side = (G.mode === 'online') ? onlineSide() : 0;
+  var p = P[side];
+  var fades = (G.phase === 'point' || G.phase === 'ended');
+  var kSide = side;
+  setText('pbSkillLbl', tr('ctrlSkill'));
+  setText('pbTossLbl', tr('ctrlToss'));
+  setText('pbJumpLbl', tr('ctrlJump'));
+  setText('pbTossSub', kSide === 1 ? '↓' : 'S');
+  setText('pbJumpSub', kSide === 1 ? '↑' : 'W');
+  setText('pbSpikeSub', kSide === 1 ? 'Enter' : 'F');
+  var tele = G.spikeTele ? G.spikeTele[side] : null;
+  var teleOn = !!(tele && tele.on && !fades);
+  var teleReady = !!(teleOn && tele.level === 2);
+  setText('pbSpikeLbl', teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike'));
+  if (el.pbSpike && el.pbSpike.classList) {
+    el.pbSpike.classList.toggle('now', teleReady);
+    el.pbSpike.classList.toggle('tele', teleOn && !teleReady);
+  }
+  var tossLocked = !!(p && !fades && p.tossInputCd > 0);
+  var tossDeny = !!(p && !fades && p.tossDenyT > 0);
+  var tossHint = !!(p && !fades && !tossLocked && G.phase === 'rally' && G.tossTele && G.tossTele[side]);
+  if (el.pbToss && el.pbToss.classList) {
+    el.pbToss.classList.toggle('hint', tossHint);
+    el.pbToss.classList.toggle('lock', tossLocked);
+    el.pbToss.classList.toggle('deny', tossDeny);
+    if (tossLocked && el.pbToss.style && el.pbToss.style.setProperty) el.pbToss.style.setProperty('--cd', String(clamp(p.tossInputCd / TOSS_INPUT_CD, 0, 1)));
+  }
+  var sg = p ? clamp(p.sg / SKILL_MAX, 0, 1) : 0;
+  var ready = !!(p && p.sg >= SKILL_MAX && !p.sk && G.screen === 'playing' && !G.attract);
+  var active = !!(p && p.sk && p.skT > 0);
+  setText('pbSkillSub', ready ? tr('skillCue') : (active ? 'ON!' : (Math.round(sg * 100) + '%')));
+  if (el.pbSkill && el.pbSkill.classList) {
+    el.pbSkill.classList.toggle('ready', ready);
+    el.pbSkill.classList.toggle('on', active && !ready);
+  }
+  var pairs = [['pbLeft', 'left'], ['pbRight', 'right'], ['pbSkill', 'skill'], ['pbToss', 'toss'], ['pbJump', 'jump'], ['pbSpike', 'spike']];
+  for (var i = 0; i < pairs.length; i++) {
+    var b = el[pairs[i][0]];
+    if (b && b.classList) b.classList.toggle('down', controlPressed(side, pairs[i][1]));
+  }
+}
+
 /* ---------------- boot ---------------- */
 function initJelly() {
   grabEls();
@@ -8776,6 +9424,11 @@ function initJelly() {
   G.p2Char = rosterIdOr(store.get(KEYS.p2, ''), DEFAULT_P2);
   G.blindPref = store.get(KEYS.blind, '');
   if (G.blindPref !== '0' && G.blindPref !== '1') G.blindPref = '';   // '' = auto (ON for 2P, OFF for 1P)
+  // Beta 1.0.8: dedicated pad bar — auto ON for touch devices / OFF for PC, or the saved jv_pad choice
+  G.padPref = store.get(KEYS.pad, '');
+  if (G.padPref !== '1' && G.padPref !== '0') G.padPref = '';
+  G.touchDevice = detectTouchDefault();
+  G.padOn = (G.padPref === '1') || (G.padPref === '' && G.touchDevice);
   G.pts = 15; G.target = 15;
   applyChars();      // picked jellies drive the attract demo + every later match
 
@@ -8809,6 +9462,7 @@ function initJelly() {
   window.addEventListener('resize', function () { applyLayout(); });
   window.addEventListener('orientationchange', function () { applyLayout(); });
   window.addEventListener('blur', function () { clearInputs(); });
+  window.addEventListener('touchstart', function () { noteTouchDevice(); }, { passive: true });
   if (document.addEventListener) {
     // Unlock BOTH the AudioContext and the BGM <audio> on the VERY FIRST touch anywhere —
     // the title backdrop (which covers the canvas), the canvas itself, or any button.
@@ -8833,7 +9487,12 @@ function initJelly() {
     el.bgm.addEventListener('canplay', function () { if (bgm.unlocked && !bgmBlocked() && el.bgm.paused !== false) startBgm(); });
   }
 
-  bindButton('btnStart', function () { startMatch(); });
+  bindButton('btnStart', function () { onStartPress(); });
+  bindButton('btnTutT', function () { startTutorial('title'); });
+  bindButton('btnTutSkip', function () { skipTutorial(); });
+  bindButton('btnTutPlay', function () { tutDonePlay(); });
+  bindButton('btnTutHome', function () { tutDoneHome(); });
+  bindButton('btnPadH', function () { togglePad(); });
   bindButton('btnChars', function () { openSelect(); });
   // v3.0: in an online match 재경기 requests a mutual rematch, and 메인으로 leaves the session
   bindButton('btnRematch', function () { if (isOnline() && G.net.inMatch) onRematchClick(); else startMatch(); });
@@ -8861,6 +9520,7 @@ function initJelly() {
   bindButton('pt-11', function () { setPts(11); });
   bindButton('pt-15', function () { setPts(15); });
   initOnlineUI();   // v3.0 online lobby buttons
+  initPadBar();     // Beta 1.0.8 dedicated touch pad bar buttons
 
   applyLayout();
   applyLang();
@@ -8875,6 +9535,8 @@ function initJelly() {
   if (el.onRoom) el.onRoom.classList.add('hidden');
   if (el.netDown) el.netDown.classList.add('hidden');
   if (el.toast) el.toast.classList.add('hidden');
+  if (el.tutDone) el.tutDone.classList.add('hidden');
+  if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
   resetMatch();     // attract mode: both mascots rally behind the title (no score)
   requestAnimationFrame(frame);
 }
@@ -9006,7 +9668,20 @@ window.__jv = {
   drawSkillCutin: drawSkillCutin, hexToRgba: hexToRgba, predictBall: predictBall,
   // Beta 1.0.2 additions KEPT in Beta 1.0.3: victory result stage + netVyLimit hook
   netVyLimit: netVyLimit,
-  drawVictoryStage: drawVictoryStage, tickVictoryStage: tickVictoryStage, showMatchEnd: showMatchEnd
+  drawVictoryStage: drawVictoryStage, tickVictoryStage: tickVictoryStage, showMatchEnd: showMatchEnd,
+  // Beta 1.0.8 additions: dedicated touch pad bar + TOSS vertical fix + 15-second tutorial + early-rally easing
+  PAD_BAR_FRAC: PAD_BAR_FRAC, TOSS_NET_SAFE: TOSS_NET_SAFE, NETHALF: NETHALF, BR: BR,
+  DIG_VY: DIG_VY, DIG_VX: DIG_VX, DIG_NET_SAFE: DIG_NET_SAFE, DIG_BACK_SAFE: DIG_BACK_SAFE,
+  EARLY_RALLY_MAX: EARLY_RALLY_MAX, EARLY_SPEED_MUL: EARLY_SPEED_MUL, EARLY_GRAV_MUL: EARLY_GRAV_MUL, RECEIVE_R_BONUS: RECEIVE_R_BONUS,
+  earlyRallyOn: earlyRallyOn, ballSpeedMul: ballSpeedMul, ballGravMul: ballGravMul,
+  padBarActive: padBarActive, detectTouchDefault: detectTouchDefault, noteTouchDevice: noteTouchDevice, togglePad: togglePad,
+  initPadBar: initPadBar, updatePadBarUI: updatePadBarUI, updatePadHudUI: updatePadHudUI,
+  TUT_KEY: TUT_KEY, TUT_STEPS: TUT_STEPS, TUT_DONE_DELAY: TUT_DONE_DELAY, TUT_RETRY_DELAY: TUT_RETRY_DELAY,
+  tutorialDoneFlag: tutorialDoneFlag, tutActive: tutActive, tutGravScale: tutGravScale, tutFeedBall: tutFeedBall,
+  setupTutStep: setupTutStep, startTutorial: startTutorial, tickTutorial: tickTutorial, tutMarkSuccess: tutMarkSuccess,
+  tutMarkRetry: tutMarkRetry, tutOnBallDead: tutOnBallDead, tutComplete: tutComplete, skipTutorial: skipTutorial,
+  tutDonePlay: tutDonePlay, tutDoneHome: tutDoneHome, onStartPress: onStartPress,
+  updateTutUI: updateTutUI, showTutDoneUI: showTutDoneUI, drawTutorial: drawTutorial
 };
 
 initJelly();
