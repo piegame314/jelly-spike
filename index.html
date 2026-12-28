@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.5">
+<meta name="version" content="Beta 1.0.6">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -296,7 +296,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.5</div>
+        <div class="verTag" id="verTag">Beta 1.0.6</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -1032,10 +1032,13 @@ function clientToStage(cx, cy, rect, lay) {
 // larger invisible touch radius that overlaps its neighbours, so sliding a thumb from
 // ◀ to ▶ never crosses a dead gap.
 var CTRL_EDGE = 24;            // drawn-circle gap to the bottom / outer screen edge (cs = 1)
-var CTRL_HIT_PAD = 18;         // v1.0.1: invisible hit radius beyond the drawn circle (was 16) — generous thumb target
-var CTRL_SPIKE_HIT_PAD = 24;   // v2.0: the SPIKE pad gets an even bigger thumb target (cs = 1)
-var CTRL_TOSS_HIT_PAD = 22;    // v1.0.1: the new TOSS pad also gets a forgiving invisible rim
-var CTRL_SPAN = 418;           // x of the inner-most drawn edge of one side's cluster (cs = 1)
+// Beta 1.0.6 (friend playtest: "모바일로 할 때 버튼이 너무 가린대"): the drawn pads were slimmed ~20% and hug
+// the bottom / side edges even tighter. The invisible touch rim stays a small forgiving margin (+8px) over the
+// drawn circle — big enough for a sloppy thumb, small enough that neighbours never steal a press.
+var CTRL_HIT_PAD = 8;          // invisible hit radius beyond the drawn circle (+8, was +18)
+var CTRL_SPIKE_HIT_PAD = 8;    // SPIKE keeps the same small rim (+8, was +24)
+var CTRL_TOSS_HIT_PAD = 8;     // TOSS small rim (+8, was +22)
+var CTRL_SPAN = 376;           // x of the inner-most drawn edge of one side's cluster (cs = 1) — 2P SPIKE 336+42 (was 418)
 function controlLayout(vw, mode) {
   vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
   mode = mode || (typeof G !== 'undefined' && G && G.mode) || '2p';
@@ -1061,39 +1064,44 @@ function controlLayout(vw, mode) {
     // thumb clusters on their own phone — the cluster belongs to the LOCAL human side.
     // v3.2.1: the whole pad row is nudged down to hug the bottom edge so the jelly standing on the
     // sand stays clearly visible above/through the glass pads.
+    // Beta 1.0.6 slim layout: radii ~20% smaller (arrow 46, JUMP 38, SPIKE 50, TOSS 34, SKILL 32) and the
+    // whole cluster squeezed into the bottom-right corner: bottom row gap 4px (JUMP 20px), TOSS/SKILL arc
+    // lowered (y 390 instead of 354) and pulled outward to the right edge so the right-court jelly (P2 AI at
+    // its 0.71vw home / 0.74vw serve-ready spot) and its falling ball path stay clear.
     if (mode === 'online') {
       var os = onlineSide();
       var kl = os === 1 ? '←' : 'A', kr = os === 1 ? '→' : 'D', kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F', kt = os === 1 ? '↓' : 'S';
-      add(os, 'left',  96, 66, 58, '◀', kl);
-      add(os, 'right', 240, 66, 58, '▶', kr);
-      add(os, 'jump',  262, 74, 48, tr('ctrlJump'), kj, true);
-      add(os, 'spike', 128, 70, 62, tr('ctrlSpike'), ks, true);
-      add(os, 'toss',  322, 186, 42, tr('ctrlToss'), kt, true);
-      add(os, 'skill', 118, 186, 40, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
+      add(os, 'left',  74, 50, 46, '◀', kl);
+      add(os, 'right', 202, 50, 46, '▶', kr);
+      add(os, 'jump',  200, 58, 38, tr('ctrlJump'), kj, true);
+      add(os, 'spike', 94, 54, 50, tr('ctrlSpike'), ks, true);
+      add(os, 'toss',  228, 150, 34, tr('ctrlToss'), kt, true);
+      add(os, 'skill', 80, 150, 32, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
       return list;
     }
-    add(0, 'left',  96, 66, 58, '◀', 'A');
-    add(0, 'right', 240, 66, 58, '▶', 'D');
-    add(0, 'jump',  262, 74, 48, tr('ctrlJump'), 'W', true);
-    add(0, 'spike', 128, 70, 62, tr('ctrlSpike'), 'F', true);
-    add(0, 'toss',  322, 186, 42, tr('ctrlToss'), 'S', true);
-    add(0, 'skill', 118, 186, 40, tr('ctrlSkill'), 'E', true);
+    add(0, 'left',  74, 50, 46, '◀', 'A');
+    add(0, 'right', 202, 50, 46, '▶', 'D');
+    add(0, 'jump',  200, 62, 38, tr('ctrlJump'), 'W', true);
+    add(0, 'spike', 94, 60, 50, tr('ctrlSpike'), 'F', true);
+    add(0, 'toss',  228, 150, 34, tr('ctrlToss'), 'S', true);
+    add(0, 'skill', 80, 150, 32, tr('ctrlSkill'), 'E', true);
     return list;
   }
   // 2P same-phone: compact mirrored cluster on each player's own half (v1.0.1: 6 pads each incl. TOSS)
   // arrows/SPIKE hug the thumb edge; JUMP beside SPIKE; TOSS in the upper thumb arc; SKILL above SPIKE.
-  add(0, 'left',  72, 58, 48, '◀', 'A');
-  add(0, 'right', 172, 58, 48, '▶', 'D');
-  add(0, 'jump',  267, 67, 43, tr('ctrlJump'), 'W');
-  add(0, 'spike', 366, 64, 52, tr('ctrlSpike'), 'F');
-  add(0, 'toss',  214, 150, 36, tr('ctrlToss'), 'S');
-  add(0, 'skill', 356, 162, 34, tr('ctrlSkill'), 'E');
-  add(1, 'left',  172, 58, 48, '◀', '←', true);
-  add(1, 'right', 72, 58, 48, '▶', '→', true);
-  add(1, 'jump',  267, 67, 43, tr('ctrlJump'), '↑', true);
-  add(1, 'spike', 366, 64, 52, tr('ctrlSpike'), 'Enter', true);
-  add(1, 'toss',  214, 150, 36, tr('ctrlToss'), '↓', true);
-  add(1, 'skill', 356, 162, 34, tr('ctrlSkill'), '/', true);
+  // Beta 1.0.6: shrunk ~20% like 1P (arrow 38, JUMP 34, SPIKE 42, TOSS 29, SKILL 27) and tucked into the corner.
+  add(0, 'left',  60, 42, 38, '◀', 'A');
+  add(0, 'right', 148, 42, 38, '▶', 'D');
+  add(0, 'jump',  232, 48, 34, tr('ctrlJump'), 'W');
+  add(0, 'spike', 336, 46, 42, tr('ctrlSpike'), 'F');
+  add(0, 'toss',  170, 118, 29, tr('ctrlToss'), 'S');
+  add(0, 'skill', 338, 126, 27, tr('ctrlSkill'), 'E');
+  add(1, 'left',  148, 42, 38, '◀', '←', true);
+  add(1, 'right', 60, 42, 38, '▶', '→', true);
+  add(1, 'jump',  232, 48, 34, tr('ctrlJump'), '↑', true);
+  add(1, 'spike', 336, 46, 42, tr('ctrlSpike'), 'Enter', true);
+  add(1, 'toss',  170, 118, 29, tr('ctrlToss'), '↓', true);
+  add(1, 'skill', 338, 126, 27, tr('ctrlSkill'), '/', true);
   return list;
 }
 
@@ -2874,12 +2882,19 @@ function setFitFont(ctx, text, maxW, base) {
   }
 }
 /* ---------------- v3.2 compact glowing SKILL pad (gauge ring + ready halo) ---------------- */
-// v3.2.1: translucent glass idle opacity for the touch pads (0.44; lighter mid-serve, faint during point/end)
-// so the jelly standing on the sand stays visible through/above the controls; press/glow always snaps to 1.0.
+// Beta 1.0.6: even lighter translucent glass idle opacity for the touch pads (0.28; 0.20 mid-serve, 0.15 during
+// point/end) so the sand, the jellies and the ball path show cleanly through the controls — press / glow / MAX!
+// / lock ring / deny pulse always snap back to full 1.0.
 function padIdleAlpha(serveScene, fades) {
-  if (fades) return 0.24;
-  if (serveScene) return 0.32;
-  return 0.44;
+  if (fades) return 0.15;
+  if (serveScene) return 0.20;
+  return 0.28;
+}
+// Beta 1.0.6: glyphs & icons stay a step brighter than the glass body so even the faint idle pad reads at a glance.
+function padLabelAlpha(serveScene, fades) {
+  if (fades) return 0.42;
+  if (serveScene) return 0.52;
+  return 0.68;
 }
 function drawSkillTagPill(ctx, c, p, r, ready, pulse) {
   var tag = charSkillTag(p.char);
@@ -2924,8 +2939,11 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   var OUT = '#0d1b2a';
   var archCol = p ? charArchInfo(p.char).color : '#38b6ff';
   ctx.save();
-  // v3.2.1: translucent glass idle (~0.44) so the jelly behind stays visible — pops to 1.0 on press / ready
-  ctx.globalAlpha = (pressed || ready) ? 1 : padIdleAlpha(serveScene, fades);
+  // Beta 1.0.6: very light glass idle (0.28) so the jelly behind stays visible — pops to 1.0 on press / ready;
+  // the gauge + label + % readout are painted a step brighter (padLabelAlpha) so the pad is still legible.
+  var skGlassA = (pressed || ready) ? 1 : padIdleAlpha(serveScene, fades);
+  var skLabelA = (pressed || ready) ? 1 : padLabelAlpha(serveScene, fades);
+  ctx.globalAlpha = skGlassA;
   ctx.beginPath(); ctx.arc(c.x, c.y + 4, r, 0, TAU); ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
   if (ready) {
     // v3.2.3 crisp pulsing MAX! aura: wide glow + rotating sparkle dots + dark/gold/white triple ring
@@ -2949,10 +2967,6 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
     ctx.beginPath(); ctx.arc(c.x, c.y, r + 1.8, 0, TAU);
     ctx.lineWidth = 2.2; ctx.strokeStyle = '#fffbe0'; ctx.stroke();
   }
-  if (active) {
-    ctx.beginPath(); ctx.arc(c.x, c.y, r + 5, 0, TAU);
-    ctx.lineWidth = 5; ctx.strokeStyle = archCol; ctx.stroke();
-  }
   ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU);
   if (pressed || ready) {
     var bg = ctx.createLinearGradient(c.x, c.y - r, c.x, c.y + r);
@@ -2961,6 +2975,14 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   } else ctx.fillStyle = 'rgba(14,34,62,0.88)';
   ctx.fill();
   ctx.lineWidth = ready ? 6 : 4.5; ctx.strokeStyle = ready ? OUT : INK; ctx.stroke();
+  // Beta 1.0.6: crisp state feedback (active ring + charge gauge + label/%/key) draws at the brighter label alpha
+  ctx.globalAlpha = skLabelA;
+  if (active) {
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(c.x, c.y, r + 5, 0, TAU);
+    ctx.lineWidth = 5; ctx.strokeStyle = archCol; ctx.stroke();
+    ctx.globalAlpha = skLabelA;
+  }
   // charge gauge arc around the pad (clockwise from top)
   ctx.lineWidth = ready ? 6 : 5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.arc(c.x, c.y, r + 4, -PI / 2, -PI / 2 + TAU * Math.max(0.001, sg));
@@ -2970,21 +2992,22 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   var lbl = tr('ctrlSkill');
   if (ready) {
-    // v3.2.3 ready layout: 스킬 (small) / MAX! (big) / 발동! pill cue / key
-    setFitFont(ctx, lbl, r * 1.5, 12);
+    // v3.2.3 ready layout: 스킬 (small) / MAX! (big) / 발동! pill cue — Beta 1.0.6 re-proportioned for the slimmer
+    // pad (r 32): the cue pill moved down a hair and the key hint is skipped in the ready state so nothing collides
+    setFitFont(ctx, lbl, r * 1.5, 11);
     ctx.lineWidth = 2; ctx.strokeStyle = OUT;
-    ctx.strokeText(lbl, c.x, c.y - r * 0.54);
+    ctx.strokeText(lbl, c.x, c.y - r * 0.56);
     ctx.fillStyle = INK;
-    ctx.fillText(lbl, c.x, c.y - r * 0.54);
-    ctx.font = 'bold ' + Math.round(r * 0.47) + 'px Galmuri11, sans-serif';
-    ctx.lineWidth = 3.2; ctx.strokeStyle = OUT; ctx.strokeText('MAX!', c.x, c.y - r * 0.04);
-    ctx.fillStyle = '#ffffff'; ctx.fillText('MAX!', c.x, c.y - r * 0.04);
+    ctx.fillText(lbl, c.x, c.y - r * 0.56);
+    ctx.font = 'bold ' + Math.round(r * 0.46) + 'px Galmuri11, sans-serif';
+    ctx.lineWidth = 2.8; ctx.strokeStyle = OUT; ctx.strokeText('MAX!', c.x, c.y - r * 0.02);
+    ctx.fillStyle = '#ffffff'; ctx.fillText('MAX!', c.x, c.y - r * 0.02);
     var cue = tr('skillCue');
-    var cueFs = Math.max(9, Math.round(r * 0.30));
+    var cueFs = Math.max(8, Math.round(r * 0.30));
     ctx.font = 'bold ' + cueFs + 'px Galmuri11, sans-serif';
     var ctw = ctx.measureText(cue).width || (cue.length * cueFs);
-    var cw = Math.round(Math.min(r * 1.8, Math.max(28, ctw + 12))), chh = Math.round(r * 0.34);
-    var ccy = Math.round(c.y + r * 0.43);
+    var cw = Math.round(Math.min(r * 1.9, Math.max(26, ctw + 12))), chh = Math.round(r * 0.36);
+    var ccy = Math.round(c.y + r * 0.44);
     ctx.fillStyle = OUT; roundRect(ctx, c.x - cw / 2 - 1.5, ccy - chh / 2 - 1.5, cw + 3, chh + 3, chh / 2 + 1.5); ctx.fill();
     ctx.fillStyle = '#d81b60'; roundRect(ctx, c.x - cw / 2, ccy - chh / 2, cw, chh, chh / 2); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.fillText(cue, c.x, ccy + 1);
@@ -2999,9 +3022,11 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
     ctx.fillStyle = active ? '#ffffff' : 'rgba(215,240,255,0.96)';
     ctx.fillText(active ? 'ON!' : (Math.round(sg * 100) + '%'), c.x, c.y + 9);
   }
-  ctx.font = 'bold ' + (ready ? 11 : 12) + 'px Galmuri11, sans-serif';
-  ctx.fillStyle = (pressed || ready) ? '#0d1b2a' : 'rgba(255,255,255,0.9)';
-  ctx.fillText(c.sub, c.x, c.y + r - (ready ? 9 : 10));
+  if (!ready) {
+    ctx.font = 'bold 12px Galmuri11, sans-serif';
+    ctx.fillStyle = (pressed || ready) ? '#0d1b2a' : 'rgba(255,255,255,0.92)';
+    ctx.fillText(c.sub, c.x, c.y + r - 10);
+  }
   ctx.restore();
   // v3.2.3: short skill tag pill right above the pad (e.g. 썬더 / 실드 / 강타 / 점프 / 드롭 / 철벽)
   if (p) drawSkillTagPill(ctx, c, p, r, ready, pulse);
@@ -3070,8 +3095,9 @@ function drawControls(ctx, t) {
     var pulse = 0.5 + 0.5 * Math.sin(t * 13);
     if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
     else if (glowOn && !pressed) r *= 1 + 0.035 * pulse;
-    // v3.2.1: translucent glass idle (0.44; 0.32 during the serve) so players behind the pads stay readable —
-    // full 1.0 brightness on press or golden-orange spike / cyan TOSS glow.
+    // Beta 1.0.6: very light translucent glass idle (0.28; 0.20 during the serve, 0.15 on point/end) so the court,
+    // the jellies and the ball path stay readable — full 1.0 brightness on press or golden-orange spike / cyan
+    // TOSS glow.
     ctx.globalAlpha = (pressed || glowOn) ? 1 : padIdleAlpha(serveScene, fades);
     if (tossLocked && !pressed) ctx.globalAlpha *= 0.58;   // Beta 1.0.5: slightly dimmed while locked
     // drop shadow
@@ -3140,10 +3166,18 @@ function drawControls(ctx, t) {
       }
       ctx.globalAlpha = gaPad;
     }
-    // icon + label
+    // icon + label — Beta 1.0.6: drawn a step brighter than the glass body (padLabelAlpha) with thin crisp
+    // ink outlines so the faint 0.28 idle pad still reads at a glance
+    ctx.globalAlpha = (pressed || glowOn) ? 1 : padLabelAlpha(serveScene, fades);
+    if (tossLocked && !pressed) ctx.globalAlpha *= 0.7;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var labelCol = (pressed || glowOn) ? INK : '#ffffff';
-    var subCol = (pressed || glowOn) ? INK : 'rgba(255,255,255,0.88)';
+    var subCol = (pressed || glowOn) ? INK : 'rgba(255,255,255,0.92)';
+    var keyHint = function (txt, kx, ky) {
+      ctx.lineJoin = 'round'; ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
+      ctx.strokeText(txt, kx, ky);
+      ctx.fillText(txt, kx, ky);
+    };
     if (c.id === 'left' || c.id === 'right') {
       var dir = c.id === 'left' ? -1 : 1;
       ctx.beginPath();
@@ -3152,20 +3186,22 @@ function drawControls(ctx, t) {
       ctx.lineTo(c.x - dir * (r * 0.30), c.y + r * 0.34 - 5);
       ctx.closePath();
       ctx.fillStyle = labelCol; ctx.fill();
-      ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke();
       ctx.font = 'bold 14px Galmuri11, sans-serif';
       ctx.fillStyle = subCol;
-      ctx.fillText(c.sub, c.x, c.y + r - 14);
+      keyHint(c.sub, c.x, c.y + r - 14);
     } else if (c.id === 'jump') {
       var jl = tr('ctrlJump');
       setFitFont(ctx, jl, r * (curLang() === 'en' ? 1.62 : 2.4), 24);
-      ctx.lineWidth = 4; ctx.strokeStyle = INK;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
       ctx.strokeText(jl, c.x, c.y - 6);
       ctx.fillStyle = labelCol;
       ctx.fillText(jl, c.x, c.y - 6);
       ctx.font = 'bold 14px Galmuri11, sans-serif';
       ctx.fillStyle = subCol;
-      ctx.fillText(c.sub, c.x, c.y + r - 14);
+      keyHint(c.sub, c.x, c.y + r - 14);
     } else if (c.id === 'toss') {
       // v1.0.1 TOSS pad: compact double up-chevron icon (top) + 띄우기 / TOSS label + key hint
       var tx = c.x, ty = c.y - r * 0.56;
@@ -3173,33 +3209,34 @@ function drawControls(ctx, t) {
       ctx.moveTo(tx - r * 0.26, ty + r * 0.16); ctx.lineTo(tx, ty - r * 0.08); ctx.lineTo(tx + r * 0.26, ty + r * 0.16);
       ctx.moveTo(tx - r * 0.26, ty + r * 0.42); ctx.lineTo(tx, ty + r * 0.18); ctx.lineTo(tx + r * 0.26, ty + r * 0.42);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.lineWidth = Math.max(3.0, r * 0.10); ctx.strokeStyle = (pressed || tossOn) ? INK : '#d8f7ff';
+      ctx.lineWidth = Math.max(2.6, r * 0.085); ctx.strokeStyle = (pressed || tossOn) ? INK : '#d8f7ff';
       ctx.stroke();
       ctx.lineCap = 'butt';
       var tlb = tr('ctrlToss');
       // Beta 1.0.1 UI polish: slightly larger label + a thin, crisp ink outline (was a chunky 3.2px
       // stroke on 17px Korean glyphs → cramped at 844×390).
-      setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.80 : 2.30), 19);
+      setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.80 : 2.30), 17);   // Beta 1.0.6: 17px fits the slim r34 pad cleanly
       ctx.lineJoin = 'round';
       ctx.lineWidth = 2.0; ctx.strokeStyle = INK;
-      ctx.strokeText(tlb, c.x, c.y + r * 0.30);
+      ctx.strokeText(tlb, c.x, c.y + r * 0.28);
       ctx.fillStyle = labelCol;
-      ctx.fillText(tlb, c.x, c.y + r * 0.30);
-      ctx.font = 'bold 12px Galmuri11, sans-serif';
+      ctx.fillText(tlb, c.x, c.y + r * 0.28);
+      ctx.font = 'bold 11px Galmuri11, sans-serif';
       ctx.fillStyle = subCol;
-      ctx.fillText(c.sub, c.x, c.y + r - 11);
+      keyHint(c.sub, c.x, c.y + r - 9);
     } else {
       drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
       // v2.1: label flips to an urgent "지금!" / "HIT!" while the ball is in spike range
       var sl = teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike');
       setFitFont(ctx, sl, r * (curLang() === 'en' ? 1.62 : 2.4), teleReady ? 23 : 19);
-      ctx.lineWidth = 4; ctx.strokeStyle = INK;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
       ctx.strokeText(sl, c.x, c.y + r * 0.22);
       ctx.fillStyle = labelCol;
       ctx.fillText(sl, c.x, c.y + r * 0.22);
       ctx.font = 'bold 14px Galmuri11, sans-serif';
       ctx.fillStyle = subCol;
-      ctx.fillText(c.sub, c.x, c.y + r - 14);
+      keyHint(c.sub, c.x, c.y + r - 14);
     }
   }
   ctx.restore();
@@ -7989,7 +8026,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.5';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.5: TOSS anti-mash lock (0.50s hard cooldown + no input queueing + TOSS↔body mutual 0.50s guard + mash streak guard) + dimmed 띄우기 pad with draining lock ring
+var GAME_VERSION = 'Beta 1.0.6';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.6: slim mobile touch pads (~20% smaller radii, +8px hit rim), bottom/edge hug, lighter idle glass (0.28) with crisp brighter glyphs & thin outlines — all Beta 1.0.5 TOSS anti-mash lock features kept
 var el = {};
 var helpPausedGame = false;
 
@@ -8662,7 +8699,7 @@ window.__jv = {
   DPR_CAP: DPR_CAP, effectiveDpr: effectiveDpr, charSkillShort: charSkillShort, selectSkillRect: selectSkillRect,
   legendArrowSlot: legendArrowSlot, fitTextSize: fitTextSize, kstNightStops: kstNightStops,
   SKILL_TIP_DUR: SKILL_TIP_DUR, skillTipTrigger: skillTipTrigger, tickSkillTips: tickSkillTips,
-  padIdleAlpha: padIdleAlpha,
+  padIdleAlpha: padIdleAlpha, padLabelAlpha: padLabelAlpha,
   // v3.2.3 additions: readable skill tags + bigger 2-line card skill copy + [스킬 보기] live preview
   charSkillTag: charSkillTag, charSkillDesc: charSkillDesc, charSkillLines: charSkillLines, charSkillEmoji: charSkillEmoji,
   selectSkillBtnRect: selectSkillBtnRect, selectSkillHitRect: selectSkillHitRect, skillPreviewLayout: skillPreviewLayout,
