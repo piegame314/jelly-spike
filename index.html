@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.14">
+<meta name="version" content="Beta 1.0.15">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -97,6 +97,56 @@
   .verTag{position:absolute;right:14px;bottom:10px;font-family:var(--f-pix);font-size:14px;line-height:1;letter-spacing:1px;
     color:#ffe9a8;text-shadow:1px 1px 0 #0d1b2a;opacity:.86;pointer-events:none;}
 
+  /* ================= Beta 1.0.15: nickname pill (title) · lobby field · ⚙ drawer field ================= */
+  .nickRow{display:flex;justify-content:center;align-items:center;width:100%;}
+  .nickPill{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px 0 14px;border-radius:999px;
+    background:rgba(10,36,64,.74);border:3px solid var(--ink);cursor:text;
+    box-shadow:0 3px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);
+    transition:box-shadow .12s, border-color .12s, background .12s;}
+  .nickPill:focus-within{border-color:#9a5a12;background:rgba(22,54,88,.92);
+    box-shadow:0 0 0 3px rgba(255,210,90,.45), 0 3px 0 rgba(0,0,0,.28), 0 0 16px rgba(255,200,80,.28);}
+  .nickTag{font-family:var(--f-pix);font-size:14px;line-height:1;color:#ffe066;text-shadow:1px 1px 0 rgba(0,0,0,.5);white-space:nowrap;}
+  .nickInput{font-family:var(--f-pix);font-size:16px;font-weight:700;line-height:1;color:var(--ink);background:#fff6dc;
+    border:2.5px solid var(--ink);border-radius:9px;width:112px;height:27px;padding:0 6px;text-align:center;outline:none;
+    box-shadow:inset 0 2px 0 rgba(0,0,0,.12);caret-color:#9a5a12;
+    user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:manipulation;}
+  .nickInput::placeholder{color:#b89e74;font-weight:400;}
+  .nickInput:focus{background:#fff0b8;box-shadow:0 0 0 2px rgba(255,210,90,.55);}
+  .nickPen{font-size:14px;line-height:1;color:#bfe9ff;opacity:.9;}
+  .nickPill.empty .nickPen{opacity:.45;}
+  @media (max-height:430px){
+    .titleWrap{gap:6px;}
+    .logo-en{margin-bottom:4px;}
+    .logo-ko{font-size:56px;}
+    .logo-sub{margin-top:6px;font-size:16px;}
+    .optCard{padding:6px 12px;gap:5px;}
+    .seg button{min-height:42px;font-size:18px;}
+    .titleActions .btn-arcade.big{min-height:50px;font-size:25px;}
+    .titleActions .chip{min-height:42px;font-size:16px;}
+    .charRow .chip{min-height:42px;font-size:16px;}
+    .charNow{font-size:14px;padding:6px 11px;}
+    .nickPill{min-height:32px;}
+    .nickInput{height:25px;font-size:15px;}
+    .bgmPill{padding:5px 12px;font-size:13px;}
+    .titleFoot{font-size:13px;}
+  }
+  /* Portrait phone rotated to landscape (390×844 → rotated 844×390 stage): media queries see the 844px height,
+     so the same compact title sizing is keyed off the rotated stage class instead. */
+  #stage.rotated .titleWrap{gap:6px;}
+  #stage.rotated .logo-en{margin-bottom:4px;}
+  #stage.rotated .logo-ko{font-size:56px;}
+  #stage.rotated .logo-sub{margin-top:6px;font-size:16px;}
+  #stage.rotated .optCard{padding:6px 12px;gap:5px;}
+  #stage.rotated .seg button{min-height:42px;font-size:18px;}
+  #stage.rotated .titleActions .btn-arcade.big{min-height:50px;font-size:25px;}
+  #stage.rotated .titleActions .chip{min-height:42px;font-size:16px;}
+  #stage.rotated .charRow .chip{min-height:42px;font-size:16px;}
+  #stage.rotated .charNow{font-size:14px;padding:6px 11px;}
+  #stage.rotated .nickPill{min-height:32px;}
+  #stage.rotated .nickInput{height:25px;font-size:15px;}
+  #stage.rotated .bgmPill{padding:5px 12px;font-size:13px;}
+  #stage.rotated .titleFoot{font-size:13px;}
+
   /* ================= Beta 1.0.14: top HUD — collapsible ≡ menu on ALL viewports =================
      Bar (one non-overlapping flex row, justify-content:space-between):  [||]  |  (canvas scoreboard slot)  |  [≡]
      Tapping [≡] opens #hudPopover right below it, strict clear of the scoreboard (top >= scoreboard bottom + 6px).
@@ -163,23 +213,38 @@
   .meScore{font-family:var(--f-pix);font-size:32px;margin:4px 0 2px;letter-spacing:2px;}
   .meSub{font-family:var(--f-pix);font-size:17px;color:#bfe9ff;margin-bottom:12px;line-height:1.35;}
   .rowBtns{display:flex;gap:12px;justify-content:center;}
-  /* ================= Beta 1.0.2 victory result screen (kept in Beta 1.0.3) ================= */
+  /* ================= Beta 1.0.2 victory result screen — Beta 1.0.15 GRAND CELEBRATION upgrade ================= */
   #matchEnd{z-index:4;}
-  .panel.endPanel{width:600px;max-width:96%;padding:8px 16px 12px;}
-  .meStage{display:block;width:100%;height:128px;border-radius:14px;border:3px solid var(--ink);
-    background:linear-gradient(180deg,#1d5f9e 0%,#49a8dd 55%,#a9e6f5 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);}
-  .panel.endPanel .meTitle{font-size:30px;margin-top:4px;}
-  .panel.endPanel .meScore{font-size:26px;margin:0 0 2px;}
-  .meChips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 0 4px;}
-  .meChip{font-family:var(--f-pix);font-size:15px;font-weight:700;color:#0d1b2a;background:rgba(255,255,255,.90);
+  .panel.endPanel{width:620px;max-width:96%;padding:8px 16px 12px;
+    background:radial-gradient(ellipse at 50% 0%, rgba(72,54,130,.97) 0%, rgba(25,32,74,.97) 54%, rgba(16,24,58,.98) 100%);
+    border-color:#1b1433;box-shadow:0 8px 0 rgba(0,0,0,.30), 0 0 34px rgba(255,190,70,.22), inset 0 0 0 2px rgba(255,226,140,.18);}
+  .meStage{display:block;width:100%;height:auto;aspect-ratio:840/240;border-radius:14px;border:3px solid var(--ink);
+    background:linear-gradient(180deg,#1b1d63 0%,#6a2b91 45%,#e05a5a 78%,#ffb347 100%);
+    box-shadow:inset 0 0 0 2px rgba(255,240,180,.26), 0 0 18px rgba(255,200,80,.28);}
+  .panel.endPanel .meTitle{font-size:36px;line-height:1.12;margin-top:6px;letter-spacing:1px;transform-origin:50% 55%;
+    color:#ffe066;text-shadow:2px 2px 0 var(--ink), -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 0 4px 0 #8a4a0a;}
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .panel.endPanel .meTitle{background:linear-gradient(180deg,#fffbe0 0%,#ffec8a 16%,#ffc41f 40%,#e08a00 55%,#ffcc33 70%,#fff0a0 86%,#ffd94a 100%);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none;
+      filter:drop-shadow(0 1.5px 0 #2d1b45) drop-shadow(0 -1.5px 0 #2d1b45) drop-shadow(1.5px 0 0 #2d1b45) drop-shadow(-1.5px 0 0 #2d1b45) drop-shadow(0 4px 0 rgba(95,52,8,.95)) drop-shadow(0 0 14px rgba(255,214,90,.6));}
+  }
+  .panel.endPanel .meTitle.p2{color:#ffe066;}
+  .panel.endPanel .meTitle.pop{animation:meTitlePop .56s cubic-bezier(.2,1.5,.45,1) both;}
+  @keyframes meTitlePop{0%{transform:scale(.55) translateY(10px);opacity:0;}62%{transform:scale(1.12) translateY(-3px);opacity:1;}100%{transform:scale(1) translateY(0);opacity:1;}}
+  .panel.endPanel .meScore{font-size:30px;margin:0 0 3px;color:#fff;text-shadow:2px 2px 0 var(--ink), 0 0 12px rgba(255,220,120,.45);letter-spacing:2px;}
+  .panel.endPanel .meScore.pop{animation:meScorePop .42s .14s cubic-bezier(.2,1.4,.45,1) both;}
+  @keyframes meScorePop{0%{transform:scale(.7);opacity:0;}100%{transform:scale(1);opacity:1;}}
+  .meChips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 5px;}
+  .meChip{font-family:var(--f-pix);font-size:15px;font-weight:700;color:#0d1b2a;background:rgba(255,255,255,.92);
     border:2.5px solid var(--ink);border-radius:999px;padding:2px 11px;line-height:1.35;white-space:nowrap;}
+  .meChip.ace{background:linear-gradient(180deg,#fff6b8 0%,#ffd94a 100%);}
   .meChip.loser{background:#ffe1ea;}
-  .panel.endPanel .meSub{font-size:15px;margin:0 0 6px;}
+  .panel.endPanel .meSub{font-size:15px;margin:0 0 6px;color:#d9f0ff;}
   .panel.endPanel .meSub:empty{display:none;}
   .panel.endPanel .rowBtns{gap:8px;}
   .panel.endPanel .btn-arcade{min-height:42px;font-size:17px;padding:0 12px;border-radius:12px;box-shadow:0 4px 0 #9a5a12;}
   .panel.endPanel .btn-arcade.ghost{box-shadow:0 4px 0 rgba(0,0,0,.36);}
-  @media (max-height:400px){ .meStage{height:112px;} .panel.endPanel .meTitle{font-size:26px;} .panel.endPanel .btn-arcade{min-height:38px;font-size:15px;} }
+  @media (max-height:400px){ .panel.endPanel .meTitle{font-size:31px;margin-top:4px;} .panel.endPanel .meScore{font-size:27px;} .panel.endPanel .btn-arcade{min-height:38px;font-size:15px;} .meChip{font-size:14px;padding:2px 10px;} }
   .helpGrid{display:flex;flex-direction:column;gap:6px;text-align:left;font-family:var(--f-read);font-size:14.5px;line-height:1.28;margin-bottom:0;}
   .helpGrid>div{background:rgba(255,255,255,.08);border-radius:12px;padding:5px 9px;border:2px solid rgba(255,255,255,.12);}
   .helpGrid b{font-family:var(--f-pix);font-size:15px;display:block;margin-bottom:1px;}
@@ -207,6 +272,19 @@
   .onlinePanel{width:600px;max-width:96%;padding:8px 16px 10px;}
   .onlineHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
   .onlineHead h2{margin:0;font-size:21px;}
+  /* Beta 1.0.15: 내 닉네임 row (always visible in the online lobby, menu + room) */
+  .onNickRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:1px auto 5px;padding:3px 10px;border-radius:12px;
+    background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);width:fit-content;max-width:100%;}
+  .onNickLbl{font-family:var(--f-pix);font-size:14px;line-height:1;color:#ffe066;text-shadow:1px 1px 0 var(--ink);white-space:nowrap;}
+  .onNickInput{font-family:var(--f-pix);font-size:15px;font-weight:700;line-height:1;color:var(--ink);background:#fff6dc;
+    border:2.5px solid var(--ink);border-radius:9px;width:124px;height:28px;padding:0 6px;text-align:center;outline:none;
+    box-shadow:inset 0 2px 0 rgba(0,0,0,.12);caret-color:#9a5a12;
+    user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:manipulation;}
+  .onNickInput::placeholder{color:#b89e74;font-weight:400;}
+  .onNickInput:focus{background:#fff0b8;box-shadow:0 0 0 2px rgba(255,210,90,.55);}
+  .onSlotNick{font-family:var(--f-pix);font-size:12.5px;line-height:1.2;color:#ffe066;text-shadow:1px 1px 0 var(--ink);
+    margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .onSlotNick:empty{display:none;}
   .onCloseBtn{font-size:16px;min-height:32px;padding:0 11px;border-radius:10px;}
   .onSplit{display:flex;gap:10px;align-items:stretch;}
   .onBox{flex:1;min-width:0;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);border-radius:14px;
@@ -277,6 +355,15 @@
   .ctrlClose{min-height:30px;padding:0 10px;font-size:15px;border-radius:9px;}
   .ctrlSec{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:4px 7px 5px;margin-top:4px;}
   .ctrlLabel{font-size:13.5px;color:#bfe9ff;text-shadow:1px 1px 0 rgba(0,0,0,.45);white-space:nowrap;}
+  /* Beta 1.0.15: nickname field at the top of ⚙ 조작 설정 */
+  .ctrlNickSec{background:rgba(255,224,102,.10);border-color:rgba(255,224,102,.28);}
+  .ctrlNickRow{display:flex;align-items:center;gap:6px;margin-top:3px;}
+  .ctrlNickInput{flex:1;min-width:0;height:28px;border-radius:8px;border:2.5px solid var(--ink);background:#fff6dc;color:var(--ink);
+    font-family:var(--f-pix);font-size:14px;font-weight:700;line-height:1;padding:0 7px;outline:none;text-align:center;
+    box-shadow:inset 0 2px 0 rgba(0,0,0,.12);caret-color:#9a5a12;
+    user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:manipulation;}
+  .ctrlNickInput::placeholder{color:#b89e74;font-weight:400;}
+  .ctrlNickInput:focus{background:#fff0b8;box-shadow:0 0 0 2px rgba(255,210,90,.55);}
   .ctrlLabelRow{display:flex;align-items:center;justify-content:space-between;gap:6px;}
   .ctrlQuick{display:flex;gap:4px;}
   .ctrlSeg{display:flex;gap:5px;margin-top:3px;}
@@ -364,6 +451,14 @@
             <h1 class="logo-ko" id="logoKo"><span class="c1">젤리</span> <span class="c2">스파이크</span></h1>
             <div class="logo-sub" id="logoSub">☀ 여름 바다 배구 대전 ☀</div>
           </div>
+          <!-- Beta 1.0.15: slim inline nickname pill (editable, non-blocking, saved in js314_nick_v1) -->
+          <div class="nickRow" id="nickRow">
+            <label class="nickPill empty" id="nickPillTitle" for="nickInputTitle">
+              <span class="nickTag" id="nickTag">🏷 닉네임</span>
+              <input id="nickInputTitle" class="nickInput" type="text" maxlength="16" placeholder="8자까지" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="닉네임 (최대 8자)">
+              <span class="nickPen" aria-hidden="true">✎</span>
+            </label>
+          </div>
           <div class="optCard">
             <div class="optRow"><span class="optLabel" id="lblMode">모드</span>
               <div class="seg" id="segMode">
@@ -403,7 +498,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.14</div>
+        <div class="verTag" id="verTag">Beta 1.0.15</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -456,12 +551,13 @@
       <!-- ===== MATCH END (Beta 1.0.2 victory result screen — kept in Beta 1.0.3) ===== -->
       <div id="matchEnd" class="overlay hidden">
         <div class="panel endPanel">
-          <canvas id="meStage" class="meStage" width="540" height="128"></canvas>
+          <canvas id="meStage" class="meStage" width="840" height="240"></canvas>
           <div class="meTitle" id="meTitle">레몽 승리!</div>
           <div class="meScore" id="meScore">15 : 9</div>
           <div class="meChips" id="meChips">
             <span class="meChip" id="meChipRally">🔥 최장 랠리 0</span>
             <span class="meChip" id="meChipSkill">⚡ 스킬 0회</span>
+            <span class="meChip ace" id="meChipAce">🎯 에이스 0 · 연속 0</span>
             <span class="meChip loser" id="meChipLose">😢 소다 울먹</span>
           </div>
           <div class="meSub" id="meSub"></div>
@@ -479,6 +575,12 @@
           <div class="onlineHead">
             <h2 id="onTitle">🌐 초대코드 대전</h2>
             <button id="onClose" class="chip onCloseBtn" aria-label="닫기">✕</button>
+          </div>
+
+          <!-- Beta 1.0.15: editable 내 닉네임 field — both players confirm/change it right before matching -->
+          <div class="onNickRow" id="onNickRow">
+            <span class="onNickLbl" id="onNickLbl">🏷 내 닉네임</span>
+            <input id="nickInputOnline" class="onNickInput" type="text" maxlength="16" placeholder="8자까지" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="내 닉네임 (최대 8자)">
           </div>
 
           <div id="onMenu">
@@ -526,11 +628,13 @@
               <div class="onSlot" id="onSlot0">
                 <div class="onSlotTag" id="onSlot0Tag">P1 · 호스트 (왼쪽)</div>
                 <div class="onSlotName" id="onSlot0Name">레몽</div>
+                <div class="onSlotNick" id="onSlot0Nick"></div>
               </div>
               <div class="onVs">vs</div>
               <div class="onSlot" id="onSlot1">
                 <div class="onSlotTag" id="onSlot1Tag">P2 · 게스트 (오른쪽)</div>
                 <div class="onSlotName" id="onSlot1Name">소다</div>
+                <div class="onSlotNick" id="onSlot1Nick"></div>
               </div>
             </div>
             <div class="onPickRow" id="onPickRow">
@@ -569,6 +673,11 @@
         <div class="ctrlHead">
           <span class="ctrlTitle" id="ctrlTitle">⚙ 조작 설정</span>
           <button id="btnCtrlClose" class="chip ctrlClose" aria-label="닫기">✕</button>
+        </div>
+        <!-- Beta 1.0.15: small nickname field at the top of ⚙ 조작 설정 -->
+        <div class="ctrlSec ctrlNickSec">
+          <div class="ctrlLabelRow"><span class="ctrlLabel" id="ctrlNickLabel">🏷 닉네임</span><span class="ctrlVal" id="ctrlNickHint">최대 8자</span></div>
+          <div class="ctrlNickRow"><input id="nickInputCtrl" class="ctrlNickInput" type="text" maxlength="16" placeholder="8자까지" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="닉네임 (최대 8자)"></div>
         </div>
         <div class="ctrlSec">
           <div class="ctrlLabel" id="ctrlMoveLabel">이동 방식</div>
@@ -1100,6 +1209,76 @@ var store = {
   set: function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) { /* storage unavailable */ } }
 };
 
+/* ============================================================
+   Beta 1.0.15 — nicknames (js314_nick_v1)
+   Saved trimmed, max 8 graphemes, plain text only (HTML tags + control/zero-width/bidi chars stripped; every DOM
+   display goes through textContent, canvas through fillText). Unset/empty = graceful fallback to the character name.
+   ============================================================ */
+var NICK_KEY = 'js314_nick_v1';
+var NICK_MAX = 8;
+function nickGraphemes(s) {
+  s = String(s === undefined || s === null ? '' : s);
+  if (typeof Intl !== 'undefined' && Intl && typeof Intl.Segmenter === 'function') {
+    try {
+      var seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+      var out = [], it = seg.segment(s)[Symbol.iterator]();
+      for (var step = it.next(); !step.done; step = it.next()) out.push(step.value.segment);
+      return out;
+    } catch (e) {}
+  }
+  return (typeof Array.from === 'function') ? Array.from(s) : s.split('');
+}
+function sanitizeNick(raw) {
+  var s = String(raw === undefined || raw === null ? '' : raw);
+  s = s.replace(/<[^>]*>/g, '');                       // strip HTML tags first
+  s = s.replace(/[<>]/g, '');                          // drop stray angle brackets
+  s = s.replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');   // control / zero-width / bidi
+  s = s.replace(/\s+/g, ' ').trim();
+  var gs = nickGraphemes(s);
+  if (gs.length > NICK_MAX) s = gs.slice(0, NICK_MAX).join('');
+  return s.replace(/\s+$/g, '');
+}
+function loadNickname() { return sanitizeNick(store.get(NICK_KEY, '')); }
+// Online: the nickname belonging to player side (0 = host/P1, 1 = guest/P2).  Own side falls back to G.nick.
+function onlineSideNick(side) {
+  side = side === 1 ? 1 : 0;
+  var net = (typeof G !== 'undefined' && G) ? G.net : null;
+  var n = '';
+  if (net && net.nicks) n = sanitizeNick(net.nicks[side]);
+  if (!n && net && net.role) {
+    if ((net.role === 'host' && side === 0) || (net.role === 'guest' && side === 1)) n = sanitizeNick(G && G.nick);
+  }
+  return n;
+}
+// Name shown on scoreboards, banners, match-point pill, pause score and the victory screen.
+//  - nickname set → that nickname (local 2P: P1 = my nickname, P2 = 'P2')
+//  - unset/empty  → character name (1P AI: '소다 AI' short / '소다(AI)' paren / plain '소다' in banners)
+//  - online      → each side's own synced nickname, else that side's character name
+function playerName(idx, opts) {
+  opts = opts || {};
+  idx = idx === 1 ? 1 : 0;
+  var net = (typeof G !== 'undefined' && G) ? G.net : null;
+  var G_ = (typeof G !== 'undefined' && G) ? G : {};
+  var onlineMode = !!(G_.mode === 'online' || (net && net.inMatch && net.role));
+  if (onlineMode) {
+    var on = onlineSideNick(idx);
+    if (on) return on;
+    return charName(idx === 0 ? G_.p1Char : G_.p2Char);
+  }
+  var my = sanitizeNick(G_.nick);
+  if (idx === 0) {
+    if (my) return my;
+  } else {
+    if (G_.mode === '1p') {
+      if (opts.ai === 'short') return charNameAiShort(G_.p2Char);
+      if (opts.ai === 'paren') return charNameAiParen(G_.p2Char);
+      return charName(G_.p2Char);
+    }
+    if (my) return 'P2';
+  }
+  return charName(idx === 0 ? G_.p1Char : G_.p2Char);
+}
+
 /* ---------------- i18n (KO / EN) ---------------- */
 // Complete UI string table.  `tr(key)` reads the active language (G.lang);
 // `trf(key, vars)` swaps {placeholders}.  Boot never writes jv_lang — only an
@@ -1121,6 +1300,9 @@ var I18N = {
     titleFootTail: '한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!',
     ariaPause: '일시정지', ariaHelp: '조작법', ariaMute: '소리', ariaRot: '가로 세로 전환', ariaLang: '언어 바꾸기 (한국어/English)',
     hudMenuAria: '메뉴',
+    // Beta 1.0.15 — nickname chip / online lobby / ⚙ drawer / ace·run victory chip
+    nickLabel: '🏷 닉네임', nickMy: '🏷 내 닉네임', nickPlaceholder: '8자까지', nickAria: '닉네임 (최대 8자)',
+    nickCtrlHint: '최대 8자', onSlotNick: '🏷 {nick}',
     helpTitle: '조작법 & 규칙',
     helpP1: 'P1 (왼쪽)', helpP1Body: '터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: A D · W(점프) · S(띄우기) · F / Space(스파이크) · E / Shift(스킬)',
     helpP2: 'P2 (오른쪽)', helpP2Body: '터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: ← → · ↑(점프) · ↓(띄우기) · Enter(스파이크) · / . (스킬)',
@@ -1144,7 +1326,7 @@ var I18N = {
     pauseTitle: '일시정지', btnResume: '계속하기', btnQuit: '메인으로',
     btnRematch: '▶ 다시 하기', btnHome: '타이틀',
     btnEndChars: '🧬 캐릭터 선택',
-    meLongestRally: '🔥 최장 랠리 {n}', meSkillsUsed: '⚡ 스킬 {n}회', meLoserChip: '😢 {name} 울먹',
+    meLongestRally: '🔥 최장 랠리 {n}', meSkillsUsed: '⚡ 스킬 {n}회', meAceRun: '🎯 에이스 {a} · 연속 {r}', meLoserChip: '😢 {name} 울먹',
     name_remon: '레몽', name_soda: '소다', nameSodaAi: '소다 AI', nameSodaAiP: '소다(AI)',
     winSuffix: ' 승리!',
     streakWin: '{n}연승 달성!', bestStreakN: '최고 연승 {n}', beatHard: '고수 AI 격파!',
@@ -1229,6 +1411,9 @@ var I18N = {
     titleFootTail: 'Two players, one phone — thumbs on each side!',
     ariaPause: 'Pause', ariaHelp: 'Controls', ariaMute: 'Sound', ariaRot: 'Toggle wide / tall', ariaLang: 'Switch language (English/한국어)',
     hudMenuAria: 'Menu',
+    // Beta 1.0.15 — nickname chip / online lobby / ⚙ drawer / ace·run victory chip
+    nickLabel: '🏷 Nickname', nickMy: '🏷 My Nickname', nickPlaceholder: 'Up to 8', nickAria: 'Nickname (max 8 characters)',
+    nickCtrlHint: 'Max 8', onSlotNick: '🏷 {nick}',
     helpTitle: 'Controls & Rules',
     helpP1: 'P1 (Left)', helpP1Body: 'Touch: JOYSTICK (left/right) · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: A D · W (JUMP) · S (TOSS) · F / Space (SPIKE) · E / Shift (SKILL)',
     helpP2: 'P2 (Right)', helpP2Body: 'Touch: JOYSTICK (left/right) · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: ← → · ↑ (JUMP) · ↓ (TOSS) · Enter (SPIKE) · / . (SKILL)',
@@ -1252,7 +1437,7 @@ var I18N = {
     pauseTitle: 'Paused', btnResume: 'Resume', btnQuit: 'Title',
     btnRematch: '▶ Rematch', btnHome: 'Title',
     btnEndChars: '🧬 Characters',
-    meLongestRally: '🔥 Longest rally {n}', meSkillsUsed: '⚡ Skills {n}', meLoserChip: '😢 {name} teary',
+    meLongestRally: '🔥 Longest rally {n}', meSkillsUsed: '⚡ Skills {n}', meAceRun: '🎯 Aces {a} · Run {r}', meLoserChip: '😢 {name} teary',
     name_remon: 'Lemong', name_soda: 'Soda', nameSodaAi: 'Soda AI', nameSodaAiP: 'Soda (AI)',
     winSuffix: ' Wins!',
     streakWin: '{n}-win streak!', bestStreakN: 'Best Streak {n}', beatHard: 'Beat Hard AI!',
@@ -3026,6 +3211,27 @@ function matchPointSide() {
   }
   return -1;
 }
+/* Beta 1.0.15: scoreboard name zones + crisp fit for long 8-char Korean nicknames.
+   Names sit inside the left / right zones that stop 8px short of the centred target label ("15점 경기"),
+   never overlap each other, the target pill or the scoreboard's inner border. */
+function scoreboardNameZones(sb, cx, targetW) {
+  var midPad = 8;
+  var midL = cx - targetW / 2 - midPad;
+  var midR = cx + targetW / 2 + midPad;
+  return [
+    { x0: sb.x + 10, x1: midL },
+    { x0: midR, x1: sb.x + sb.w - 10 }
+  ];
+}
+function fitScoreboardName(ctx, name, maxW) {
+  var fs = 14;
+  ctx.font = 'bold ' + fs + 'px Galmuri11, sans-serif';
+  var w0 = ctx.measureText(name).width || (String(name).length * fs * 0.9);
+  if (maxW > 0 && w0 > maxW) fs = Math.max(8.5, Math.floor((fs * maxW / w0) * 10) / 10);
+  ctx.font = 'bold ' + fs + 'px Galmuri11, sans-serif';
+  var w1 = ctx.measureText(name).width || (String(name).length * fs * 0.9);
+  return { fs: fs, width: Math.min(w1, Math.max(8, maxW)), scaled: fs < 14 };
+}
 
 function drawScoreboard(ctx, t) {
   if (G.screen === 'title' || G.screen === 'select') return;
@@ -3047,8 +3253,13 @@ function drawScoreboard(ctx, t) {
   // mascot faces (celebration expressions)
   drawMiniJelly(ctx, cx - 124, y + 30, 0, 15, t, P[0].cheerT > 0 ? 'happy' : (P[0].dizzyT > 0 ? 'dizzy' : 'normal'));
   drawMiniJelly(ctx, cx + 124, y + 30, 1, 15, t, P[1].cheerT > 0 ? 'happy' : (P[1].dizzyT > 0 ? 'dizzy' : 'normal'));
-  // digits
+  // digits + nickname-aware names
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '12px Galmuri11, sans-serif';
+  var sbTarget = trf('sbTarget', { n: G.target });
+  var sbTargetW = ctx.measureText(sbTarget).width || (sbTarget.length * 8);
+  var sbZones = scoreboardNameZones(sb, cx, sbTargetW);
+  var sbAiOpt = (G.mode === '1p' && G.screen === 'playing') ? 'short' : undefined;
   for (var i = 0; i < 2; i++) {
     var pop = clamp(G.scorePop[i] || 0, 0, 1);
     var bs = Math.sin(pop * PI);
@@ -3058,21 +3269,25 @@ function drawScoreboard(ctx, t) {
     var sy = y + 27 - bs * 3;
     ctx.fillStyle = 'rgba(51,32,74,0.25)'; ctx.fillText(String(G.score[i]), sx + 2, sy + 2);
     ctx.fillStyle = i === 0 ? '#e08a00' : '#1273bd'; ctx.fillText(String(G.score[i]), sx, sy);
-    ctx.font = 'bold 14px Galmuri11, sans-serif';
+    //Beta 1.0.15 name (nickname or character-name fallback) fitted inside its safe half-zone
+    var nmTxt = i === 0 ? playerName(0) : playerName(1, { ai: sbAiOpt });
+    var zn = sbZones[i];
+    var maxNW = Math.max(20, zn.x1 - zn.x0);
+    var nmFit = fitScoreboardName(ctx, nmTxt, maxNW);
     ctx.fillStyle = i === 0 ? '#b06a00' : '#0f5f9e';
-    ctx.fillText(i === 0 ? charName(G.p1Char) : (G.mode === '1p' && i === 1 && G.screen === 'playing' ? charNameAiShort(G.p2Char) : charName(G.p2Char)), sx, y + 53);
+    ctx.fillText(nmTxt, (zn.x0 + zn.x1) / 2, y + 53, maxNW);
   }
   ctx.font = 'bold 30px Galmuri11, sans-serif';
   ctx.fillStyle = '#33204a';
   ctx.fillText(':', cx, y + 24);
   ctx.font = '12px Galmuri11, sans-serif';
   ctx.fillStyle = '#9a7440';
-  ctx.fillText(trf('sbTarget', { n: G.target }), cx, y + 53);
+  ctx.fillText(sbTarget, cx, y + 53);
   // match point / deuce pill
   var mp = matchPointSide();
   if (mp >= 0 || (G.screen === 'playing' && G.phase !== 'ended' && G.score[0] >= G.target - 1 && G.score[1] >= G.target - 1 && Math.abs(G.score[0] - G.score[1]) < 2)) {
     var both = G.score[0] >= G.target - 1 && G.score[1] >= G.target - 1;
-    var txt = both ? trf('deuce', { n: G.target }) : trf('matchPoint', { name: mp === 0 ? charName(G.p1Char) : charName(G.p2Char) });
+    var txt = both ? trf('deuce', { n: G.target }) : trf('matchPoint', { name: playerName(mp) });
     if (both) ctx.font = 'bold ' + (curLang() === 'en' ? 13 : 15) + 'px Galmuri11, sans-serif'; else ctx.font = 'bold 16px Galmuri11, sans-serif';
     var tw = ctx.measureText(txt).width;
     var pw = tw + 26, phh = 25, py = y + h + 9, pxo = Math.round(cx - pw / 2);
@@ -3108,12 +3323,19 @@ function drawScoreboard(ctx, t) {
 // v3.2.3: darker, thicker ink outline (#0d1b2a) so arcade/callout text stays razor-crisp over the
 // bright daytime clouds & turquoise water (playtest: the old #33204a + white inner ring washed out).
 var OUTLINE_INK = '#0d1b2a';
-function drawArcadeText(ctx, text, x, y, size, fill, alpha) {
+function drawArcadeText(ctx, text, x, y, size, fill, alpha, maxW) {
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha = alpha;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = 'bold ' + size + 'px Galmuri11, "Press Start 2P", sans-serif';
+  if (maxW && maxW > 40) {
+    var tw0 = ctx.measureText(text).width || (String(text).length * size * 0.9);
+    if (tw0 > maxW) {
+      size = Math.max(20, Math.floor(size * maxW / tw0 * 10) / 10);
+      ctx.font = 'bold ' + size + 'px Galmuri11, "Press Start 2P", sans-serif';
+    }
+  }
   ctx.lineJoin = 'round';
   ctx.fillStyle = 'rgba(13,27,42,0.55)';
   ctx.fillText(text, 3, 5);
@@ -3190,7 +3412,7 @@ function drawBanners(ctx, t) {
     var pr = clamp(G.stateT / 0.24, 0, 1);
     var sc = lerp(0.55, 1, easeOutBack(pr));
     var scorer = G.lastScorer;
-    var name = scorer === 0 ? charName(G.p1Char) : charName(G.p2Char);
+    var name = playerName(scorer);
     var dbl = G.lastPointKind === 'doubleFault';
     var over = G.lastPointKind === 'overTouch';
     var col = (dbl || over) ? '#ff7a59' : (scorer === 0 ? '#ffd94a' : '#8fe3ff');
@@ -3198,7 +3420,8 @@ function drawBanners(ctx, t) {
     ctx.translate(cx, 205);
     ctx.scale(sc, sc);
     // v1.0.1: 4th-touch fault banner "4터치! / 4 TOUCHES!" (sub shows who scored)
-    drawArcadeText(ctx, over ? tr('bannerOverTouch') : (dbl ? tr('bannerDoubleFault') : trf('bannerPoint', { name: name })), 0, 0, curLang() === 'en' ? 46 : 58, col, 1);
+    // Beta 1.0.15: scorer name = nickname when set; maxW keeps an 8-char Korean nickname on one crisp line
+    drawArcadeText(ctx, over ? tr('bannerOverTouch') : (dbl ? tr('bannerDoubleFault') : trf('bannerPoint', { name: name })), 0, 0, curLang() === 'en' ? 46 : 58, col, 1, (G.vw - 48) / Math.max(0.55, sc));
     ctx.restore();
     // small sparkle stars around banner
     for (var i = 0; i < 4; i++) {
@@ -3208,11 +3431,11 @@ function drawBanners(ctx, t) {
     var s0 = G.score[0], s1 = G.score[1];
     var sub = (dbl || over) ? trf('bannerPoint', { name: name }) : '';
     if (s0 >= G.target - 1 && s1 >= G.target - 1 && Math.abs(s0 - s1) < 2) sub = trf('deuce', { n: G.target });
-    else if (Math.max(s0, s1) >= G.target - 1 && Math.max(s0, s1) < G.target) sub = trf('matchPoint', { name: s0 > s1 ? charName(G.p1Char) : charName(G.p2Char) });
-    if (sub) drawArcadeText(ctx, sub, cx, 256, 22, '#ffffff', clamp((G.stateT - 0.2) * 5, 0, 1));
+    else if (Math.max(s0, s1) >= G.target - 1 && Math.max(s0, s1) < G.target) sub = trf('matchPoint', { name: playerName(s0 > s1 ? 0 : 1) });
+    if (sub) drawArcadeText(ctx, sub, cx, 256, 22, '#ffffff', clamp((G.stateT - 0.2) * 5, 0, 1), G.vw - 40);
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'ready') {
     var sv = P[G.server];
-    var nm = G.server === 0 ? charName(G.p1Char) : (G.mode === '1p' ? charNameAiParen(G.p2Char) : charName(G.p2Char));
+    var nm = playerName(G.server, { ai: G.mode === '1p' ? 'paren' : undefined });
     var bx = clamp(sv.x, 110, G.vw - 110);
     var bounce = Math.abs(Math.sin(t * 9)) * 5;
     drawArcadeText(ctx, trf('bannerServe', { name: nm }), bx, sv.y - 150 - bounce, 24, G.server === 0 ? '#ffd94a' : '#8fe3ff', 1);
@@ -5394,84 +5617,233 @@ function drawReveal(ctx, t) {
 }
 
 /* ---------------- whole world ---------------- */
-// Beta 1.0.2: VICTORY RESULT STAGE — drawn on the #meStage canvas inside the match-end panel:
-// a big crowned champion jelly (bobbing victory hop) + fireworks + confetti rain + a small teary loser.
+// Beta 1.0.15: GRAND VICTORY CELEBRATION STAGE — drawn on the #meStage canvas inside the match-end panel:
+// rotating golden sunburst + warm spotlight, gleaming animated crown, joyful bouncing champion, trophy cup,
+// dual corner confetti cannons + drifting metallic ribbons + bounded glitter (deterministic, max 58 particles),
+// and a cute wobbling defeated jelly on the side.
+var VICTORY_CANNON_PER_SIDE = 14;
+var VICTORY_RIBBON_COUNT = 10;
+var VICTORY_GLITTER_COUNT = 14;
+var VICTORY_SPARKLE_COUNT = 6;
+var VICTORY_RAYS = 18;
+var VICTORY_PARTICLE_MAX = VICTORY_CANNON_PER_SIDE * 2 + VICTORY_RIBBON_COUNT + VICTORY_GLITTER_COUNT + VICTORY_SPARKLE_COUNT;
+var VICTORY_CONFETTI_COLORS = ['#ffe066', '#ff8fa3', '#8fe3ff', '#7be08a', '#c77dff', '#ffffff', '#ffb347'];
+var VICTORY_METAL_COLORS = ['#fff3b0', '#ffd94a', '#f5b53a', '#ffe9a8', '#ffc857', '#9fe8ff', '#ffb0c8'];
+function victoryCannonOrigin(w, h, side) {
+  return side === 0
+    ? { x: w * 0.038, y: h * 0.90, ang: -PI * 0.32 }
+    : { x: w * 0.962, y: h * 0.90, ang: -PI * 0.68 };
+}
+// Pure, deterministic confetti-cannon burst (no state kept between frames → bounded 2×14 particles forever).
+function victoryCannonParticles(w, h, t) {
+  var out = [];
+  var u = h / 240;
+  var g = 260 * u;
+  var cycle = 2.2;
+  for (var side = 0; side < 2; side++) {
+    var org = victoryCannonOrigin(w, h, side);
+    for (var i = 0; i < VICTORY_CANNON_PER_SIDE; i++) {
+      var seed = side * 31 + i * 7.13;
+      var age = ((t + hash01(seed * 1.37) * cycle) % cycle + cycle) % cycle;
+      var ang = org.ang + (hash01(seed + 2.1) - 0.5) * 0.82;
+      var spd = (210 + hash01(seed + 5.7) * 170) * u;
+      var vx = Math.cos(ang) * spd, vy = Math.sin(ang) * spd;
+      var x = org.x + vx * age;
+      var y = org.y + vy * age + 0.5 * g * age * age;
+      var lifeK = age / cycle;
+      out.push({
+        side: side, i: i, x: x, y: y, vx: vx, vy: vy, age: age,
+        rot: hash01(seed + 9.2) * TAU + age * (4 + hash01(seed + 3.3) * 6) * (side === 0 ? 1 : -1),
+        color: VICTORY_CONFETTI_COLORS[i % VICTORY_CONFETTI_COLORS.length],
+        w: (4.2 + hash01(seed + 4.4) * 3.4) * u,
+        h: (2.6 + hash01(seed + 8.8) * 2.2) * u,
+        alpha: clamp(1.25 - lifeK * 1.15, 0, 1) * clamp(age / 0.05, 0, 1),
+        visible: y >= -14 && y <= h + 14 && x >= -14 && x <= w + 14
+      });
+    }
+  }
+  return out;
+}
+function drawVictoryCrown(ctx, x, y, s, t) {
+  ctx.save();
+  ctx.translate(x, y + Math.sin(t * 5.2) * s * 0.06);
+  ctx.rotate(Math.sin(t * 2.6) * 0.06);
+  var g = ctx.createLinearGradient(0, -s * 0.74, 0, s * 0.06);
+  g.addColorStop(0, '#fffbe0'); g.addColorStop(0.26, '#ffe066'); g.addColorStop(0.52, '#ffb02e'); g.addColorStop(0.76, '#ffe680'); g.addColorStop(1, '#b86a10');
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.55, 0); ctx.lineTo(-s * 0.68, -s * 0.54); ctx.lineTo(-s * 0.26, -s * 0.26);
+  ctx.lineTo(0, -s * 0.72); ctx.lineTo(s * 0.26, -s * 0.26); ctx.lineTo(s * 0.68, -s * 0.54); ctx.lineTo(s * 0.55, 0);
+  ctx.closePath();
+  ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = Math.max(2.2, s * 0.09); ctx.lineJoin = 'round'; ctx.strokeStyle = OUTLINE_INK; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; roundRect(ctx, -s * 0.46, -s * 0.13, s * 0.92, s * 0.08, s * 0.035); ctx.fill();
+  ctx.fillStyle = '#ff5a6e'; ctx.strokeStyle = OUTLINE_INK; ctx.lineWidth = Math.max(1.2, s * 0.035);
+  ctx.beginPath(); ctx.arc(0, -s * 0.20, s * 0.095, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#5ad9ff'; ctx.beginPath(); ctx.arc(-s * 0.34, -s * 0.13, s * 0.068, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(s * 0.34, -s * 0.13, s * 0.068, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff3b0';
+  ctx.beginPath(); ctx.arc(-s * 0.68, -s * 0.56, s * 0.075, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -s * 0.74, s * 0.085, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(s * 0.68, -s * 0.56, s * 0.075, 0, TAU); ctx.fill();
+  var gl = 0.5 + 0.5 * Math.sin(t * 3.1);
+  drawStar(ctx, lerp(-s * 0.45, s * 0.45, gl), -s * 0.44, s * (0.07 + 0.05 * (0.5 + 0.5 * Math.sin(t * 9))), s * 0.03, 4, '#ffffff', null);
+  ctx.restore();
+}
+function drawTrophyCup(ctx, x, y, s, t) {
+  ctx.save();
+  ctx.translate(x, y + Math.sin(t * 2.8 + 1.2) * 1.2);
+  var met = ctx.createLinearGradient(-s * 0.5, 0, s * 0.5, 0);
+  met.addColorStop(0, '#a45a08'); met.addColorStop(0.22, '#ffe066'); met.addColorStop(0.5, '#fffbe0'); met.addColorStop(0.74, '#ffd04a'); met.addColorStop(1, '#9a5206');
+  var inkW = Math.max(1.8, s * 0.055);
+  // handles
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(3.2, s * 0.13); ctx.strokeStyle = OUTLINE_INK;
+  ctx.beginPath(); ctx.arc(-s * 0.43, -s * 0.86, s * 0.22, PI * 0.48, PI * 1.52); ctx.stroke();
+  ctx.beginPath(); ctx.arc(s * 0.43, -s * 0.86, s * 0.22, -PI * 0.52, PI * 0.48); ctx.stroke();
+  ctx.lineWidth = Math.max(1.8, s * 0.075); ctx.strokeStyle = '#ffd94a';
+  ctx.beginPath(); ctx.arc(-s * 0.43, -s * 0.86, s * 0.22, PI * 0.48, PI * 1.52); ctx.stroke();
+  ctx.beginPath(); ctx.arc(s * 0.43, -s * 0.86, s * 0.22, -PI * 0.52, PI * 0.48); ctx.stroke();
+  // pedestal
+  ctx.fillStyle = '#33204a'; roundRect(ctx, -s * 0.46, -s * 0.05, s * 0.92, s * 0.16, s * 0.05); ctx.fill();
+  ctx.fillStyle = met; roundRect(ctx, -s * 0.36, -s * 0.13, s * 0.72, s * 0.12, s * 0.045); ctx.fill();
+  ctx.lineWidth = inkW; ctx.strokeStyle = OUTLINE_INK; roundRect(ctx, -s * 0.36, -s * 0.13, s * 0.72, s * 0.12, s * 0.045); ctx.stroke();
+  // stem
+  ctx.beginPath(); ctx.moveTo(-s * 0.13, -s * 0.13); ctx.lineTo(-s * 0.10, -s * 0.42); ctx.lineTo(s * 0.10, -s * 0.42); ctx.lineTo(s * 0.13, -s * 0.13); ctx.closePath();
+  ctx.fillStyle = met; ctx.fill(); ctx.strokeStyle = OUTLINE_INK; ctx.lineWidth = inkW; ctx.stroke();
+  // bowl
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.44, -s * 1.12); ctx.lineTo(s * 0.44, -s * 1.12); ctx.lineTo(s * 0.40, -s * 0.84);
+  ctx.quadraticCurveTo(s * 0.34, -s * 0.44, 0, -s * 0.42); ctx.quadraticCurveTo(-s * 0.34, -s * 0.44, -s * 0.40, -s * 0.84); ctx.closePath();
+  ctx.fillStyle = met; ctx.fill(); ctx.lineWidth = inkW; ctx.strokeStyle = OUTLINE_INK; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; roundRect(ctx, -s * 0.33, -s * 1.06, s * 0.09, s * 0.42, s * 0.04); ctx.fill();
+  drawStar(ctx, 0, -s * 0.79, s * 0.14, s * 0.06, 5, '#fffbe0', OUTLINE_INK);
+  var gl = 0.5 + 0.5 * Math.sin(t * 4.4);
+  drawStar(ctx, s * 0.22, -s * 1.06, s * (0.05 + 0.06 * gl), s * 0.025, 4, '#ffffff', null);
+  ctx.restore();
+}
 function drawVictoryStage(ctx, w, h, t) {
   if (G.winner < 0) return;
   var wid = G.winner === 0 ? G.p1Char : G.p2Char;
   var lid = G.winner === 0 ? G.p2Char : G.p1Char;
   var WR = rosterOf(wid), LR = rosterOf(lid);
   ctx.clearRect(0, 0, w, h);
+  var u = h / 240;
+  var cx = w * 0.5, cy = h * 0.58;
+  var R = h * 0.19;
+  // royal celebration sky
   var sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#1d5f9e'); sky.addColorStop(0.55, '#49a8dd'); sky.addColorStop(1, '#a9e6f5');
+  sky.addColorStop(0, '#151a5c'); sky.addColorStop(0.42, '#4a2a8a'); sky.addColorStop(0.76, '#d14e6a'); sky.addColorStop(1, '#ffb347');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-  var cx = w * 0.5, cy = h * 0.60;
-  var pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
-  var glow = ctx.createRadialGradient(cx, cy - 8, 8, cx, cy - 8, 92);
-  glow.addColorStop(0, 'rgba(255,240,150,' + (0.50 + 0.22 * pulse).toFixed(3) + ')');
-  glow.addColorStop(0.55, 'rgba(255,210,90,0.20)');
-  glow.addColorStop(1, 'rgba(255,210,90,0)');
-  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy - 8, 92, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#ffd98f'; ctx.fillRect(0, h - 16, w, 16);
-  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(0, h - 17, w, 2);
-  // fireworks (left / right bursts)
-  for (var fw = 0; fw < 2; fw++) {
-    var fx = fw === 0 ? w * 0.13 : w * 0.87, fy = fw === 0 ? h * 0.30 : h * 0.24;
-    var ph = (t * 0.85 + fw * 0.5) % 1;
-    if (ph < 0.78) {
-      var fk = ph / 0.78;
-      ctx.save();
-      ctx.globalAlpha = (1 - fk) * 0.95;
-      var fcol = fw === 0 ? '#ffe066' : '#8fe3ff';
-      for (var s = 0; s < 10; s++) {
-        var aa = s * TAU / 10 + fw * 0.3;
-        var rr = 6 + 30 * easeOutCubic(fk);
-        ctx.beginPath();
-        ctx.moveTo(fx + Math.cos(aa) * (rr - 7), fy + Math.sin(aa) * (rr - 7));
-        ctx.lineTo(fx + Math.cos(aa) * rr, fy + Math.sin(aa) * rr);
-        ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = fcol; ctx.stroke();
-      }
-      ctx.restore();
-    }
+  // rotating golden sunburst rays
+  var bx = cx, by = cy;
+  var rayR = Math.sqrt(w * w + h * h) * 0.7;
+  for (var ri = 0; ri < VICTORY_RAYS; ri++) {
+    var a0 = t * 0.36 + ri * TAU / VICTORY_RAYS;
+    var half = (TAU / VICTORY_RAYS) * 0.30;
+    ctx.beginPath(); ctx.moveTo(bx, by);
+    ctx.lineTo(bx + Math.cos(a0 - half) * rayR, by + Math.sin(a0 - half) * rayR);
+    ctx.lineTo(bx + Math.cos(a0 + half) * rayR, by + Math.sin(a0 + half) * rayR);
+    ctx.closePath();
+    ctx.fillStyle = ri % 2 ? 'rgba(255,226,120,0.16)' : 'rgba(255,170,70,0.09)';
+    ctx.fill();
   }
-  // confetti rain
-  for (var i = 0; i < 26; i++) {
-    var spd = 34 + hash01(i * 3.1) * 30;
-    var yy = ((t * spd + hash01(i * 7.3) * h * 2) % (h + 14)) - 7;
-    var xx = hash01(i * 1.9) * w + Math.sin(t * 2.2 + i) * 10;
-    var cc = ['#ffe066', '#ff8fa3', '#8fe3ff', '#7be08a', '#c77dff', '#ffffff'][i % 6];
-    ctx.save();
-    ctx.translate(xx, yy); ctx.rotate(t * 2.5 + i);
-    ctx.globalAlpha = 0.9; ctx.fillStyle = cc;
-    ctx.fillRect(-3, -2, 6, 4);
+  // warm radial spotlight glow behind the champion
+  var pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+  var glow = ctx.createRadialGradient(bx, by, R * 0.15, bx, by, R * 3.4);
+  glow.addColorStop(0, 'rgba(255,246,190,' + (0.72 + 0.18 * pulse).toFixed(3) + ')');
+  glow.addColorStop(0.36, 'rgba(255,214,90,' + (0.38 + 0.12 * pulse).toFixed(3) + ')');
+  glow.addColorStop(0.72, 'rgba(255,160,70,0.12)');
+  glow.addColorStop(1, 'rgba(255,160,70,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(bx, by, R * 3.4, 0, TAU); ctx.fill();
+  // golden stage floor
+  var floor = ctx.createLinearGradient(0, h * 0.78, 0, h);
+  floor.addColorStop(0, 'rgba(255,220,120,0)'); floor.addColorStop(0.55, 'rgba(255,203,90,0.55)'); floor.addColorStop(1, '#ffb843');
+  ctx.fillStyle = floor; ctx.fillRect(0, h * 0.78, w, h * 0.22);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(0, h * 0.86, w, Math.max(2, 2 * u));
+  ctx.fillStyle = 'rgba(255,247,190,' + (0.30 + 0.10 * pulse).toFixed(3) + ')';
+  ctx.beginPath(); ctx.ellipse(cx, h * 0.88, R * 1.9, R * 0.34, 0, 0, TAU); ctx.fill();
+  // gleaming trophy cup on the left
+  drawTrophyCup(ctx, w * 0.155, h * 0.87, R * 1.05, t);
+  // drifting metallic ribbons
+  for (var rb = 0; rb < VICTORY_RIBBON_COUNT; rb++) {
+    var rx = hash01(rb * 2.7 + 1.3) * w + Math.sin(t * 1.9 + rb * 1.7) * (12 * u);
+    var ry = ((t * (34 + hash01(rb * 4.1) * 26) * u + hash01(rb * 8.3 + 2.2) * h * 1.6) % (h + 34 * u)) - 17 * u;
+    ctx.save(); ctx.translate(rx, ry); ctx.rotate(t * (1.4 + hash01(rb + 5.5) * 1.2) * (rb % 2 ? 1 : -1) + rb);
+    ctx.globalAlpha = 0.9; ctx.fillStyle = VICTORY_METAL_COLORS[rb % VICTORY_METAL_COLORS.length];
+    roundRect(ctx, -2.4 * u, -10 * u, 4.8 * u, 20 * u, 2.2 * u); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)'; roundRect(ctx, -1.4 * u, -8 * u, 1.6 * u, 7 * u, 1 * u); ctx.fill();
     ctx.restore();
   }
-  // big bobbing champion jelly + gold crown
-  var bob = Math.abs(Math.sin(t * 4.2)) * 9;
-  var wx = cx, wy = cy - 2 - bob;
-  drawJellyFace(ctx, wx, wy, 40, WR, t, 'happy', 1);
-  ctx.save();
-  ctx.translate(wx, wy - 40 - 13 - bob * 0.25);
-  ctx.beginPath();
-  ctx.moveTo(-20, 4); ctx.lineTo(-24, -12); ctx.lineTo(-9, -3); ctx.lineTo(0, -18); ctx.lineTo(9, -3); ctx.lineTo(24, -12); ctx.lineTo(20, 4);
-  ctx.closePath();
-  ctx.fillStyle = '#ffd94a'; ctx.fill();
-  ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = OUTLINE_INK; ctx.stroke();
-  ctx.fillStyle = '#ff5a5a'; ctx.beginPath(); ctx.arc(0, -3, 3, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#5ad9ff'; ctx.beginPath(); ctx.arc(-11, 0, 2.2, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(11, 0, 2.2, 0, TAU); ctx.fill();
+  // champion jelly — joyful victory bounce + squash/stretch
+  var hop = Math.abs(Math.sin(t * 4.0));
+  var bounce = hop * R * 0.46;
+  var wy = h * 0.67 - bounce;
+  var wx = cx;
+  var sq = Math.sin(t * 8.0);
+  ctx.save(); ctx.translate(wx, wy + R); ctx.scale(1 + 0.035 * sq, 1 - 0.055 * sq); ctx.translate(-wx, -(wy + R));
+  drawJellyFace(ctx, wx, wy, R, WR, t, 'happy', 1);
   ctx.restore();
-  // losing jelly (small, dizzy + a teardrop)
-  var lx = w * 0.80, ly = h - 38 + Math.sin(t * 2.4) * 1.5;
-  drawJellyFace(ctx, lx, ly, 19, LR, t + 1.3, 'dizzy', 2);
-  ctx.save();
-  ctx.fillStyle = '#7fdcff'; ctx.strokeStyle = OUTLINE_INK; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.ellipse(lx - 12, ly + 4 + Math.sin(t * 3) * 1.5, 2.6, 4.2, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  // gleaming animated crown bobbing above the champion
+  drawVictoryCrown(ctx, wx, wy - R * 1.02 - R * 0.26, R * 1.05, t);
+  // sparkle stars orbiting the champion
+  for (var st2 = 0; st2 < VICTORY_SPARKLE_COUNT; st2++) {
+    var sa = t * 1.7 + st2 * TAU / VICTORY_SPARKLE_COUNT;
+    var srad = R * (1.55 + 0.16 * Math.sin(t * 2.3 + st2));
+    drawStar(ctx, wx + Math.cos(sa) * srad, wy + Math.sin(sa) * R * 0.86, R * (0.12 + 0.04 * Math.sin(t * 7 + st2)), R * 0.05, 4, st2 % 2 ? '#fff3b0' : '#ffffff', OUTLINE_INK);
+  }
+  // cute wobbling defeated jelly on the right
+  var lx = w * 0.845, ly = h * 0.74 + Math.sin(t * 2.4) * 1.5 * u;
+  ctx.save(); ctx.translate(lx, ly); ctx.rotate(Math.sin(t * 5.8) * 0.11); ctx.translate(-lx, -ly);
+  drawJellyFace(ctx, lx, ly, R * 0.42, LR, t + 1.3, 'dizzy', 2);
+  ctx.fillStyle = '#7fdcff'; ctx.strokeStyle = OUTLINE_INK; ctx.lineWidth = Math.max(1.3, 1.6 * u);
+  ctx.beginPath(); ctx.ellipse(lx - R * 0.26, ly + R * 0.10 + Math.sin(t * 3) * 1.5 * u, R * 0.055, R * 0.09, 0, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.restore();
-  // sparkles around the champion
-  for (var st2 = 0; st2 < 4; st2++) {
-    var sa = t * 1.8 + st2 * TAU / 4;
-    drawStar(ctx, wx + Math.cos(sa) * 64, wy + Math.sin(sa) * 40 - 6, 6 + 2 * Math.sin(t * 7 + st2), 2.6, 5, '#fff3b0', OUTLINE_INK);
+  // dual confetti cannons bursting from both bottom corners (flared party cannons with wheel + gold rim)
+  for (var side = 0; side < 2; side++) {
+    var org = victoryCannonOrigin(w, h, side);
+    ctx.save(); ctx.translate(org.x, org.y); ctx.rotate(org.ang);
+    // carriage wheel
+    ctx.fillStyle = '#33204a'; ctx.beginPath(); ctx.arc(-8 * u, 12 * u, 8 * u, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffd94a'; ctx.beginPath(); ctx.arc(-8 * u, 12 * u, 3.2 * u, 0, TAU); ctx.fill();
+    // tapered barrel
+    ctx.beginPath();
+    ctx.moveTo(-8 * u, -8 * u); ctx.lineTo(40 * u, -17 * u); ctx.lineTo(40 * u, 17 * u); ctx.lineTo(-8 * u, 8 * u); ctx.closePath();
+    ctx.fillStyle = side === 0 ? '#ffd94a' : '#8fe3ff'; ctx.fill();
+    ctx.lineWidth = Math.max(2, 2.4 * u); ctx.lineJoin = 'round'; ctx.strokeStyle = OUTLINE_INK; ctx.stroke();
+    // candy stripe (clipped to the barrel)
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(-8 * u, -8 * u); ctx.lineTo(40 * u, -17 * u); ctx.lineTo(40 * u, 17 * u); ctx.lineTo(-8 * u, 8 * u); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = '#ff5a7a';
+    ctx.beginPath(); ctx.moveTo(4 * u, -20 * u); ctx.lineTo(16 * u, -20 * u); ctx.lineTo(10 * u, 20 * u); ctx.lineTo(-2 * u, 20 * u); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // thick gold rim at the muzzle
+    ctx.fillStyle = '#fff3b0'; roundRect(ctx, 36 * u, -19 * u, 8 * u, 38 * u, 4 * u); ctx.fill();
+    ctx.lineWidth = Math.max(2, 2.2 * u); ctx.strokeStyle = OUTLINE_INK; roundRect(ctx, 36 * u, -19 * u, 8 * u, 38 * u, 4 * u); ctx.stroke();
+    // muzzle flash + burst lines
+    var fl = 0.65 + 0.35 * Math.sin(t * 15 + side * 2);
+    drawStar(ctx, 52 * u, 0, 12 * u * fl, 4.5 * u, 4, '#fff3b0', OUTLINE_INK);
+    ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = Math.max(1.6, 2 * u); ctx.lineCap = 'round';
+    for (var bl = -1; bl <= 1; bl++) {
+      var ba = bl * 0.26;
+      ctx.beginPath(); ctx.moveTo(Math.cos(ba) * 60 * u, Math.sin(ba) * 60 * u); ctx.lineTo(Math.cos(ba) * 70 * u, Math.sin(ba) * 70 * u); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  var cp = victoryCannonParticles(w, h, t);
+  for (var pi = 0; pi < cp.length; pi++) {
+    var c = cp[pi];
+    if (!c.visible || c.alpha <= 0.01) continue;
+    ctx.save(); ctx.globalAlpha = c.alpha; ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+    ctx.fillStyle = c.color; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, Math.max(1, c.h * 0.32));
+    ctx.restore();
+  }
+  // twinkling foreground glitter
+  for (var gg = 0; gg < VICTORY_GLITTER_COUNT; gg++) {
+    var gx2 = hash01(gg * 3.7 + 0.9) * w;
+    var gy2 = hash01(gg * 6.1 + 3.3) * h * 0.72;
+    var tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.6 + gg * 1.9));
+    drawStar(ctx, gx2, gy2, (2.5 + 2.2 * tw) * u, 0.9 * u, 4, gg % 3 === 0 ? '#ffffff' : '#fff3b0', null);
   }
 }
 /* ---------------- Beta 1.0.8: 15-second tutorial banner (top-center card + success / retry pop) ---------------- */
@@ -5624,7 +5996,10 @@ var G = {
   spikeTele: [{ on: false, level: 0 }, { on: false, level: 0 }],
   score: [0, 0], scorePop: [0, 0], server: 0, lastScorer: 0, winner: -1,
   streak: 0, bestWin: 0,
+  nick: '',                         // Beta 1.0.15: local nickname (js314_nick_v1) — empty falls back to the character name
   maxRally: 0, skillUses: [0, 0],   // Beta 1.0.2 victory-screen summary stats (kept in Beta 1.0.3)
+  aceCount: [0, 0], pointRun: [0, 0], bestRun: [0, 0],   // Beta 1.0.15 victory stats: aces + best consecutive-point run
+  bgmPausedForVictory: false,       // Beta 1.0.15: beach BGM rests under the grand victory fanfare, restored on rematch/title/select
   stateT: 0, time: 0, uiTime: 0,
   hitstop: 0, flash: 0, shake: 0, shakeT: 0, netWobble: 0,
   hitSeq: 0, rally: 0, lastHitter: -1,
@@ -5782,7 +6157,7 @@ function unlockAudio() {
   bgm.unlocked = true;
   startBgm();
 }
-function bgmBlocked() { return !!(G.muted || G.hiddenScreen); }
+function bgmBlocked() { return !!(G.muted || G.hiddenScreen || G.bgmPausedForVictory); }
 function bgmDuckScale() { return bgmDuck.active ? bgmDuck.scale : 1; }
 // Push the current BGM level (BGM_VOL / BGM_GAIN scaled by the duck amount) to both sources.
 function applyBgmDuck() {
@@ -5944,6 +6319,19 @@ function pauseBgm() {
   updateBgmUI();
   return was;
 }
+// Beta 1.0.15: hush the beach BGM completely while the victory screen's grand fanfare rings out
+// (bgmBlocked() also keeps it silent through unlock/mute/visibility ticks), then bring it back cleanly.
+function hushBgmForVictory() {
+  G.bgmPausedForVictory = true;
+  pauseBgm();
+  return true;
+}
+function restoreBgmAfterVictory() {
+  if (!G.bgmPausedForVictory) return false;
+  G.bgmPausedForVictory = false;
+  if (bgm.unlocked && !bgmBlocked()) startBgm();
+  return true;
+}
 function tone(type, f0, f1, dur, vol, delay) {
   if (!audio.ready || G.muted) return;
   try {
@@ -5998,6 +6386,105 @@ function noiseBurst(dur, vol, delay, f0, f1, hp) {
     src.connect(fl); fl.connect(g); g.connect(audio.master);
     src.start(t0); src.stop(t0 + dur + 0.03);
   } catch (e) {}
+}
+/* ============================================================
+   Beta 1.0.15 — GRAND ORCHESTRAL VICTORY FANFARE (pure Web Audio synthesis, zero external files)
+   Timpani roll → bold brass I–IV–V–I (detuned saw stack + warm lowpass) → ascending bell arpeggio →
+   cymbal shimmer tail (~4.6s).  Respects G.muted / master volume / compressor bus. No throw when audio is off.
+   ============================================================ */
+var VICTORY_FANFARE_DUR = 4.6;
+var VICTORY_CHORD_D = [146.83, 220.00, 293.66, 369.99, 440.00];              // D major I
+var VICTORY_CHORD_G = [146.83, 196.00, 246.94, 293.66, 392.00];              // G major IV
+var VICTORY_CHORD_A = [220.00, 277.18, 329.63, 440.00, 554.37];              // A major V
+var VICTORY_CHORD_DF = [146.83, 220.00, 293.66, 369.99, 440.00, 587.33];     // D major I (final, add D5)
+var VICTORY_BELL_NOTES = [587.33, 739.99, 880.00, 1174.66, 1479.98, 1760.00]; // D-F#-A-D-F#-A ascending
+function fanfareVoice(ac, dest, type, f0, f1, dur, vol, delay, atk, sustainFrac) {
+  if (!audio.ready || G.muted) return null;
+  try {
+    var t0 = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(20, f0), t0);
+    if (f1 !== undefined && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+    var pk = Math.max(0.001, Math.min(0.6, vol));
+    var a = Math.min(Math.max(0.004, atk === undefined ? 0.012 : atk), dur * 0.4);
+    var sus = clamp(dur * (sustainFrac === undefined ? 0.72 : sustainFrac), a + 0.015, dur - 0.03);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(pk, t0 + a);
+    g.gain.setValueAtTime(pk, t0 + sus);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t0); o.stop(t0 + dur + 0.04);
+    return o;
+  } catch (e) { return null; }
+}
+function victoryCymbal(ac, dest, delay, dur, vol) {
+  if (!audio.ready || G.muted) return;
+  try {
+    var t0 = ac.currentTime + (delay || 0);
+    var src = ac.createBufferSource(); src.buffer = audio.noise; if ('loop' in src) src.loop = true;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass';
+    hp.frequency.setValueAtTime(3400, t0);
+    hp.frequency.exponentialRampToValueAtTime(6200, t0 + dur * 0.45);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    src.connect(hp); hp.connect(g); g.connect(dest);
+    src.start(t0); src.stop(t0 + dur + 0.05);
+  } catch (e) {}
+}
+function victoryTimpani(ac, dest, delay, vol, dur, f0) {
+  dur = dur || 0.28;
+  f0 = f0 || 96;
+  fanfareVoice(ac, dest, 'sine', f0, f0 * 0.48, dur, vol, delay, 0.006, 0.34);
+  fanfareVoice(ac, dest, 'triangle', f0 * 0.5, 34, dur * 0.94, vol * 0.58, delay, 0.008, 0.34);
+  try { noiseBurst(Math.min(0.24, dur), vol * 0.42, delay, 760, 110, false); } catch (e) {}
+}
+function victoryBrassChord(ac, dest, freqs, start, dur, level) {
+  for (var i = 0; i < freqs.length; i++) {
+    var f = freqs[i];
+    var lv = level * (i === freqs.length - 1 ? 1.12 : 1);   // a little extra shine on the top voice
+    fanfareVoice(ac, dest, 'sawtooth', f * 0.9975, f * 0.9975, dur, lv, start, 0.045, 0.76);
+    fanfareVoice(ac, dest, 'sawtooth', f * 1.0025, f * 1.0025, dur, lv, start + 0.008, 0.045, 0.76);
+    fanfareVoice(ac, dest, 'triangle', f * 0.5, f * 0.5, dur, lv * 0.66, start, 0.032, 0.78);
+  }
+}
+function victoryFanfare() {
+  if (!audio.ready || G.muted) return false;
+  var ac = audio.ctx;
+  if (!ac) return false;
+  try {
+    // warm brass lowpass layer → existing master SFX bus (0.55 → lowpass → compressor → -2dB ceiling)
+    var warm = ac.createBiquadFilter();
+    warm.type = 'lowpass'; warm.frequency.setValueAtTime(2400, ac.currentTime); if (warm.Q) warm.Q.value = 0.7;
+    warm.connect(audio.master);
+    var DB = 0.86;   // downbeat
+    // 1) timpani roll leading into the downbeat (accelerating crescendo)
+    for (var ti = 0; ti < 8; ti++) {
+      var td = 0.02 + ti * 0.09 + ti * ti * 0.003;
+      victoryTimpani(ac, warm, td, 0.052 + ti * 0.011, 0.24, 92 + ti * 2);
+    }
+    victoryTimpani(ac, audio.master, DB, 0.25, 0.62, 104);
+    // 2) bold brass progression I → IV → V → I
+    victoryBrassChord(ac, warm, VICTORY_CHORD_D, DB, 0.64, 0.034);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_G, 1.50, 0.58, 0.034);
+    victoryTimpani(ac, warm, 2.06, 0.11, 0.30, 98);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_A, 2.06, 0.64, 0.036);
+    victoryTimpani(ac, audio.master, 2.68, 0.21, 0.66, 108);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_DF, 2.68, 1.84, 0.030);
+    // 3) sparkling ascending bell / chime arpeggio over the final tonic
+    for (var bi = 0; bi < VICTORY_BELL_NOTES.length; bi++) {
+      var bd = 2.74 + bi * 0.115;
+      var bf = VICTORY_BELL_NOTES[bi];
+      fanfareVoice(ac, audio.master, 'sine', bf, bf, 0.66, 0.058, bd, 0.006, 0.10);
+      fanfareVoice(ac, audio.master, 'triangle', bf * 2, bf * 2, 0.50, 0.026, bd, 0.006, 0.10);
+    }
+    // 4) subtle cymbal / shimmer tail
+    victoryCymbal(ac, audio.master, DB, 1.30, 0.052);
+    victoryCymbal(ac, audio.master, 2.68, 1.90, 0.072);
+    return true;
+  } catch (e) { return false; }
 }
 function sfx(name) {
   // v3.0 ONLINE: the host mirrors every SFX to the guest so both phones hear the same match.
@@ -6161,9 +6648,8 @@ function sfx(name) {
       tone('square', 523, 523, 0.08, 0.12); tone('square', 659, 659, 0.08, 0.12, 0.09); tone('square', 784, 784, 0.14, 0.14, 0.18);
       break;
     case 'victory':
-      var seq = [523, 659, 784, 1047, 784, 1047, 1319];
-      for (i = 0; i < seq.length; i++) tone('square', seq[i], seq[i], 0.13, 0.14, i * 0.11);
-      tone('triangle', 1047, 1047, 0.5, 0.16, 0.80); tone('triangle', 1319, 1319, 0.5, 0.12, 0.80); tone('triangle', 1568, 1568, 0.5, 0.10, 0.80);
+      // Beta 1.0.15: grand multi-layer orchestral victory fanfare (~4.6s) — timpani roll, brass I–IV–V–I, bells, cymbal
+      victoryFanfare();
       break;
     case 'lose':
       var lseq = [440, 392, 330, 262];
@@ -6411,7 +6897,17 @@ function onPointerUp(e) {
     if (e.preventDefault) e.preventDefault();
   }
 }
+// Beta 1.0.15: nickname inputs (title pill · online lobby · ⚙ drawer) own the keyboard while focused —
+// game keys / online keypad / mute shortcut must never swallow A·D·S·W·E·F·M or digits typed into a name.
+function isTypingTarget(ev) {
+  var t = ev && ev.target;
+  if (!t) return false;
+  var tag = (t.tagName || t.nodeName || '').toString().toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+  return !!t.isContentEditable;
+}
 function onKeyDown(e) {
+  if (isTypingTarget(e)) return;   // Beta 1.0.15: let the nickname input handle its own keys
   var code = e.code;
   if (e.repeat) {
     if (code === 'Space' || code === 'Enter' || code.indexOf('Arrow') === 0) { if (e.preventDefault) e.preventDefault(); }
@@ -6913,6 +7409,7 @@ function doToss() {
 function resetMatch() {
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.hitSeq = 0; G.rally = 0;
   G.maxRally = 0; G.skillUses = [0, 0];
+  G.aceCount = [0, 0]; G.pointRun = [0, 0]; G.bestRun = [0, 0];   // Beta 1.0.15 victory stats
   G.rallyPopN = 0; G.rallyPopT = 0;
   G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
@@ -6927,7 +7424,9 @@ function resetMatch() {
 }
 // opts.reveal = true → 1.0s hype VS reveal flash (online start / blind pick) before the first serve
 function startMatch(opts) {
+  if (typeof commitNickInputs === 'function') commitNickInputs();   // Beta 1.0.15: never lose an in-progress nickname edit
   unlockAudio();
+  restoreBgmAfterVictory();   // Beta 1.0.15: rematch / 새 경기 → beach BGM returns smoothly after the victory fanfare
   resetCtrlDrawer();          // Beta 1.0.13: never leave the ⚙ 조작 설정 drawer / pause flag behind
   resetHudMenu();             // Beta 1.0.14: a new match always starts with the ≡ menu collapsed
   G.attract = false; G.screen = 'playing'; G.paused = false;
@@ -6946,6 +7445,8 @@ function startMatch(opts) {
   sfx('start');
 }
 function goTitle() {
+  if (typeof commitNickInputs === 'function') commitNickInputs();   // Beta 1.0.15
+  restoreBgmAfterVictory();   // Beta 1.0.15: title → beach BGM returns after the victory fanfare
   resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when returning to the title
   resetHudMenu();             // Beta 1.0.14: collapse the ≡ menu on the title screen
   G.attract = true; G.screen = 'title'; G.paused = false;
@@ -7165,6 +7666,8 @@ function onStartPress() {
 }
 function scorePoint(scorer, kind) {
   if (G.tut) { tutOnBallDead(); return; }   // Beta 1.0.8: tutorial never scores — a dead ball just re-feeds
+  var servePendingAtPoint = !!G.serveReturnPending;   // Beta 1.0.15: untouched serve → ace if the server wins the point
+  var wasServerAtPoint = G.server;
   G.phase = 'point'; G.stateT = 0; G.lastScorer = scorer;
   G.lastPointKind = (kind === 'doubleFault' || kind === 'overTouch') ? kind : 'normal';
   G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0;
@@ -7174,6 +7677,10 @@ function scorePoint(scorer, kind) {
   cancelSendCharge(P[0]); cancelSendCharge(P[1]);   // Beta 1.0.12: a point also cancels any 넘기기 hold-charge
   if (!G.attract) {
     G.score[scorer]++; G.scorePop[scorer] = 1;
+    // Beta 1.0.15 victory stats: ace (unreturned serve won by the server) + consecutive-point run
+    if (G.lastPointKind === 'normal' && scorer === wasServerAtPoint && servePendingAtPoint) G.aceCount[scorer] = (G.aceCount[scorer] | 0) + 1;
+    G.pointRun[scorer] = (G.pointRun[scorer] | 0) + 1; G.pointRun[1 - scorer] = 0;
+    if (G.pointRun[scorer] > (G.bestRun[scorer] | 0)) G.bestRun[scorer] = G.pointRun[scorer];
     sfx(G.lastPointKind === 'doubleFault' ? 'doublefault' : (G.lastPointKind === 'overTouch' ? 'overtouch' : 'buzzer'));
     spawnConfetti(G.lastPointKind === 'doubleFault' ? 24 : 16);
     // v1.0.1: a short, unmistakable "4터치! / 4 TOUCHES!" callout pops over the offending jelly
@@ -7220,13 +7727,15 @@ function endMatch(winner) {
   G.reveal = null;
   clearInputs();
   applyLayout();   // Beta 1.0.9: victory screen re-layout (full stage, keyboard hint bar hidden on 'ended')
+  // Beta 1.0.15: hush the beach BGM so the grand victory fanfare rings out cleanly (restored on rematch/title/select)
   if (G.mode === '1p') {
     if (winner === 0) {
       G.streak++;
       if (G.streak > G.bestWin) { G.bestWin = G.streak; store.set(KEYS.best, G.bestWin); }
+      hushBgmForVictory();
       sfx('victory');
-    } else { G.streak = 0; sfx('lose'); }
-  } else { sfx('victory'); }
+    } else { G.streak = 0; hushBgmForVictory(); sfx('lose'); }
+  } else { hushBgmForVictory(); sfx('victory'); }
   // v3.0 ONLINE: reliable match-end event for the guest
   if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'end', w: winner });
   P[winner].cheerT = 8; P[1 - winner].dizzyT = 8;
@@ -8821,6 +9330,8 @@ function netBlank() {
     gin: { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 },      // last guest input packet (host side; o = TOSS edge)
     // v3.2 blind pick: opponent picks are NEVER sent before the host's start handshake
     myLock: false, oppLocked: false, oppPick: null, pendingStart: false,
+    // Beta 1.0.15: per-side nicknames (index 0 = host/P1, 1 = guest/P2) exchanged in hello/hi + messages + snapshots
+    nicks: ['', ''],
     snapT: 0, inT: 0, lastInKey: '', snapSeen: false, hostVw: 0,
     tWait: 0, retried: false, errKey: '',
     myRematch: false, oppRematch: false,
@@ -8928,6 +9439,7 @@ function onlineCancel() {
   net.role = null; net.state = 'idle'; net.connected = false; net.tWait = 0; net.errKey = '';
   net.myRematch = false; net.oppRematch = false; net.copied = false; net.copyT = 0; net.rejects = [];
   net.myLock = false; net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  net.nicks = ['', ''];
   netResetSync();
   onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
@@ -8945,6 +9457,7 @@ function netLeaveToTitle() {
   net.tWait = 0; net.errKey = ''; net.code = ''; net.myRematch = false; net.oppRematch = false;
   net.snapSeen = false; net.copied = false; net.copyT = 0; net.rejects = [];
   net.myLock = false; net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  net.nicks = ['', ''];
   netResetSync();
   onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
@@ -9075,6 +9588,7 @@ function onlineCreateRoom() {
   net.role = 'host'; net.connected = false; net.retried = false; net.errKey = '';
   net.myRematch = false; net.oppRematch = false; net.inMatch = false; net.down = false; net.rejects = [];
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  net.nicks = [sanitizeNick(G.nick), ''];
   netResetSync();
   net.code = String(genRoomCode());
   netHostOpenPeer();
@@ -9170,6 +9684,7 @@ function onlineJoinRoom(codeRaw) {
   net.state = 'joining'; net.tWait = ONLINE_WAIT_TIMEOUT; net.errKey = '';
   net.myRematch = false; net.oppRematch = false;
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  net.nicks = ['', sanitizeNick(G.nick)];
   netResetSync();
   var peer;
   try { peer = new Peer({ debug: 0 }); }
@@ -9218,11 +9733,15 @@ function netOnConnOpen(conn) {
   if (net.isOpen) return;
   net.isOpen = true; net.connected = true; net.guestInfo = false; net.tWait = 0; net.state = 'lobby'; net.errKey = '';
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false; net.stateFallback = false;
+  net.nicks = net.nicks || ['', ''];
   if (net.role === 'host') {
+    net.nicks[0] = sanitizeNick(G.nick);
     // v3.2 BLIND PICK: only match settings cross the wire here — NEVER the character id
-    netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0 });
+    // Beta 1.0.15: nicknames are public lobby metadata (not a character pick) → both sides see real names
+    netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0, nick: sanitizeNick(G.nick) });
   } else if (net.role === 'guest') {
-    netSend({ t: 'hi', pts: G.pts, lock: net.myLock ? 1 : 0 });
+    net.nicks[1] = sanitizeNick(G.nick);
+    netSend({ t: 'hi', pts: G.pts, lock: net.myLock ? 1 : 0, nick: sanitizeNick(G.nick) });
     // Beta 1.0.7: once the reliable control channel is up, open the unordered snapshot channel too
     netGuestOpenStateChannel();
   }
@@ -9239,6 +9758,7 @@ function netOnConnClose(conn) {
   if (net.role === 'host') {
     // guest left the lobby: keep the room open and wait for another friend
     net.oppRematch = false; net.myRematch = false;
+    if (net.nicks) net.nicks[1] = '';
     net.state = 'waiting';
     netRenderLobby();
   } else {
@@ -9273,6 +9793,7 @@ function netOnPeerBye() {
   if (net.inMatch) { netDropped(); return; }
   if (net.role === 'host') {
     net.connected = false; net.isOpen = false; net.state = 'waiting'; net.conn = null;
+    if (net.nicks) net.nicks[1] = '';
     netRenderLobby();
   } else {
     netLobbyOppLeft();
@@ -9323,6 +9844,19 @@ function onlineCopyCode() {
 }
 
 /* ---------------- lobby DOM rendering ---------------- */
+// Beta 1.0.15: save + broadcast my own nickname while in the online lobby / match (called from setNick)
+function netSyncOwnNick() {
+  var net = G.net;
+  if (!net || !net.role) return '';
+  net.nicks = net.nicks || ['', ''];
+  var side = onlineSide();
+  net.nicks[side] = sanitizeNick(G.nick);
+  if (net.conn && net.conn.open && (net.state === 'lobby' || net.state === 'waiting' || net.state === 'hostConnecting' || net.state === 'joining' || net.state === 'match' || net.inMatch)) {
+    netSend({ t: 'nick', nick: net.nicks[side] });
+  }
+  netRenderLobby();
+  return net.nicks[side];
+}
 function netRenderLobby() {
   var net = G.net;
   if (!net || !el) return;
@@ -9362,6 +9896,17 @@ function netRenderLobby() {
   if (el.onSlot1Name) el.onSlot1Name.textContent = isHost ? oppLabel : myLabel;
   if (el.onSlot0) { el.onSlot0.classList.toggle('me', net.role === 'host'); el.onSlot0.classList.toggle('mystery', net.role !== 'host'); }
   if (el.onSlot1) { el.onSlot1.classList.toggle('me', net.role === 'guest'); el.onSlot1.classList.toggle('mystery', net.role !== 'guest'); }
+  // Beta 1.0.15: per-slot nickname line (own + connected opponent's real nickname; empty → hidden)
+  var mySide = isHost ? 0 : 1;
+  var myNick = onlineSideNick(mySide) || sanitizeNick(G.nick);
+  var oppNick = connected ? onlineSideNick(1 - mySide) : '';
+  var slotNic = isHost ? [myNick, oppNick] : [oppNick, myNick];
+  for (var sn = 0; sn < 2; sn++) {
+    var snEl = el['onSlot' + sn + 'Nick'];
+    if (!snEl) continue;
+    var snTxt = slotNic[sn] ? trf('onSlotNick', { nick: slotNic[sn] }) : '';
+    if (snEl.textContent !== snTxt) snEl.textContent = snTxt;
+  }
   netRenderPickRow();
   // status line
   var st = '';
@@ -9399,7 +9944,8 @@ function onlineHostStartMatch() {
   var net = G.net;
   if (!net || net.role !== 'host' || !net.connected || net.state !== 'lobby' || !net.guestInfo || net.pendingStart) return false;
   net.pendingStart = true;
-  if (net.conn && net.conn.open) netSend({ t: 'pickLock', p1: G.p1Char, pts: G.pts, vw: r1(G.vw) });
+  if (net.nicks) net.nicks[0] = sanitizeNick(G.nick);
+  if (net.conn && net.conn.open) netSend({ t: 'pickLock', p1: G.p1Char, pts: G.pts, vw: r1(G.vw), nick: sanitizeNick(G.nick) });
   netRenderLobby();
   sfx('ui');
   return true;
@@ -9414,9 +9960,11 @@ function onlineHostCommitStart() {
   net.pingT = 0; net.rttMs = -1;
   net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
+  net.nicks = net.nicks || ['', ''];
+  net.nicks[0] = sanitizeNick(G.nick);
   G.mode = 'online';
   applyChars();
-  netSend({ t: 'go', p1: G.p1Char, p2: G.p2Char, pts: G.pts, vw: r1(G.vw) });
+  netSend({ t: 'go', p1: G.p1Char, p2: G.p2Char, pts: G.pts, vw: r1(G.vw), nick: sanitizeNick(G.nick), p2nick: net.nicks[1] || '' });
   if (el.online) el.online.classList.add('hidden');
   if (el.netDown) el.netDown.classList.add('hidden');
   startMatch({ reveal: true });
@@ -9431,12 +9979,17 @@ function onlineGuestApplyMatch(m) {
   net.clkLocal = 0; net.stateTBase = 0; net.stateTAt = 0;
   net.pingT = 0; net.rttMs = -1;
   net.state = 'match'; net.down = false; net.leaving = false; net.errKey = '';
+  net.nicks = net.nicks || ['', ''];
+  net.nicks[1] = sanitizeNick(G.nick);
   if (m) {
     if (m.p1) G.p1Char = rosterIdOr(m.p1, G.p1Char);
     if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
     if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
     if (m.vw) net.hostVw = m.vw;
+    if (m.nick !== undefined) net.nicks[0] = sanitizeNick(m.nick);
+    if (m.p2nick !== undefined && net.nicks[1] === '') net.nicks[1] = sanitizeNick(m.p2nick);
   }
+  if (typeof restoreBgmAfterVictory === 'function') restoreBgmAfterVictory();   // Beta 1.0.15 rematch → beach BGM returns
   G.mode = 'online'; G.attract = false; G.paused = false;
   G.target = G.pts;
   applyChars(); updateCharUI();
@@ -9444,6 +9997,7 @@ function onlineGuestApplyMatch(m) {
   G.screen = 'playing'; G.phase = 'serve'; G.servePhase = 'ready'; G.serveActive = false; G.serveFaults = 0;
   G.lastPointKind = 'normal'; G.stateT = 0; G.readyT = READY_T;
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.server = 0;
+  G.maxRally = 0; G.skillUses = [0, 0]; G.aceCount = [0, 0]; G.pointRun = [0, 0]; G.bestRun = [0, 0];   // Beta 1.0.15 stats mirror
   G.hitSeq = 0; G.rally = 0; G.lastHitter = -1; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.rallyPopN = 0; G.rallyPopT = 0;
   G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0;
@@ -9542,7 +10096,11 @@ function netBuildSnapshot() {
     rl: G.rally | 0, w: r1(G.vw),
     tc: [G.sideTouches[0] | 0, G.sideTouches[1] | 0],   // v1.0.1 3-touch counts per side (host-authoritative)
     tcd: [r1(P[0].tossInputCd || 0), r1(P[1].tossInputCd || 0)],   // Beta 1.0.5 TOSS input lock (host-authoritative → guest pad dim)
-    skf: G.skFlash > 0 ? 1 : 0, mf: G.matchupFlashT > 0 ? r1(G.matchupFlashT) : 0
+    skf: G.skFlash > 0 ? 1 : 0, mf: G.matchupFlashT > 0 ? r1(G.matchupFlashT) : 0,
+    // Beta 1.0.15: per-side nicknames + victory stats (max rally · skills used · aces · best point run)
+    nk: [onlineSideNick(0), onlineSideNick(1)],
+    mr: G.maxRally | 0, sk: [G.skillUses[0] | 0, G.skillUses[1] | 0],
+    ac: [G.aceCount[0] | 0, G.aceCount[1] | 0], br: [G.bestRun[0] | 0, G.bestRun[1] | 0]
   };
 }
 function netHostTick(rdt) {
@@ -9669,6 +10227,15 @@ function netApplySnapshot(s) {
   b.skDropped = !!bb[8];
   if (typeof s.skf === 'number') { if (s.skf) G.skFlash = Math.max(G.skFlash || 0, 0.16); }
   if (typeof s.mf === 'number' && s.mf > 0) G.matchupFlashT = Math.max(G.matchupFlashT || 0, s.mf);
+  // Beta 1.0.15: per-side nicknames + victory stats from the host snapshot
+  if (s.nk && s.nk.length === 2) {
+    if (!net.nicks) net.nicks = ['', ''];
+    net.nicks[0] = sanitizeNick(s.nk[0]); net.nicks[1] = sanitizeNick(s.nk[1]);
+  }
+  if (typeof s.mr === 'number' && (s.mr | 0) > (G.maxRally | 0)) G.maxRally = s.mr | 0;
+  if (s.sk && s.sk.length === 2) { G.skillUses[0] = s.sk[0] | 0; G.skillUses[1] = s.sk[1] | 0; }
+  if (s.ac && s.ac.length === 2) { G.aceCount[0] = s.ac[0] | 0; G.aceCount[1] = s.ac[1] | 0; }
+  if (s.br && s.br.length === 2) { G.bestRun[0] = s.br[0] | 0; G.bestRun[1] = s.br[1] | 0; }
   b._tx = nbx; b._ty = nby; b._vx = b.vx; b._vy = b.vy; b._snapAt = now;
   if (first) { b.x = nbx; b.y = nby; b.trail.length = 0; }
   else {
@@ -9826,6 +10393,7 @@ function netApplyEnd(w) {
   G.confettiT = 0;
   spawnConfetti(70);
   if (G.net) { G.net.myRematch = false; G.net.oppRematch = false; }
+  if (typeof hushBgmForVictory === 'function') hushBgmForVictory();   // Beta 1.0.15: guest's beach BGM rests under the fanfare
   showMatchEnd(w);
   updateOnlineEndUI();
 }
@@ -9907,16 +10475,31 @@ function handleNetData(m) {
   switch (m.t) {
     case 'hello':
       // v3.2 blind pick: match settings + lock flag only — no character id ever travels here
+      // Beta 1.0.15: + host nickname in lobby metadata
       if (net.role !== 'guest') return;
       if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
       if (m.lock) net.oppLocked = true;
+      net.nicks = net.nicks || ['', ''];
+      if (m.nick !== undefined) net.nicks[0] = sanitizeNick(m.nick);
+      net.nicks[1] = sanitizeNick(G.nick);
       netRenderLobby();
       break;
     case 'hi':
       if (net.role !== 'host') return;
       if (m.lock) net.oppLocked = true;
+      net.nicks = net.nicks || ['', ''];
+      if (m.nick !== undefined) net.nicks[1] = sanitizeNick(m.nick);
+      net.nicks[0] = sanitizeNick(G.nick);
       net.guestInfo = true;
       netRenderLobby();
+      break;
+    case 'nick':
+      // Beta 1.0.15: live nickname change in the lobby / match → update the opponent's copy
+      if (net.role !== 'host' && net.role !== 'guest') return;
+      net.nicks = net.nicks || ['', ''];
+      var oppSide = net.role === 'host' ? 1 : 0;
+      net.nicks[oppSide] = sanitizeNick(m.nick);
+      if (net.state !== 'match' && !net.inMatch) netRenderLobby();
       break;
     case 'lock':
       // anonymous "I locked in my pick" flag (no id, no colour, no archetype)
@@ -9931,7 +10514,10 @@ function handleNetData(m) {
       net.oppLocked = true;
       net.oppPick = rosterIdOr(m.p1, DEFAULT_P1);
       if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
-      netSend({ t: 'reveal', p2: G.p2Char });
+      net.nicks = net.nicks || ['', ''];
+      if (m.nick !== undefined) net.nicks[0] = sanitizeNick(m.nick);
+      net.nicks[1] = sanitizeNick(G.nick);
+      netSend({ t: 'reveal', p2: G.p2Char, nick: sanitizeNick(G.nick) });
       netRenderLobby();
       break;
     case 'reveal':
@@ -9939,6 +10525,8 @@ function handleNetData(m) {
       if (net.role !== 'host') return;
       net.rx.reveal++;
       if (m.p2) net.oppPick = rosterIdOr(m.p2, G.p2Char);
+      net.nicks = net.nicks || ['', ''];
+      if (m.nick !== undefined) net.nicks[1] = sanitizeNick(m.nick);
       if (net.pendingStart) onlineHostCommitStart();
       break;
     case 'full':
@@ -10118,6 +10706,7 @@ function initOnlineUI() {
     window.addEventListener('keydown', function (ev) {
       if (!ev || !onlineMenuOpen()) return;
       if (ev.target === el.onCodeInput) return;           // the input's own handler already took it
+      if (isTypingTarget(ev)) return;                     // Beta 1.0.15: typing a nickname never feeds the room-code keypad
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       onlineCodeKeyEvent(ev);
     });
@@ -10126,7 +10715,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.14';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.14: collapsible top-right ≡ HUD menu (#btnHudMore → #hudPopover: 패드 ON/OFF · ⚙ 조작 설정 · ? 도움말 · EN/한 · 🔊 소리 · 가로/세로) on ALL viewports (PC + mobile) — closed bar is [||] | full scoreboard | [≡] with a non-overlapping flex row, and the open popover sits strictly below the scoreboard (>= bottom + 6px) so the score can never be covered; everything from Beta 1.0.13 kept (⚙ 조작 설정 drawer, live 스파이크↔슬라이딩, Matcha sky jump guard, serve-return guard, overlay perf) and all earlier features
+var GAME_VERSION = 'Beta 1.0.15';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.15: nickname setup & online sync (js314_nick_v1; title pill · online lobby 내 닉네임 · ⚙ drawer) + GRAND victory celebration stage & orchestral victory fanfare (timpani roll · brass I–IV–V–I · bells · cymbal; beach BGM hushed during victory, restored on rematch/title/select) + ace/run stats; everything from Beta 1.0.14 kept (collapsible ≡ HUD menu, non-overlapping top HUD, ⚙ 조작 설정 drawer, live 스파이크↔슬라이딩, Matcha sky jump guard, serve-return guard, overlay perf) and all earlier features
 var el = {};
 var helpPausedGame = false;
 var ctrlPausedGame = false;   // Beta 1.0.13: ⚙ 조작 설정 opened during a live match paused the physics (restored on close)
@@ -10138,6 +10727,7 @@ function grabEls() {
   var ids = ['stage', 'safeProbe', 'game', 'ui', 'hud', 'btnPause', 'btnHelp', 'btnHelpH', 'btnMuteH', 'btnRotH', 'btnLangH', 'title', 'rowAi',
     // Beta 1.0.14: collapsible ≡ HUD menu button + popover
     'btnHudMore', 'hudPopover',
+    // Beta 1.0.15: nickname inputs are grabbed below with the title/online/ctrl ids
     // Beta 1.0.13 ⚙ 조작 설정 drawer
     'btnCtrlH', 'btnCtrlT', 'ctrlDrawer', 'btnCtrlClose', 'ctrlTitle', 'ctrlMoveLabel', 'ctrlMove-joy', 'ctrlMove-split',
     'ctrlShapeLabel', 'btnCtrlAllRound', 'btnCtrlAllCustom', 'ctrlOpacityLabel', 'ctrlOpacityVal', 'ctrlOpacity',
@@ -10149,7 +10739,10 @@ function grabEls() {
     'tBest', 'tBestL', 'tFootTail', 'bgmPill', 'verTag', 'help', 'helpTitle', 'helpGrid', 'helpList', 'btnHelpClose',
     'skillHow', 'skillHowTitle', 'skillHowList', 'pause', 'pauseTitle', 'pauseScore', 'btnResume', 'btnQuit',
     'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm', 'btnChars', 'charNow',
-    'meStage', 'meChips', 'meChipRally', 'meChipSkill', 'meChipLose', 'btnEndChars',
+    'meStage', 'meChips', 'meChipRally', 'meChipSkill', 'meChipAce', 'meChipLose', 'btnEndChars',
+    // Beta 1.0.15: nickname inputs / labels (title pill · online lobby · ⚙ 조작 설정)
+    'nickRow', 'nickPillTitle', 'nickTag', 'nickInputTitle', 'onNickRow', 'onNickLbl', 'nickInputOnline',
+    'onSlot0Nick', 'onSlot1Nick', 'ctrlNickLabel', 'ctrlNickHint', 'nickInputCtrl',
     'm-1p', 'm-2p', 'ai-easy', 'ai-normal', 'ai-hard', 'pt-7', 'pt-11', 'pt-15',
     // v3.0 online invite-code lobby + disconnect overlay + toast
     'btnOnline', 'online', 'onClose', 'onMenu', 'onRoom', 'onTitle', 'onHostTitle', 'onHostSub', 'btnHost',
@@ -10287,10 +10880,106 @@ function openSelect() {
   if (el.pause) el.pause.classList.add('hidden');
   if (el.help) el.help.classList.add('hidden');
   clearInputs();
+  if (typeof commitNickInputs === 'function') commitNickInputs();   // Beta 1.0.15
+  if (typeof restoreBgmAfterVictory === 'function') restoreBgmAfterVictory();   // Beta 1.0.15: 캐릭터 선택 → beach BGM returns
   applyLayout();             // Beta 1.0.9: character select uses the full stage
   updateCharUI();
   sfx('ui');
   return G.screen;
+}
+
+/* ============================================================
+   Beta 1.0.15 — nickname UI (title pill · online lobby · ⚙ drawer)
+   G.nick is the single source of truth (sanitizeNick from part2_core); every DOM write is textContent/value.
+   ============================================================ */
+function syncNickInputs(skipId) {
+  var ids = ['nickInputTitle', 'nickInputOnline', 'nickInputCtrl'];
+  for (var i = 0; i < ids.length; i++) {
+    var inp = el[ids[i]];
+    if (!inp || inp.id === skipId) continue;
+    if (inp.value !== G.nick) inp.value = G.nick;
+  }
+}
+function paintNickUI() {
+  setText('nickTag', tr('nickLabel'));
+  setText('onNickLbl', tr('nickMy'));
+  setText('ctrlNickLabel', tr('nickLabel'));
+  setText('ctrlNickHint', tr('nickCtrlHint'));
+  var ph = tr('nickPlaceholder'), ar = tr('nickAria');
+  var ids = ['nickInputTitle', 'nickInputOnline', 'nickInputCtrl'];
+  for (var i = 0; i < ids.length; i++) {
+    var inp = el[ids[i]];
+    if (!inp) continue;
+    inp.placeholder = ph;
+    // UTF-16 headroom for emoji; sanitizeNick enforces 8 graphemes
+    if (inp.setAttribute) { try { inp.setAttribute('aria-label', ar); inp.setAttribute('maxlength', String(NICK_MAX * 2)); } catch (e) {} }
+  }
+  if (el.nickPillTitle && el.nickPillTitle.classList) el.nickPillTitle.classList.toggle('empty', !G.nick);
+  syncNickInputs();
+}
+function setNick(raw, opts) {
+  opts = opts || {};
+  var clean = sanitizeNick(raw);
+  G.nick = clean;
+  if (!opts.silentSave) store.set(NICK_KEY, clean);
+  if (opts.fromInput && opts.fromInput.id) syncNickInputs(opts.fromInput.id); else syncNickInputs();
+  if (el.nickPillTitle && el.nickPillTitle.classList) el.nickPillTitle.classList.toggle('empty', !clean);
+  if (typeof netSyncOwnNick === 'function') netSyncOwnNick();
+  if (G.paused && el.pauseScore) el.pauseScore.textContent = pauseScoreText();
+  if (G.screen === 'ended' && el.matchEnd && !el.matchEnd.classList.contains('hidden') && G.winner >= 0) showMatchEnd(G.winner);
+  return clean;
+}
+function commitNickInput(inp) {
+  if (!inp) return G.nick;
+  var raw = inp.value === undefined || inp.value === null ? '' : String(inp.value);
+  var clean = sanitizeNick(raw);
+  if (inp.value !== clean) inp.value = clean;
+  if (clean !== G.nick) setNick(clean, { fromInput: inp });
+  else {
+    G.nick = clean;
+    if (el.nickPillTitle && el.nickPillTitle.classList) el.nickPillTitle.classList.toggle('empty', !clean);
+  }
+  return clean;
+}
+function commitNickInputs() {
+  var ids = ['nickInputTitle', 'nickInputOnline', 'nickInputCtrl'];
+  for (var i = 0; i < ids.length; i++) {
+    var inp = el[ids[i]];
+    if (!inp || inp.value === undefined || inp.value === null) continue;
+    var clean = sanitizeNick(inp.value);
+    if (inp.value !== clean) inp.value = clean;
+    if (clean !== G.nick) setNick(clean, { fromInput: inp });
+  }
+  return G.nick;
+}
+function initNickInputs() {
+  var ids = ['nickInputTitle', 'nickInputOnline', 'nickInputCtrl'];
+  var composing = {};
+  for (var i = 0; i < ids.length; i++) {
+    (function (inp) {
+      if (!inp || !inp.addEventListener) return;
+      inp.addEventListener('compositionstart', function () { composing[inp.id] = true; });
+      inp.addEventListener('compositionend', function () { composing[inp.id] = false; commitNickInput(inp); });
+      inp.addEventListener('input', function (ev) {
+        if ((ev && ev.isComposing) || composing[inp.id]) return;
+        var raw = inp.value === undefined || inp.value === null ? '' : String(inp.value);
+        var clean = sanitizeNick(raw);
+        if (clean !== raw) inp.value = clean;
+        if (clean !== G.nick) setNick(clean, { fromInput: inp });
+      });
+      inp.addEventListener('change', function () { commitNickInput(inp); });
+      inp.addEventListener('blur', function () { commitNickInput(inp); });
+      inp.addEventListener('keydown', function (ev) {
+        if (!ev) return;
+        if (ev.stopPropagation) ev.stopPropagation();
+        if (ev.key === 'Enter' || ev.code === 'Enter' || ev.code === 'NumpadEnter' || ev.keyCode === 13) {
+          if (ev.preventDefault) ev.preventDefault();
+          commitNickInput(inp);
+          if (inp.blur) inp.blur();
+        }
+      });
+    })(el[ids[i]]);
+  }
 }
 
 /* ---------------- layout ---------------- */
@@ -10438,7 +11127,7 @@ function hudMenuHit(node) {
 }
 
 /* ---------------- UI state sync ---------------- */
-function pauseScoreText() { return charName(G.p1Char) + ' ' + G.score[0] + ' : ' + G.score[1] + ' ' + charName(G.p2Char); }
+function pauseScoreText() { return playerName(0) + ' ' + G.score[0] + ' : ' + G.score[1] + ' ' + playerName(1); }
 function updateBgmUI() {
   var p = el.bgmPill;
   if (!p) return;
@@ -10554,6 +11243,7 @@ function applyLang() {
   netRenderLobby();
   updateOnlineEndUI();
   updateTutUI();
+  paintNickUI();
   paintCtrlUI();
   updateTitleUI();
   updateBgmUI();
@@ -10713,19 +11403,38 @@ function showHelp(v) {
   sfx('ui');
 }
 function showMatchEnd(winner) {
-  var nm = charName(winner === 0 ? G.p1Char : G.p2Char);
-  var other = charName(winner === 0 ? G.p2Char : G.p1Char);
+  // Beta 1.0.15: winner / loser names follow nicknames (fallback = character names)
+  var nm = playerName(winner);
+  var other = playerName(1 - winner);
   if (el.meEmoji) el.meEmoji.textContent = winner === 0 ? '🏆' : (G.mode === '1p' ? '🤖' : '🏆');
   if (el.meTitle) {
     el.meTitle.textContent = nm + tr('winSuffix');
-    if (el.meTitle.classList) el.meTitle.classList.toggle('p2', winner === 1);
+    if (el.meTitle.classList) {
+      el.meTitle.classList.toggle('p2', winner === 1);
+      // restart the metallic-gold pop-in animation on every new victory screen
+      el.meTitle.classList.remove('pop');
+      if (el.meTitle.offsetWidth !== undefined) { void el.meTitle.offsetWidth; }
+      el.meTitle.classList.add('pop');
+    }
   }
-  if (el.meScore) el.meScore.textContent = G.score[0] + ' : ' + G.score[1];
-  // Beta 1.0.2 victory summary chips: longest rally · skills used · the teary losing jelly
+  if (el.meScore) {
+    el.meScore.textContent = G.score[0] + ' : ' + G.score[1];
+    if (el.meScore.classList) {
+      el.meScore.classList.remove('pop');
+      if (el.meScore.offsetWidth !== undefined) { void el.meScore.offsetWidth; }
+      el.meScore.classList.add('pop');
+    }
+  }
+  // Beta 1.0.2 victory summary chips: longest rally · skills used · Beta 1.0.15 ace/run · the teary losing jelly
   if (el.meChipRally) el.meChipRally.textContent = trf('meLongestRally', { n: G.maxRally | 0 });
   if (el.meChipSkill) {
     var skN = ((G.skillUses && (G.skillUses[0] | 0) + (G.skillUses[1] | 0)) || 0);
     el.meChipSkill.textContent = trf('meSkillsUsed', { n: skN });
+  }
+  if (el.meChipAce) {
+    var aceN = ((G.aceCount && ((G.aceCount[0] | 0) + (G.aceCount[1] | 0))) || 0);
+    var runN = Math.max((G.bestRun && G.bestRun[0]) | 0, (G.bestRun && G.bestRun[1]) | 0);
+    el.meChipAce.textContent = trf('meAceRun', { a: aceN, r: runN });
   }
   if (el.meChipLose) el.meChipLose.textContent = trf('meLoserChip', { name: other });
   var sub = '';
@@ -10735,7 +11444,7 @@ function showMatchEnd(winner) {
       if (G.bestWin > 0) sub += ' · ' + trf('bestStreakN', { n: G.bestWin });
       if (G.ai === 'hard') sub += ' · ' + tr('beatHard');
     } else {
-      sub = trf('loseAi', { n: G.bestWin, name: charName(G.p2Char) });
+      sub = trf('loseAi', { n: G.bestWin, name: playerName(1) });
     }
   } else {
     sub = trf('win2p', { w: nm, l: other });
@@ -10874,6 +11583,7 @@ function initJelly() {
   G.touchDevice = detectTouchDefault();
   G.padOn = (G.padPref === '1') || (G.padPref === '' && G.touchDevice);
   loadCtrlOpts();     // Beta 1.0.13: ⚙ 조작 설정 (js314_ctrl_opts_v1) — defaults: joystick · all round · 18% · 88%
+  G.nick = loadNickname();   // Beta 1.0.15: saved js314_nick_v1 (read-only at boot — never writes)
   G.pts = 15; G.target = 15;
   applyChars();      // picked jellies drive the attract demo + every later match
 
@@ -11000,6 +11710,7 @@ function initJelly() {
   bindButton('pt-11', function () { setPts(11); });
   bindButton('pt-15', function () { setPts(15); });
   initOnlineUI();   // v3.0 online lobby buttons
+  initNickInputs(); // Beta 1.0.15: title pill · online lobby field · ⚙ drawer field
 
   applyLayout();
   applyLang();
@@ -11196,7 +11907,19 @@ window.__jv = {
   scoreboardWidth: scoreboardWidth, scoreboardBox: scoreboardBox, hudMetrics: hudMetrics,
   HUD_EDGE: HUD_EDGE, HUD_TOP: HUD_TOP, HUD_BTN: HUD_BTN, HUD_BTN_PADON: HUD_BTN_PADON, HUD_POP_GAP: HUD_POP_GAP,
   hudPadOn: hudPadOn, hudMetricsNow: hudMetricsNow, applyHudChrome: applyHudChrome,
-  hudMenuOpen: hudMenuOpen, openHudMenu: openHudMenu, closeHudMenu: closeHudMenu, toggleHudMenu: toggleHudMenu, resetHudMenu: resetHudMenu
+  hudMenuOpen: hudMenuOpen, openHudMenu: openHudMenu, closeHudMenu: closeHudMenu, toggleHudMenu: toggleHudMenu, resetHudMenu: resetHudMenu,
+  // Beta 1.0.15 additions: nicknames (js314_nick_v1) + grand victory celebration & orchestral fanfare
+  NICK_KEY: NICK_KEY, NICK_MAX: NICK_MAX, sanitizeNick: sanitizeNick, loadNickname: loadNickname, onlineSideNick: onlineSideNick,
+  playerName: playerName, setNick: setNick, commitNickInput: commitNickInput, commitNickInputs: commitNickInputs,
+  syncNickInputs: syncNickInputs, paintNickUI: paintNickUI, initNickInputs: initNickInputs, isTypingTarget: isTypingTarget,
+  netSyncOwnNick: netSyncOwnNick,
+  fitScoreboardName: fitScoreboardName, scoreboardNameZones: scoreboardNameZones,
+  VICTORY_CANNON_PER_SIDE: VICTORY_CANNON_PER_SIDE, VICTORY_RIBBON_COUNT: VICTORY_RIBBON_COUNT, VICTORY_GLITTER_COUNT: VICTORY_GLITTER_COUNT,
+  VICTORY_SPARKLE_COUNT: VICTORY_SPARKLE_COUNT, VICTORY_RAYS: VICTORY_RAYS, VICTORY_PARTICLE_MAX: VICTORY_PARTICLE_MAX,
+  victoryCannonParticles: victoryCannonParticles, drawVictoryCrown: drawVictoryCrown, drawTrophyCup: drawTrophyCup,
+  victoryFanfare: victoryFanfare, VICTORY_FANFARE_DUR: VICTORY_FANFARE_DUR,
+  hushBgmForVictory: hushBgmForVictory, restoreBgmAfterVictory: restoreBgmAfterVictory,
+  VICTORY_CHORD_D: VICTORY_CHORD_D, VICTORY_CHORD_G: VICTORY_CHORD_G, VICTORY_CHORD_A: VICTORY_CHORD_A, VICTORY_CHORD_DF: VICTORY_CHORD_DF, VICTORY_BELL_NOTES: VICTORY_BELL_NOTES
 };
 
 initJelly();
