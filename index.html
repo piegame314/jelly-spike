@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.16">
+<meta name="version" content="Beta 1.0.17">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -498,7 +498,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.16</div>
+        <div class="verTag" id="verTag">Beta 1.0.17</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -863,12 +863,34 @@ var EARLY_RALLY_MAX = 4;        // rallies 0–4 = eased window
 var EARLY_SPEED_MUL = 0.92;
 var EARLY_GRAV_MUL = 0.94;
 var RECEIVE_R_BONUS = 4;        // +4px resting receive / body contact radius
+// Beta 1.0.17 P1-6: rally climax acceleration — from rally 10 onward each extra rally hit gently raises ball speed
+// (+1.5% per rally hit, capped at +18%), resetting every point (G.rally resets to 0 on a point). Rallies 0–4 keep the
+// Beta 1.0.8 beginner easing, and the 5 / 10 / 15 stepped RALLY RUSH tiers remain untouched underneath.
+var RALLY_CLIMAX_MIN = 10;      // first rally count that gets the climax bonus
+var RALLY_CLIMAX_STEP = 0.015;  // +1.5% ball speed per rally hit from rally 10
+var RALLY_CLIMAX_MAX = 0.18;    // cap +18%
+// Beta 1.0.17: Grape's Drop Spin is now REAL physics (was visual-only): modest extra downward acceleration + curve.
+var SPIN_DROP_K = 0.8;          // downward accel = |spin| * K (px/s²)
+var SPIN_CURVE_K = 0.15;        // lateral accel = spin * K (px/s²)
+function rallyClimaxMul(r) {
+  r = r | 0;
+  if (r < RALLY_CLIMAX_MIN) return 1;
+  return 1 + Math.min(RALLY_CLIMAX_MAX, RALLY_CLIMAX_STEP * (r - RALLY_CLIMAX_MIN + 1));
+}
+// Beta 1.0.17 P1-6: hard AI gets gentle human variance from rally 12 onward (reaction + aim error grow slowly) so
+// hard-vs-hard rallies conclude crisply instead of running 12+ minutes. Returns 0 below rally 12.
+var HARD_AI_CLIMAX_MIN = 12;
+function hardAiClimaxVariance(r) {
+  r = r | 0;
+  if (r < HARD_AI_CLIMAX_MIN) return 0;
+  return Math.min(14, r - HARD_AI_CLIMAX_MIN + 1);
+}
 // Beta 1.0.16: a ground contact only bounces (sound + dust + shake) when the impact is a REAL hit. A settled ball
 // resting on the sand line gets nudged 0.05px into the floor by gravity every 1/120s step — those micro-contacts
 // (impact ≈ 5.8 px/s) used to re-fire sfx('sand') 120×/s → the looping sand hiss on the point / match-end screen.
 var SAND_BOUNCE_MIN = 60;       // min downward impact (px/s) that counts as a real bounce
 function earlyRallyOn(r) { return (r | 0) <= EARLY_RALLY_MAX; }
-function ballSpeedMul(r) { return rallySpeedMul(r) * (earlyRallyOn(r) ? EARLY_SPEED_MUL : 1); }
+function ballSpeedMul(r) { return rallySpeedMul(r) * (earlyRallyOn(r) ? EARLY_SPEED_MUL : 1) * rallyClimaxMul(r); }
 function ballGravMul(r) { return rallyGravMul(r) * (earlyRallyOn(r) ? EARLY_GRAV_MUL : 1); }
 
 /* ---------------- Beta 1.0.8/1.0.9: touch pad overlay + 15-second tutorial ---------------- */
@@ -1046,10 +1068,10 @@ var ROSTER = [
     id: 'matcha', ko: '말차', en: 'Matcha', tagKo: '하늘 점퍼', tagEn: 'Sky Jumper',
     arch: 'tech',
     skillKo: '스카이 섀도우', skillEn: 'Sky Shadow', skillCallKo: '🍵 스카이 섀도우!', skillCallEn: '🍵 SKY SHADOW!',
-    skillDescKo: '즉시 터보 점프 + 나뭇잎 잔상, 빠르고 깎아치는 내리꽂기!', skillDescEn: 'Instant turbo hop + leaf afterimage, then a rapid steep cut spike!',
-    skillShortKo: '🍃 스카이 섀도우 · 터보 점프 컷', skillShortEn: 'Sky Shadow · Turbo hop cut spike',
-    skillTagKo: '점프', skillTagEn: 'JUMP',
-    passiveKo: '하늘 점프 +15%', passiveEn: 'Sky Jump +15%', calloutKo: '하늘 점프 발동!', calloutEn: 'SKY JUMP!',
+    skillDescKo: '빠르고 깎아치는 초고속 내리꽂기 스파이크!', skillDescEn: 'Blazing fast steep cut shot — a rapid downward smash!',
+    skillShortKo: '🍃 스카이 섀도우 · 초고속 내리꽂기', skillShortEn: 'Sky Shadow · Rapid steep cut spike',
+    skillTagKo: '섀도우', skillTagEn: 'SHADOW',
+    passiveKo: '하늘 점프 +11%', passiveEn: 'Sky Jump +11%', calloutKo: '하늘 점프 발동!', calloutEn: 'SKY JUMP!',
     stats: { spd: 4, jmp: 5, pwr: 3 }, body: { w: 1.03, h: 1.0 },
     col: { hi: '#e6ffd0', main: '#8fe06a', lo: '#3fbf6a', deep: '#1f8f52', line: '#33204a', cheek: '#ffb0a0', accent: '#4fae4a', accent2: '#2c7a34' },
     flame: { a: '190,255,180', b: '64,230,120', c: '10,160,90' }
@@ -1097,7 +1119,8 @@ function charSkillShort(id) { var r = rosterOf(id); return curLang() === 'en' ? 
 // v3.2.3: short 2-char skill tag shown in the tag pill right above each player's in-game SKILL pad.
 // Every tag is derived from that jelly's REAL ultimate name/mechanic (never invented):
 //   레몽 썬더 스매시→썬더 · 소다 아쿠아 실드→실드 · 베리 메테오 스파이크→강타
-//   말차 스카이 섀도우(터보 점프)→점프 · 포도 커브 마구(네트 앞 급낙하)→드롭 · 피치 리와인드 가드(철벽)→철벽
+//   말차 스카이 섀도우(초고속 내리꽂기)→섀도우 · 포도 커브 마구(네트 앞 급낙하)→드롭 · 피치 리와인드 가드(철벽)→철벽
+//   (Beta 1.0.17 P1-5: 말차의 자동 점프 잔존 카피 제거 — Beta 1.0.8 이후 자동 점프는 없다)
 function charSkillTag(id) { var r = rosterOf(id); return curLang() === 'en' ? r.skillTagEn : r.skillTagKo; }
 // v3.2.3: 1-line effect description (used under the live skill-preview mini-court).
 function charSkillDesc(id) { var r = rosterOf(id); return curLang() === 'en' ? r.skillDescEn : r.skillDescKo; }
@@ -1145,9 +1168,9 @@ var SKILL_MAX = 100;            // gauge is 0 → 100%
 var SKILL_TIP_DUR = 2.6;        // v3.2.1: first-MAX! "눌러서 필살기!" tooltip lifetime above the SKILL pad (s)
 // Beta 1.0.2 (user's final ruling, KEPT in Beta 1.0.3): skill POWER/SPEED stays at the Beta 1.0.1 feel, but the gauge fills
 // at HALF speed (×0.50) so a MAX! ultimate is a real finisher earned over a longer rally — not a spam button.
-var SKILL_GAIN_TOUCH = 10;      // +10% per own touch (was 20 — ×0.50)
-var SKILL_GAIN_SPIKE = 14;      // +14% per spike (was 28 — ×0.50; replaces the touch gain on a spike contact)
-var SKILL_GAIN_CROSS = 8;       // +8% per rally net crossing, both players (was 15 — ≈×0.53)
+var SKILL_GAIN_TOUCH = 8;       // Beta 1.0.17 P1-7: +8% per own touch (was 10; target ~25–30s per skill, 8–12 skills / 15-pt match)
+var SKILL_GAIN_SPIKE = 14;      // +14% per spike (unchanged)
+var SKILL_GAIN_CROSS = 5;       // Beta 1.0.17 P1-7: +5% per rally net crossing, both players (was 8 — rallies were charging the gauge too fast)
 var SKILL_GAIN_CONCEDE = 13;    // +13% comeback hype when conceding a point (was 25 — ≈×0.52)
 // Beta 1.0.1 — ONE-TAP ultimate design: every SKILL is fired by ONE tap at MAX!.
 //   • attack kinds (thunder/meteor/shadow/vortex) strike IMMEDIATELY if the ball is in reach, otherwise they
@@ -1167,8 +1190,8 @@ var SKILLS = {
   berry:  { kind: 'meteor',  dur: SKILL_ARM_DUR, spanMix: 0.62, spdMix: 1.18, floor: 1080 },
   soda:   { kind: 'shield',  dur: 2.2, radiusMul: 1.55 },
   peach:  { kind: 'dome',    dur: 2.4, jumpMul: 1.20, radiusMul: 1.16 },
-  matcha: { kind: 'shadow',  dur: SKILL_ARM_DUR, spanMix: 0.86, spdMix: 1.28, hopMul: 1.32, buf: 0.46, floor: 1120 },
-  grape:  { kind: 'vortex',  dur: SKILL_ARM_DUR, spanMix: 0.52, spdMix: 1.10, dropGrav: 1700, floor: 1000 }
+  matcha: { kind: 'shadow',  dur: SKILL_ARM_DUR, spanMix: 0.86, spdMix: 1.28, floor: 1120 },
+  grape:  { kind: 'vortex',  dur: SKILL_ARM_DUR, spanMix: 0.52, spdMix: 1.10, dropGrav: 2400, floor: 1000 }
 };
 function skillDef(charId) { return SKILLS[charId] || SKILLS.lemong; }
 // attack ultimates (thrown as a skill shot) vs guard ultimates (active shield / dome)
@@ -1187,15 +1210,22 @@ function charMods(id) {
   var r = rosterOf(id);
   if (_charModsCache[r.id]) return _charModsCache[r.id];
   var s = r.stats, rid = r.id;
+  // Beta 1.0.17 6-character balance tuning (1,080-match AI-vs-AI + quick 100-match calibration):
+  //   peach 81% → hitBonus 8 / digBonus 8 (brief 5/6 tested at 28% after the P2 apex-safe skill solver + attack-ult restoration;
+  //                8/8 lands ~53%), buffer 0.20s, jump ×0.98
+  //   grape 17% → full-speed aim (no mods.steep in aimSpeed), real subtle spin, vortex vx×0.42 + dropGrav 2400;
+  //                hitBonus 4 tested at 69% (100-match quick eval), so calibrated to hitBonus 0 + move ×0.96 → ~52%
+  //   berry 38% → move ×0.95, blockR 0 (jump penalty kept) · soda 47% → spike ×0.95 + hitBonus 4 (quick 40% → 51%)
+  //   matcha 62% → jump ×1.11
   var m = {
-    spdMul: rid === 'soda' ? 1.16 : (rid === 'berry' ? 0.90 : 1.00),      // soda fast run ×1.16, berry slower walk ×0.90
-    jumpMul: rid === 'matcha' ? 1.15 : (s.jmp === 3 ? 0.92 : 1.00),      // matcha jump height +15%
-    spikeMul: rid === 'berry' ? 1.16 : (s.pwr === 3 ? 0.91 : 1.00),      // berry fiery spike ×1.16 (~1090 px/s)
-    blockR: rid === 'matcha' ? 6 : ((s.jmp - 4) * 3),                    // matcha: +6px block height reach
-    hitBonus: rid === 'peach' ? 12 : 0,                                  // peach Wide Save: +12px save radius
-    digBonus: rid === 'peach' ? 12 : 0,                                  // peach Wide Save: +12px dive reach
-    bufferMul: rid === 'peach' ? 0.26 / SPIKE_BUF : 1,                   // peach: forgiving spike buffer (0.16 → 0.26s)
-    steep: rid === 'grape' ? 0.70 : 1,                                   // grape Drop Spin: 30% sharper drop toward the net
+    spdMul: rid === 'soda' ? 1.16 : (rid === 'berry' ? 0.95 : (rid === 'grape' ? 0.96 : 1.00)),      // soda ×1.16, berry ×0.95 (was 0.90), grape ×0.96 calibration
+    jumpMul: rid === 'matcha' ? 1.11 : (rid === 'peach' ? 0.98 : (rid === 'berry' ? 0.92 : 1.00)),   // matcha +11% (was 1.15), peach 0.98 (was 0.92), berry 0.92
+    spikeMul: rid === 'berry' ? 1.16 : (rid === 'soda' ? 0.95 : (s.pwr === 3 ? 0.91 : 1.00)),        // berry ×1.16; soda ×0.95 (was 0.91); matcha 0.91
+    blockR: rid === 'matcha' ? 6 : (rid === 'berry' ? 0 : ((s.jmp - 4) * 3)),                           // matcha +6; berry 0 (was -3); peach -3
+    hitBonus: rid === 'peach' ? 8 : (rid === 'soda' ? 4 : 0),            // peach Wide Save +8px (calibrated; brief 5 → 28% quick, 8 → 53%) · soda +4px calibration (40% → 51%)
+    digBonus: rid === 'peach' ? 8 : 0,                                    // peach Wide Save +8px dive reach (calibrated with hitBonus 8)
+    bufferMul: rid === 'peach' ? 0.20 / SPIKE_BUF : 1,                    // peach: forgiving spike buffer 0.20s (was 0.26)
+    steep: rid === 'grape' ? 0.70 : 1,                                   // grape Drop Spin: 30% shorter landing span (aimSpeed is NO LONGER penalised — full 940 speed)
     spin: rid === 'grape' ? 1 : 0,                                       // grape Drop Spin: extra ball spin on a spike
     spinRate: rid === 'grape' ? 36 : 0,                                  // grape: strong spin arc on the fiery ball
     recoverMul: rid === 'lemong' ? 0.60 : 1,                             // lemong All-Rounder: quick dive/save recovery
@@ -1315,7 +1345,7 @@ var I18N = {
     helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요! 공중에서 방향을 안 누르고 스파이크를 치면 정면 대각선 강타, 방향을 누르면 더 깎거나 더 깊게!',
     helpLi4: '공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
     helpLi5: '서브는 토스된 공을 쳐서 넣어요. 실패하면 <b>폴트</b> — 한 번 더! 두 번째도 실패하면 <b>더블 폴트</b>: 상대가 1점을 얻고 서브 권을 가져가요.',
-    helpLi6: '<b>스킬</b> — 터치(+10%)·스파이크(+14%)·랠리 통과(+8%)·실점(+13%)으로 게이지가 차고, <b>MAX!</b>일 때 스킬 버튼(PC: E/Shift, P2: / ·)을 <b>한 번만</b> 누르면 즉시 발동! 가까이에 공이 있으면 바로 필살기, 멀면 다음 터치에 확실히 터져요!',
+    helpLi6: '<b>스킬</b> — 터치(+8%)·스파이크(+14%)·랠리 통과(+5%)·실점(+13%)으로 게이지가 차고, <b>MAX!</b>일 때 스킬 버튼(PC: E/Shift, P2: / ·)을 <b>한 번만</b> 누르면 즉시 발동! 가까이에 공이 있으면 바로 필살기, 멀면 다음 터치에 확실히 터져요!',
     helpLi7: '<b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%! 블라인드 픽에선 시작 전까지 상대 선택이 숨겨져요.',
     helpLi8: '<b>3터치 · 띄우기</b> — 자기 진영에서는 공을 3번까지 터치할 수 있어요. <b>띄우기</b>로 공을 높이 띄운 뒤 <b>점프 + 스파이크</b>로 마무리! 4번째 터치는 <b>4터치!</b> 실점이에요.',
     ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', ctrlSend: '넘기기', callSend: '넘기기!', ctrlDeep: '길게!', callShort: '짧게!', callDeep: '길게!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!', touchWarnSub: '다음 터치가 마지막!',
@@ -1330,7 +1360,7 @@ var I18N = {
     pauseTitle: '일시정지', btnResume: '계속하기', btnQuit: '메인으로',
     btnRematch: '▶ 다시 하기', btnHome: '타이틀',
     btnEndChars: '🧬 캐릭터 선택',
-    meLongestRally: '🔥 최장 랠리 {n}', meSkillsUsed: '⚡ 스킬 {n}회', meAceRun: '🎯 에이스 {a} · 연속 {r}', meLoserChip: '😢 {name} 울먹',
+    meLongestRally: '🔥 최장 랠리 {n}', meSkillsUsed: '⚡ 스킬 {n}회', meSkillsMine: '⚡ 내 스킬 {n}회', meSkillsTotal: '⚡ 스킬 합계 {n}회', meAceRun: '🎯 에이스 {a} · 연속 {r}', meLoserChip: '😢 {name} 울먹',
     name_remon: '레몽', name_soda: '소다', nameSodaAi: '소다 AI', nameSodaAiP: '소다(AI)',
     winSuffix: ' 승리!',
     streakWin: '{n}연승 달성!', bestStreakN: '최고 연승 {n}', beatHard: '고수 AI 격파!',
@@ -1354,7 +1384,7 @@ var I18N = {
     onErrTimeout: '연결 시간 초과 — 같은 와이파이/모바일 데이터에서 다시 시도해 주세요',
     onErrCode: '4자리 숫자 코드를 입력해 주세요', onErrPeer: '네트워크 오류 — 다시 시도해 주세요',
     onOfflineToast: '웹 링크(piegame314.github.io/jelly-spike)에서 지원됩니다!',
-    onOppLeft: '상대 연결이 끊겼어요', onOppLeftSub: '연결이 끊겨 경기가 일시정지되었어요.', btnBackTitle: '타이틀로',
+    onOppLeft: '상대 연결이 끊겼어요', onOppLeftSub: '연결이 끊겨 경기가 일시정지되었어요.', onOppLeftEnd: '상대가 메인으로 돌아갔어요', btnBackTitle: '타이틀로',
     netHostPaused: '호스트가 일시정지했어요', btnCancel: '취소',
     onRematchWait: '상대 대기 중…', onRematchReq: '재경기! (상대 요청)',
     onKeypadAria: '화면 숫자 키패드', onKeyDelAria: '한 자리 지우기',
@@ -1426,7 +1456,7 @@ var I18N = {
     helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball! In the air, no direction = a clean diagonal spike; hold a direction to aim steeper or deeper.',
     helpLi4: 'Ball on the opponent\'s sand = 1 point. Reach the target first and lead by <b>2</b> to win!',
     helpLi5: 'Hit the tossed ball over the net to serve. Miss it and that\'s a <b>fault</b> — one more try. Fail twice and it\'s a <b>double fault</b>: the opponent gets the point and the serve.',
-    helpLi6: '<b>Skill</b> — touches (+10%), spikes (+14%), rally crossings (+8%) and conceding a point (+13%) fill the gauge. At <b>MAX!</b> tap SKILL (PC: E/Shift, P2: / ·) <b>once</b> to unleash! Near the ball = instant strike; far = guaranteed on the next touch!',
+    helpLi6: '<b>Skill</b> — touches (+8%), spikes (+14%), rally crossings (+5%) and conceding a point (+13%) fill the gauge. At <b>MAX!</b> tap SKILL (PC: E/Shift, P2: / ·) <b>once</b> to unleash! Near the ball = instant strike; far = guaranteed on the next touch!',
     helpLi7: '<b>Matchup</b> — 🔥 Power &gt; 💧 Guard &gt; ⚡ Tech &gt; 🔥 Power: the advantaged side gets +12% gauge charge and +10% skill power! Blind pick hides the opponent\'s choice until the start.',
     helpLi8: '<b>3 Touches · TOSS</b> — each side may touch the ball up to 3 times. Pop it up with <b>TOSS</b>, then finish with a <b>jump + SPIKE</b>! A 4th touch is a <b>4 TOUCHES!</b> fault.',
     ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', ctrlSend: 'SEND', callSend: 'SEND!', ctrlDeep: 'DEEP!', callShort: 'DROP!', callDeep: 'DEEP!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!', touchWarnSub: 'Next touch is the LAST!',
@@ -1441,7 +1471,7 @@ var I18N = {
     pauseTitle: 'Paused', btnResume: 'Resume', btnQuit: 'Title',
     btnRematch: '▶ Rematch', btnHome: 'Title',
     btnEndChars: '🧬 Characters',
-    meLongestRally: '🔥 Longest rally {n}', meSkillsUsed: '⚡ Skills {n}', meAceRun: '🎯 Aces {a} · Run {r}', meLoserChip: '😢 {name} teary',
+    meLongestRally: '🔥 Longest rally {n}', meSkillsUsed: '⚡ Skills {n}', meSkillsMine: '⚡ My skills {n}', meSkillsTotal: '⚡ Total skills {n}', meAceRun: '🎯 Aces {a} · Run {r}', meLoserChip: '😢 {name} teary',
     name_remon: 'Lemong', name_soda: 'Soda', nameSodaAi: 'Soda AI', nameSodaAiP: 'Soda (AI)',
     winSuffix: ' Wins!',
     streakWin: '{n}-win streak!', bestStreakN: 'Best Streak {n}', beatHard: 'Beat Hard AI!',
@@ -1465,7 +1495,7 @@ var I18N = {
     onErrTimeout: 'Connection timed out — try again on the same Wi-Fi/mobile data',
     onErrCode: 'Enter a 4-digit numeric code', onErrPeer: 'Network error — please try again',
     onOfflineToast: 'Available on the web: piegame314.github.io/jelly-spike!',
-    onOppLeft: 'Opponent disconnected', onOppLeftSub: 'The match is paused because the connection dropped.', btnBackTitle: 'Back to Title',
+    onOppLeft: 'Opponent disconnected', onOppLeftSub: 'The match is paused because the connection dropped.', onOppLeftEnd: 'Opponent returned to the title', btnBackTitle: 'Back to Title',
     netHostPaused: 'Host paused', btnCancel: 'Cancel',
     onRematchWait: 'Waiting for opponent…', onRematchReq: 'Rematch! (requested)',
     onKeypadAria: 'On-screen number pad', onKeyDelAria: 'Delete one digit',
@@ -1992,14 +2022,21 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
   var b = { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy };
   var out = { strikeT: null, strikeX: 0, jumpT: null, jumpX: 0, groundT: null, groundX: 0, valid: false, wallHit: false };
   var dt = 1 / 60, t = 0, r = BR, i, steps = Math.ceil(maxT / dt);
+  // Beta 1.0.17 balance: the AI predictor now knows the REAL Grape physics too — vortex's post-net drop (vx ×0.42 +
+  // skDropGrav) and normal-spike spin (drop + curve). Without this it moved to the no-drop landing and whiffed every
+  // Grape ultimate / drop-spin spike (Grape shot to a 99% win rate in the 1,080-match sim).
+  var predDrop = !!(ball.skShot === 'vortex' && ball.skDropped), predDropGrav = ball.skDropGrav || 2400;
+  var predSpin = (!ball.skShot && ball.spin) ? ball.spin : 0;
   // standing body centre sits 26px above the feet: the ball reaches full horizontal reach there
   var strikeY = GROUNDY - 30;
   function mine(x) { return side < 0 ? x < cx : x > cx; }
   if (b.vy > 0 && mine(b.x) && b.y >= strikeY) { out.strikeT = 0; out.strikeX = b.x; }
   for (i = 0; i < steps; i++) {
     var prevX = b.x;
-    b.vy += g * dt;
+    b.vy += (g + (predDrop ? predDropGrav : 0)) * dt;
+    if (predSpin) { b.vy += Math.abs(predSpin) * SPIN_DROP_K * dt; b.vx += predSpin * SPIN_CURVE_K * dt; }
     b.x += b.vx * dt; b.y += b.vy * dt;
+    if (predSpin) { predSpin *= Math.max(0, 1 - 0.9 * dt); if (Math.abs(predSpin) < 0.5) predSpin = 0; }
     t += dt;
     if (b.y - r < 4) { b.y = 4 + r; if (b.vy < 0) b.vy = -b.vy * 0.72; }
     // v1.0.1: predict the REAL wall rebound (same WALL_REST / cap as stepBall) so the AI and the skill-shot
@@ -2013,6 +2050,8 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
         if (prevX < cx) { b.x = nL - r; if (b.vx > 0) b.vx = -Math.abs(b.vx) * 0.6; }
         else { b.x = nR + r; if (b.vx < 0) b.vx = Math.abs(b.vx) * 0.6; }
         blocked = true;
+      } else if (ball.skShot === 'vortex' && !predDrop) {
+        predDrop = true; b.vy = Math.max(b.vy, 90); b.vx *= 0.42;
       }
     }
     // net box
@@ -4219,7 +4258,10 @@ function drawSpikePad(ctx, c, t, pressed, fades, serveScene) {
   var INK = '#2d1b45';
   var sh = c.shape || 'octagon';                 // Beta 1.0.13: per-button shape (⭕ 원형 ↔ ✨ 특성형)
   var p = P[c.side];
-  var grounded = !!(p && p.onGround);            // ground = 슬라이딩 (dive) · air = 스파이크
+  // Beta 1.0.17 P1-3: during the serve / first-serve-return guard an air SPIKE cannot fire (forced clean receive) —
+  // keep the calm 슬라이딩 label instead of offering a spike that will not happen.
+  var spikeOff = !!(G.phase === 'serve' || G.serveReturnPending);
+  var grounded = !!(p && (p.onGround || spikeOff));   // ground = 슬라이딩 (dive) · air = 스파이크
   var r = c.r;
   // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range — AIRBORNE only
   var tele = (!grounded && !fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
@@ -6067,7 +6109,7 @@ function applyChars() {
   var edge = matchupEdge(G.p1Char, G.p2Char);
   P[0].archEdge = edge; P[1].archEdge = -edge;
 }
-var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, retouchCd: 0, tossLock: false, tossLockSide: -1, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false };
+var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, retouchCd: 0, tossLock: false, tossLockSide: -1, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false, lastHitIdx: -1, trappedIdx: -1 };
 G.ball = ball;
 
 /* ---------------- audio ---------------- */
@@ -6401,7 +6443,7 @@ var VICTORY_CHORD_D = [146.83, 220.00, 293.66, 369.99, 440.00];              // 
 var VICTORY_CHORD_G = [146.83, 196.00, 246.94, 293.66, 392.00];              // G major IV
 var VICTORY_CHORD_A = [220.00, 277.18, 329.63, 440.00, 554.37];              // A major V
 var VICTORY_CHORD_DF = [146.83, 220.00, 293.66, 369.99, 440.00, 587.33];     // D major I (final, add D5)
-var VICTORY_BELL_NOTES = [587.33, 739.99, 880.00, 1174.66, 1479.98, 1760.00]; // D-F#-A-D-F#-A ascending
+var VICTORY_BELL_NOTES = [1174.66, 1479.98, 1760.00, 2349.32];               // D-F#-A-D high shine arpeggio
 function fanfareVoice(ac, dest, type, f0, f1, dur, vol, delay, atk, sustainFrac) {
   if (!audio.ready || G.muted) return null;
   try {
@@ -6428,14 +6470,50 @@ function victoryCymbal(ac, dest, delay, dur, vol) {
     var t0 = ac.currentTime + (delay || 0);
     var src = ac.createBufferSource(); src.buffer = audio.noise; if ('loop' in src) src.loop = true;
     var hp = ac.createBiquadFilter(); hp.type = 'highpass';
-    hp.frequency.setValueAtTime(3400, t0);
-    hp.frequency.exponentialRampToValueAtTime(6200, t0 + dur * 0.45);
+    hp.frequency.setValueAtTime(2600, t0);
+    hp.frequency.exponentialRampToValueAtTime(5600, t0 + dur * 0.45);
     var g = ac.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.025);
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.018);
     g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
     src.connect(hp); hp.connect(g); g.connect(dest);
     src.start(t0); src.stop(t0 + dur + 0.05);
+  } catch (e) {}
+}
+// Beta 1.0.17 audio fix: crisp high-pass stick / snare transients. Low timpani bodies (90–110Hz) nearly vanish on a
+// phone speaker; these high-band cracks keep the roll, march snare and downbeat punchy on-device.
+function victoryCrack(ac, dest, delay, dur, vol) {
+  if (!audio.ready || G.muted) return;
+  try {
+    var t0 = ac.currentTime + (delay || 0);
+    var src = ac.createBufferSource(); src.buffer = audio.noise;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass';
+    hp.frequency.setValueAtTime(2600, t0);
+    hp.frequency.exponentialRampToValueAtTime(1400, t0 + dur);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    src.connect(hp); hp.connect(g); g.connect(dest);
+    src.start(t0); src.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+function victorySnare(ac, dest, delay, vol) {
+  if (!audio.ready || G.muted) return;
+  try {
+    var t0 = ac.currentTime + (delay || 0);
+    var src = ac.createBufferSource(); src.buffer = audio.noise;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass';
+    hp.frequency.setValueAtTime(1800, t0);
+    hp.frequency.exponentialRampToValueAtTime(2600, t0 + 0.07);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.004);
+    g.gain.setValueAtTime(Math.max(0.0002, vol * 0.85), t0 + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.095);
+    src.connect(hp); hp.connect(g); g.connect(dest);
+    src.start(t0); src.stop(t0 + 0.13);
+    fanfareVoice(ac, dest, 'triangle', 190, 120, 0.055, vol * 0.38, delay, 0.004, 0.3);
   } catch (e) {}
 }
 function victoryTimpani(ac, dest, delay, vol, dur, f0) {
@@ -6444,56 +6522,109 @@ function victoryTimpani(ac, dest, delay, vol, dur, f0) {
   fanfareVoice(ac, dest, 'sine', f0, f0 * 0.48, dur, vol, delay, 0.006, 0.34);
   fanfareVoice(ac, dest, 'triangle', f0 * 0.5, 34, dur * 0.94, vol * 0.58, delay, 0.008, 0.34);
   try { noiseBurst(Math.min(0.24, dur), vol * 0.42, delay, 760, 110, false); } catch (e) {}
+  victoryCrack(ac, dest, delay, 0.04, vol * 0.30);
 }
 function victoryBrassChord(ac, dest, freqs, start, dur, level) {
   for (var i = 0; i < freqs.length; i++) {
     var f = freqs[i];
-    var lv = level * (i === freqs.length - 1 ? 1.12 : 1);   // a little extra shine on the top voice
-    fanfareVoice(ac, dest, 'sawtooth', f * 0.9975, f * 0.9975, dur, lv, start, 0.045, 0.76);
-    fanfareVoice(ac, dest, 'sawtooth', f * 1.0025, f * 1.0025, dur, lv, start + 0.008, 0.045, 0.76);
-    fanfareVoice(ac, dest, 'triangle', f * 0.5, f * 0.5, dur, lv * 0.66, start, 0.032, 0.78);
+    var lv = level * (i === freqs.length - 1 ? 1.12 : 1);
+    fanfareVoice(ac, dest, 'sawtooth', f * 0.9975, f * 0.9975, dur, lv, start, 0.035, 0.78);
+    fanfareVoice(ac, dest, 'sawtooth', f * 1.0025, f * 1.0025, dur, lv, start + 0.008, 0.035, 0.78);
+    fanfareVoice(ac, dest, 'triangle', f * 0.5, f * 0.5, dur, lv * 0.64, start, 0.03, 0.8);
+    fanfareVoice(ac, dest, 'triangle', f * 2, f * 2, dur, lv * 0.62, start, 0.028, 0.78);
+    fanfareVoice(ac, dest, 'sawtooth', f * 4, f * 4, dur, lv * 0.16, start + 0.005, 0.04, 0.72);
   }
+}
+// Beta 1.0.17: bright trumpet/arcade lead voice for the ascending victory riff (D5–F#6 range → clear on phone speakers).
+function victoryLead(ac, dest, f, start, dur, level) {
+  fanfareVoice(ac, dest, 'sawtooth', f, f, dur, level, start, 0.012, 0.82);
+  fanfareVoice(ac, dest, 'triangle', f * 0.5, f * 0.5, dur, level * 0.42, start, 0.015, 0.82);
+  fanfareVoice(ac, dest, 'triangle', f * 2, f * 2, dur * 0.9, level * 0.5, start, 0.01, 0.8);
 }
 function victoryFanfare() {
   if (!audio.ready || G.muted) return false;
   var ac = audio.ctx;
   if (!ac) return false;
+  audioCtxResume();   // Beta 1.0.17: wake a suspended Android/iOS AudioContext before scheduling anything
   try {
-    // warm brass lowpass layer → existing master SFX bus (0.55 → lowpass → compressor → -2dB ceiling)
+    // warm brass lowpass → existing master SFX bus (0.55 → 3600Hz lowpass → compressor → -2dB ceiling)
     var warm = ac.createBiquadFilter();
-    warm.type = 'lowpass'; warm.frequency.setValueAtTime(2400, ac.currentTime); if (warm.Q) warm.Q.value = 0.7;
+    warm.type = 'lowpass'; warm.frequency.setValueAtTime(4800, ac.currentTime); if (warm.Q) warm.Q.value = 0.7;
     warm.connect(audio.master);
-    var DB = 0.86;   // downbeat
-    // 1) timpani roll leading into the downbeat (accelerating crescendo)
-    for (var ti = 0; ti < 8; ti++) {
-      var td = 0.02 + ti * 0.09 + ti * ti * 0.003;
-      victoryTimpani(ac, warm, td, 0.052 + ti * 0.011, 0.24, 92 + ti * 2);
+    var DB = 0.14;   // Beta 1.0.17: bright brass + snare + cymbal + timpani punch at 0.14s (inside 0.1–0.25s)
+    var i;
+    // 0) tiny 3-hit pickup roll with crisp cracks (0.00–0.09s) → immediate downbeat punch
+    for (i = 0; i < 3; i++) {
+      victoryTimpani(ac, warm, i * 0.045, 0.15 + i * 0.055, 0.16, 90 + i * 4);
+      victoryCrack(ac, audio.master, i * 0.045, 0.035, 0.11 + i * 0.045);
     }
-    victoryTimpani(ac, audio.master, DB, 0.25, 0.62, 104);
-    // 2) bold brass progression I → IV → V → I
-    victoryBrassChord(ac, warm, VICTORY_CHORD_D, DB, 0.64, 0.034);
-    victoryBrassChord(ac, warm, VICTORY_CHORD_G, 1.50, 0.58, 0.034);
-    victoryTimpani(ac, warm, 2.06, 0.11, 0.30, 98);
-    victoryBrassChord(ac, warm, VICTORY_CHORD_A, 2.06, 0.64, 0.036);
-    victoryTimpani(ac, audio.master, 2.68, 0.21, 0.66, 108);
-    victoryBrassChord(ac, warm, VICTORY_CHORD_DF, 2.68, 1.84, 0.030);
-    // 3) sparkling ascending bell / chime arpeggio over the final tonic
-    for (var bi = 0; bi < VICTORY_BELL_NOTES.length; bi++) {
-      var bd = 2.74 + bi * 0.115;
-      var bf = VICTORY_BELL_NOTES[bi];
-      fanfareVoice(ac, audio.master, 'sine', bf, bf, 0.66, 0.058, bd, 0.006, 0.10);
-      fanfareVoice(ac, audio.master, 'triangle', bf * 2, bf * 2, 0.50, 0.026, bd, 0.006, 0.10);
+    // 1) Section D (I): big chord + snappy ascending lead D5–F#5–A5–D6 + march snare
+    victoryTimpani(ac, audio.master, DB, 0.55, 0.50, 104);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_D, DB, 0.68, 0.106);
+    victoryLead(ac, audio.master, 587.33, 0.14, 0.18, 0.13);
+    victoryLead(ac, audio.master, 739.99, 0.33, 0.16, 0.13);
+    victoryLead(ac, audio.master, 880.00, 0.50, 0.16, 0.13);
+    victoryLead(ac, audio.master, 1174.66, 0.67, 0.17, 0.135);
+    victorySnare(ac, audio.master, 0.14, 0.26); victorySnare(ac, audio.master, 0.33, 0.22);
+    victorySnare(ac, audio.master, 0.50, 0.22); victorySnare(ac, audio.master, 0.67, 0.24);
+    // 2) Section G (IV): G5–B5–D6–G6
+    victoryTimpani(ac, warm, 0.86, 0.26, 0.24, 98);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_G, 0.86, 0.58, 0.103);
+    victoryLead(ac, audio.master, 783.99, 0.86, 0.15, 0.13);
+    victoryLead(ac, audio.master, 987.77, 1.02, 0.14, 0.13);
+    victoryLead(ac, audio.master, 1174.66, 1.17, 0.14, 0.13);
+    victoryLead(ac, audio.master, 1567.98, 1.32, 0.14, 0.135);
+    victorySnare(ac, audio.master, 0.86, 0.24); victorySnare(ac, audio.master, 1.02, 0.22);
+    victorySnare(ac, audio.master, 1.17, 0.22); victorySnare(ac, audio.master, 1.32, 0.24);
+    // 3) Section A (V): E5–A5–C#6–E6 (rising tension)
+    victoryTimpani(ac, warm, 1.48, 0.28, 0.24, 98);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_A, 1.48, 0.58, 0.108);
+    victoryLead(ac, audio.master, 659.25, 1.48, 0.16, 0.13);
+    victoryLead(ac, audio.master, 880.00, 1.65, 0.15, 0.13);
+    victoryLead(ac, audio.master, 1108.73, 1.81, 0.14, 0.13);
+    victoryLead(ac, audio.master, 1318.51, 1.96, 0.12, 0.135);
+    victorySnare(ac, audio.master, 1.48, 0.24); victorySnare(ac, audio.master, 1.65, 0.22);
+    victorySnare(ac, audio.master, 1.81, 0.22); victorySnare(ac, audio.master, 1.96, 0.24);
+    // 4) Final D major tonic + high flourish D6–F#6–A6–D7 → cadence + shimmering bells / cymbals
+    victoryTimpani(ac, audio.master, 2.10, 0.56, 0.60, 108);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_DF, 2.10, 2.20, 0.099);
+    var stab = [587.33, 739.99, 880.00, 1174.66];
+    for (i = 0; i < stab.length; i++) {
+      fanfareVoice(ac, audio.master, 'sawtooth', stab[i], stab[i], 2.10, 0.055, 2.10, 0.03, 0.8);
+      fanfareVoice(ac, audio.master, 'triangle', stab[i] * 2, stab[i] * 2, 2.10, 0.035, 2.10, 0.025, 0.78);
     }
-    // 4) subtle cymbal / shimmer tail
-    victoryCymbal(ac, audio.master, DB, 1.30, 0.052);
-    victoryCymbal(ac, audio.master, 2.68, 1.90, 0.072);
+    victoryLead(ac, audio.master, 1174.66, 2.10, 0.27, 0.14);
+    victoryLead(ac, audio.master, 1479.98, 2.38, 0.16, 0.135);
+    victoryLead(ac, audio.master, 1760.00, 2.55, 0.16, 0.135);
+    victoryLead(ac, audio.master, 2349.32, 2.72, 0.26, 0.135);
+    victoryLead(ac, audio.master, 1760.00, 3.00, 0.18, 0.12);
+    victoryLead(ac, audio.master, 2349.32, 3.20, 0.55, 0.13);
+    victorySnare(ac, audio.master, 2.10, 0.30); victorySnare(ac, audio.master, 2.38, 0.22);
+    victorySnare(ac, audio.master, 2.55, 0.22); victorySnare(ac, audio.master, 2.72, 0.26);
+    victorySnare(ac, audio.master, 3.00, 0.22); victorySnare(ac, audio.master, 3.20, 0.26);
+    for (i = 0; i < VICTORY_BELL_NOTES.length; i++) {
+      var bd = 2.74 + i * 0.11, bf = VICTORY_BELL_NOTES[i];
+      fanfareVoice(ac, audio.master, 'sine', bf, bf, 0.62, 0.165, bd, 0.006, 0.10);
+      fanfareVoice(ac, audio.master, 'triangle', bf * 1.5, bf * 1.5, 0.45, 0.066, bd, 0.006, 0.10);
+    }
+    victoryCymbal(ac, audio.master, DB, 1.10, 0.18);
+    victoryCymbal(ac, audio.master, 2.10, 1.90, 0.27);
     return true;
-  } catch (e) { return false; }
+  } catch (e) {
+    try { if (typeof console !== 'undefined' && console.warn) console.warn('[victoryFanfare] failed', e); } catch (e2) {}
+    return false;
+  }
 }
 function sfx(name) {
   // v3.0 ONLINE: the host mirrors every SFX to the guest so both phones hear the same match.
   // (Kept before the local mute check: each device's own mute setting stays independent.)
-  if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'sfx', n: name });
+  // Beta 1.0.17 P1-2: exclude result jingles (played locally by each side so the loser hears 'lose' and the
+  // winner 'victory') and host-only UI sounds (ui/start) from the relay.
+  if (G.net && G.net.role === 'host' && G.net.inMatch && name !== 'victory' && name !== 'lose' && name !== 'ui' && name !== 'start') netSendEvent({ k: 'sfx', n: name });
+  // Beta 1.0.17: the title-screen hard-AI demo is VISUAL-ONLY — no hit/spike/skill/wall SFX over the beach BGM.
+  // Allowed during attract: user UI clicks ('ui') and result/point jingles that are already gated to real matches
+  // (buzzer/fault/overTouch/victory/lose are never fired by the demo itself; scorePoint skips them in attract).
+  if (G.attract && name !== 'ui' && name !== 'victory' && name !== 'lose' && name !== 'buzzer' && name !== 'doublefault' && name !== 'overtouch' && name !== 'fault') return;
   if (G.muted) return;
   var i;
   switch (name) {
@@ -7007,16 +7138,18 @@ function clearFx() { G.parts.length = 0; G.afterimages.length = 0; }
 // Charge the skill gauge (0→100).  Base gains: touch +20 / spike +28 / rally crossing +15 /
 // conceding a point +25 (comeback hype).  An advantaged matchup gains +12% faster.
 function addSkillCharge(p, base) {
-  if (!p || G.attract) return 0;
+  // Beta 1.0.17: attract-window matches also charge their gauge so the hard-AI title demo can fire silent,
+  // visual-only ultimates (no skready sfx / tooltip on the title screen).
+  if (!p) return 0;
   if (p.sg >= SKILL_MAX) return 0;
   var add = base * skillChargeMul(p);
   var before = p.sg;
   p.sg = Math.min(SKILL_MAX, p.sg + add);
-  if (before < SKILL_MAX && p.sg >= SKILL_MAX && G.screen === 'playing') {
-    sfx('skready');
+  if (before < SKILL_MAX && p.sg >= SKILL_MAX) {
+    if (!G.attract && G.screen === 'playing') sfx('skready');
     addPart({ type: 'ring', x: p.x, y: p.y - 30, vx: 0, vy: 0, life: 0.45, max: 0.45, size: 10, grow: 80, color: '#8ff2ff' });
     addPart({ type: 'ring', x: p.x, y: p.y - 30, vx: 0, vy: 0, life: 0.3, max: 0.3, size: 6, grow: 46, color: '#ffe066' });
-    skillTipTrigger(p);   // v3.2.1: first time the gauge hits MAX! → friendly "how to fire" tooltip
+    if (!G.attract) skillTipTrigger(p);   // v3.2.1: first time the gauge hits MAX! → friendly "how to fire" tooltip
   }
   return p.sg - before;
 }
@@ -7038,7 +7171,7 @@ function canFireSkill(p) {
   // Beta 1.0.13 (bug 8402): ALSO blocked while the serve is still un-returned (serveReturnPending) — the
   // receiver's first contact of a serve must be a clean receive/toss, never an instant attack-skill slam
   // (Podo's 커브 마구! on the serve). After that first receive/toss the rally is wide open.
-  return !!p && G.screen === 'playing' && !G.paused && !G.attract && G.phase === 'rally' && !G.serveReturnPending && p.sg >= SKILL_MAX && !p.sk;
+  return !!p && (G.screen === 'playing' || G.attract) && !G.paused && G.phase === 'rally' && !G.serveReturnPending && p.sg >= SKILL_MAX && !p.sk;   // Beta 1.0.17: also fires in attract demo (visual-only, silent)
 }
 // Beta 1.0.13 (user: "말차는 처음에 서브할 때는 패시브인 하늘 점프 발동 안되게 해줘"):
 // Matcha's 하늘 점프 passive (+15% jump, higher air-block reach, callout) is OFF during the serve phase and
@@ -7107,6 +7240,7 @@ function spawnSkillShotFx(x, y, skShot, fl) {
 }
 // dramatic skill callout (bypasses the passive callout cooldown)
 function spawnSkillCallout(p) {
+  if (G.attract) return null;   // Beta 1.0.17: title demo shows the cut-in/effects silently, no floating callout text
   var text = charSkillCall(p.char);
   if (!text) return null;
   if (!G.callouts) G.callouts = [];
@@ -7130,7 +7264,7 @@ function skillAnnounce(p) {
   G.hitstop = Math.max(G.hitstop, SKILL_HITSTOP_ACT);
   G.cutin = { idx: p.idx, char: p.char, kind: d.kind, t: 0, dur: SKILL_CUTIN_DUR };
   p.skillFlash = 0.36;
-  if (G.skillUses) G.skillUses[p.idx] = (G.skillUses[p.idx] || 0) + 1;   // Beta 1.0.2 victory-screen stat (kept)
+  if (G.skillUses && !G.attract) G.skillUses[p.idx] = (G.skillUses[p.idx] || 0) + 1;   // Beta 1.0.2 victory-screen stat (kept; attract demo does not pollute it)
   G.shake = Math.max(G.shake, d.kind === 'meteor' ? 13 : 9); G.shakeT = Math.max(G.shakeT, 0.26);
   sfx('skill');
   if (SKILL_ACT_SFX[d.kind]) sfx(SKILL_ACT_SFX[d.kind]);
@@ -7153,57 +7287,56 @@ function skillTapInfo(p) {
   res.near = dx <= SKILL_TAP_R && b.y >= 18 && b.y <= GROUNDY - 4;
   return res;
 }
-// Beta 1.0.1: tap-time launch of an attack ultimate — auto-jump + wide buffered spike so the very next
-// contact is that jelly's skill shot (Matcha: the towering Sky Shadow hop with stacked leaf afterimages).
-function skillTapLaunch(p, d, pm) {
-  var mods = p.mods || charMods(p.char);
-  var isShadow = d.kind === 'shadow';
-  var hop = isShadow ? (d.hopMul || 1.32) : 1.08;        // the ultimate's own springy jump ((berry ×0.92 still clears)
-  if (p.onGround) {
-    p.vy = -JUMPV * mods.jumpMul * hop;
-    p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.3;
-    spawnDust(p.x, GROUNDY - 2, isShadow ? 7 : 3, 0);
-    sfx('jump');
-  }
-  p.spikeT = Math.max(p.spikeT, 0.55);                    // long swing window
-  p.spikeBuf = Math.max(p.spikeBuf, (isShadow ? (d.buf || SKILL_ARM_BUF) : SKILL_ARM_BUF) * pm);
-  p.spikeAim = isShadow ? 1 : 0;
-  p.pendingSpike = false;
-  if (isShadow) {
-    for (var k = 0; k < 2; k++) G.afterimages.push({ x: p.x, y: p.y + k * 12, t: 0, dur: 0.55 + k * 0.14, idx: p.idx, char: p.char });
-  }
+// Beta 1.0.17 P0-2: an immediate (tap-to-strike) attack-skill shot must finish exactly like a doHit() spike contact —
+// same contact locks, hit sequence, 3-touch counter / badge / gauge gain — so the same-step collidePlayersBall can
+// never overwrite it with normalHit (the point-blank "궁 증발" bug) and the counter shows 1/3.
+function finishImmediateSkillContact(p, touchNo) {
+  var b = ball;
+  b.ownerSide = p.side;
+  b.hitCd = 0.16;
+  b.retouchCd = TOUCH_RETOUCH_CD;
+  b.netTouch = 0;
+  b.tossLock = true; b.tossLockSide = p.idx;
+  b.lastHitIdx = p.idx; b.trappedIdx = -1;
+  p.tossInputCd = TOSS_INPUT_CD;
+  p.hitFlash = 0.16;
+  G.hitSeq++;
+  G.lastHitter = p.idx;
+  registerSideTouch(p, touchNo);
+  spawnTouchBadge(p.idx, touchNo);
+  addSkillCharge(p, SKILL_GAIN_SPIKE);
+  if (G.tut && p.idx === 0 && G.tut.step === 3 && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
 }
 function fireSkill(idx) {
   var p = P[idx];
   if (!canFireSkill(p)) return false;
   var d = skillDef(p.char);
   var pm = skillPowerMulOf(p);
+  var out = p.idx === 0 ? 1 : -1;
+  // Attack ultimates — Beta 1.0.8 (kept): NO forced auto-jump. Ball in reach right now → immediate strike;
+  // otherwise just light the aura and the next contact is guaranteed to fire via doHit.
+  var tap = skillIsGuard(d.kind) ? null : skillTapInfo(p);
+  var touchNo = 0;
+  if (tap && tap.touching) {
+    touchNo = (G.sideTouches[p.idx] | 0) + 1;
+    if (touchNo > TOUCH_MAX) { overTouchFault(p); return false; }   // Beta 1.0.17 P0-2: 4th touch = 4터치! (never a free skill)
+  }
   p.sg = 0; p.sk = p.char; p.skT = d.dur * pm; p.skPow = pm; p.skTipT = 0;
   skillAnnounce(p);
   if (G.tut && idx === 0 && G.tut.step === 4) tutMarkSuccess();
-  var out = p.idx === 0 ? 1 : -1;
   if (skillIsGuard(d.kind)) {
     // Soda Aqua Shield / Peach Rewind Guard — the giant bubble / pink clock ring unfolds on the tap itself
     spawnGuardOpenFx(p, d);
     return true;
   }
-  // Attack ultimates — Beta 1.0.8:
-  //   ball in reach right now → strike immediately from here (kept from Beta 1.0.1)
-  //   ball NOT in reach        → NO auto-jump: just light the aura; the player moves / jumps / spikes by hand and
-  //                              the next contact is GUARANTEED to fire (doHit routes any attack-skill contact
-  //                              into powerSpike — never a plain bump).
-  var tap = skillTapInfo(p);
-  if (tap.touching) {
-    if (powerSpike(p, out)) { p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; return true; }
+  if (tap && tap.touching) {
+    if (powerSpike(p, out)) {
+      p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+      finishImmediateSkillContact(p, touchNo);
+      return true;
+    }
   }
   return true;
-}
-// should the tap itself start the jump right now?  A ball still rocketing up (e.g. just after TOSS)
-// is left to rise: the armed auto-hop (updatePlayer) jumps when it reaches the sky-slam zone.
-function skillLaunchReady(d) {
-  var b = ball;
-  if (d.kind === 'shadow') return b.y <= GROUNDY - 230 || b.vy > -60;
-  return b.vy > 30 && b.y <= GROUNDY - 240 && b.y > GROUNDY - 345;
 }
 // Beta 1.0.1: big unfold FX for the guard ultimates (water bubble / pink rewind clock ring)
 function spawnGuardOpenFx(p, d) {
@@ -7374,7 +7507,7 @@ function resetBallForServe() {
   var b = ball, s = P[G.server];
   b.x = s.x; b.y = s.y - 88; b.vx = 0; b.vy = 0; b.rot = 0; b.spin = 0; b.flame = null;
   b.ownerSide = 0; b.hitCd = 0; b.retouchCd = 0; b.fiery = 0; b.trail.length = 0; b.netTouch = 0; b.hold = true;
-  b.skShot = ''; b.skDropped = false; b.tossLock = false; b.tossLockSide = -1;
+  b.skShot = ''; b.skDropped = false; b.tossLock = false; b.tossLockSide = -1; b.lastHitIdx = -1; b.trappedIdx = -1;
 }
 function startServe(serverIdx) {
   G.server = serverIdx;
@@ -7406,7 +7539,7 @@ function doToss() {
   G.serveReturnPending = false;   // Beta 1.0.13: cleared on every toss (armed again by the server's serve touch)
   b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.retouchCd = 0; b.ownerSide = 0;
   b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0; b.skShot = ''; b.skDropped = false;
-  b.tossLock = false; b.tossLockSide = -1;
+  b.tossLock = false; b.tossLockSide = -1; b.lastHitIdx = -1; b.trappedIdx = -1;
   G.hitSeq++;
   sfx('toss');
 }
@@ -7676,6 +7809,7 @@ function scorePoint(scorer, kind) {
   G.lastPointKind = (kind === 'doubleFault' || kind === 'overTouch') ? kind : 'normal';
   G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: the rally ends on a point
+  ball.trappedIdx = -1; ball.lastHitIdx = -1;
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   P[0].tossBuf = 0; P[1].tossBuf = 0;   // Beta 1.0.10: a point ends any buffered 띄우기 press
   cancelSendCharge(P[0]); cancelSendCharge(P[1]);   // Beta 1.0.12: a point also cancels any 넘기기 hold-charge
@@ -7739,6 +7873,11 @@ function endMatch(winner) {
       hushBgmForVictory();
       sfx('victory');
     } else { G.streak = 0; hushBgmForVictory(); sfx('lose'); }
+  } else if (G.mode === 'online') {
+    // Beta 1.0.17 P1-2: online result jingles are LOCAL — the winner hears victory and the loser hears lose
+    // (no more fanfare relayed to the defeated guest).
+    hushBgmForVictory();
+    sfx(winner === onlineSide() ? 'victory' : 'lose');
   } else { hushBgmForVictory(); sfx('victory'); }
   // v3.0 ONLINE: reliable match-end event for the guest
   if (G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'end', w: winner });
@@ -7799,6 +7938,7 @@ function spikeTelegraph(p) {
   var out = { on: false, level: 0 };
   if (!p || G.screen !== 'playing' || G.paused) return out;
   if (G.phase !== 'rally') return out;
+  if (G.serveReturnPending) return out;   // Beta 1.0.17 P1-3: first serve return is forced to a clean receive — no 지금! glow
   var b = ball, cx = G.vw / 2;
   var onMySide = p.side < 0 ? b.x < cx : b.x > cx;
   if (!onMySide) return out;
@@ -7833,7 +7973,7 @@ function updatePlayer(p, dt) {
     }
     if (p.jumpEdge) { p.jumpBuf = 0.12; p.jumpEdge = false; }
     if (p.spikeEdge) { p.pendingSpike = true; p.spikeEdge = false; }
-    if (p.skillEdge) { p.skillEdge = false; if (G.screen === 'playing' && G.phase !== 'ended') fireSkill(p.idx); }
+    if (p.skillEdge) { p.skillEdge = false; if ((G.screen === 'playing' || G.attract) && G.phase !== 'ended') fireSkill(p.idx); }   // Beta 1.0.17: attract hard-AI fires silent visual ultimates
   } else {
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
   }
@@ -7987,9 +8127,18 @@ function rallyOnCross() {
   }
   return G.rally;
 }
-// v1.0.1: a net / wall / ceiling bounce releases the contact + same-side re-touch locks immediately,
-// so a ball that rebounds off the net or the boards can be played again right away.
-function clearTouchLocks() { ball.hitCd = 0; ball.retouchCd = 0; ball.tossLock = false; ball.tossLockSide = -1; }
+// v1.0.1: a net / wall / ceiling bounce releases the same-side re-touch + TOSS locks immediately so a ball that
+// rebounds off the net or the boards can be played again right away.
+// Beta 1.0.17 P0-1: it must NOT zero the universal contact lock hitCd — a ball resting against the net re-collided
+// every frame and clearTouchLocks() wiped hitCd every frame, letting the same player auto-touch 3→4 (4터치!) with zero
+// input. Keep the remaining hitCd (floor 0.07s) and trap the last hitter until the ball leaves their contact circle.
+var BOUNCE_HIT_CD_FLOOR = 0.07;
+function clearTouchLocks() {
+  ball.hitCd = Math.max(ball.hitCd || 0, BOUNCE_HIT_CD_FLOOR);
+  ball.retouchCd = 0;
+  ball.tossLock = false; ball.tossLockSide = -1;
+  ball.trappedIdx = (typeof ball.lastHitIdx === 'number') ? ball.lastHitIdx : -1;
+}
 function collideNet(prevX, dt) {
   var b = ball, cx = G.vw / 2, nL = cx - NETHALF, nR = cx + NETHALF, nT = netTopY();
   // crossing guard — never tunnel through the net plane
@@ -8017,7 +8166,7 @@ function collideNet(prevX, dt) {
       // own clearing crossing) lengthens the rally → faster ball, tighter receive window.
       if (G.phase === 'rally' && !serveClear && !G.tut) rallyOnCross();
       // v3.2 Grape Curve Pitch: the purple vortex ball drops sharply right past the net tape
-      if (b.skShot === 'vortex' && !b.skDropped) { b.skDropped = true; b.vy = Math.max(b.vy, 90); b.vx *= 0.56; }
+      if (b.skShot === 'vortex' && !b.skDropped) { b.skDropped = true; b.vy = Math.max(b.vy, 90); b.vx *= 0.42; }   // Beta 1.0.17: tighter net drop (20–25% front zone)
     }
   }
   // circle vs net box
@@ -8062,6 +8211,13 @@ function stepBall(dt) {
   if (G.serveActive && (G.server === 0 ? b.x > G.vw / 2 : b.x < G.vw / 2)) { G.serveActive = false; G.serveFaults = 0; }
   b.vy += BGRAV * ballGravMul(G.rally) * tutGravScale() * dt;   // Beta 1.0.8: early-rally ease (0–4) + tutorial slow-mo feed
   if (b.skShot === 'vortex' && b.skDropped) b.vy += (b.skDropGrav || 1500) * dt;   // v3.2 Curve Pitch sharp drop
+  // Beta 1.0.17: spin is REAL physics (Grape's Drop Spin identity) — modest extra downward drop + gentle lateral curve.
+  // Only for normal (non-skill-shot) spikes: the skill-shot solver's predictBall ignores spin (vortex keeps its own
+  // explicit post-net skDropGrav), so applying spin accel to thunder/meteor/vortex would invalidate the solver.
+  if (b.spin && !b.skShot) {
+    b.vy += Math.abs(b.spin) * SPIN_DROP_K * dt;
+    b.vx += b.spin * SPIN_CURVE_K * dt;
+  }
   var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
   if (sp > BALL_SPD_CAP) { b.vx *= BALL_SPD_CAP / sp; b.vy *= BALL_SPD_CAP / sp; sp = BALL_SPD_CAP; }
   b.x += b.vx * dt; b.y += b.vy * dt;
@@ -8302,9 +8458,14 @@ function tryToss(p) {
   if (!canTossNow(p)) return false;
   var wantDeep = !!(p.sendDeep || p.sendBufDeep);
   if (isSendOverNet(p)) { var okSend = sendOverNet(p, wantDeep); if (okSend) G.serveReturnPending = false; return okSend; }   // Beta 1.0.13: first serve return played as a 띄우기/넘기기
-  var b = ball;
   var touchNo = (G.sideTouches[p.idx] | 0) + 1;
   if (touchNo > TOUCH_MAX) { overTouchFault(p); return false; }
+  return applyTossPop(p, touchNo);
+}
+// Beta 1.0.17 P1-4: the safe vertical 띄우기 pop (shared by tryToss and sendOverNet's fallback when the ball is so
+// close to the net that no over-net arc can clear the tape — e.g. x = cx−37 — instead of forcing SEND_VX_MIN into the tape).
+function applyTossPop(p, touchNo) {
+  var b = ball;
   var cx = G.vw / 2, out = p.idx === 0 ? 1 : -1;
   var gm = ballGravMul(G.rally);
   var eg = BGRAV * gm;
@@ -8350,7 +8511,7 @@ function tryToss(p) {
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
   b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOSS_BODY_CD; b.netTouch = 0;   // Beta 1.0.5: 0.50s same-side guard (was 0.24)
-  b.tossLock = true; b.tossLockSide = p.idx;
+  b.tossLock = true; b.tossLockSide = p.idx; b.lastHitIdx = p.idx; b.trappedIdx = -1;
   p.tossInputCd = TOSS_INPUT_CD;      // Beta 1.0.5: 0.50s hard TOSS lock — mash presses are dropped, never queued
   p.tossBuf = 0;                      // Beta 1.0.10: a successful TOSS consumes any pending buffer (1 contact = 1 touch)
   p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0;   // Beta 1.0.12: a 띄우기 resolved → charge state cleared
@@ -8371,6 +8532,26 @@ function tryToss(p) {
 // ceiling-safe lob clearing the net tape and dropping deep in the opponent's backcourt (SEND_FRAC 78%, 72–84% band).
 // deep=false → 짧게 (DROP): the softest (lowest) arc that still clears the tape, dropping just past the net
 // (SEND_SHORT_FRAC 27%, 20–34% band).  Obeys every 띄우기 lock / buffer / touch-count rule — one normal touch.
+// Beta 1.0.17 P1-4: exact mini-simulation of a send arc (same net box / tape / sand as stepBall) — a candidate only
+// counts when it clears the net box without touching the tape and lands on the opponent's half.
+function simulateSendArc(bx, by, vx, vy, g) {
+  var cx = G.vw / 2, nL = cx - NETHALF, nR = cx + NETHALF, nT = netTopY();
+  var x = bx, y = by, yy = vy, t = 0, dt = 1 / 120;
+  for (var i = 0; i < 720; i++) {
+    var px = x;
+    yy += g * dt; x += vx * dt; y += yy * dt; t += dt;
+    if (y - BR < 4) { y = 4 + BR; if (yy < 0) yy = -yy * 0.72; }
+    if ((px < cx && x >= cx) || (px > cx && x <= cx)) {
+      if (y + BR > nT) return { hitNet: true, landX: x, t: t };
+    }
+    var qx = clamp(x, nL, nR), qy = clamp(y, nT, GROUNDY);
+    var dx = x - qx, dy = y - qy;
+    if (dx * dx + dy * dy < BR * BR) return { hitNet: true, landX: x, t: t };
+    if (y + BR >= GROUNDY && yy > 0) return { hitNet: false, landX: x, t: t };
+    if (x < BR || x > G.vw - BR) return { hitNet: true, landX: x, t: t };
+  }
+  return { hitNet: true, landX: x, t: t };
+}
 function sendOverNet(p, deep) {
   var b = ball;
   var touchNo = (G.sideTouches[p.idx] | 0) + 1;
@@ -8387,10 +8568,17 @@ function sendOverNet(p, deep) {
   var dxNet = out > 0 ? (netFace - b.x) : (b.x - netFace);
   if (dxNet < 1) dxNet = 1;
   var distTarget = Math.abs(targetX - b.x);
-  var vyMag = 0, vxMag = 0, picked = false;
+  var vyMag = 0, vxMag = 0, picked = false, askedDeep = deep;
+  function validArc(vxM, vyM) {
+    var sim = simulateSendArc(b.x, b.y, out * vxM, -vyM, g);
+    if (sim.hitNet) return -1;
+    var onOpp = out > 0 ? (sim.landX > cx + 8) : (sim.landX < cx - 8);
+    if (!onOpp) return -1;
+    return Math.abs(sim.landX - cx) / cx;
+  }
   if (deep) {
-    // 길게: the highest ceiling-safe lob (apex y = SEND_APEX_MIN) — then relax the clearance 24 → 17 → 10 only as
-    // far as needed for the landing to reach the deep band (ball right at the net).
+    // 길게: the highest ceiling-safe lob (apex y = SEND_APEX_MIN) — relax clearance 24 → 17 → 10 and accept only a
+    // trajectory whose simulated landing is inside the deep band (72–84%).
     vyMag = Math.sqrt(2 * g * Math.max(40, b.y - SEND_APEX_MIN));
     var tLandD = (vyMag + Math.sqrt(vyMag * vyMag + 2 * g * Math.max(0, yLand - b.y))) / g;
     var wantVx = distTarget / tLandD;
@@ -8404,14 +8592,18 @@ function sendOverNet(p, deep) {
       var maxVxD = dxNet / (tClD * 1.06);
       var vxD = Math.min(maxVxD, wantVx);
       if (vxD < SEND_VX_MIN) continue;
-      vxMag = vxD; picked = true;
-      var landD = b.x + out * vxD * tLandD;
-      var frD = Math.abs(landD - cx) / cx;
-      if (frD >= SEND_DEEP_LO && frD <= SEND_DEEP_HI) break;
+      var frD = validArc(vxD, vyMag);
+      if (frD >= SEND_DEEP_LO - 0.015 && frD <= SEND_DEEP_HI + 0.015) { vxMag = vxD; picked = true; break; }
     }
-  } else {
-    // 짧게: search apex heights from just above the clearance line DOWN (lowest, softest arc first) for one that
-    // clears the tape (margin 24 → 17 → 10) while landing at the short target.
+  }
+  if (!picked) {
+    // 짧게 (or a 길게 request that cannot physically reach the deep band from this spot — e.g. cx−60 → 안전한 짧게!):
+    // search apex heights from just above the clearance line DOWN (lowest, softest arc first) for one whose simulated
+    // arc clears the net box and lands in the short band (20–34%). Each candidate is verified with simulateSendArc.
+    deep = false;
+    fracTarget = SEND_SHORT_FRAC;
+    targetX = clamp(cx + out * fracTarget * cx, BR + 24, G.vw - BR - 24);
+    distTarget = Math.abs(targetX - b.x);
     var marginsS = [SEND_CLEAR, Math.round((SEND_CLEAR + SEND_CLEAR_MIN) / 2), SEND_CLEAR_MIN];
     for (var mi = 0; mi < marginsS.length && !picked; mi++) {
       var yLimS = netT - BR - marginsS[mi];
@@ -8423,25 +8615,16 @@ function sendOverNet(p, deep) {
         if (vxS < SEND_VX_MIN) continue;
         var tCrossS = dxNet / vxS;
         var yCrossS = b.y - vyS * tCrossS + 0.5 * g * tCrossS * tCrossS;
-        if (yCrossS <= yLimS) { vyMag = vyS; vxMag = vxS; picked = true; break; }
+        if (yCrossS > yLimS) continue;
+        var frS = validArc(vxS, vyS);
+        if (frS >= SEND_SHORT_LO - 0.02 && frS <= SEND_SHORT_HI + 0.02) { vyMag = vyS; vxMag = vxS; picked = true; break; }
       }
     }
-    if (!picked) {
-      // ball right at the net: highest arc + the fastest horizontal speed that still clears (SEND_CLEAR_MIN margin)
-      vyMag = Math.sqrt(2 * g * Math.max(40, b.y - SEND_APEX_MIN));
-      var tLandF = (vyMag + Math.sqrt(vyMag * vyMag + 2 * g * Math.max(0, yLand - b.y))) / g;
-      var discF = vyMag * vyMag - 2 * g * (b.y - (netT - BR - SEND_CLEAR_MIN));
-      if (discF > 0) {
-        var tClF = (vyMag - Math.sqrt(discF)) / g;
-        vxMag = Math.min(distTarget / tLandF, tClF > 0.001 ? dxNet / (tClF * 1.06) : SEND_VX_MIN);
-      } else vxMag = SEND_VX_MIN;
-      if (!(vxMag >= SEND_VX_MIN)) vxMag = SEND_VX_MIN;
-      picked = true;
-    }
   }
-  if (!picked) {                                 // last resort: a high lob over the tape (never blocks / NaNs)
-    vyMag = Math.sqrt(2 * g * Math.max(60, b.y - SEND_APEX_MIN));
-    vxMag = SEND_VX_MIN;
+  if (!picked) {
+    // Beta 1.0.17 P1-4: net clearance is mathematically impossible from here (e.g. x = cx−37, ball hugging the net) →
+    // cleanly fall back to the safe vertical 띄우기 pop/toss (never force SEND_VX_MIN into the tape).
+    return applyTossPop(p, touchNo);
   }
   b.vx = out * vxMag;
   b.vy = -vyMag;
@@ -8479,6 +8662,15 @@ function collidePlayersBall() {
     // cooldown has passed — or immediately after a net / wall / ceiling bounce (clearTouchLocks).
     // The old `ownerSide === p.side` hard lock that blocked every same-side re-touch is gone.
     if (b.ownerSide === p.side && b.retouchCd > 0) continue;
+    // Beta 1.0.17 P0-1: after a net / wall / ceiling bounce the last hitter stays trapped until the ball leaves their
+    // contact circle — never auto re-touch while the ball is still sitting inside the body receive radius.
+    if (b.trappedIdx === i) {
+      var tMods = p.mods || charMods(p.char);
+      var tDx = b.x - p.x, tDy = b.y - (p.y - 26);
+      var tR = (HITR + RECEIVE_R_BONUS + (tMods.hitBonus || 0)) * cs + BR + ((p.spikeT > 0 && !p.onGround) ? 18 : 0);
+      if (tDx * tDx + tDy * tDy <= tR * tR) continue;
+      b.trappedIdx = -1;
+    }
     // serve rules: a live serve that has not cleared the net cannot be re-touched by the serving side
     if (G.serveActive && G.phase === 'rally' && p.idx === G.server && b.ownerSide === p.side) continue;
     // Beta 1.0.10 TOSS INPUT BUFFER + Beta 1.0.12b 띄우기 INTENT: a buffered early press (0.22s), the 0.35s toss intent
@@ -8651,6 +8843,7 @@ function doHit(p) {
   b.retouchCd = TOUCH_RETOUCH_CD;
   b.netTouch = 0;
   b.tossLock = true; b.tossLockSide = p.idx;
+  b.lastHitIdx = p.idx; b.trappedIdx = -1;
   p.tossInputCd = TOSS_INPUT_CD;   // Beta 1.0.5: any body touch also locks my TOSS pad/key for 0.50s (TOSS ↔ body = 1 touch)
   p.hitFlash = 0.16;
   G.hitSeq++;
@@ -8777,6 +8970,11 @@ function trySkillVy(bx, by, out, vxs, vy, vmax, velCap, cx, eg, allowWall) {
   if (vy > velCap) vy = velCap;
   if (vy < -velCap) vy = -velCap;
   if (vy > vmax + 1e-6) return null;             // cannot clear the tape at this speed
+  // Beta 1.0.17 P2: never slam the ceiling — an upward shot's apex (ball centre y) must stay >= 36px.
+  if (vy < 0) {
+    var apexY = by - (vy * vy) / (2 * eg);
+    if (apexY < 36) return null;
+  }
   var pr = predictBall({ x: bx, y: by, vx: out * vxs, vy: vy }, G.vw, netTopY(), 4.8, out, eg);
   if (pr.groundT !== null && landInOpponentCourt(pr.groundX, cx, out, 26) && (allowWall || !pr.wallHit)) {
     return { vx: out * vxs, vy: vy, groundX: pr.groundX, t: pr.groundT };
@@ -8785,36 +8983,37 @@ function trySkillVy(bx, by, out, vxs, vy, vmax, velCap, cx, eg, allowWall) {
 }
 function solveSkillShot(bx, by, out, vxAbs, span, eg) {
   var cx = G.vw / 2, landY = GROUNDY - BR;
+  // Beta 1.0.17 P2: normal fast tries first (unchanged), then progressively SLOWER horizontal speeds when a low /
+  // net-hugging contact cannot clear the tape without slamming the ceiling (trySkillVy requires apexY >= 36).
   var vxTry = [vxAbs, vxAbs * 0.90, vxAbs * 0.80, vxAbs * 0.72, Math.max(SKILL_MIN_VX, vxAbs * 0.62)];
-  var v, j, c, sol;
-  for (v = 0; v < vxTry.length; v++) {
-    var vxs = vxTry[v];
-    if (v > 0 && vxs >= vxTry[v - 1] - 1) continue;
-    var vmax = netVyLimit(bx, by, out, vxs, 8, eg);      // largest downward vy that still clears the tape
+  var extraF = [0.54, 0.46, 0.38, 0.30, 0.24, 0.18, 0.12];
+  for (var ef = 0; ef < extraF.length; ef++) {
+    var ev = Math.max(240, vxAbs * extraF[ef]);
+    if (ev < vxTry[vxTry.length - 1] - 4) vxTry.push(ev);
+  }
+  function attempt(vxs, allowWall) {
+    var vmax = netVyLimit(bx, by, out, vxs, 8, eg);
     var velCap = Math.sqrt(Math.max(0, SKILL_SPD_HEADROOM * SKILL_SPD_HEADROOM - vxs * vxs));
     var dist = (cx + out * span - bx) * out;
     if (dist < 30) dist = 30;
     var tLand = dist / vxs;
     var vyIdeal = (landY - by - 0.5 * eg * tLand * tLand) / tLand;
-    // 1) the steepest arc that lands on the marker (else the tape-limited arc)
-    sol = trySkillVy(bx, by, out, vxs, Math.min(vyIdeal, vmax), vmax, velCap, cx, eg, false) ||
-          trySkillVy(bx, by, out, vxs, vmax, vmax, velCap, cx, eg, false);
+    var sol = trySkillVy(bx, by, out, vxs, Math.min(vyIdeal, vmax), vmax, velCap, cx, eg, allowWall) ||
+              trySkillVy(bx, by, out, vxs, vmax, vmax, velCap, cx, eg, allowWall);
     if (sol) return sol;
-    // 2) awkward low / near-net contact → lift a higher arc at the SAME fast horizontal speed
-    for (j = 0; j < 26; j++) {
-      sol = trySkillVy(bx, by, out, vxs, vmax - 40 - j * 70, vmax, velCap, cx, eg, false);
+    for (var j = 0; j < 26; j++) {
+      sol = trySkillVy(bx, by, out, vxs, vmax - 40 - j * 70, vmax, velCap, cx, eg, allowWall);
       if (sol) return sol;
     }
+    return null;
   }
-  // 3) last resort: accept a far-wall rebound that still drops inside the opponent court
+  var v, sol2;
   for (v = 0; v < vxTry.length; v++) {
-    var vx2 = vxTry[v];
-    var vmax2 = netVyLimit(bx, by, out, vx2, 8, eg);
-    var velCap2 = Math.sqrt(Math.max(0, SKILL_SPD_HEADROOM * SKILL_SPD_HEADROOM - vx2 * vx2));
-    for (j = 0; j < 26; j++) {
-      sol = trySkillVy(bx, by, out, vx2, vmax2 - 40 - j * 70, vmax2, velCap2, cx, eg, true);
-      if (sol) return sol;
-    }
+    if (v > 0 && vxTry[v] >= vxTry[v - 1] - 1) continue;
+    // Beta 1.0.17 P2: at each speed try the clean arc first, then a safe (apex≥36) far-wall-rebound arc that still drops
+    // in the opponent court — this keeps full-speed corner ultimates alive instead of always falling to a slow flat arc.
+    sol2 = attempt(vxTry[v], false) || attempt(vxTry[v], true);
+    if (sol2) return sol2;
   }
   return null;
 }
@@ -8873,12 +9072,13 @@ function powerSpike(p, out) {
   else if (p.spikeAim < 0) spanN = baseSpan * 1.24;
   else spanN = half * 0.56;
   // a steep cut dips harder with a slightly slower horizontal ball; grape always cuts sharper
-  var aimSpeed = (p.spikeAim > 0 ? 0.74 : 1) * mods.steep;
+  var aimSpeed = (p.spikeAim > 0 ? 0.74 : 1);   // Beta 1.0.17: no mods.steep speed penalty (full 940 for Grape)
   spanN = clamp(spanN * mods.steep, 82, half - 30);
   var target = cx + out * spanN;
   var dist = Math.abs(target - b.x);
-  // a jump serve is a little softer than a rally spike so the receiver has a fair chance
-  var baseVx = (G.phase === 'serve' ? 760 : 940) * mods.spikeMul * aimSpeed * spd;
+  // Beta 1.0.17: removed dead serve branch (a serve touch is always normalHit since Beta 1.0.13) + removed the
+  // mods.steep speed penalty from aimSpeed — Grape now spikes at full speed (steep still shortens the landing span).
+  var baseVx = 940 * mods.spikeMul * aimSpeed * spd;
   var T = clamp(dist / Math.max(120, baseVx), 0.22, 0.62);
   vx = out * baseVx; vy = (landY - b.y - 0.5 * eg * T * T) / T;
   // 1) straight blazing spike — arcs just over the tape if the ball sits low
@@ -8965,7 +9165,7 @@ var AI_CFG = {
     home: 0.44, predDt: 0.026, predMax: 3.0, aim: 0.9, skill: 0.97, toss: 1.0, overTouch: 0.0, serveErr: 6, diveRange: 200, hotJump: 0.03
   }
 };
-function aiCfg() { return AI_CFG[G.attract ? 'normal' : G.ai] || AI_CFG.normal; }
+function aiCfg() { return AI_CFG[G.attract ? 'hard' : G.ai] || AI_CFG.normal; }   // Beta 1.0.17: title demo shows the HARD (고수) AI
 function isAI(i) {
   if (G.attract) return true;
   if (G.tut) return false;          // Beta 1.0.8: the tutorial partner jelly stands still (no AI)
@@ -9001,6 +9201,10 @@ function updateAI(p, dt, cfgOverride) {
     p.aiSeen = incoming; p.aiHitSeq = G.hitSeq;
     var reactT = cfg.react * (1 + (cfg.reactTier || 0) * tier);
     var errT = cfg.err * (1 + (cfg.errTier || 0) * tier);
+    // Beta 1.0.17 P1-6: HARD AI gets gentle human variance from rally 12 onward (react +5% / err +7% per rally) so
+    // hard-vs-hard rallies conclude crisply instead of running 12+ minutes.
+    var hcV = (cfg === AI_CFG.hard) ? hardAiClimaxVariance(G.rally) : 0;
+    if (hcV > 0) { reactT *= (1 + 0.07 * hcV); errT *= (1 + 0.12 * hcV); }
     // HARD still has human limits: trick skill shots + wide corner cuts cost extra reaction/accuracy
     if (b.skShot) { reactT += 0.05; errT += 20; }
     if (incoming && pred && Math.abs(pred.strikeX - (cx + side * half * cfg.home)) > half * 0.55) errT += cfg.err * 1.2;
@@ -9094,7 +9298,7 @@ function updateAI(p, dt, cfgOverride) {
   }
   // ultimates: attack types right as the ball comes into our hitting zone; guard types the instant a
   // dangerous shot / skill shot arrives (soda shield, peach dome)
-  if (p.sg >= SKILL_MAX && !p.sk && !G.attract && G.screen === 'playing' && G.phase === 'rally' && !G.serveReturnPending && cfg.skill > 0) {
+  if (p.sg >= SKILL_MAX && !p.sk && (G.screen === 'playing' || G.attract) && G.phase === 'rally' && !G.serveReturnPending && cfg.skill > 0) {   // Beta 1.0.17: attract hard-AI fires ultimates too
     if (p.aiSkillSeq !== G.hitSeq) { p.aiSkillSeq = G.hitSeq; p.aiSkillRoll = Math.random(); }
     if (onMySide && active && p.aiWait <= 0 && p.aiSkillRoll < cfg.skill) {
       var skKind = skillDef(p.char).kind;
@@ -9115,7 +9319,7 @@ function updateAI(p, dt, cfgOverride) {
   }
   // TOSS setup: zero touches and a LOW ball dropping into the TOSS reach → pop it up so the next touch
   // can be a jump-spike combo (a high ball instead goes straight to the jump-spike).
-  if (!G.attract && active && G.phase === 'rally' && myTouch === 0 && p.onGround && !p.jumpEdge && p.recoverT <= 0 && p.diveT <= 0 && p.aiWait <= 0 && p.aiTossWill && b.vy > 0 && b.y > GROUNDY - 96 && canTossNow(p)) {
+  if (active && G.phase === 'rally' && myTouch === 0 && p.onGround && !p.jumpEdge && p.recoverT <= 0 && p.diveT <= 0 && p.aiWait <= 0 && p.aiTossWill && b.vy > 0 && b.y > GROUNDY - 96 && canTossNow(p)) {   // Beta 1.0.17: attract hard-AI also uses TOSS → jump-spike combos
     // Beta 1.0.12: the AI plants its feet for the TOSS — a neutral 띄우기 (b.vx = 0), never a directional nudge / net-front send
     p.holdL = false; p.holdR = false;
     p.tossEdge = true;
@@ -9366,7 +9570,7 @@ function netBlank() {
     // Beta 1.0.7 dual-channel netcode: conn = reliable control/events, stateConn = unordered snapshots
     stateConn: null, stateOpen: false, stateFallback: false, stateT: 0,
     snapSeq: 0, lastSeq: 0, rttMs: -1, pingT: 0,
-    inMatch: false, down: false, leaving: false,
+    inMatch: false, down: false, leaving: false, oppLeftEnd: false, pauseBy: null, applyingPause: false,
     gin: { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 },      // last guest input packet (host side; o = TOSS edge)
     // v3.2 blind pick: opponent picks are NEVER sent before the host's start handshake
     myLock: false, oppLocked: false, oppPick: null, pendingStart: false,
@@ -9378,7 +9582,7 @@ function netBlank() {
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
     copyT: 0, copied: false, rejects: [],
     saved: null,                                 // pre-online title settings (restored on leave)
-    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, stale: 0, go: 0, rm: 0, rmgo: 0, pz: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0, ping: 0, pong: 0 }
+    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, stale: 0, go: 0, rm: 0, rmgo: 0, pz: 0, pzq: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0, ping: 0, pong: 0 }
   };
 }
 G.net = netBlank();
@@ -9498,6 +9702,7 @@ function netLeaveToTitle() {
   net.snapSeen = false; net.copied = false; net.copyT = 0; net.rejects = [];
   net.myLock = false; net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
   net.nicks = ['', ''];
+  net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false;
   netResetSync();
   onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
@@ -9793,6 +9998,8 @@ function netOnConnClose(conn) {
   if (net.conn !== conn) return;
   net.conn = null; net.isOpen = false; net.connected = false; net.pendingStart = false;
   if (net.leaving) return;
+  if (net.oppLeftEnd) return;
+  if (net.inMatch && G.screen === 'ended') { netKeepEndedResult(); return; }   // Beta 1.0.17 P1-1: keep the victory screen
   if (net.inMatch) { netDropped(); return; }
   if (net.state === 'joining') { netJoinFail('onErrNotFound'); return; }
   if (net.role === 'host') {
@@ -9823,6 +10030,25 @@ function netDropped() {
   if (el.netDown) el.netDown.classList.remove('hidden');
   netRenderNetDown();
 }
+// Beta 1.0.17 P1-1: the opponent left AFTER the match ended (e.g. host tapped 메인으로 on the victory screen).
+// Keep the guest's victory/defeat screen visible with its stats and show a subtle toast instead of replacing it with
+// the full-screen '상대 연결이 끊겼어요' overlay. Rematch is disabled (the opponent is gone).
+function netKeepEndedResult() {
+  var net = G.net;
+  if (!net) return false;
+  net.oppLeftEnd = true;
+  net.inMatch = false; net.connected = false; net.pauseBy = null;
+  if (G.paused) { G.paused = false; if (el.pause) el.pause.classList.add('hidden'); }
+  if (el.netDown) el.netDown.classList.add('hidden');
+  if (el.matchEnd) el.matchEnd.classList.remove('hidden');
+  if (el.btnRematch) {
+    if (el.btnRematch.classList) el.btnRematch.classList.add('off');
+    setText('btnRematch', tr('onOppLeft'));
+  }
+  netTeardownPeer();
+  showToast(tr('onOppLeftEnd'));
+  return true;
+}
 function netRenderNetDown() {
   setText('netDownTitle', tr('onOppLeft'));
   setText('netDownSub', tr('onOppLeftSub'));
@@ -9830,6 +10056,8 @@ function netRenderNetDown() {
 }
 function netOnPeerBye() {
   var net = G.net;
+  if (net.oppLeftEnd) return;
+  if (net.inMatch && G.screen === 'ended') { netKeepEndedResult(); return; }   // Beta 1.0.17 P1-1
   if (net.inMatch) { netDropped(); return; }
   if (net.role === 'host') {
     net.connected = false; net.isOpen = false; net.state = 'waiting'; net.conn = null;
@@ -10000,6 +10228,7 @@ function onlineHostCommitStart() {
   net.pingT = 0; net.rttMs = -1;
   net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
+  net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false;
   net.nicks = net.nicks || ['', ''];
   net.nicks[0] = sanitizeNick(G.nick);
   G.mode = 'online';
@@ -10019,6 +10248,7 @@ function onlineGuestApplyMatch(m) {
   net.clkLocal = 0; net.stateTBase = 0; net.stateTAt = 0;
   net.pingT = 0; net.rttMs = -1;
   net.state = 'match'; net.down = false; net.leaving = false; net.errKey = '';
+  net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false; net.rx.pzq = net.rx.pzq || 0;
   net.nicks = net.nicks || ['', ''];
   net.nicks[1] = sanitizeNick(G.nick);
   if (m) {
@@ -10035,6 +10265,7 @@ function onlineGuestApplyMatch(m) {
   applyChars(); updateCharUI();
   // reset the local mirror world (the guest never runs physics — snapshots drive it)
   G.screen = 'playing'; G.phase = 'serve'; G.servePhase = 'ready'; G.serveActive = false; G.serveFaults = 0;
+  G.serveReturnPending = false;
   G.lastPointKind = 'normal'; G.stateT = 0; G.readyT = READY_T;
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.server = 0;
   G.maxRally = 0; G.skillUses = [0, 0]; G.aceCount = [0, 0]; G.pointRun = [0, 0]; G.bestRun = [0, 0];   // Beta 1.0.15 stats mirror
@@ -10135,6 +10366,7 @@ function netBuildSnapshot() {
     sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : (G.lastPointKind === 'overTouch' ? 2 : 0), wn: G.winner,
     rl: G.rally | 0, w: r1(G.vw),
     tc: [G.sideTouches[0] | 0, G.sideTouches[1] | 0],   // v1.0.1 3-touch counts per side (host-authoritative)
+    srp: G.serveReturnPending ? 1 : 0,   // Beta 1.0.17 P1-3: serve-return guard (guest hides 지금! glow to match host)
     tcd: [r1(P[0].tossInputCd || 0), r1(P[1].tossInputCd || 0)],   // Beta 1.0.5 TOSS input lock (host-authoritative → guest pad dim)
     skf: G.skFlash > 0 ? 1 : 0, mf: G.matchupFlashT > 0 ? r1(G.matchupFlashT) : 0,
     // Beta 1.0.15: per-side nicknames + victory stats (max rally · skills used · aces · best point run)
@@ -10222,6 +10454,7 @@ function netApplySnapshot(s) {
   if (s.ph) G.phase = s.ph;
   G.servePhase = s.sf || G.servePhase;
   G.serveActive = !!s.svA;
+  if (s.srp !== undefined) G.serveReturnPending = !!s.srp;
   G.serveFaults = s.sfl | 0;
   G.server = s.sv | 0;
   G.stateT = s.clk || 0;
@@ -10416,7 +10649,7 @@ function netApplyPoint(m) {
   var over = m.d === 2;
   G.phase = 'point'; G.stateT = 0; G.lastScorer = s;
   G.lastPointKind = dbl ? 'doubleFault' : (over ? 'overTouch' : 'normal');
-  G.serveActive = false; G.serveFaults = 0;
+  G.serveActive = false; G.serveFaults = 0; G.serveReturnPending = false;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: the rally ends on a point
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   if (over) spawnOverTouchCallout(P[1 - s]);   // v1.0.1: same "4터치!" callout on the guest
@@ -10437,6 +10670,8 @@ function netApplyEnd(w) {
   spawnConfetti(70);
   if (G.net) { G.net.myRematch = false; G.net.oppRematch = false; }
   if (typeof hushBgmForVictory === 'function') hushBgmForVictory();   // Beta 1.0.15: guest's beach BGM rests under the fanfare
+  // Beta 1.0.17 P1-2: each side plays its own result jingle — winner hears the grand victory fanfare, loser the lose jingle.
+  if (typeof sfx === 'function') sfx(w === onlineSide() ? 'victory' : 'lose');
   showMatchEnd(w);
   updateOnlineEndUI();
 }
@@ -10487,15 +10722,23 @@ function skillGuestAnnounce(idx, charId) {
   G.shake = Math.max(G.shake, d.kind === 'meteor' ? 13 : 9); G.shakeT = Math.max(G.shakeT, 0.26);
 }
 
-/* ---------------- guest pause mirror (host pressed pause) ---------------- */
-function netGuestPause(v) {
+/* ---------------- pause sync (host OR guest — Beta 1.0.17 P0-3) ---------------- */
+// by='host' → the host paused: guest sees '호스트가 일시정지했어요' and Resume is hidden.
+// by='guest' → the guest requested the pause: the guest keeps its own pause menu (Resume visible) while the host pauses too.
+function netGuestPause(v, by) {
   if (!isOnlineGuest()) return;
   if (G.screen !== 'playing') return;
-  setPaused(!!v);
+  var net = G.net;
+  net.applyingPause = true;                 // suppress the echo pzq from setPaused → netSyncPause
+  try { setPaused(!!v); } finally { net.applyingPause = false; }
   if (v) {
-    if (el.pauseTitle) el.pauseTitle.textContent = tr('netHostPaused');
-    if (el.btnResume) el.btnResume.classList.add('hidden');
-    if (el.btnQuit) el.btnQuit.textContent = tr('btnBackTitle');
+    if (by === 'guest') {
+      netRestorePauseUI();
+    } else {
+      if (el.pauseTitle) el.pauseTitle.textContent = tr('netHostPaused');
+      if (el.btnResume) el.btnResume.classList.add('hidden');
+      if (el.btnQuit) el.btnQuit.textContent = tr('btnBackTitle');
+    }
   } else {
     netRestorePauseUI();
   }
@@ -10506,8 +10749,12 @@ function netRestorePauseUI() {
   if (el.btnResume) el.btnResume.textContent = tr('btnResume');
   if (el.btnQuit) el.btnQuit.textContent = tr('btnQuit');
 }
+// Beta 1.0.17 P0-3: host broadcasts {t:'pz'}; guest requests {t:'pzq'} (host pauses itself and mirrors pz back).
 function netSyncPause() {
-  if (isOnlineHost() && G.net.inMatch && G.net.conn && G.net.conn.open) netSend({ t: 'pz', v: G.paused ? 1 : 0 });
+  var net = G.net;
+  if (!net || !net.inMatch || !net.conn || !net.conn.open || net.applyingPause) return;
+  if (isOnlineHost()) netSend({ t: 'pz', v: G.paused ? 1 : 0, by: net.pauseBy || 'host' });
+  else if (isOnlineGuest()) netSend({ t: 'pzq', v: G.paused ? 1 : 0 });
 }
 
 /* ---------------- message router ---------------- */
@@ -10611,7 +10858,19 @@ function handleNetData(m) {
     case 'pz':
       if (net.role !== 'guest') return;
       net.rx.pz++;
-      netGuestPause(!!m.v);
+      netGuestPause(!!m.v, m.by === 'guest' ? 'guest' : 'host');
+      break;
+    case 'pzq':
+      // Beta 1.0.17 P0-3: guest asked to pause/resume → host pauses its own simulation and mirrors pz back.
+      if (net.role !== 'host' || !net.inMatch) return;
+      net.rx.pzq++;
+      if (m.v) {
+        net.pauseBy = 'guest';
+        if (!G.paused) setPaused(true); else netSyncPause();
+      } else if (net.pauseBy === 'guest') {
+        net.pauseBy = null;
+        if (G.paused) setPaused(false); else netSyncPause();
+      }
       break;
     case 'ping':
       // Beta 1.0.7 lightweight RTT probe: bounce the timestamp straight back
@@ -10758,7 +11017,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.16';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.16: 3-touch counter reset on EVERY opponent touch (registerSideTouch in doHit / tryToss / sendOverNet: opponent's sideTouches + badge + stale 3/3 마지막! callout cleared immediately, online guest mirror too) + match-end / resting-ball silence (SAND_BOUNCE_MIN real-impact gate, phase 'ended' blocks sand / wall / net SFX — the looping ground-bounce hiss on the victory screen is gone); everything from Beta 1.0.15 kept (nickname setup & online sync, grand victory celebration, orchestral fanfare, collapsible ≡ HUD menu, ⚙ 조작 설정 drawer, live 스파이크↔슬라이딩, Matcha sky jump guard, serve-return guard) and all earlier features
+var GAME_VERSION = 'Beta 1.0.17';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.17 mega-patch: P0 fixes (net auto re-touch → 4터치!, point-blank attack skill evaporation, online guest pause sync) + P1 fixes (ended-screen keep on opponent leave, local victory/lose jingles, serve-return telegraph guard + srp snapshot, safe send fallback, Matcha dead turbo-hop copy removed, rally≥10 climax speed curve + hard-AI rally≥12 variance, tuned skill gauge +8/+5) + 6-character balance tuning (peach/grape/berry/soda/matcha) + P2 polish (skill shot apex≥36 no ceiling slam, 내 스킬 chip, dead branch/helper cleanup); all Beta 1.0.16 and earlier features kept
 var el = {};
 var helpPausedGame = false;
 var ctrlPausedGame = false;   // Beta 1.0.13: ⚙ 조작 설정 opened during a live match paused the physics (restored on close)
@@ -11438,10 +11697,14 @@ function showHelp(v) {
   el.help.classList.toggle('hidden', !v);
   if (v) {
     resetHudMenu();           // Beta 1.0.14: the ≡ menu collapses when the rules panel opens
-    if (G.screen === 'playing' && !G.paused) { helpPausedGame = true; G.paused = true; clearInputs(); }
+    if (G.screen === 'playing' && !G.paused) {
+      helpPausedGame = true; G.paused = true; clearInputs();
+      if (isOnlineGuest() && G.net.inMatch) netSend({ t: 'in', l: 0, r: 0, j: 0, s: 0, aim: 0 });
+      netSyncPause();         // Beta 1.0.17 P0-3: host ? also syncs, guest ? requests pause (pzq)
+    }
   } else if (helpPausedGame) {
     helpPausedGame = false;
-    if (G.screen === 'playing') G.paused = false;
+    if (G.screen === 'playing') { G.paused = false; netSyncPause(); }
   }
   sfx('ui');
 }
@@ -11471,8 +11734,15 @@ function showMatchEnd(winner) {
   // Beta 1.0.2 victory summary chips: longest rally · skills used · Beta 1.0.15 ace/run · the teary losing jelly
   if (el.meChipRally) el.meChipRally.textContent = trf('meLongestRally', { n: G.maxRally | 0 });
   if (el.meChipSkill) {
-    var skN = ((G.skillUses && (G.skillUses[0] | 0) + (G.skillUses[1] | 0)) || 0);
-    el.meChipSkill.textContent = trf('meSkillsUsed', { n: skN });
+    // Beta 1.0.17 P2: 1P / online show MY ultimate count (내 스킬 N회), local 2P clarifies the combined total (스킬 합계 N회).
+    if (G.mode === '1p' || G.mode === 'online' || isOnline()) {
+      var mySide = (G.mode === 'online' || isOnline()) ? onlineSide() : 0;
+      var skMine = (G.skillUses && (G.skillUses[mySide] | 0)) || 0;
+      el.meChipSkill.textContent = trf('meSkillsMine', { n: skMine });
+    } else {
+      var skN = ((G.skillUses && (G.skillUses[0] | 0) + (G.skillUses[1] | 0)) || 0);
+      el.meChipSkill.textContent = trf('meSkillsTotal', { n: skN });
+    }
   }
   if (el.meChipAce) {
     var aceN = ((G.aceCount && ((G.aceCount[0] | 0) + (G.aceCount[1] | 0))) || 0);
@@ -11728,7 +11998,7 @@ function initJelly() {
   }
   bindButton('btnChars', function () { openSelect(); });
   // v3.0: in an online match 재경기 requests a mutual rematch, and 메인으로 leaves the session
-  bindButton('btnRematch', function () { if (isOnline() && G.net.inMatch) onRematchClick(); else startMatch(); });
+  bindButton('btnRematch', function () { if (G.net && G.net.oppLeftEnd) return; if (isOnline() && G.net.inMatch) onRematchClick(); else startMatch(); });   // Beta 1.0.17 P1-1: disabled after opponent left the ended screen
   // Beta 1.0.2: "캐릭터 선택" on the victory screen — online: leave the session first, then open the picker
   bindButton('btnEndChars', function () { if (isOnline()) { netLeaveToTitle(); } openSelect(); });
   bindButton('btnHome', function () { if (isOnline()) netLeaveToTitle(); else goTitle(); });
@@ -11897,7 +12167,7 @@ window.__jv = {
   SKILL_TAP_R: SKILL_TAP_R, SKILL_ARM_BUF: SKILL_ARM_BUF, SKILL_MIN_VX: SKILL_MIN_VX, SKILL_MAX_VY: SKILL_MAX_VY,
   SKILL_SPD_HEADROOM: SKILL_SPD_HEADROOM, SKILL_ARM_DUR: SKILL_ARM_DUR,
   SKILL_ACT_COL: SKILL_ACT_COL, SKILL_ACT_SFX: SKILL_ACT_SFX,
-  skillIsAttack: skillIsAttack, skillIsGuard: skillIsGuard, skillTapInfo: skillTapInfo, skillTapLaunch: skillTapLaunch,
+  skillIsAttack: skillIsAttack, skillIsGuard: skillIsGuard, skillTapInfo: skillTapInfo,
   solveSkillShot: solveSkillShot, skillShotSpan: skillShotSpan, highLobReturn: highLobReturn, landInOpponentCourt: landInOpponentCourt,
   spawnGuardOpenFx: spawnGuardOpenFx, spawnGuardDeflectFx: spawnGuardDeflectFx,
   drawSkillCutin: drawSkillCutin, hexToRgba: hexToRgba, predictBall: predictBall,
@@ -11964,7 +12234,13 @@ window.__jv = {
   hushBgmForVictory: hushBgmForVictory, restoreBgmAfterVictory: restoreBgmAfterVictory,
   VICTORY_CHORD_D: VICTORY_CHORD_D, VICTORY_CHORD_G: VICTORY_CHORD_G, VICTORY_CHORD_A: VICTORY_CHORD_A, VICTORY_CHORD_DF: VICTORY_CHORD_DF, VICTORY_BELL_NOTES: VICTORY_BELL_NOTES,
   // Beta 1.0.16 additions: 3-touch possession-change reset (every contact clears the opponent's counter/badge/callout) + silent match-end ball
-  SAND_BOUNCE_MIN: SAND_BOUNCE_MIN, registerSideTouch: registerSideTouch, clearLastTouchCallout: clearLastTouchCallout
+  SAND_BOUNCE_MIN: SAND_BOUNCE_MIN, registerSideTouch: registerSideTouch, clearLastTouchCallout: clearLastTouchCallout,
+  // Beta 1.0.17 additions: climax rally curve + hard-AI variance, bounce hitCd floor, safe send simulator / toss pop, spin physics
+  RALLY_CLIMAX_MIN: RALLY_CLIMAX_MIN, RALLY_CLIMAX_STEP: RALLY_CLIMAX_STEP, RALLY_CLIMAX_MAX: RALLY_CLIMAX_MAX, rallyClimaxMul: rallyClimaxMul,
+  HARD_AI_CLIMAX_MIN: HARD_AI_CLIMAX_MIN, hardAiClimaxVariance: hardAiClimaxVariance,
+  BOUNCE_HIT_CD_FLOOR: BOUNCE_HIT_CD_FLOOR, simulateSendArc: simulateSendArc, applyTossPop: applyTossPop,
+  SPIN_DROP_K: SPIN_DROP_K, SPIN_CURVE_K: SPIN_CURVE_K, finishImmediateSkillContact: finishImmediateSkillContact,
+  netKeepEndedResult: netKeepEndedResult
 };
 
 initJelly();
