@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://piegame314.github.io/jelly-spike/sitemap.xml
