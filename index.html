@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.4">
+<meta name="version" content="Beta 1.0.5">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -296,7 +296,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.4</div>
+        <div class="verTag" id="verTag">Beta 1.0.5</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -517,6 +517,13 @@ var TOSS_VY = 560;              // Beta 1.0.1: high near-vertical pop → peak �
                                 //           high enough for Matcha's Sky Shadow turbo-jump slam on the way up
 var TOSS_VX = 56;               // Beta 1.0.1: only a slight drift forward (was 110) — the ball goes UP, not forward
                                 //           (clamped so the ball never crosses the net)
+var TOSS_INPUT_CD = 0.50;       // Beta 1.0.5: 0.50s HARD TOSS input lock — set by a TOSS or by ANY body touch of that
+                                //           player, so mashing 띄우기 never adds a 2nd touch inside half a second
+var TOSS_BODY_CD = 0.50;        // Beta 1.0.5: right after a TOSS the same player's body cannot count another touch for 0.50s
+var TOSS_LOCK_DIST = TOSS_R + 36; // Beta 1.0.5: TOSS latch stays on until the popped ball is coming down (vy > -40)
+                                //           or is this far from the hand (98px) — a rising ball is never re-tossable
+var TOSS_MASH_WINDOW = 0.22;    // Beta 1.0.5: TOSS presses closer together than this are one mash streak …
+var TOSS_MASH_MAX = 3;          // … and the 3rd rapid press locks TOSS until the player pauses (no auto 2nd/3rd chain)
 var TOUCH_BADGE_DUR = 0.8;      // small "1/3 · 2/3 · 3/3 마지막!" touch badge lifetime (s)
 /* ---------------- v3.2 RALLY RUSH (랠리 가속) — stepped milestones at 5 / 10 / 15 ---------------- */
 // v3.2 user tuning (#3635): instead of a smooth per-hit curve, the match heats up in 4
@@ -3051,8 +3058,14 @@ function drawControls(ctx, t) {
     var tele = (c.id === 'spike' && !fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
     var teleOn = !!(tele && tele.on);
     var teleReady = !!(teleOn && tele.level === 2);   // v2.1: ball in range RIGHT NOW → press this!
-    // v1.0.1: TOSS pad gently lights up when the ball is on my side inside the TOSS reach
-    var tossOn = !!(c.id === 'toss' && !fades && G.tossTele && G.tossTele[c.side]);
+    // Beta 1.0.5 TOSS cooldown lock: while the 0.50s hard input lock runs the 띄우기 pad dims slightly and a
+    // draining ring shows the lock — "I just pressed it, it is briefly ignored" is felt at the fingertip.
+    var tossP = (c.id === 'toss') ? P[c.side] : null;
+    var tossCd = (tossP && !fades && tossP.tossInputCd > 0) ? tossP.tossInputCd : 0;
+    var tossLocked = tossCd > 0;
+    var tossDeny = (tossP && !fades && tossP.tossDenyT > 0) ? tossP.tossDenyT : 0;
+    // v1.0.1: TOSS pad gently lights up when the ball is on my side inside the TOSS reach (never while locked)
+    var tossOn = !!(c.id === 'toss' && !fades && !tossLocked && G.tossTele && G.tossTele[c.side]);
     var glowOn = teleOn || tossOn;
     var pulse = 0.5 + 0.5 * Math.sin(t * 13);
     if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
@@ -3060,6 +3073,7 @@ function drawControls(ctx, t) {
     // v3.2.1: translucent glass idle (0.44; 0.32 during the serve) so players behind the pads stay readable —
     // full 1.0 brightness on press or golden-orange spike / cyan TOSS glow.
     ctx.globalAlpha = (pressed || glowOn) ? 1 : padIdleAlpha(serveScene, fades);
+    if (tossLocked && !pressed) ctx.globalAlpha *= 0.58;   // Beta 1.0.5: slightly dimmed while locked
     // drop shadow
     ctx.beginPath(); ctx.arc(c.x, c.y + 5, r, 0, TAU);
     ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
@@ -3109,6 +3123,23 @@ function drawControls(ctx, t) {
     ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, 0, TAU);
     ctx.lineWidth = (pressed || glowOn) ? 4 : 3.5;
     ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : (tossOn ? '#e8fbff' : col)); ctx.stroke();
+    // Beta 1.0.5 TOSS lock ring (drains over TOSS_INPUT_CD) + short red deny pulse when a mash tap was ignored
+    // (drawn at full globalAlpha so they stay readable on the dimmed pad)
+    if (tossLocked || tossDeny > 0) {
+      var gaPad = ctx.globalAlpha;
+      ctx.globalAlpha = 1;
+      if (tossLocked) {
+        var cdF = clamp(tossCd / TOSS_INPUT_CD, 0, 1);
+        ctx.beginPath(); ctx.arc(c.x, c.y, r - 5, -PI / 2, -PI / 2 + TAU * cdF);
+        ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(232,246,255,0.62)'; ctx.stroke(); ctx.lineCap = 'butt';
+      }
+      if (tossDeny > 0) {
+        var dn = clamp(tossDeny / 0.18, 0, 1);
+        ctx.beginPath(); ctx.arc(c.x, c.y, r + 4 + (1 - dn) * 5, 0, TAU);
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,120,100,' + (0.62 * dn).toFixed(3) + ')'; ctx.stroke();
+      }
+      ctx.globalAlpha = gaPad;
+    }
     // icon + label
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var labelCol = (pressed || glowOn) ? INK : '#ffffff';
@@ -4433,6 +4464,8 @@ function makePlayer(idx) {
     x: 100, y: GROUNDY, vx: 0, vy: 0, onGround: true,
     holdL: false, holdR: false, jumpEdge: false, spikeEdge: false, tossEdge: false, pendingSpike: false,
     jumpBuf: 0, coyote: 0, spikeT: 0, spikeBuf: 0, spikeAim: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
+    // Beta 1.0.5 TOSS anti-mash lock: 0.50s hard input cooldown (set by TOSS or any body touch) + mash guard
+    tossInputCd: 0, tossDenyT: 0, tossMashN: 0, tossPressAt: -9,
     hitFlash: 0, sq: 0, walkPhase: 0, blink: 0, blinkT: 2, cheerT: 0, dizzyT: 0, sweatT: 0,
     aiPred: null, aiPredT: 0, aiWait: 0, aiErr: 0, aiHitSeq: -1, aiSeen: false,
     aiWillSpike: false, aiSpiked: false, aiCanJump: true, aiDiveCd: 0,
@@ -4981,7 +5014,17 @@ function pressControl(side, id) {
   var p = P[side]; if (!p) return;
   if (id === 'jump') p.jumpEdge = true;
   else if (id === 'spike') p.spikeEdge = true;
-  else if (id === 'toss') p.tossEdge = true;
+  else if (id === 'toss') {
+    // Beta 1.0.5 TOSS anti-mash: one tap = at most one TOSS. A press during the 0.50s hard cooldown is dropped
+    // right here (never queued), and 3 rapid presses in a row (a mash streak) stay dead until the player pauses.
+    var now = G.uiTime;
+    if (now - (p.tossPressAt || 0) <= TOSS_MASH_WINDOW) p.tossMashN = (p.tossMashN | 0) + 1;
+    else p.tossMashN = 1;
+    p.tossPressAt = now;
+    if (p.tossMashN >= TOSS_MASH_MAX) { p.tossDenyT = 0.18; return; }
+    if (p.tossInputCd > 0) { p.tossDenyT = 0.18; return; }
+    p.tossEdge = true;
+  }
   else if (id === 'skill') p.skillEdge = true;
 }
 function clearInputs() { touchPtr.clear(); keysDown.clear(); }
@@ -5009,6 +5052,9 @@ function onPointerDown(e) {
   if (G.mode === '1p' && c.side === 1) return;   // 1P: P2's buttons belong to the AI
   if (e.preventDefault) e.preventDefault();
   try { if (el.canvas.setPointerCapture) el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  // Beta 1.0.5 duplicate-event guard: a pointer that is already down cannot press a second time
+  // (one tap = one press even if a browser repeats pointerdown for the same pointerId).
+  if (touchPtr.has(e.pointerId)) return;
   touchPtr.set(e.pointerId, { side: c.side, id: c.id });
   pressControl(c.side, c.id);
 }
@@ -5485,6 +5531,7 @@ function startServe(serverIdx) {
     p.y = GROUNDY; p.vx = 0; p.vy = 0; p.onGround = true;
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
+    p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9;
     p.aiPred = null; p.aiPredT = 0; p.aiWait = 0; p.aiHitSeq = -1; p.aiSeen = false; p.aiSpiked = false;
     p.holdL = false; p.holdR = false;
     p.knockT = 0; p.knockDir = 0;
@@ -5668,6 +5715,9 @@ function updatePlayer(p, dt) {
   var mods = p.mods || charMods(p.char);
   var canPlay = (G.screen === 'playing' || G.attract) && (G.phase === 'serve' || G.phase === 'rally') && !G.paused;
   var dir = 0;
+  // Beta 1.0.5: TOSS cooldown / deny-flash timers tick every step (even outside the rally)
+  if (p.tossInputCd > 0) { p.tossInputCd -= dt; if (p.tossInputCd < 0) p.tossInputCd = 0; }
+  if (p.tossDenyT > 0) { p.tossDenyT -= dt; if (p.tossDenyT < 0) p.tossDenyT = 0; }
   if (canPlay) {
     if (p.recoverT <= 0 && p.diveT <= 0) {
       if (p.holdL) dir -= 1;
@@ -5988,6 +6038,8 @@ function canTossNow(p) {
   var b = ball, cx = G.vw / 2;
   if (p.side < 0 ? b.x >= cx : b.x <= cx) return false;
   if (p.recoverT > 0 || p.diveT > 0) return false;
+  // Beta 1.0.5: 0.50s hard input lock — a TOSS right after my TOSS (or right after my body touch) is dead.
+  if (p.tossInputCd > 0) return false;
   // Beta 1.0.4 ONE-CONTACT-ONE-TOUCH: TOSS now obeys the same contact locks as a body touch, plus a
   // leave-the-zone latch — mashing TOSS on the SAME contact can never add two touches (the 1/3 → 3/3 bug).
   if (b.hitCd > 0) return false;                                   // just touched (0.16s universal contact lock)
@@ -6098,8 +6150,9 @@ function tryToss(p) {
   b.vx = vx + p.vx * 0.06;
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
-  b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOUCH_RETOUCH_CD; b.netTouch = 0;
+  b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOSS_BODY_CD; b.netTouch = 0;   // Beta 1.0.5: 0.50s same-side guard (was 0.24)
   b.tossLock = true; b.tossLockSide = p.idx;
+  p.tossInputCd = TOSS_INPUT_CD;      // Beta 1.0.5: 0.50s hard TOSS lock — mash presses are dropped, never queued
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
   G.sideTouches[p.idx] = touchNo;
@@ -6210,6 +6263,7 @@ function doHit(p) {
   b.retouchCd = TOUCH_RETOUCH_CD;
   b.netTouch = 0;
   b.tossLock = true; b.tossLockSide = p.idx;
+  p.tossInputCd = TOSS_INPUT_CD;   // Beta 1.0.5: any body touch also locks my TOSS pad/key for 0.50s (TOSS ↔ body = 1 touch)
   p.hitFlash = 0.16;
   G.hitSeq++;
   G.lastHitter = p.idx;
@@ -6687,12 +6741,13 @@ function stepSim(dt) {
   for (i = 0; i < 2; i++) { if (G.scorePop[i] > 0) G.scorePop[i] -= dt * 2.6; }
   if (ball.hitCd > 0) ball.hitCd -= dt;
   if (ball.retouchCd > 0) { ball.retouchCd -= dt; if (ball.retouchCd < 0) ball.retouchCd = 0; }
-  // Beta 1.0.4 TOSS latch: released as soon as the ball leaves the latched player's hand zone (it came
-  // back down / was chased) — so a natural TOSS → TOSS → TOSS chain still works, but the same contact can't repeat.
+  // Beta 1.0.5 TOSS latch: stays on until the popped ball has passed its apex (vy > -40 → coming down) OR left the
+  // wider hand zone (TOSS_R + 36 = 98px). A rising ball can never be TOSSed a second time (net/wall/ceiling
+  // bounces still clear it via clearTouchLocks); a returning ball is TOSSable again once it drops into reach.
   if (ball.tossLock && ball.tossLockSide >= 0) {
-    var ltp = P[ball.tossLockSide], ltR = TOSS_R + 16;
+    var ltp = P[ball.tossLockSide], ltR = TOSS_LOCK_DIST;
     var ltDx = ball.x - ltp.x, ltDy = ball.y - (ltp.y - 30);
-    if (ltDx * ltDx + ltDy * ltDy > ltR * ltR) { ball.tossLock = false; ball.tossLockSide = -1; }
+    if (ball.vy > -40 || (ltDx * ltDx + ltDy * ltDy) > ltR * ltR) { ball.tossLock = false; ball.tossLockSide = -1; }
   }
   G.sweatT -= dt;
   if (G.sweatT <= 0) {
@@ -7479,6 +7534,7 @@ function netBuildSnapshot() {
     sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : (G.lastPointKind === 'overTouch' ? 2 : 0), wn: G.winner,
     rl: G.rally | 0, w: r1(G.vw),
     tc: [G.sideTouches[0] | 0, G.sideTouches[1] | 0],   // v1.0.1 3-touch counts per side (host-authoritative)
+    tcd: [r1(P[0].tossInputCd || 0), r1(P[1].tossInputCd || 0)],   // Beta 1.0.5 TOSS input lock (host-authoritative → guest pad dim)
     skf: G.skFlash > 0 ? 1 : 0, mf: G.matchupFlashT > 0 ? r1(G.matchupFlashT) : 0
   };
 }
@@ -7542,6 +7598,10 @@ function netApplySnapshot(s) {
       G.sideTouches[i] = tn;
     }
   }
+  // Beta 1.0.5: mirror the host's 0.50s TOSS input lock so the guest's pad dims the same 0.50s and ignores mash taps
+  if (s.tcd && s.tcd.length === 2) {
+    P[0].tossInputCd = s.tcd[0] || 0; P[1].tossInputCd = s.tcd[1] || 0;
+  }
   // v3.1 RALLY RUSH sync: the host's rally count drives the guest's aura, trail & popup identically
   if (typeof s.rl === 'number') {
     var prevRally = G.rally | 0;
@@ -7602,6 +7662,7 @@ function updateGuest(rdt) {
     // v3.2 guest mirror: let active-skill timers tick locally between snapshots
     if (p.skT > 0) { p.skT -= rdt; if (p.skT <= 0) { p.skT = 0; p.sk = null; p.skPow = 1; } }
     if (p.skillFlash > 0) { p.skillFlash -= rdt; if (p.skillFlash < 0) p.skillFlash = 0; }
+    if (p.tossDenyT > 0) { p.tossDenyT -= rdt; if (p.tossDenyT < 0) p.tossDenyT = 0; }
   }
   if (G.skFlash > 0) { G.skFlash -= rdt; if (G.skFlash < 0) G.skFlash = 0; }
   if (G.afterimages && G.afterimages.length) {
@@ -7928,7 +7989,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.4';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.4: TOSS same-contact double-count fix (no more 1/3 → 3/3 skip on mash) + LAST! touch warning badge / ball ring / big 3/3 LAST! callout
+var GAME_VERSION = 'Beta 1.0.5';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.5: TOSS anti-mash lock (0.50s hard cooldown + no input queueing + TOSS↔body mutual 0.50s guard + mash streak guard) + dimmed 띄우기 pad with draining lock ring
 var el = {};
 var helpPausedGame = false;
 
@@ -8615,6 +8676,9 @@ window.__jv = {
   // v1.0.1 additions: 3-touch rule (same-side re-touch → 4터치! fault) + TOSS (띄우기) pad
   TOUCH_MAX: TOUCH_MAX, TOUCH_RETOUCH_CD: TOUCH_RETOUCH_CD, TOUCH_BADGE_DUR: TOUCH_BADGE_DUR,
   TOSS_R: TOSS_R, TOSS_VY: TOSS_VY, TOSS_VX: TOSS_VX,
+  // Beta 1.0.5 additions: TOSS anti-mash lock constants + input hook
+  TOSS_INPUT_CD: TOSS_INPUT_CD, TOSS_BODY_CD: TOSS_BODY_CD, TOSS_LOCK_DIST: TOSS_LOCK_DIST, TOSS_MASH_WINDOW: TOSS_MASH_WINDOW, TOSS_MASH_MAX: TOSS_MASH_MAX,
+  pressControl: pressControl,
   CTRL_HIT_PAD: CTRL_HIT_PAD, CTRL_SPIKE_HIT_PAD: CTRL_SPIKE_HIT_PAD, CTRL_TOSS_HIT_PAD: CTRL_TOSS_HIT_PAD,
   clearTouchLocks: clearTouchLocks, canTossNow: canTossNow, tryToss: tryToss, overTouchFault: overTouchFault,
   spawnTouchBadge: spawnTouchBadge, touchBadgeText: touchBadgeText, spawnTossFx: spawnTossFx,
