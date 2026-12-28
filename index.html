@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.13">
+<meta name="version" content="Beta 1.0.14">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -97,17 +97,51 @@
   .verTag{position:absolute;right:14px;bottom:10px;font-family:var(--f-pix);font-size:14px;line-height:1;letter-spacing:1px;
     color:#ffe9a8;text-shadow:1px 1px 0 #0d1b2a;opacity:.86;pointer-events:none;}
 
-  /* ================= HUD (DOM buttons) ================= */
-  #hud{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:3;}
-  .iconBtn{width:60px;height:60px;border-radius:14px;border:3px solid var(--ink);background:rgba(9,34,60,.66);color:#fff;
-    font-family:var(--f-pix);font-size:19px;display:flex;align-items:center;justify-content:center;pointer-events:auto;
+  /* ================= Beta 1.0.14: top HUD — collapsible ≡ menu on ALL viewports =================
+     Bar (one non-overlapping flex row, justify-content:space-between):  [||]  |  (canvas scoreboard slot)  |  [≡]
+     Tapping [≡] opens #hudPopover right below it, strict clear of the scoreboard (top >= scoreboard bottom + 6px).
+     Every size is a CSS var written by JS hudMetrics() in applyHudChrome() — single source of truth for the harness
+     bounding-box regression tests (640×360 … 1280×720, closed + open). */
+  #hud{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:3;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:var(--hudGap,6px);
+    padding:var(--hudTop,8px) var(--hudEdge,10px) 0;box-sizing:border-box;}
+  .hudLeft{display:flex;align-items:flex-start;gap:var(--hudGap,6px);flex:0 0 auto;pointer-events:none;}
+  .hudRight{display:flex;align-items:flex-start;justify-content:flex-end;gap:var(--hudGap,6px);flex:0 0 auto;pointer-events:none;}
+  .hudScoreSlot{flex:0 0 auto;width:var(--hudScoreW,342px);height:2px;pointer-events:none;}
+  .iconBtn{box-sizing:border-box;width:var(--hudBtn,44px);height:var(--hudBtn,44px);border-radius:11px;border:3px solid var(--ink);
+    background:rgba(9,34,60,.66);color:#fff;font-family:var(--f-pix);font-size:14px;line-height:1;display:flex;align-items:center;
+    justify-content:center;pointer-events:auto;flex:0 0 auto;white-space:nowrap;
     box-shadow:0 3px 0 rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.14);}
   .iconBtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.38);}
-  #btnPause{position:absolute;left:10px;top:8px;font-family:var(--f-arc);font-size:15px;letter-spacing:-1px;}
-  .hudRight{position:absolute;right:10px;top:8px;display:flex;gap:6px;pointer-events:none;}
-  #btnRotH{font-size:17px;}
-  #btnMuteH{font-size:24px;}
+  #btnPause{font-family:var(--f-arc);font-size:13px;letter-spacing:-1px;}
+  #hud.padOn #btnPause{font-size:15px;}
+  #btnHudMore{font-size:20px;line-height:1;letter-spacing:0;}
+  #hud.padOn #btnHudMore{font-size:27px;}
+  #btnHudMore.open{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);border-color:var(--ink);
+    box-shadow:0 3px 0 #9a5a12, 0 0 14px rgba(255,210,90,.45);}
+  #btnHudMore.open:active{transform:translateY(2px);box-shadow:0 1px 0 #9a5a12;}
+  /* the slim right-aligned popover: absolute inside #hud (out of the flex flow), drops straight below [≡] */
+  #hudPopover{position:absolute;right:var(--hudEdge,10px);top:var(--hudPopTop,79px);width:var(--hudPopW,190px);
+    box-sizing:border-box;display:flex;flex-direction:column;gap:var(--hudRowGap,4px);padding:var(--hudPopPad,6px);z-index:4;
+    border-radius:16px;border:3px solid var(--ink);background:rgba(9,30,54,.86);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 6px 0 rgba(0,0,0,.30), 0 10px 24px rgba(0,0,0,.32), inset 0 0 0 1.5px rgba(255,255,255,.10);
+    pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:100% 0;
+    transition:opacity .14s ease-out, transform .16s ease-out, visibility 0s linear .16s;}
+  #hudPopover.open{pointer-events:auto;opacity:1;visibility:visible;transform:none;
+    transition:opacity .14s ease-out, transform .16s ease-out, visibility 0s linear 0s;}
+  .hudPopItem{box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;height:var(--hudRowH,34px);margin:0;
+    padding:0 10px;border-radius:10px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.10);color:#f2fbff;
+    font-family:var(--f-pix);font-size:14px;line-height:1;white-space:nowrap;text-align:left;pointer-events:auto;flex:0 0 auto;
+    box-shadow:0 2px 0 rgba(0,0,0,.26);transition:transform .06s, background .12s;}
+  .hudPopItem:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,.26);}
+  .hudPopItem.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);border-color:var(--ink);box-shadow:0 2px 0 #9a5a12;}
+  #btnPadH{border-color:#f0b64a;color:#ffe9a8;background:rgba(9,34,60,.82);}
+  #btnPadH.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:#2d1b45;border-color:#2d1b45;}
   #btnMuteH.off{background:rgba(92,26,44,.82);border-color:#7a3a4a;}
+  /* very narrow phone windows (≤760px): slightly tighter popover rows */
+  @media (max-width:920px){ .hudPopItem{font-size:13.5px;} }
+  @media (max-width:760px){ .hudPopItem{font-size:13px;padding:0 8px;} }
 
   /* ================= OVERLAYS ================= */
   .overlay{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;
@@ -231,20 +265,9 @@
     font-family:var(--f-pix);font-size:17px;color:#ffe066;text-align:center;line-height:1.35;
     box-shadow:0 5px 0 rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.08);}
 
-  /* ================= Beta 1.0.9 top HUD 패드 ON/OFF toggle (canvas overlay pads restored — no dedicated bar) ================= */
-  #btnPadH{width:auto !important;min-width:84px;padding:0 8px;font-size:15px !important;letter-spacing:0;border-color:#f0b64a;color:#ffe9a8;background:rgba(9,34,60,.82);}
-  /* Beta 1.0.8: the desktop HUD (pad OFF) uses a compact cluster so it never touches the canvas scoreboard */
-  #hud:not(.padOn) .iconBtn{box-sizing:border-box;width:44px;height:44px;border-radius:11px;font-size:14px;}
-  #hud:not(.padOn) .hudRight{gap:4px;}
-  #hud:not(.padOn) #btnPause{font-size:13px;letter-spacing:-1px;}
-  #hud:not(.padOn) #btnMuteH{font-size:19px;}
-  #hud:not(.padOn) #btnRotH{font-size:13px;}
-  #hud:not(.padOn) #btnPadH{box-sizing:border-box;min-width:62px;padding:0 5px;font-size:12px !important;}
-  #btnPadH.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:#2d1b45;border-color:#2d1b45;}
+  /* Beta 1.0.14: the old standalone HUD buttons (패드 · ⚙ · ? · EN · 🔊 · 가로) now live inside #hudPopover above */
 
   /* ================= Beta 1.0.13 ⚙ 조작 설정 (floating glass control-settings drawer) ================= */
-  #btnCtrlH{font-size:26px;line-height:1;}
-  #hud:not(.padOn) #btnCtrlH{font-size:18px;}
   .ctrlDrawer{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:346px;max-width:calc(100% - 16px);max-height:calc(100% - 58px);overflow-y:auto;
     z-index:8;pointer-events:auto;box-sizing:border-box;padding:7px 10px 8px;border-radius:16px;border:3px solid var(--ink);
     background:rgba(9,30,54,.80);box-shadow:0 6px 0 rgba(0,0,0,.30), 0 10px 24px rgba(0,0,0,.32), inset 0 0 0 1.5px rgba(255,255,255,.10);
@@ -314,16 +337,22 @@
     <canvas id="game"></canvas>
     <div id="ui">
 
-      <!-- ===== HUD ===== -->
+      <!-- ===== HUD (Beta 1.0.14: [||] | scoreboard slot | [≡] → #hudPopover) ===== -->
       <div id="hud" class="hidden">
-        <button id="btnPause" class="iconBtn" aria-label="일시정지">II</button>
+        <div class="hudLeft">
+          <button id="btnPause" class="iconBtn" aria-label="일시정지">II</button>
+        </div>
+        <div class="hudScoreSlot" aria-hidden="true"></div>
         <div class="hudRight">
-          <button id="btnPadH" class="iconBtn" aria-label="터치패드 켜기/끄기">패드 ON</button>
-          <button id="btnCtrlH" class="iconBtn" aria-label="조작 설정">⚙</button>
-          <button id="btnHelp" class="iconBtn" aria-label="조작법">?</button>
-          <button id="btnLangH" class="iconBtn en" aria-label="언어 바꾸기">EN</button>
-          <button id="btnMuteH" class="iconBtn" aria-label="소리">🔊</button>
-          <button id="btnRotH" class="iconBtn" aria-label="가로 세로 전환">가로</button>
+          <button id="btnHudMore" class="iconBtn" aria-label="메뉴" aria-haspopup="menu" aria-expanded="false" aria-controls="hudPopover">≡</button>
+        </div>
+        <div id="hudPopover" class="hudPopover" role="menu" aria-label="메뉴" aria-hidden="true">
+          <button id="btnPadH" class="hudPopItem" role="menuitem" aria-label="터치패드 켜기/끄기">패드 ON</button>
+          <button id="btnCtrlH" class="hudPopItem" role="menuitem" aria-label="조작 설정">⚙ 조작 설정</button>
+          <button id="btnHelp" class="hudPopItem" role="menuitem" aria-label="조작법">? 조작법</button>
+          <button id="btnLangH" class="hudPopItem en" role="menuitem" aria-label="언어 바꾸기">EN</button>
+          <button id="btnMuteH" class="hudPopItem" role="menuitem" aria-label="소리">🔊 소리</button>
+          <button id="btnRotH" class="hudPopItem" role="menuitem" aria-label="가로 세로 전환">가로</button>
         </div>
       </div>
 
@@ -374,7 +403,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.13</div>
+        <div class="verTag" id="verTag">Beta 1.0.14</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -1091,6 +1120,7 @@ var I18N = {
     bestStreak: '최고 연승',
     titleFootTail: '한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!',
     ariaPause: '일시정지', ariaHelp: '조작법', ariaMute: '소리', ariaRot: '가로 세로 전환', ariaLang: '언어 바꾸기 (한국어/English)',
+    hudMenuAria: '메뉴',
     helpTitle: '조작법 & 규칙',
     helpP1: 'P1 (왼쪽)', helpP1Body: '터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: A D · W(점프) · S(띄우기) · F / Space(스파이크) · E / Shift(스킬)',
     helpP2: 'P2 (오른쪽)', helpP2Body: '터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: ← → · ↑(점프) · ↓(띄우기) · Enter(스파이크) · / . (스킬)',
@@ -1198,6 +1228,7 @@ var I18N = {
     bestStreak: 'Best Streak',
     titleFootTail: 'Two players, one phone — thumbs on each side!',
     ariaPause: 'Pause', ariaHelp: 'Controls', ariaMute: 'Sound', ariaRot: 'Toggle wide / tall', ariaLang: 'Switch language (English/한국어)',
+    hudMenuAria: 'Menu',
     helpTitle: 'Controls & Rules',
     helpP1: 'P1 (Left)', helpP1Body: 'Touch: JOYSTICK (left/right) · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: A D · W (JUMP) · S (TOSS) · F / Space (SPIKE) · E / Shift (SKILL)',
     helpP2: 'P2 (Right)', helpP2Body: 'Touch: JOYSTICK (left/right) · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: ← → · ↑ (JUMP) · ↓ (TOSS) · Enter (SPIKE) · / . (SKILL)',
@@ -1335,6 +1366,61 @@ function computeLayout(sw, sh, landscapePref, ins) {
     return { rotated: false, view: { w: sw, h: bandH, left: 0, top: top } };
   }
   return { rotated: false, view: { w: sw - (ins.l || 0) - (ins.r || 0), h: sh - (ins.t || 0) - (ins.b || 0), left: ins.l || 0, top: ins.t || 0 } };
+}
+
+/* ============================================================
+   Beta 1.0.14 — top HUD geometry (single source of truth)
+   The top bar is ONE flex row: [||] | (scoreboard slot) | [≡]. Tapping [≡] pops #hudPopover out right below it,
+   ALWAYS strictly clear of the scoreboard (popover.top >= scoreboard bottom + 6px AND it is right-aligned).
+   hudMetrics() is pure: the same numbers feed the CSS vars in applyHudChrome() and the harness bounding-box tests.
+   ============================================================ */
+var HUD_EDGE = 10;          // left/right bar padding = side edge of [||] and [≡]
+var HUD_TOP = 8;            // bar top padding
+var HUD_BTN = 44;           // bar square button (compact: PC / pads OFF)
+var HUD_BTN_PADON = 58;     // bar square button (thumb size: touch + overlay pads ON)
+var HUD_GAP = 4;            // bar gap (compact)
+var HUD_GAP_PADON = 6;      // bar gap (thumb size)
+var HUD_ROW = 34;           // popover row height (compact)
+var HUD_ROW_PADON = 38;     // popover row height (thumb size)
+var HUD_ROW_GAP = 4;        // gap between popover rows
+var HUD_POP_PAD = 6;        // popover inner padding
+var HUD_POP_BORDER = 3;     // popover border
+var HUD_POP_GAP = 6;        // required clear air (px) between the scoreboard and the popover / bar
+var HUD_MIN_POP_W = 126;    // narrowest popover (extreme aspect ratios only)
+
+function scoreboardWidth(vw) { return Math.min(336, Math.round(vw * 0.43)); }
+// Painted scoreboard rect incl. its 3px ink border (drawScoreboard draws exactly inside this box).
+function scoreboardBox(vw) {
+  var w = scoreboardWidth(vw), h = 64, x = Math.round(vw / 2 - w / 2), y = 6;
+  return { x: x, y: y, w: w, h: h, x0: x - 3, x1: x + w + 3, y0: y - 3, y1: y + h + 3 };
+}
+// Top HUD layout for virtual width vw. padOn = thumb-size bar buttons (same flag as the #hud.padOn class).
+function hudMetrics(vw, padOn) {
+  padOn = !!padOn;
+  var btn = padOn ? HUD_BTN_PADON : HUD_BTN;
+  var gap = padOn ? HUD_GAP_PADON : HUD_GAP;
+  var rowH = padOn ? HUD_ROW_PADON : HUD_ROW;
+  var sb = scoreboardBox(vw);
+  var slotW = sb.w + 6;                                       // the centre slot reserves the full painted scoreboard width
+  var pause = { x0: HUD_EDGE, x1: HUD_EDGE + btn, y0: HUD_TOP, y1: HUD_TOP + btn };
+  var more = { x0: vw - HUD_EDGE - btn, x1: vw - HUD_EDGE, y0: HUD_TOP, y1: HUD_TOP + btn };
+  var slot = { x0: (vw - slotW) / 2, x1: (vw + slotW) / 2, y0: HUD_TOP, y1: HUD_TOP + 2 };
+  // the popover: right-aligned with [≡], dropped below BOTH [≡] and the scoreboard's bottom ink edge (+6px clear air)
+  var popTop = Math.max(more.y1 + HUD_POP_GAP, sb.y1 + HUD_POP_GAP);
+  var roomR = vw - HUD_EDGE - (sb.x1 + HUD_POP_GAP);         // free width to the right of the scoreboard
+  var popW = Math.min(196, Math.max(150, Math.floor(vw * 0.2)));
+  if (popW > roomR) popW = Math.max(HUD_MIN_POP_W, Math.floor(roomR));
+  var popH = HUD_POP_PAD * 2 + HUD_POP_BORDER * 2 + 6 * rowH + 5 * HUD_ROW_GAP;
+  var pop = { x0: vw - HUD_EDGE - popW, x1: vw - HUD_EDGE, y0: popTop, y1: popTop + popH };
+  return {
+    vw: vw, padOn: padOn, btn: btn, gap: gap, edge: HUD_EDGE, top: HUD_TOP, rowH: rowH, rowGap: HUD_ROW_GAP,
+    popPad: HUD_POP_PAD, slotW: slotW, popW: popW, popTop: popTop,
+    score: sb, pause: pause, more: more, slot: slot, pop: pop,
+    clearLeft: sb.x0 - pause.x1,        // air between [||] and the scoreboard
+    clearRight: more.x0 - sb.x1,        // air between the scoreboard and [≡]
+    clearPopBelow: pop.y0 - sb.y1,      // air between the scoreboard bottom and the popover top
+    clearPopRight: pop.x0 - sb.x1       // air between the scoreboard right edge and the popover left edge
+  };
 }
 
 // Screen (client) coordinates -> stage-local CSS coordinates (inverse of the CSS transform).
@@ -2943,7 +3029,8 @@ function matchPointSide() {
 
 function drawScoreboard(ctx, t) {
   if (G.screen === 'title' || G.screen === 'select') return;
-  var cx = G.vw / 2, w = Math.min(336, Math.round(G.vw * 0.43)), h = 64, x = Math.round(cx - w / 2), y = 6;
+  var sb = scoreboardBox(G.vw);   // Beta 1.0.14: the same rect the HUD geometry / harness tests use
+  var cx = G.vw / 2, w = sb.w, h = sb.h, x = sb.x, y = sb.y;
   ctx.fillStyle = 'rgba(0,0,0,0.28)'; roundRect(ctx, x + 4, y + 6, w, h, 14); ctx.fill();
   ctx.fillStyle = '#33204a'; roundRect(ctx, x - 3, y - 3, w + 6, h + 6, 16); ctx.fill();
   ctx.fillStyle = '#fff6dc'; roundRect(ctx, x, y, w, h, 13); ctx.fill();
@@ -5526,6 +5613,7 @@ var G = {
   serveActive: false,     // true from toss until the served ball clears the net
   serveReturnPending: false,   // Beta 1.0.13: true from the server's serve touch until the receiver's first contact (blocks direct serve-return spikes / attack skills)
   ctrlOpen: false,        // Beta 1.0.13: ⚙ 조작 설정 drawer open (pauses physics but keeps the overlay live for preview)
+  hudOpen: false,         // Beta 1.0.14: collapsible ≡ HUD popover open (never pauses the match)
   serveFaults: 0,         // 0 = first serve, 1 = on 2nd serve after a fault
   lastPointKind: 'normal',// normal | doubleFault (drives the point banner)
   readyT: READY_T,
@@ -6329,6 +6417,8 @@ function onKeyDown(e) {
     if (code === 'Space' || code === 'Enter' || code.indexOf('Arrow') === 0) { if (e.preventDefault) e.preventDefault(); }
     return;
   }
+  // Beta 1.0.14: Esc closes the ≡ HUD menu first (and never pauses the match at the same time)
+  if (G.hudOpen && code === 'Escape') { if (e.preventDefault) e.preventDefault(); closeHudMenu(); return; }
   // Beta 1.0.13: the ⚙ 조작 설정 drawer owns the keyboard while open — Esc closes it, game keys are swallowed
   if (G.ctrlOpen) { if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); closeCtrlDrawer(); } return; }
   unlockAudio();
@@ -6839,6 +6929,7 @@ function resetMatch() {
 function startMatch(opts) {
   unlockAudio();
   resetCtrlDrawer();          // Beta 1.0.13: never leave the ⚙ 조작 설정 drawer / pause flag behind
+  resetHudMenu();             // Beta 1.0.14: a new match always starts with the ≡ menu collapsed
   G.attract = false; G.screen = 'playing'; G.paused = false;
   G.tut = null;
   if (el.title) el.title.classList.add('hidden');
@@ -6856,6 +6947,7 @@ function startMatch(opts) {
 }
 function goTitle() {
   resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when returning to the title
+  resetHudMenu();             // Beta 1.0.14: collapse the ≡ menu on the title screen
   G.attract = true; G.screen = 'title'; G.paused = false;
   G.tut = null;
   if (el.title) el.title.classList.remove('hidden');
@@ -6941,6 +7033,7 @@ function setupTutStep(step) {
 }
 function startTutorial(from) {
   unlockAudio();
+  resetHudMenu();             // Beta 1.0.14: tutorial hides the HUD → start with the ≡ menu collapsed
   G.attract = false; G.screen = 'playing'; G.paused = false;
   G.tut = { step: 1, t: 0, successT: 0, retryT: 0, retryKey: '', moved: 0, attemptT: 0, resetting: 0, spiked: false, prevX: 0, startX: 0, complete: false, from: from || 'title' };
   if (el.title) el.title.classList.add('hidden');
@@ -10033,7 +10126,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.13';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.13: ⚙ 조작 설정 (control settings drawer: 이동 방식 🕹️ 조이스틱 ↔ ◀▶ 2분할 · per-button ⭕ 원형(default)/✨ 특성형 shapes · 버튼 투명도 10–70% default 18% · 버튼 크기 70–120% default 88% · 기본값 복원 · localStorage js314_ctrl_opts_v1) + live 스파이크↔슬라이딩 button label + Matcha 하늘 점프 off during serve + serve-return spike/skill guard (bug 8402) + overlay render perf caching; everything from Beta 1.0.12 kept (net-front 넘기기, pure-vertical 띄우기 ±26 nudge, toss intent) and Beta 1.0.11/1.0.10 and all earlier features
+var GAME_VERSION = 'Beta 1.0.14';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.14: collapsible top-right ≡ HUD menu (#btnHudMore → #hudPopover: 패드 ON/OFF · ⚙ 조작 설정 · ? 도움말 · EN/한 · 🔊 소리 · 가로/세로) on ALL viewports (PC + mobile) — closed bar is [||] | full scoreboard | [≡] with a non-overlapping flex row, and the open popover sits strictly below the scoreboard (>= bottom + 6px) so the score can never be covered; everything from Beta 1.0.13 kept (⚙ 조작 설정 drawer, live 스파이크↔슬라이딩, Matcha sky jump guard, serve-return guard, overlay perf) and all earlier features
 var el = {};
 var helpPausedGame = false;
 var ctrlPausedGame = false;   // Beta 1.0.13: ⚙ 조작 설정 opened during a live match paused the physics (restored on close)
@@ -10043,6 +10136,8 @@ function setAria(id, s) { var e = el[id]; if (e && e.setAttribute) e.setAttribut
 
 function grabEls() {
   var ids = ['stage', 'safeProbe', 'game', 'ui', 'hud', 'btnPause', 'btnHelp', 'btnHelpH', 'btnMuteH', 'btnRotH', 'btnLangH', 'title', 'rowAi',
+    // Beta 1.0.14: collapsible ≡ HUD menu button + popover
+    'btnHudMore', 'hudPopover',
     // Beta 1.0.13 ⚙ 조작 설정 drawer
     'btnCtrlH', 'btnCtrlT', 'ctrlDrawer', 'btnCtrlClose', 'ctrlTitle', 'ctrlMoveLabel', 'ctrlMove-joy', 'ctrlMove-split',
     'ctrlShapeLabel', 'btnCtrlAllRound', 'btnCtrlAllCustom', 'ctrlOpacityLabel', 'ctrlOpacityVal', 'ctrlOpacity',
@@ -10181,6 +10276,7 @@ function handleSelectTap(vx, vy) {
 }
 function openSelect() {
   resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when opening character select
+  resetHudMenu();             // Beta 1.0.14: collapse the ≡ menu when opening character select
   G.screen = 'select'; G.attract = true; G.paused = false; G.pickSlot = 0;
   G.blindRevealT = 0;
   G.skillPrev = null; G.skillPrevStart = 0;
@@ -10255,9 +10351,8 @@ function applyLayout() {
     el.ui.style.transform = 'scale(' + s + ')';
     el.ui.style.transformOrigin = '0 0';
   }
-  // Beta 1.0.9: thumb-size HUD (60px virtual, Beta 1.0.7) only on touch devices with the overlay pads ON; the PC HUD
-  // always uses the compact cluster (44px virtual) so the 5 buttons never touch the canvas scoreboard.
-  if (el.hud && el.hud.classList) el.hud.classList.toggle('padOn', !!(G.padOn && G.touchDevice));
+  // Beta 1.0.14: top HUD bar = non-overlapping flex row [||] | scoreboard slot | [≡]; every size comes from hudMetrics().
+  applyHudChrome();
   // v3.2.1: native-DPR backing store — size = round(stage px × dpr), CSS box = exact integer stage px.
   var dpr = effectiveDpr(window.devicePixelRatio);
   G.dpr = dpr;
@@ -10282,6 +10377,66 @@ function applyLayout() {
   if (G.phase === 'serve' && G.servePhase === 'ready' && !G.tut) resetBallForServe();
 }
 
+/* ============================================================
+   Beta 1.0.14 — collapsible ≡ top-right HUD menu (same on PC + mobile)
+   Closed: [||] | scoreboard | [≡]   Open: #hudPopover right below [≡] (never over the scoreboard)
+   ============================================================ */
+function setCssVar(node, name, val) {
+  if (!node || !node.style) return;
+  if (typeof node.style.setProperty === 'function') node.style.setProperty(name, val);
+  else node.style[name] = val;
+}
+// thumb-size HUD (touch device + overlay pads ON) → mirrors the #hud.padOn class
+function hudPadOn() { return !!(G.padOn && G.touchDevice); }
+function hudMetricsNow() { return hudMetrics(G.vw, hudPadOn()); }
+function applyHudChrome() {
+  var m = hudMetricsNow();
+  G.hudM = m;
+  if (!el.hud) return m;
+  if (el.hud.classList) el.hud.classList.toggle('padOn', hudPadOn());
+  setCssVar(el.hud, '--hudBtn', m.btn + 'px');
+  setCssVar(el.hud, '--hudGap', m.gap + 'px');
+  setCssVar(el.hud, '--hudEdge', m.edge + 'px');
+  setCssVar(el.hud, '--hudTop', m.top + 'px');
+  setCssVar(el.hud, '--hudScoreW', m.slotW + 'px');
+  setCssVar(el.hud, '--hudPopW', m.popW + 'px');
+  setCssVar(el.hud, '--hudPopTop', m.popTop + 'px');
+  setCssVar(el.hud, '--hudRowH', m.rowH + 'px');
+  setCssVar(el.hud, '--hudRowGap', m.rowGap + 'px');
+  setCssVar(el.hud, '--hudPopPad', m.popPad + 'px');
+  return m;
+}
+function hudMenuOpen() { return !!G.hudOpen; }
+function paintHudMenu() {
+  var on = !!G.hudOpen;
+  if (el.hudPopover && el.hudPopover.classList) el.hudPopover.classList.toggle('open', on);
+  if (el.hudPopover && el.hudPopover.setAttribute) el.hudPopover.setAttribute('aria-hidden', on ? 'false' : 'true');
+  if (el.btnHudMore && el.btnHudMore.classList) el.btnHudMore.classList.toggle('open', on);
+  if (el.btnHudMore && el.btnHudMore.setAttribute) el.btnHudMore.setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+function openHudMenu() {
+  if (G.hudOpen) return false;
+  G.hudOpen = true; paintHudMenu(); sfx('ui');
+  return true;
+}
+function closeHudMenu() {
+  if (!G.hudOpen) return false;
+  G.hudOpen = false; paintHudMenu(); sfx('ui');
+  return true;
+}
+function toggleHudMenu() { return G.hudOpen ? (closeHudMenu(), false) : openHudMenu(); }
+// silent collapse — used when leaving the screen, opening an overlay, or a new match starts
+function resetHudMenu() {
+  G.hudOpen = false; paintHudMenu();
+}
+// is the node part of the ≡ button / popover? (outside taps collapse the menu)
+function hudMenuHit(node) {
+  if (!node) return false;
+  if (node === el.btnHudMore || node === el.hudPopover) return true;
+  if (el.hudPopover && typeof el.hudPopover.contains === 'function' && el.hudPopover.contains(node)) return true;
+  return false;
+}
+
 /* ---------------- UI state sync ---------------- */
 function pauseScoreText() { return charName(G.p1Char) + ' ' + G.score[0] + ' : ' + G.score[1] + ' ' + charName(G.p2Char); }
 function updateBgmUI() {
@@ -10296,7 +10451,8 @@ function updateBgmUI() {
 function updateMuteUI() {
   var ic = G.muted ? '🔇' : '🔊';
   if (el.btnMuteH) {
-    el.btnMuteH.textContent = ic;
+    // Beta 1.0.14: the 🔊 button is a labelled row inside the ≡ menu popover ('🔊 소리' / '🔇 소리 끔')
+    el.btnMuteH.textContent = G.muted ? tr('soundOff') : tr('soundOn');
     if (el.btnMuteH.classList) el.btnMuteH.classList.toggle('off', G.muted);
   }
   if (el.btnMuteT) el.btnMuteT.textContent = G.muted ? tr('soundOff') : tr('soundOn');
@@ -10339,6 +10495,11 @@ function applyLang() {
   setText('pt-7', trf('ptsN', { n: 7 })); setText('pt-11', trf('ptsN', { n: 11 })); setText('pt-15', trf('ptsN', { n: 15 }));
   setText('btnStart', tr('btnStart'));
   setText('btnHelpT', tr('btnHelpT'));
+  // Beta 1.0.14: ≡ menu popover row labels follow the language
+  setText('btnCtrlH', tr('ctrlTitle'));
+  setText('btnHelp', tr('btnHelpT'));
+  setAria('btnHudMore', tr('hudMenuAria'));
+  setAria('hudPopover', tr('hudMenuAria'));
   setText('btnHelpClose', tr('helpClose'));
   setText('tBestL', tr('bestStreak'));
   setText('tFootTail', ' · ' + tr('titleFootTail'));
@@ -10444,6 +10605,7 @@ function syncCtrlUI() {
 function ctrlDrawerOpen() { return !!(el.ctrlDrawer && el.ctrlDrawer.classList && !el.ctrlDrawer.classList.contains('hidden')); }
 function openCtrlDrawer() {
   if (!el.ctrlDrawer) return false;
+  resetHudMenu();             // Beta 1.0.14: the ≡ menu collapses when the ⚙ drawer opens
   paintCtrlUI();
   el.ctrlDrawer.classList.remove('hidden');
   G.ctrlOpen = true;
@@ -10526,6 +10688,7 @@ function setPaused(v) {
   if (G.screen !== 'playing') return;
   if (G.net && G.net.down) return;      // disconnected: the netDown overlay owns the screen
   G.paused = !!v;
+  if (G.paused) resetHudMenu();         // Beta 1.0.14: the ≡ menu collapses when the pause overlay opens
   if (el.pause) el.pause.classList.toggle('hidden', !G.paused);
   if (G.paused) {
     clearInputs();
@@ -10541,6 +10704,7 @@ function showHelp(v) {
   if (!el.help) return;
   el.help.classList.toggle('hidden', !v);
   if (v) {
+    resetHudMenu();           // Beta 1.0.14: the ≡ menu collapses when the rules panel opens
     if (G.screen === 'playing' && !G.paused) { helpPausedGame = true; G.paused = true; clearInputs(); }
   } else if (helpPausedGame) {
     helpPausedGame = false;
@@ -10749,6 +10913,12 @@ function initJelly() {
     // the title backdrop (which covers the canvas), the canvas itself, or any button.
     var gestureTypes = ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'];
     for (var gi = 0; gi < gestureTypes.length; gi++) document.addEventListener(gestureTypes[gi], onUserGesture, true);
+    // Beta 1.0.14: tapping anywhere outside the ≡ button / popover collapses the ≡ HUD menu
+    document.addEventListener('pointerdown', function (ev) {
+      if (!G.hudOpen) return;
+      if (hudMenuHit(ev && ev.target)) return;
+      closeHudMenu();
+    });
     document.addEventListener('visibilitychange', function () {
       G.hiddenScreen = !!document.hidden;
       if (document.hidden) {
@@ -10773,8 +10943,9 @@ function initJelly() {
   bindButton('btnTutSkip', function () { skipTutorial(); });
   bindButton('btnTutPlay', function () { tutDonePlay(); });
   bindButton('btnTutHome', function () { tutDoneHome(); });
-  bindButton('btnPadH', function () { togglePad(); });
-  bindButton('btnCtrlH', function () { openCtrlDrawer(); });
+  bindButton('btnHudMore', function () { toggleHudMenu(); });   // Beta 1.0.14: ≡ collapsible HUD menu (all viewports)
+  bindButton('btnPadH', function () { togglePad(); });          // toggles stay open so several rows can be flipped in a row
+  bindButton('btnCtrlH', function () { openCtrlDrawer(); });    // opens the ⚙ drawer → collapses the ≡ menu (inside openCtrlDrawer)
   bindButton('btnCtrlT', function () { openCtrlDrawer(); });
   bindButton('btnCtrlClose', function () { closeCtrlDrawer(); });
   bindButton('btnCtrlReset', function () { resetCtrlOpts(); applyCtrlOptionChange(); });
@@ -10810,7 +10981,7 @@ function initJelly() {
   bindButton('btnHome', function () { if (isOnline()) netLeaveToTitle(); else goTitle(); });
   bindButton('btnQuit', function () { if (isOnline()) netLeaveToTitle(); else goTitle(); });
   bindButton('btnResume', function () { setPaused(false); });
-  bindButton('btnPause', function () { togglePause(); });
+  bindButton('btnPause', function () { togglePause(); resetHudMenu(); });   // Beta 1.0.14: tapping pause collapses the ≡ menu
   bindButton('btnMuteT', function () { toggleMute(); });
   bindButton('btnMuteH', function () { toggleMute(); });
   bindButton('btnLangT', function () { toggleLang(); });
@@ -11020,7 +11191,12 @@ window.__jv = {
   sendOverNet: sendOverNet, spawnSendFx: spawnSendFx, tossPadMode: function (p) { return isSendOverNet(p) ? 'send' : 'toss'; },
   // Beta 1.0.12b additions: 0.18s 넘기기 hold-charge (짧게/길게) + 0.35s 띄우기 intent (mashing never falls back to normalHit)
   TOSS_INTENT_T: TOSS_INTENT_T, isTossHeld: isTossHeld, tossRelease: tossRelease, tickSendCharge: tickSendCharge,
-  cancelSendCharge: cancelSendCharge
+  cancelSendCharge: cancelSendCharge,
+  // Beta 1.0.14 additions: collapsible ≡ HUD menu + top HUD geometry (single source of truth for the bounding-box tests)
+  scoreboardWidth: scoreboardWidth, scoreboardBox: scoreboardBox, hudMetrics: hudMetrics,
+  HUD_EDGE: HUD_EDGE, HUD_TOP: HUD_TOP, HUD_BTN: HUD_BTN, HUD_BTN_PADON: HUD_BTN_PADON, HUD_POP_GAP: HUD_POP_GAP,
+  hudPadOn: hudPadOn, hudMetricsNow: hudMetricsNow, applyHudChrome: applyHudChrome,
+  hudMenuOpen: hudMenuOpen, openHudMenu: openHudMenu, closeHudMenu: closeHudMenu, toggleHudMenu: toggleHudMenu, resetHudMenu: resetHudMenu
 };
 
 initJelly();
