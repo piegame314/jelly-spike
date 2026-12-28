@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.9">
+<meta name="version" content="Beta 1.0.10">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -339,7 +339,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.9</div>
+        <div class="verTag" id="verTag">Beta 1.0.10</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -591,6 +591,8 @@ var TOSS_LOCK_DIST = TOSS_R + 36; // Beta 1.0.5: TOSS latch stays on until the p
                                 //           or is this far from the hand (98px) — a rising ball is never re-tossable
 var TOSS_MASH_WINDOW = 0.22;    // Beta 1.0.5: TOSS presses closer together than this are one mash streak …
 var TOSS_MASH_MAX = 3;          // … and the 3rd rapid press locks TOSS until the player pauses (no auto 2nd/3rd chain)
+var TOSS_BUF = 0.22;            // Beta 1.0.10: 띄우기 INPUT BUFFER — a press up to 0.22s before the ball enters TOSS_R is
+                                //             remembered and fires the instant the ball is in reach (before a body-contact normalHit)
 var TOUCH_BADGE_DUR = 0.8;      // small "1/3 · 2/3 · 3/3 마지막!" touch badge lifetime (s)
 /* ---------------- v3.2 RALLY RUSH (랠리 가속) — stepped milestones at 5 / 10 / 15 ---------------- */
 // v3.2 user tuning (#3635): instead of a smooth per-hit curve, the match heats up in 4
@@ -3354,6 +3356,17 @@ function drawControls(ctx, t) {
       }
       ctx.globalAlpha = gaPad;
     }
+    // Beta 1.0.10 TOSS input buffer ring: while an early 띄우기 press is queued (p.tossBuf > 0) a bright cyan arc
+    // drains around the pad — clearly different from both the subtle idle dashed hint and the yellow pressed fill.
+    var tossBufT = (tossP && !fades && tossP.tossBuf > 0) ? tossP.tossBuf : 0;
+    if (tossBufT > 0) {
+      var gaBuf = ctx.globalAlpha;
+      ctx.globalAlpha = 1;
+      var bufF = clamp(tossBufT / TOSS_BUF, 0, 1);
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 4, -PI / 2, -PI / 2 + TAU * bufF);
+      ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(140,235,255,0.95)'; ctx.stroke(); ctx.lineCap = 'butt';
+      ctx.globalAlpha = gaBuf;
+    }
     // icon + label — Beta 1.0.6: drawn a step brighter than the glass body (padLabelAlpha) with thin crisp
     // ink outlines so the faint 0.28 idle pad still reads at a glance
     ctx.globalAlpha = (pressed || glowOn) ? 1 : padLabelAlpha(serveScene, fades);
@@ -4776,6 +4789,8 @@ function makePlayer(idx) {
     jumpBuf: 0, coyote: 0, spikeT: 0, spikeBuf: 0, spikeAim: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
     // Beta 1.0.5 TOSS anti-mash lock: 0.50s hard input cooldown (set by TOSS or any body touch) + mash guard
     tossInputCd: 0, tossDenyT: 0, tossMashN: 0, tossPressAt: -9,
+    // Beta 1.0.10 띄우기 input buffer: seconds left on an early press that only missed the TOSS_R distance
+    tossBuf: 0,
     hitFlash: 0, sq: 0, walkPhase: 0, blink: 0, blinkT: 2, cheerT: 0, dizzyT: 0, sweatT: 0,
     aiPred: null, aiPredT: 0, aiWait: 0, aiErr: 0, aiHitSeq: -1, aiSeen: false,
     aiWillSpike: false, aiSpiked: false, aiCanJump: true, aiDiveCd: 0,
@@ -5844,7 +5859,7 @@ function startServe(serverIdx) {
     p.y = GROUNDY; p.vx = 0; p.vy = 0; p.onGround = true;
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
-    p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9;
+    p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0;
     p.aiPred = null; p.aiPredT = 0; p.aiWait = 0; p.aiHitSeq = -1; p.aiSeen = false; p.aiSpiked = false;
     p.holdL = false; p.holdR = false;
     p.knockT = 0; p.knockDir = 0;
@@ -5870,7 +5885,7 @@ function resetMatch() {
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0; G.cutin = null; G.skFlashCol = '#ffe066';
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
-  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; P[i].skTipT = 0; P[i].skTipShown = false; P[i].skillFlash = 0; }
+  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; P[i].skTipT = 0; P[i].skTipShown = false; P[i].skillFlash = 0; P[i].tossBuf = 0; }
   ball.skShot = ''; ball.skDropped = false;
   G.skillPrev = null; G.skillPrevStart = 0;   // v3.2.3: close any open [스킬 보기] preview
   clearFx(); clearInputs();
@@ -5952,9 +5967,9 @@ function setupTutStep(step) {
   var p = P[0], q = P[1];
   // the partner jelly just stands still far away (no AI, no collision, no score)
   q.x = G.vw * 0.84; q.y = GROUNDY; q.vx = 0; q.vy = 0; q.onGround = true; q.sg = 0; q.sk = null; q.skT = 0;
-  q.holdL = false; q.holdR = false; q.jumpEdge = false; q.spikeEdge = false; q.tossEdge = false; q.diveT = 0; q.spikeT = 0; q.recoverT = 0; q.spikeBuf = 0;
+  q.holdL = false; q.holdR = false; q.jumpEdge = false; q.spikeEdge = false; q.tossEdge = false; q.diveT = 0; q.spikeT = 0; q.recoverT = 0; q.spikeBuf = 0; q.tossBuf = 0;
   p.holdL = false; p.holdR = false; p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
-  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9;
+  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0;
   p.knockT = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0; G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   if (step === 1) {
@@ -6000,7 +6015,7 @@ function startTutorial(from) {
   for (var i = 0; i < 2; i++) {
     var pp = P[i];
     pp.y = GROUNDY; pp.vx = 0; pp.vy = 0; pp.onGround = true; pp.sq = 0; pp.hitFlash = 0;
-    pp.sg = 0; pp.sk = null; pp.skT = 0; pp.skPow = 1; pp.knockT = 0; pp.cheerT = 0; pp.dizzyT = 0; pp.skTipT = 0; pp.skTipShown = false; pp.skillFlash = 0;
+    pp.sg = 0; pp.sk = null; pp.skT = 0; pp.skPow = 1; pp.knockT = 0; pp.cheerT = 0; pp.dizzyT = 0; pp.skTipT = 0; pp.skTipShown = false; pp.skillFlash = 0; pp.tossBuf = 0;
   }
   applyLayout();            // screen is now 'playing' → the dedicated pad bar (when ON) takes its share before we place things
   P[0].x = G.vw * 0.30; P[0].y = GROUNDY;
@@ -6116,6 +6131,7 @@ function scorePoint(scorer, kind) {
   G.serveActive = false; G.serveFaults = 0;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: the rally ends on a point
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
+  P[0].tossBuf = 0; P[1].tossBuf = 0;   // Beta 1.0.10: a point ends any buffered 띄우기 press
   if (!G.attract) {
     G.score[scorer]++; G.scorePop[scorer] = 1;
     sfx(G.lastPointKind === 'doubleFault' ? 'doublefault' : (G.lastPointKind === 'overTouch' ? 'overtouch' : 'buzzer'));
@@ -6248,6 +6264,8 @@ function updatePlayer(p, dt) {
   var dir = 0;
   // Beta 1.0.5: TOSS cooldown / deny-flash timers tick every step (even outside the rally)
   if (p.tossInputCd > 0) { p.tossInputCd -= dt; if (p.tossInputCd < 0) p.tossInputCd = 0; }
+  // Beta 1.0.10: the 띄우기 input buffer ticks down every physics step (0.22s window)
+  if (p.tossBuf > 0) { p.tossBuf -= dt; if (p.tossBuf < 0) p.tossBuf = 0; }
   if (p.tossDenyT > 0) { p.tossDenyT -= dt; if (p.tossDenyT < 0) p.tossDenyT = 0; }
   if (canPlay) {
     if (p.recoverT <= 0 && p.diveT <= 0) {
@@ -6292,7 +6310,12 @@ function updatePlayer(p, dt) {
   // During the serve (G.phase === 'serve') TOSS is ignored so the serve rules (no spike/skill leak) stay intact.
   if (p.tossEdge) {
     p.tossEdge = false;
-    if (canPlay && G.phase === 'rally' && p.recoverT <= 0 && p.diveT <= 0) tryToss(p);
+    if (canPlay && G.phase === 'rally' && p.recoverT <= 0 && p.diveT <= 0) {
+      // Beta 1.0.10: try immediately; if the ONLY reason it failed is the distance (ball not inside TOSS_R yet —
+      // no 0.50s lock, no tossLock / hitCd / retouch lock), remember the press for TOSS_BUF (0.22s). It fires the
+      // instant the ball comes into reach, before the body-contact circle can normalHit it over the net.
+      if (!tryToss(p) && tossReason(p) === 'range' && (G.sideTouches[p.idx] | 0) < TOUCH_MAX) p.tossBuf = TOSS_BUF;
+    }
   }
 
   // Beta 1.0.8 (user request: "스킬 누르면 공 위치로 자동 점프하는데 타이밍이 안 맞아서 스킬 쓰고 지는 경우가 있더라고"):
@@ -6416,6 +6439,7 @@ function collideNet(prevX, dt) {
       if (b.ownerSide !== 0) b.ownerSide = 0;   // crossed above the net: next hit is free for both sides
       // v1.0.1 3-touch rule: the ball crossed over to the other side → both touch counts reset to 0
       if (G.sideTouches[0] || G.sideTouches[1]) { G.sideTouches[0] = 0; G.sideTouches[1] = 0; }
+      P[0].tossBuf = 0; P[1].tossBuf = 0;   // Beta 1.0.10: a 띄우기 buffer never carries across the net
       // the served ball cleared the net to the opponent half → live rally, faults wiped
       var serveClear = false;
       if (G.serveActive && ((G.server === 0 && prevX < cx) || (G.server === 1 && prevX > cx))) {
@@ -6542,20 +6566,26 @@ function stepBall(dt) {
 /* ---------------- hits ---------------- */
 /* ---------------- v1.0.1 TOSS (띄우기) + touch badge / 4-touch callout helpers ---------------- */
 // TOSS availability: rally only, ball on my own half, inside the generous TOSS_R reach (normal hit reach is 40).
-function canTossNow(p) {
-  if (!p || G.phase !== 'rally' || G.paused) return false;
+// Beta 1.0.10: tossReason() splits the checks so the input buffer only arms when the ball is simply NOT IN RANGE
+// yet ('range') — never when a cooldown / contact lock is the reason the press was dropped.
+function tossReason(p) {
+  if (!p || G.phase !== 'rally' || G.paused) return 'phase';
   var b = ball, cx = G.vw / 2;
-  if (p.side < 0 ? b.x >= cx : b.x <= cx) return false;
-  if (p.recoverT > 0 || p.diveT > 0) return false;
+  if (p.side < 0 ? b.x >= cx : b.x <= cx) return 'half';
+  if (p.recoverT > 0 || p.diveT > 0) return 'recover';
   // Beta 1.0.5: 0.50s hard input lock — a TOSS right after my TOSS (or right after my body touch) is dead.
-  if (p.tossInputCd > 0) return false;
+  if (p.tossInputCd > 0) return 'cd';
   // Beta 1.0.4 ONE-CONTACT-ONE-TOUCH: TOSS now obeys the same contact locks as a body touch, plus a
   // leave-the-zone latch — mashing TOSS on the SAME contact can never add two touches (the 1/3 → 3/3 bug).
-  if (b.hitCd > 0) return false;                                   // just touched (0.16s universal contact lock)
-  if (b.ownerSide === p.side && b.retouchCd > 0) return false;      // same-side re-touch cooldown (0.24s)
-  if (b.tossLock && b.tossLockSide === p.idx) return false;         // ball must leave the hand zone / bounce first
+  if (b.hitCd > 0) return 'hitCd';                                   // just touched (0.16s universal contact lock)
+  if (b.ownerSide === p.side && b.retouchCd > 0) return 'retouch';   // same-side re-touch cooldown (0.24s)
+  if (b.tossLock && b.tossLockSide === p.idx) return 'lock';         // ball must leave the hand zone / bounce first
   var dx = b.x - p.x, dy = b.y - (p.y - 30);
-  return dx * dx + dy * dy <= TOSS_R * TOSS_R;
+  if (dx * dx + dy * dy > TOSS_R * TOSS_R) return 'range';
+  return '';
+}
+function canTossNow(p) {
+  return tossReason(p) === '';
 }
 function spawnTouchBadge(idx, n, silent) {
   if (!G.touchBadge) G.touchBadge = [null, null];
@@ -6665,6 +6695,7 @@ function tryToss(p) {
   b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOSS_BODY_CD; b.netTouch = 0;   // Beta 1.0.5: 0.50s same-side guard (was 0.24)
   b.tossLock = true; b.tossLockSide = p.idx;
   p.tossInputCd = TOSS_INPUT_CD;      // Beta 1.0.5: 0.50s hard TOSS lock — mash presses are dropped, never queued
+  p.tossBuf = 0;                      // Beta 1.0.10: a successful TOSS consumes any pending buffer (1 contact = 1 touch)
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
   G.sideTouches[p.idx] = touchNo;
@@ -6693,6 +6724,16 @@ function collidePlayersBall() {
     if (b.ownerSide === p.side && b.retouchCd > 0) continue;
     // serve rules: a live serve that has not cleared the net cannot be re-touched by the serving side
     if (G.serveActive && G.phase === 'rally' && p.idx === G.server && b.ownerSide === p.side) continue;
+    // Beta 1.0.10 TOSS INPUT BUFFER: a 띄우기 pressed up to TOSS_BUF (0.22s) early fires the moment the ball comes
+    // into TOSS reach — BEFORE the body-contact circle below can route it into normalHit (the "띄우기가 앞으로
+    // 넘어감" bug: an early press was dropped silently, then the body bumped the ball forward over the net).
+    // Priority: an airborne power spike or an active attack / guard skill (dome / shield) clears the stale buffer.
+    if (p.tossBuf > 0 && G.phase === 'rally' && !G.paused && p.recoverT <= 0 && p.diveT <= 0 && p.tossInputCd <= 0) {
+      var bufSkKind = (p.sk && p.skT > 0) ? skillDef(p.sk).kind : '';
+      var bufAirSpike = (p.spikeT > 0 && !p.onGround);
+      if (bufAirSpike || bufSkKind === 'dome' || bufSkKind === 'shield' || skillIsAttack(bufSkKind)) p.tossBuf = 0;
+      else if (tossReason(p) === '' && (G.sideTouches[p.idx] | 0) < TOUCH_MAX) { p.tossBuf = 0; tryToss(p); return; }
+    }
     var mods = p.mods || charMods(p.char);
     // Beta 1.0.8: sliding dive = DOUBLE CAPSULE (body circle + stretched hand circle). A ball that touches the
     // body while the slide is running is saved too — previously only a small forward-shifted circle was checked,
@@ -6735,6 +6776,19 @@ function doHit(p) {
   var b = ball;
   var kind = 'hit';
   var serveTouch = G.phase === 'serve';   // the server's FIRST touch of the toss
+  // Beta 1.0.10 TOSS INPUT BUFFER: an active buffered 띄우기 turns this body contact into the straight-up TOSS
+  // (instead of normalHit, which knocks the ball forward over the net). An airborne power spike or an active
+  // attack / guard skill still wins, and ANY body contact consumes the buffer — one contact is still one touch.
+  if (p.tossBuf > 0) {
+    var bufTossOk = false;
+    if (!serveTouch && G.phase === 'rally' && !G.paused && p.recoverT <= 0 && p.diveT <= 0 && p.tossInputCd <= 0 && (G.sideTouches[p.idx] | 0) < TOUCH_MAX) {
+      var bSkKind = (p.sk && p.skT > 0) ? skillDef(p.sk).kind : '';
+      var bAirSpike = (p.spikeT > 0 && !p.onGround);
+      if (!bAirSpike && bSkKind !== 'dome' && bSkKind !== 'shield' && !skillIsAttack(bSkKind)) bufTossOk = tryToss(p);
+    }
+    p.tossBuf = 0;
+    if (bufTossOk) return;
+  }
   // Beta 1.0.2 SERVE-STATE FIX: once anyone touches the ball AFTER the serve release (the receiver's
   // return, a block, a second touch…) the serve has resolved. A later drop on the server's own sand is
   // a normal rally point — NEVER a serve fault ("서브 성공 → 상대 리턴 → 서버가 못 받음 = 실점").
@@ -8140,7 +8194,7 @@ function onlineGuestApplyMatch(m) {
     p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.hitFlash = 0; p.diveT = 0; p.recoverT = 0; p.spikeT = 0; p.spikeBuf = 0;
     p.sq = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY; p._tx = undefined; p._ty = undefined;
     p._hvx = 0; p._predJumpAt = undefined;
-    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false;
+    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false; p.tossBuf = 0;
     p.sg = 0; p.sk = null; p.skT = 0; p.skPow = 1; p.skillEdge = false; p.knockT = 0; p.knockDir = 0; p.skTipT = 0; p.skTipShown = false;
   }
   ball._tx = undefined; ball._ty = undefined; ball._vx = 0; ball._vy = 0; ball._snapAt = 0;
@@ -8800,7 +8854,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.9';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.9: restored the Beta 1.0.6/1.0.7 fullscreen translucent canvas overlay pads (dedicated bottom pad bar removed, 패드 ON/OFF toggle kept) + PC keyboard hint bar (thin glass strip with the real KEY1/KEY2 bindings); everything from Beta 1.0.8 kept (TOSS vertical fix, 15-second tutorial, dig save, early-rally ease, JUMPV 650) and all Beta 1.0.7 netcode features
+var GAME_VERSION = 'Beta 1.0.10';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.10: 띄우기(TOSS) INPUT BUFFER (0.22s, fires the instant the ball enters TOSS_R before a body normalHit) + tossReason() split + cyan buffer ring on the toss pad; everything from Beta 1.0.9 kept (fullscreen overlay pads, PC key bar, 패드 toggle) and Beta 1.0.8 (TOSS vertical fix, 15-second tutorial, dig save, early-rally ease, JUMPV 650) and all Beta 1.0.7 netcode features
 var el = {};
 var helpPausedGame = false;
 
@@ -9601,6 +9655,8 @@ window.__jv = {
   TOSS_R: TOSS_R, TOSS_VY: TOSS_VY, TOSS_VX: TOSS_VX,
   // Beta 1.0.5 additions: TOSS anti-mash lock constants + input hook
   TOSS_INPUT_CD: TOSS_INPUT_CD, TOSS_BODY_CD: TOSS_BODY_CD, TOSS_LOCK_DIST: TOSS_LOCK_DIST, TOSS_MASH_WINDOW: TOSS_MASH_WINDOW, TOSS_MASH_MAX: TOSS_MASH_MAX,
+  // Beta 1.0.10 additions: 띄우기 input buffer constant + tossReason() (why a TOSS is blocked / 'range' = bufferable)
+  TOSS_BUF: TOSS_BUF, tossReason: tossReason,
   pressControl: pressControl,
   CTRL_HIT_PAD: CTRL_HIT_PAD, CTRL_SPIKE_HIT_PAD: CTRL_SPIKE_HIT_PAD, CTRL_TOSS_HIT_PAD: CTRL_TOSS_HIT_PAD,
   clearTouchLocks: clearTouchLocks, canTossNow: canTossNow, tryToss: tryToss, overTouchFault: overTouchFault,
