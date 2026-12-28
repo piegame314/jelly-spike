@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.6">
+<meta name="version" content="Beta 1.0.7">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -296,7 +296,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.6</div>
+        <div class="verTag" id="verTag">Beta 1.0.7</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -4447,6 +4447,7 @@ function drawWorld(ctx, t) {
   if (G.screen === 'select') { drawCharacterSelect(ctx, t); return; }
   drawKstTag(ctx);
   drawScoreboard(ctx, t);
+  drawNetPing(ctx);
   drawMatchupFlash(ctx, t);
   drawBanners(ctx, t);
   drawRallyRush(ctx, t);
@@ -6926,27 +6927,45 @@ function frame(ts) {
   tickVictoryStage(rdt);   // Beta 1.0.2: animate the victory result stage inside the match-end panel
 }
 /* ============================================================
-   젤리 스파이크 (Jelly Spike) — part 4b (v3.0):
+   젤리 스파이크 (Jelly Spike) — part 4b (v3.0, Beta 1.0.7 netcode):
    1v1 Online Invite-Code Battle — PeerJS WebRTC P2P, host-authoritative
    ------------------------------------------------------------
    - Signaling: PeerJS (`Peer`) loaded ONLY on the web deploy page; every
      entry point is feature-guarded so the offline Pickle mini-app still
      works (a crisp bilingual toast explains where online is supported).
    - Room code: 4 digits (1000–9999) → peer id `js314-XXXX`.
-   - HOST runs the untouched 120Hz physics and broadcasts ~30Hz snapshots
-     plus reliable discrete events (sfx / call / pt / flt / end).
-   - GUEST never runs physics: it sends compact input packets, interpolates
-     its mirrored world toward the latest snapshot and renders identically.
+   - HOST runs the untouched 120Hz physics and broadcasts 60Hz snapshots
+     (seq-numbered) plus reliable discrete events (sfx / call / pt / flt / end).
+   - Beta 1.0.7 DUAL CHANNEL: control/events ride the reliable json channel
+     (`conn`), while per-frame snapshots ride a second unordered DataChannel
+     (`stateConn`, PeerJS `reliable: false` → RTCDataChannel ordered:false) so
+     one lost snapshot never head-of-line blocks the next.  If that channel
+     cannot open (NAT/browser quirk) everything falls back to the reliable
+     channel automatically — connection stability never drops.
+   - GUEST never runs physics authority: it sends compact input packets, predicts
+     its own P2 movement + the ball's velocity (≤0.09s) locally, and reconciles
+     to the host's latest seq-checked snapshot.
    ============================================================ */
 
 var ONLINE_NS = 'js314-';          // room peer-id namespace: js314-XXXX
 var ONLINE_CODE_MIN = 1000, ONLINE_CODE_MAX = 9999;
-var ONLINE_SNAP_DT = 1 / 30;       // host → guest snapshot cadence (s)
-var ONLINE_IN_DT = 1 / 30;         // guest → host input heartbeat (s)
+var ONLINE_SNAP_DT = 1 / 60;       // Beta 1.0.7: host → guest snapshot cadence 30Hz → 60Hz (s)
+var ONLINE_IN_DT = 1 / 60;         // Beta 1.0.7: guest → host input heartbeat (s) — edges still go instantly
 var ONLINE_WAIT_TIMEOUT = 10;      // seconds to reach signaling / connect
 var ONLINE_COPY_FEEDBACK = 1.6;    // seconds the "복사됨!" label stays
 var ONLINE_FORCE_CODE = 0;         // test hook (0 = off)
 var ONLINE_CODE_LEN = 4;           // digits in a room code (v3.0.1 built-in keypad)
+// Beta 1.0.7 netcode tuning
+var ONLINE_STATE_LABEL = 'js314-state';   // label of the unordered snapshot DataChannel
+var ONLINE_CTRL_LABEL = 'js314-ctrl';     // label of the reliable control/event DataChannel
+var ONLINE_STATE_TIMEOUT = 1.5;           // s to wait for the unordered channel before falling back to reliable
+var ONLINE_BALL_EXTRAP_MAX = 0.09;        // s max age the guest extrapolates the ball ahead of the last snapshot
+var ONLINE_BALL_SNAP_DIST = 140;          // px ball error on a fresh snapshot → hard snap (serve reset / teleports)
+var ONLINE_PLAYER_SNAP_ERR = 120;         // px guest-prediction error on a snapshot → snap to host authority
+var ONLINE_PLAYER_SOFT_ERR = 0.34;        // fraction of the remaining P2 prediction error blended out per snapshot
+var ONLINE_PRED_JUMP_TOL = 56;            // px local jump allowance while the host snapshot still says onGround
+var ONLINE_PRED_JUMP_GRACE = 0.30;        // s local jump stays predicted before a grounded snapshot may cancel it
+var ONLINE_PING_DT = 2.0;                 // s between tiny ping/pong RTT probes (corner `42ms` badge)
 
 function onlineSupported() { return (typeof Peer !== 'undefined') && !!Peer; }
 function isOnlineHost() { return !!(G.net && G.net.role === 'host'); }
@@ -6967,6 +6986,9 @@ function netBlank() {
     role: null,          // 'host' | 'guest' | null
     state: 'idle',       // idle | menu | hostConnecting | waiting | joining | lobby | match
     code: '', peer: null, conn: null, isOpen: false, connected: false, guestInfo: false,
+    // Beta 1.0.7 dual-channel netcode: conn = reliable control/events, stateConn = unordered snapshots
+    stateConn: null, stateOpen: false, stateFallback: false, stateT: 0,
+    snapSeq: 0, lastSeq: 0, rttMs: -1, pingT: 0,
     inMatch: false, down: false, leaving: false,
     gin: { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 },      // last guest input packet (host side; o = TOSS edge)
     // v3.2 blind pick: opponent picks are NEVER sent before the host's start handshake
@@ -6977,7 +6999,7 @@ function netBlank() {
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
     copyT: 0, copied: false, rejects: [],
     saved: null,                                 // pre-online title settings (restored on leave)
-    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, go: 0, rm: 0, rmgo: 0, pz: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0 }
+    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, stale: 0, go: 0, rm: 0, rmgo: 0, pz: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0, ping: 0, pong: 0 }
   };
 }
 G.net = netBlank();
@@ -7015,6 +7037,17 @@ function netGlobalTick(rdt) {
         net.rejects.splice(ri, 1);
         try { if (rj.conn && rj.conn.close) rj.conn.close(); } catch (e) {}
       }
+    }
+  }
+  // Beta 1.0.7: an unordered state channel that never opens (NAT / browser quirk) is closed and
+  // the session simply stays on the reliable control channel — snapshots keep flowing.
+  if (net.stateT > 0 && net.stateConn && !net.stateOpen) {
+    net.stateT -= rdt;
+    if (net.stateT <= 0) {
+      net.stateT = 0;
+      var stalled = net.stateConn;
+      netStateConnLost();
+      try { if (stalled && stalled.close) stalled.close(); } catch (e3) {}
     }
   }
   if (net.tWait > 0 && (net.state === 'hostConnecting' || net.state === 'joining')) {
@@ -7067,6 +7100,7 @@ function onlineCancel() {
   net.role = null; net.state = 'idle'; net.connected = false; net.tWait = 0; net.errKey = '';
   net.myRematch = false; net.oppRematch = false; net.copied = false; net.copyT = 0; net.rejects = [];
   net.myLock = false; net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  netResetSync();
   onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
   netRestoreTitle();
@@ -7083,6 +7117,7 @@ function netLeaveToTitle() {
   net.tWait = 0; net.errKey = ''; net.code = ''; net.myRematch = false; net.oppRematch = false;
   net.snapSeen = false; net.copied = false; net.copyT = 0; net.rejects = [];
   net.myLock = false; net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  netResetSync();
   onlineCodeSet('');
   if (el.online) el.online.classList.add('hidden');
   if (el.netDown) el.netDown.classList.add('hidden');
@@ -7094,11 +7129,20 @@ function netLeaveToTitle() {
 }
 
 /* ---------------- peer/conn lifecycle ---------------- */
+// Beta 1.0.7: reset the dual-channel / sequence / RTT bookkeeping for a fresh session.
+function netResetSync() {
+  var net = G.net;
+  if (!net) return;
+  net.stateConn = null; net.stateOpen = false; net.stateFallback = false; net.stateT = 0;
+  net.snapSeq = 0; net.lastSeq = 0; net.rttMs = -1; net.pingT = 0;
+}
 function netTeardownPeer() {
   var net = G.net;
   if (!net) return;
-  var c = net.conn, pr = net.peer;
+  var c = net.conn, sc = net.stateConn, pr = net.peer;
   net.conn = null; net.peer = null; net.isOpen = false;
+  net.stateConn = null; net.stateOpen = false; net.stateT = 0;
+  if (sc) { try { if (sc.close) sc.close(); } catch (e0) {} }
   if (c) { try { if (c.close) c.close(); } catch (e) {} }
   if (pr) { try { if (pr.destroy) pr.destroy(); } catch (e2) {} }
 }
@@ -7115,6 +7159,85 @@ function netSendEvent(ev) {
   return netSend(m);
 }
 
+/* ---------------- Beta 1.0.7 dual-channel: reliable control + unordered snapshot stream ---------------- */
+// PeerJS 1.5.4 DataConnection exposes `.label`, `.reliable` (false → RTCDataChannel ordered:false) and `.metadata`.
+function netIsStateConn(conn) {
+  if (!conn) return false;
+  if (conn.label === ONLINE_STATE_LABEL) return true;
+  if (conn.metadata && conn.metadata.kind === 'state') return true;
+  if (conn.reliable === false) return true;
+  return false;
+}
+// The unordered state channel when open; otherwise the reliable control channel (automatic fallback).
+function netSnapshotConn() {
+  var net = G.net;
+  if (!net) return null;
+  if (net.stateConn && net.stateOpen && net.stateConn.open) return net.stateConn;
+  if (net.conn && net.conn.open) return net.conn;
+  return null;
+}
+function netSendSnapshot(msg) {
+  var c = netSnapshotConn();
+  if (!c) return false;
+  try { c.send(msg); return true; } catch (e) { return false; }
+}
+function netAttachStateConn(conn) {
+  var net = G.net;
+  net.stateConn = conn; net.stateOpen = false; net.stateFallback = false; net.stateT = ONLINE_STATE_TIMEOUT;
+  conn.on('open', function () {
+    if (G.net.stateConn !== conn) return;
+    G.net.stateOpen = true; G.net.stateFallback = false; G.net.stateT = 0;
+  });
+  conn.on('data', function (d) { if (G.net.stateConn !== conn) return; handleNetData(d); });
+  conn.on('close', function () { if (G.net.stateConn !== conn) return; netStateConnLost(); });
+  conn.on('error', function () { if (G.net.stateConn !== conn) return; netStateConnLost(); });
+  if (conn.open) { net.stateOpen = true; net.stateT = 0; }
+}
+function netStateConnLost() {
+  var net = G.net;
+  if (!net) return;
+  net.stateConn = null; net.stateOpen = false; net.stateFallback = true; net.stateT = 0;
+  // net.conn (reliable) stays untouched: snapshots automatically resume on it (netSnapshotConn).
+}
+function netGuestOpenStateChannel() {
+  var net = G.net;
+  if (!net || net.role !== 'guest' || !net.peer || net.leaving || net.stateConn) return;
+  var conn;
+  try {
+    conn = net.peer.connect(roomPeerId(net.code), { reliable: false, serialization: 'json', label: ONLINE_STATE_LABEL, metadata: { kind: 'state' } });
+  } catch (e) { net.stateFallback = true; return; }
+  if (!conn) { net.stateFallback = true; return; }
+  netAttachStateConn(conn);
+}
+function netPingTick(rdt) {
+  var net = G.net;
+  if (!net || !net.inMatch || !net.conn || !net.conn.open) return;
+  net.pingT -= rdt;
+  if (net.pingT <= 0) {
+    net.pingT = ONLINE_PING_DT;
+    netSend({ t: 'ping', ts: Math.round(G.uiTime * 1000) });
+  }
+}
+// Pure ball extrapolation used by the guest: snapshot position + velocity × age + gravity,
+// clamped inside the walls / ceiling / sand and never through the net below the tape.
+function onlineBallExtrapTarget(x, y, vx, vy, age, vw, grav) {
+  age = clamp(age, 0, ONLINE_BALL_EXTRAP_MAX);
+  var g = (grav === undefined) ? BGRAV * rallyGravMul(G.rally) : grav;
+  var r = BR;
+  var nx = x + vx * age;
+  var ny = y + vy * age + 0.5 * g * age * age;
+  if (ny < 4 + r) ny = 4 + r;
+  if (ny > GROUNDY - r) ny = GROUNDY - r;
+  if (nx < r) nx = r;
+  if (nx > vw - r) nx = vw - r;
+  var cx = vw / 2, tape = GROUNDY - NETH;
+  if (ny + r > tape) {
+    if (x < cx && nx > cx - NETHALF - r) nx = cx - NETHALF - r;
+    else if (x > cx && nx < cx + NETHALF + r) nx = cx + NETHALF + r;
+  }
+  return { x: nx, y: ny };
+}
+
 /* ---------------- HOST: create room ---------------- */
 function onlineCreateRoom() {
   if (onlineSupported() === false) { showToast(tr('onOfflineToast')); return false; }
@@ -7124,6 +7247,7 @@ function onlineCreateRoom() {
   net.role = 'host'; net.connected = false; net.retried = false; net.errKey = '';
   net.myRematch = false; net.oppRematch = false; net.inMatch = false; net.down = false; net.rejects = [];
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  netResetSync();
   net.code = String(genRoomCode());
   netHostOpenPeer();
   netRenderLobby();
@@ -7181,6 +7305,12 @@ function netHostFail(key) {
 }
 function netHostOnConnection(conn) {
   var net = G.net;
+  // Beta 1.0.7: the guest's second (unordered) snapshot channel — never treated as another guest
+  if (netIsStateConn(conn)) {
+    if (net.stateConn) { try { conn.close(); } catch (e) {} return; }
+    netAttachStateConn(conn);
+    return;
+  }
   // room already has a guest → tell the newcomer the room is full and hang up
   if (net.conn) {
     var reject = function () {
@@ -7212,6 +7342,7 @@ function onlineJoinRoom(codeRaw) {
   net.state = 'joining'; net.tWait = ONLINE_WAIT_TIMEOUT; net.errKey = '';
   net.myRematch = false; net.oppRematch = false;
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  netResetSync();
   var peer;
   try { peer = new Peer({ debug: 0 }); }
   catch (e) { netJoinFail('onErrPeer'); return false; }
@@ -7219,7 +7350,7 @@ function onlineJoinRoom(codeRaw) {
   peer.on('open', function () {
     if (G.net.peer !== peer || G.net.state !== 'joining') return;
     var conn;
-    try { conn = peer.connect(roomPeerId(code), { reliable: true, serialization: 'json' }); }
+    try { conn = peer.connect(roomPeerId(code), { reliable: true, serialization: 'json', label: ONLINE_CTRL_LABEL }); }
     catch (e) { netJoinFail('onErrPeer'); return; }
     if (!conn) { netJoinFail('onErrNotFound'); return; }
     G.net.conn = conn;
@@ -7258,12 +7389,14 @@ function netOnConnOpen(conn) {
   var net = G.net;
   if (net.isOpen) return;
   net.isOpen = true; net.connected = true; net.guestInfo = false; net.tWait = 0; net.state = 'lobby'; net.errKey = '';
-  net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
+  net.oppLocked = false; net.oppPick = null; net.pendingStart = false; net.stateFallback = false;
   if (net.role === 'host') {
     // v3.2 BLIND PICK: only match settings cross the wire here — NEVER the character id
     netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0 });
   } else if (net.role === 'guest') {
     netSend({ t: 'hi', pts: G.pts, lock: net.myLock ? 1 : 0 });
+    // Beta 1.0.7: once the reliable control channel is up, open the unordered snapshot channel too
+    netGuestOpenStateChannel();
   }
   netRenderLobby();
   sfx('ui');
@@ -7450,6 +7583,7 @@ function onlineHostCommitStart() {
   if (net.oppPick) G.p2Char = rosterIdOr(net.oppPick, G.p2Char);
   net.pendingStart = false;
   net.inMatch = true; net.state = 'match'; net.snapT = 0; net.lastInKey = '';
+  net.pingT = 0; net.rttMs = -1;
   net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
   G.mode = 'online';
@@ -7467,6 +7601,7 @@ function onlineGuestApplyMatch(m) {
   net.inMatch = true; net.snapSeen = false; net.snapT = 0; net.inT = 0; net.lastInKey = '';
   net.myRematch = false; net.oppRematch = false; net.hostVw = 0;
   net.clkLocal = 0; net.stateTBase = 0; net.stateTAt = 0;
+  net.pingT = 0; net.rttMs = -1;
   net.state = 'match'; net.down = false; net.leaving = false; net.errKey = '';
   if (m) {
     if (m.p1) G.p1Char = rosterIdOr(m.p1, G.p1Char);
@@ -7491,10 +7626,12 @@ function onlineGuestApplyMatch(m) {
     var p = P[i];
     p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.hitFlash = 0; p.diveT = 0; p.recoverT = 0; p.spikeT = 0; p.spikeBuf = 0;
     p.sq = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY; p._tx = undefined; p._ty = undefined;
+    p._hvx = 0; p._predJumpAt = undefined;
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false;
     p.sg = 0; p.sk = null; p.skT = 0; p.skPow = 1; p.skillEdge = false; p.knockT = 0; p.knockDir = 0; p.skTipT = 0; p.skTipShown = false;
   }
-  ball._tx = undefined; ball._ty = undefined; ball.trail.length = 0; ball.fiery = 0; ball.spin = 0; ball.flame = null;
+  ball._tx = undefined; ball._ty = undefined; ball._vx = 0; ball._vy = 0; ball._snapAt = 0;
+  ball.trail.length = 0; ball.fiery = 0; ball.spin = 0; ball.flame = null;
   ball.skShot = ''; ball.skDropped = false;
   G.skillPrev = null; G.skillPrevStart = 0;
   if (el.online) el.online.classList.add('hidden');
@@ -7535,7 +7672,7 @@ function hostStartRematch() {
   if (!net || net.role !== 'host') return false;
   net.myRematch = false; net.oppRematch = false;
   netSend({ t: 'rmgo' });
-  net.snapT = 0; net.lastInKey = ''; net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
+  net.snapT = 0; net.lastInKey = ''; net.pingT = 0; net.rttMs = -1; net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   startMatch({ reveal: true });
   return true;
@@ -7562,9 +7699,13 @@ function netPackPlayerSnap(p) {
   ];
 }
 function netBuildSnapshot() {
-  var b = ball;
+  var b = ball, net = G.net;
+  // Beta 1.0.7: monotonically increasing sequence number — the guest drops any snapshot with seq <= lastSeq.
+  var seq = 0;
+  if (net) { net.snapSeq = (net.snapSeq | 0) + 1; seq = net.snapSeq; }
+  // Compact payload: every float is r1-rounded (1 decimal), arrays stay positional, no redundant keys.
   return {
-    t: 'st', ph: G.phase, sv: G.server, sf: G.servePhase, svA: G.serveActive ? 1 : 0,
+    t: 'st', seq: seq, ph: G.phase, sv: G.server, sf: G.servePhase, svA: G.serveActive ? 1 : 0,
     b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0, SKSHOT_CODES[b.skShot || ''] || 0, b.skDropped ? 1 : 0],
     p0: netPackPlayerSnap(P[0]), p1: netPackPlayerSnap(P[1]),
     sc: [G.score[0], G.score[1]], clk: r1(G.stateT), tl: G.target,
@@ -7582,17 +7723,24 @@ function netHostTick(rdt) {
   if (G.screen !== 'playing' && G.screen !== 'ended') return;
   net.snapT += rdt;
   if (net.snapT >= ONLINE_SNAP_DT) {
-    net.snapT = 0;
-    netSend(netBuildSnapshot());
+    // Beta 1.0.7: 60Hz cadence — keep the fractional remainder, drop backlog on a lag spike (never burst)
+    net.snapT -= ONLINE_SNAP_DT;
+    if (net.snapT > ONLINE_SNAP_DT * 2) net.snapT = ONLINE_SNAP_DT;
+    if (net.snapT < 0) net.snapT = 0;
+    netSendSnapshot(netBuildSnapshot());
   }
+  netPingTick(rdt);
 }
 
-/* ---------------- guest: snapshot apply + interpolation + input ---------------- */
-function netApplySnapPlayer(p, a, kx, first) {
+/* ---------------- guest: snapshot apply + prediction + reconciliation + input ---------------- */
+function netApplySnapPlayer(p, a, kx, first, self) {
   if (!a) return;
+  var net = G.net;
   p._tx = a[0] * kx; p._ty = a[1];
+  p._hvx = a[2] || 0;
   if (first) { p.x = p._tx; p.y = p._ty; }
-  p.vx = a[2] || 0; p.sq = a[3] || 0; p.onGround = !!a[4];
+  p.vx = a[2] || 0; p.sq = a[3] || 0;
+  var hostGround = !!a[4];
   p.diveT = a[5] || 0; p.diveDir = a[6] > 0 ? 1 : -1; p.recoverT = a[7] || 0; p.spikeT = a[8] || 0;
   p.hitFlash = a[9] || 0; p.cheerT = a[10] || 0; p.dizzyT = a[11] || 0; p.sweatT = a[12] || 0;
   p.blink = a[13] ? 0.12 : 0;
@@ -7606,11 +7754,40 @@ function netApplySnapPlayer(p, a, kx, first) {
     // v3.2.1: guest's own gauge hits MAX! for the first time → show the "눌러서 필살기!" tooltip
     if (prevSg < SKILL_MAX && p.sg >= SKILL_MAX && !p.sk) skillTipTrigger(p);
   }
-  p.vy = 0;
+  if (!self) {
+    // host's P1 / opponent: pure exponential interpolation toward the snapshot target (updateGuest)
+    p.onGround = hostGround;
+    p.vy = 0;
+    return;
+  }
+  // Beta 1.0.7 client prediction for the guest's OWN P2 jelly: the host stays authoritative —
+  // blend out small differences every snapshot and snap only on a real teleport / reset / dive.
+  if (first || !net) { p.onGround = hostGround; p.vy = 0; return; }
+  var ex = p.x - p._tx, ey = p.y - p._ty;
+  var dist = Math.sqrt(ex * ex + ey * ey);
+  if (dist > ONLINE_PLAYER_SNAP_ERR) {
+    p.x = p._tx; p.y = p._ty; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
+    return;
+  }
+  p.x -= ex * ONLINE_PLAYER_SOFT_ERR;
+  p.y -= ey * ONLINE_PLAYER_SOFT_ERR;
+  var jumpGrace = (p._predJumpAt !== undefined) && (net.clkLocal - p._predJumpAt < ONLINE_PRED_JUMP_GRACE) && (Math.abs(ey) < ONLINE_PRED_JUMP_TOL) && p.vy <= 0;
+  if (hostGround) {
+    if (jumpGrace && p.y < GROUNDY - 1) { p.onGround = false; }   // a jump the host hasn't processed yet stays predicted locally
+    else { p.onGround = true; p.vy = 0; p.y = GROUNDY; p._predJumpAt = undefined; }
+  } else {
+    p.onGround = false;                           // host says airborne → keep the local vertical velocity
+  }
 }
 function netApplySnapshot(s) {
   var net = G.net, i;
-  if (!net || net.role !== 'guest') return;
+  if (!net || net.role !== 'guest' || !s) return false;
+  // Beta 1.0.7: monotonically increasing seq — drop late / reordered stale snapshots outright
+  if (typeof s.seq === 'number') {
+    if (s.seq <= (net.lastSeq | 0)) { net.rx.stale++; return false; }
+    net.lastSeq = s.seq;
+  }
+  var now = net.clkLocal;
   var kx = (s.w && s.w > 0) ? (G.vw / s.w) : 1;
   net.hostVw = s.w || G.vw;
   var first = !net.snapSeen;
@@ -7652,9 +7829,10 @@ function netApplySnapshot(s) {
       G.score[i] = v;
     }
   }
-  netApplySnapPlayer(P[0], s.p0, kx, first);
-  netApplySnapPlayer(P[1], s.p1, kx, first);
+  netApplySnapPlayer(P[0], s.p0, kx, first, false);
+  netApplySnapPlayer(P[1], s.p1, kx, first, true);
   var bb = s.b || [], b = ball;
+  var nbx = (bb[0] || 0) * kx, nby = bb[1] || 0;
   b.vx = bb[2] || 0; b.vy = bb[3] || 0; b.fiery = bb[4] || 0; b.spin = bb[5] || 0;
   b.flame = (b.fiery > 0) ? P[bb[6] === 1 ? 1 : 0].flame : null;
   // v3.2 skill-shot sync (thunder / meteor / shadow / vortex tag + dropped flag)
@@ -7662,8 +7840,13 @@ function netApplySnapshot(s) {
   b.skDropped = !!bb[8];
   if (typeof s.skf === 'number') { if (s.skf) G.skFlash = Math.max(G.skFlash || 0, 0.16); }
   if (typeof s.mf === 'number' && s.mf > 0) G.matchupFlashT = Math.max(G.matchupFlashT || 0, s.mf);
-  b._tx = (bb[0] || 0) * kx; b._ty = bb[1] || 0;
-  if (first) { b.x = b._tx; b.y = b._ty; b.trail.length = 0; }
+  b._tx = nbx; b._ty = nby; b._vx = b.vx; b._vy = b.vy; b._snapAt = now;
+  if (first) { b.x = nbx; b.y = nby; b.trail.length = 0; }
+  else {
+    var bex = b.x - nbx, bey = b.y - nby;
+    if (Math.sqrt(bex * bex + bey * bey) > ONLINE_BALL_SNAP_DIST) { b.x = nbx; b.y = nby; }  // teleport / reset → hard snap
+  }
+  return true;
 }
 function netGuestSendInput(rdt) {
   var net = G.net;
@@ -7685,16 +7868,53 @@ function netGuestSendInput(rdt) {
     netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, aim: aim });
   }
 }
+function netPredictGuest(rdt) {
+  var net = G.net, p = P[1];
+  if (!net || net.role !== 'guest' || !net.inMatch) return;
+  if (G.screen !== 'playing' || G.paused || G.reveal) return;
+  if (G.phase !== 'serve' && G.phase !== 'rally') return;
+  var mods = p.mods || charMods(p.char);
+  // jump edge → instant local hop (the jump input packet still goes to the host right after)
+  if (p.jumpEdge && p.onGround && p.recoverT <= 0 && p.diveT <= 0) {
+    p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.jumpBuf = 0; p.coyote = 0; p.sq = -0.28;
+    p._predJumpAt = net.clkLocal;
+  }
+  // horizontal motion with the same speeds as updatePlayer (no ball / scoring authority here)
+  var dir = 0;
+  if (p.recoverT <= 0 && p.diveT <= 0) { if (p.holdL) dir -= 1; if (p.holdR) dir += 1; }
+  if (p.diveT > 0) {
+    p.vx = p.diveDir * mods.diveSpd;
+  } else if (p.recoverT > 0) {
+    p.vx = 0;
+  } else {
+    var spd = (p.onGround ? MOVESPD : AIRSPD) * p.spdMul * mods.spdMul;
+    if (p.spikeT > 0) spd *= 0.6;
+    p.vx = dir * spd;
+    if (p.knockT > 0) p.vx = p.knockDir * 330;
+  }
+  var bnd = playerBounds(1);
+  p.x = clamp(p.x + p.vx * rdt, bnd.lo, bnd.hi);
+  if (!p.onGround) {
+    p.vy += PGRAV * rdt;
+    p.y += p.vy * rdt;
+    if (p.y >= GROUNDY) { p.y = GROUNDY; p.vy = 0; p.onGround = true; p.sq = 0.34; p._predJumpAt = undefined; }
+  } else {
+    p.y = GROUNDY; p.vy = 0;
+  }
+}
 function updateGuest(rdt) {
   var net = G.net, i;
   net.clkLocal += rdt;
   gatherInputs();
+  netPredictGuest(rdt);          // Beta 1.0.7: guest P2 responds instantly to local input (host = authority)
   netGuestSendInput(rdt);
-  // smooth exponential interpolation toward the host's latest snapshot
-  var k = 1 - Math.exp(-rdt * 26); if (k > 1) k = 1;
+  netPingTick(rdt);
+  var now = net.clkLocal;
+  // smooth exponential interpolation toward the host's latest snapshot (P0 opponent; P1 is locally predicted)
+  var k = 1 - Math.exp(-rdt * 30); if (k > 1) k = 1;
   for (i = 0; i < 2; i++) {
     var p = P[i];
-    if (p._tx !== undefined) { p.x = lerp(p.x, p._tx, k); p.y = lerp(p.y, p._ty, k); }
+    if (i !== 1 && p._tx !== undefined) { p.x = lerp(p.x, p._tx, k); p.y = lerp(p.y, p._ty, k); }
     if (Math.abs(p.vx) > 30 && p.onGround) p.walkPhase += Math.abs(p.vx) * rdt * 0.05;
     // v3.2 guest mirror: let active-skill timers tick locally between snapshots
     if (p.skT > 0) { p.skT -= rdt; if (p.skT <= 0) { p.skT = 0; p.sk = null; p.skPow = 1; } }
@@ -7706,7 +7926,13 @@ function updateGuest(rdt) {
     for (i = G.afterimages.length - 1; i >= 0; i--) { G.afterimages[i].t += rdt; if (G.afterimages[i].t >= G.afterimages[i].dur) G.afterimages.splice(i, 1); }
   }
   var b = ball;
-  if (b._tx !== undefined) { b.x = lerp(b.x, b._tx, k); b.y = lerp(b.y, b._ty, k); }
+  if (b._tx !== undefined) {
+    // Beta 1.0.7: ball velocity extrapolation for up to 0.09s of snapshot age (gravity + wall/ceiling/sand/net clamps)
+    var age = clamp(now - (b._snapAt || 0), 0, ONLINE_BALL_EXTRAP_MAX);
+    var bt = onlineBallExtrapTarget(b._tx, b._ty, b._vx || 0, b._vy || 0, age, G.vw);
+    var kb = 1 - Math.exp(-rdt * 36); if (kb > 1) kb = 1;
+    b.x = lerp(b.x, bt.x, kb); b.y = lerp(b.y, bt.y, kb);
+  }
   if (G.rallyPopT > 0) { G.rallyPopT -= rdt; if (G.rallyPopT < 0) G.rallyPopT = 0; }
   b.rot += (b.vx / BR) * 0.55 * rdt + (b.spin || 0) * rdt;
   if (b.spin) { b.spin *= Math.max(0, 1 - 0.9 * rdt); if (Math.abs(b.spin) < 0.5) b.spin = 0; }
@@ -7895,8 +8121,7 @@ function handleNetData(m) {
       break;
     case 'st':
       if (net.role !== 'guest' || !net.inMatch) return;
-      net.rx.snap++;
-      netApplySnapshot(m);
+      if (netApplySnapshot(m)) net.rx.snap++;   // Beta 1.0.7: stale seq (<= lastSeq) is discarded inside netApplySnapshot
       break;
     case 'ev':
       if (net.role !== 'guest' || !net.inMatch) return;
@@ -7918,11 +8143,47 @@ function handleNetData(m) {
       net.rx.pz++;
       netGuestPause(!!m.v);
       break;
+    case 'ping':
+      // Beta 1.0.7 lightweight RTT probe: bounce the timestamp straight back
+      net.rx.ping++;
+      if (net.conn && net.conn.open) netSend({ t: 'pong', ts: m.ts });
+      break;
+    case 'pong':
+      net.rx.pong++;
+      if (typeof m.ts === 'number' && isFinite(m.ts)) {
+        var rtt = Math.round(G.uiTime * 1000 - m.ts);
+        if (rtt >= 0) net.rttMs = Math.min(999, rtt);
+      }
+      break;
     case 'bye':
       if (net.leaving) return;
       netOnPeerBye();
       break;
   }
+}
+
+/* ---------------- Beta 1.0.7 tiny corner ping badge (online match only) ---------------- */
+function drawNetPing(ctx) {
+  var net = G.net;
+  if (!net || !net.inMatch || !isOnline()) return;
+  if (G.screen !== 'playing') return;
+  if (!(net.rttMs >= 0)) return;
+  var ms = clamp(Math.round(net.rttMs), 0, 999);
+  var txt = ms + 'ms';
+  var col = ms <= 80 ? '#8df5a8' : (ms <= 160 ? '#ffe066' : '#ff8f7a');
+  var dot = ms <= 80 ? '#3ddc6a' : (ms <= 160 ? '#ffc93c' : '#ff5c4d');
+  ctx.save();
+  ctx.font = 'bold 11px Galmuri11, sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  var tw = ctx.measureText(txt).width || (txt.length * 7);
+  var w = tw + 24, h = 20, x = G.vw - 12 - w, y = 74;   // just below the top-right HUD buttons (y 8–68)
+  ctx.globalAlpha = 0.86;
+  ctx.fillStyle = 'rgba(8,26,48,0.58)'; roundRect(ctx, x, y, w, h, 10); ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; roundRect(ctx, x, y, w, h, 10); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(x + 9, y + h / 2, 3, 0, TAU); ctx.fill();
+  ctx.fillStyle = col; ctx.fillText(txt, x + w - 7, y + h / 2 + 1);
+  ctx.restore();
 }
 
 /* ---------------- v3.0.1 built-in numeric keypad (landscape-safe code entry) ----------------
@@ -8026,7 +8287,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.6';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.6: slim mobile touch pads (~20% smaller radii, +8px hit rim), bottom/edge hug, lighter idle glass (0.28) with crisp brighter glyphs & thin outlines — all Beta 1.0.5 TOSS anti-mash lock features kept
+var GAME_VERSION = 'Beta 1.0.7';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.7: online netcode — dual channel (reliable events + unordered snapshots with seq), 60Hz compact snapshots, guest P2 local prediction, ball velocity extrapolation, RTT ping badge — all Beta 1.0.6 slim-pad / glass / TOSS anti-mash features kept
 var el = {};
 var helpPausedGame = false;
 
@@ -8664,6 +8925,14 @@ window.__jv = {
   keyAction: keyAction, gatherInputs: gatherInputs,
   ONLINE_NS: ONLINE_NS, ONLINE_CODE_MIN: ONLINE_CODE_MIN, ONLINE_CODE_MAX: ONLINE_CODE_MAX,
   ONLINE_SNAP_DT: ONLINE_SNAP_DT, ONLINE_IN_DT: ONLINE_IN_DT, ONLINE_WAIT_TIMEOUT: ONLINE_WAIT_TIMEOUT,
+  // Beta 1.0.7 netcode additions: dual channel + seq + extrapolation + prediction + RTT ping
+  ONLINE_STATE_LABEL: ONLINE_STATE_LABEL, ONLINE_CTRL_LABEL: ONLINE_CTRL_LABEL, ONLINE_STATE_TIMEOUT: ONLINE_STATE_TIMEOUT,
+  ONLINE_BALL_EXTRAP_MAX: ONLINE_BALL_EXTRAP_MAX, ONLINE_BALL_SNAP_DIST: ONLINE_BALL_SNAP_DIST,
+  ONLINE_PLAYER_SNAP_ERR: ONLINE_PLAYER_SNAP_ERR, ONLINE_PLAYER_SOFT_ERR: ONLINE_PLAYER_SOFT_ERR,
+  ONLINE_PRED_JUMP_TOL: ONLINE_PRED_JUMP_TOL, ONLINE_PRED_JUMP_GRACE: ONLINE_PRED_JUMP_GRACE, ONLINE_PING_DT: ONLINE_PING_DT,
+  onlineBallExtrapTarget: onlineBallExtrapTarget, netSnapshotConn: netSnapshotConn, netIsStateConn: netIsStateConn,
+  netSendSnapshot: netSendSnapshot, netPingTick: netPingTick, netPredictGuest: netPredictGuest, drawNetPing: drawNetPing,
+  netResetSync: netResetSync,
   // v3.0.1 additions: landscape-safe built-in keypad (readonly input, no OS keyboard)
   ONLINE_CODE_LEN: ONLINE_CODE_LEN, onlineCodeValue: onlineCodeValue, onlineCodeSet: onlineCodeSet, onlineCodePaint: onlineCodePaint,
   onlineKeypadPress: onlineKeypadPress, onlineCodeKeyEvent: onlineCodeKeyEvent, onlineMenuOpen: onlineMenuOpen,
