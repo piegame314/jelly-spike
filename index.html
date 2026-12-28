@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.8">
+<meta name="version" content="Beta 1.0.9">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -231,58 +231,7 @@
     font-family:var(--f-pix);font-size:17px;color:#ffe066;text-align:center;line-height:1.35;
     box-shadow:0 5px 0 rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.08);}
 
-  /* ================= Beta 1.0.8 dedicated touch pad bar (mobile: court 73% + navy bar 27%) ================= */
-  #padBar{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;
-    background:#0e2032;border-top:2px solid #f0b64a;padding:5px 14px 4px;z-index:6;overflow:hidden;
-    box-shadow:0 -8px 22px rgba(0,0,0,.42), inset 0 2px 0 rgba(255,255,255,.05);
-    touch-action:none;user-select:none;-webkit-user-select:none;}
-  #padBar.hidden{display:none !important;}
-  .padSide{display:flex;align-items:center;height:100%;}
-  .padLeft{gap:14px;}
-  .padGrid{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;gap:5px 7px;height:100%;}
-  .padMid{font-family:var(--f-pix);font-size:calc(var(--padH, 100px) * 0.125);color:rgba(160,205,235,.40);letter-spacing:1px;
-    text-align:center;line-height:1.35;pointer-events:none;}
-  .padBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;
-    border:3px solid #07131f;border-radius:15px;margin:0;padding:0;color:#fff6dc;font-family:var(--f-pix);font-weight:700;
-    line-height:1.05;background:linear-gradient(180deg,#27496b 0%,#162e47 100%);
-    box-shadow:0 3px 0 #050e17, inset 0 2px 0 rgba(255,255,255,.13);
-    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
-    transition:transform .05s, box-shadow .05s, filter .08s;}
-  .padBtn .pbLbl{font-size:calc(var(--padH, 100px) * 0.19);pointer-events:none;}
-  .padBtn .pbSub{font-size:calc(var(--padH, 100px) * 0.125);color:#bfe9ff;opacity:.92;pointer-events:none;}
-  .padBtn.down{transform:translateY(2px);box-shadow:0 1px 0 #050e17, inset 0 2px 0 rgba(255,255,255,.13);filter:brightness(1.28);}
-  .padArrow{width:calc(var(--padH, 100px) * 0.80);height:calc(var(--padH, 100px) - 15px);font-size:calc(var(--padH, 100px) * 0.34);
-    color:#8fe3ff;font-family:var(--f-read);}
-  .padArrow .pbSub{display:none;}
-  .padGrid .padBtn{width:calc(var(--padH, 100px) * 1.04);height:100%;}
-  .padJump{background:linear-gradient(180deg,#2b567f 0%,#1a3a58 100%);}
-  .padToss{background:linear-gradient(180deg,#1e5f7e 0%,#123b53 100%);color:#d8f7ff;}
-  .padSkill{background:linear-gradient(180deg,#3a3f8c 0%,#252c66 100%);color:#ece7ff;}
-  .padSkill .pbSub{color:#ffe066;}
-  .padSpike{background:linear-gradient(180deg,#ffd94a 0%,#e08a00 100%);color:#2d1b45;border-color:#2d1b45;
-    box-shadow:0 4px 0 #8a4f00, inset 0 2px 0 rgba(255,255,255,.45);}
-  .padSpike .pbLbl{font-size:calc(var(--padH, 100px) * 0.215);}
-  .padSpike .pbSub{color:#5b3300;opacity:.95;}
-  .padSpike.tele{box-shadow:0 4px 0 #8a4f00, 0 0 0 3px rgba(255,176,46,.55), 0 0 18px rgba(255,176,46,.45);}
-  .padSpike.now{background:linear-gradient(180deg,#fff08a 0%,#ff9a1f 100%);border-color:#fffbe0;
-    box-shadow:0 4px 0 #8a4f00, 0 0 0 4px rgba(255,214,80,.85), 0 0 26px rgba(255,196,24,.9);}
-  .padSkill.ready{background:linear-gradient(180deg,#fffbe0 0%,#ffe066 55%,#ffb02e 100%);color:#2d1b45;border-color:#2d1b45;
-    box-shadow:0 4px 0 #8a4f00, 0 0 0 3px rgba(255,236,110,.85), 0 0 24px rgba(120,220,255,.75);}
-  .padSkill.ready .pbSub{color:#8a1d4a;opacity:1;}
-  .padSkill.on{background:linear-gradient(180deg,#ffe680 0%,#ff8a3c 100%);color:#2d1b45;}
-  .padToss.hint{box-shadow:0 3px 0 #050e17, inset 0 0 0 2px rgba(120,220,255,.62);}
-  .padToss.lock{filter:brightness(.74);}
-  .padToss.deny{border-color:#ff7a6a;box-shadow:0 0 0 3px rgba(255,120,100,.75), 0 3px 0 #050e17;}
-  .pbRing{display:none;position:absolute;inset:2px;border-radius:12px;pointer-events:none;
-    background:conic-gradient(rgba(232,246,255,.66) calc(var(--cd, 0) * 1turn), transparent 0);
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude;padding:4px;}
-  .padToss.lock .pbRing{display:block;}
-  /* HUD buttons grow back to real thumb size while the court is scaled down for the pad bar */
-  #hud.padOn .iconBtn{width:78px;height:78px;border-radius:18px;font-size:22px;}
-  #hud.padOn #btnPause{font-size:19px;}
-  #hud.padOn .hudRight{gap:7px;}
+  /* ================= Beta 1.0.9 top HUD 패드 ON/OFF toggle (canvas overlay pads restored — no dedicated bar) ================= */
   #btnPadH{width:auto !important;min-width:84px;padding:0 8px;font-size:15px !important;letter-spacing:0;border-color:#f0b64a;color:#ffe9a8;background:rgba(9,34,60,.82);}
   /* Beta 1.0.8: the desktop HUD (pad OFF) uses a compact cluster so it never touches the canvas scoreboard */
   #hud:not(.padOn) .iconBtn{box-sizing:border-box;width:44px;height:44px;border-radius:11px;font-size:14px;}
@@ -291,8 +240,27 @@
   #hud:not(.padOn) #btnMuteH{font-size:19px;}
   #hud:not(.padOn) #btnRotH{font-size:13px;}
   #hud:not(.padOn) #btnPadH{box-sizing:border-box;min-width:62px;padding:0 5px;font-size:12px !important;}
-  #hud.padOn #btnPadH{font-size:20px !important;}
   #btnPadH.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:#2d1b45;border-color:#2d1b45;}
+
+  /* ================= Beta 1.0.9 PC keyboard hint bar (thin translucent glass strip at the bottom edge) ================= */
+  #keyBar{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:5;
+    display:flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
+    height:28px;max-width:calc(100% - 20px);padding:0 12px;border-radius:10px;overflow:hidden;
+    background:rgba(9,26,46,.44);border:1px solid rgba(180,225,255,.28);
+    box-shadow:0 2px 8px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    font-family:var(--f-pix);font-size:11px;line-height:1;color:rgba(232,246,255,.90);
+    white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none;}
+  #keyBar.hidden{display:none !important;}
+  .kbGroup{display:flex;align-items:center;gap:7px;flex:0 0 auto;}
+  .kbSide{font-family:var(--f-pix);font-size:10px;letter-spacing:.5px;color:rgba(255,233,168,.85);}
+  .kbItem{display:inline-flex;align-items:center;gap:3px;}
+  .kbLbl{color:rgba(208,236,255,.86);}
+  .kbKey{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;
+    border-radius:4px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.32);border-bottom-width:2px;
+    color:#ffffff;font-family:var(--f-pix);font-size:10px;line-height:1;}
+  .kbSlash{color:rgba(160,200,230,.55);font-size:9px;}
+  .kbDivider{width:1px;height:14px;background:rgba(160,200,230,.32);flex:0 0 auto;}
 
   /* ================= Beta 1.0.8 15-second tutorial chrome ================= */
   #btnTutSkip{position:absolute;right:12px;top:10px;z-index:8;pointer-events:auto;box-sizing:border-box;min-height:46px;padding:0 16px;
@@ -371,7 +339,7 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.8</div>
+        <div class="verTag" id="verTag">Beta 1.0.9</div>
       </div>
 
       <!-- ===== HELP ===== -->
@@ -548,22 +516,8 @@
 
     </div>
 
-    <!-- ===== Beta 1.0.8 dedicated touch pad bar (stage-local px, below the 100%-clean court) ===== -->
-    <div id="padBar" class="hidden" aria-label="전용 터치 조작 바">
-      <div class="padSide padLeft">
-        <button id="pbLeft" class="padBtn padArrow" aria-label="왼쪽">◀</button>
-        <button id="pbRight" class="padBtn padArrow" aria-label="오른쪽">▶</button>
-      </div>
-      <div class="padMid" id="padMid">코트 가림 0% · 전용 조작 바</div>
-      <div class="padSide padRight">
-        <div class="padGrid">
-          <button id="pbSkill" class="padBtn padSkill"><span class="pbLbl" id="pbSkillLbl">스킬</span><span class="pbSub" id="pbSkillSub">0%</span></button>
-          <button id="pbToss" class="padBtn padToss"><span class="pbRing"></span><span class="pbLbl" id="pbTossLbl">띄우기</span><span class="pbSub" id="pbTossSub">S</span></button>
-          <button id="pbJump" class="padBtn padJump"><span class="pbLbl" id="pbJumpLbl">점프</span><span class="pbSub" id="pbJumpSub">W</span></button>
-          <button id="pbSpike" class="padBtn padSpike"><span class="pbLbl" id="pbSpikeLbl">스파이크</span><span class="pbSub" id="pbSpikeSub">F</span></button>
-        </div>
-      </div>
-    </div>
+    <!-- ===== Beta 1.0.9 PC keyboard hint bar (shown only when the touch pads are OFF on a non-touch device) ===== -->
+    <div id="keyBar" class="hidden" aria-label="키보드 조작 안내"></div>
   </div>
 </div>
 <audio id="bgm" src="assets/bgm-beach.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
@@ -671,15 +625,81 @@ function earlyRallyOn(r) { return (r | 0) <= EARLY_RALLY_MAX; }
 function ballSpeedMul(r) { return rallySpeedMul(r) * (earlyRallyOn(r) ? EARLY_SPEED_MUL : 1); }
 function ballGravMul(r) { return rallyGravMul(r) * (earlyRallyOn(r) ? EARLY_GRAV_MUL : 1); }
 
-/* ---------------- Beta 1.0.8: dedicated touch pad bar + 15-second tutorial ---------------- */
-var PAD_BAR_FRAC = 0.27;        // share of the stage height taken by the dedicated navy pad bar (court = top 73%)
+/* ---------------- Beta 1.0.8/1.0.9: touch pad overlay + 15-second tutorial ---------------- */
 var TUT_KEY = 'js314_tut_done_v1';   // "tutorial finished or skipped" flag (written ONLY on finish/skip, never at boot)
 var TUT_STEPS = 4;              // Move → TOSS → Jump+SPIKE → SKILL
 var TUT_DONE_DELAY = 0.95;      // green-check celebration before the next step (s)
 var TUT_RETRY_DELAY = 0.62;     // short pause before the ball is re-fed after a miss (s)
-// Dedicated bar belongs to a single local human (1P vs AI / online); 2P friend match keeps the mirrored canvas pads.
-function padBarActive() {
-  return !!(typeof G !== 'undefined' && G && G.padOn && G.mode !== '2p' && G.screen === 'playing');
+// Beta 1.0.9: the Beta 1.0.8 dedicated bottom pad bar is GONE — the court is 100% fullscreen again and the
+// touch pads are the Beta 1.0.6/1.0.7 slim translucent canvas overlay (slim radii, 0.28 glass, bottom/edge hug,
+// lowered outward arc). padOverlayOn() tells whether those canvas pads are visible AND tappable:
+//   · 1P vs AI / online → follow the top HUD 패드 ON/OFF toggle: PC default OFF (clean court + keyboard hint
+//     bar), touch devices default ON;
+//   · 2P same-phone on a touch device → both mirrored clusters, exactly like Beta 1.0.7 (the explicit toggle
+//     preference only governs 1P/online; a PC 2P keyboard match keeps the pads OFF and shows the key bar).
+function padOverlayOn() {
+  if (typeof G === 'undefined' || !G) return false;
+  return !!(G.padOn || (G.mode === '2p' && G.touchDevice));
+}
+// Beta 1.0.9: PC keyboard hint bar model — 100% derived from the real KEY1 / KEY2 bindings in part 4:
+//   KEY1 (P1):  KeyA/KeyD move · KeyW jump · KeyS toss · KeyF/Space spike · KeyE/Shift skill
+//   KEY2 (P2, or P1 in 1P / local in online): ArrowLeft/Right · ArrowUp · ArrowDown · Enter/NumpadEnter · Slash/Period
+// In 1P and online every key drives the LOCAL player (side 0 / onlineSide()), so both sets are listed.
+function keyHintModel(mode, lang, onlineS) {
+  var T = I18N[lang] || I18N.ko;
+  var itemsP1 = [
+    { label: T.keyMove, keys: ['A', 'D'], alt: ['←', '→'] },
+    { label: T.keyJump, keys: ['W'], alt: ['↑'] },
+    { label: T.keyToss, keys: ['S'], alt: ['↓'] },
+    { label: T.keySpike, keys: ['F', 'Space'], alt: ['Enter'] },
+    { label: T.keySkill, keys: ['E', 'Shift'], alt: ['/', '.'] },
+    { label: T.keyDive, text: T.keyDiveVal }
+  ];
+  if (mode === '2p') {
+    return [
+      { side: 'P1', items: [
+        { label: T.keyMove, keys: ['A', 'D'] },
+        { label: T.keyJump, keys: ['W'] },
+        { label: T.keyToss, keys: ['S'] },
+        { label: T.keySpike, keys: ['F', 'Space'] },
+        { label: T.keySkill, keys: ['E', 'Shift'] }
+      ] },
+      { side: 'P2', items: [
+        { label: T.keyMove, keys: ['←', '→'] },
+        { label: T.keyJump, keys: ['↑'] },
+        { label: T.keyToss, keys: ['↓'] },
+        { label: T.keySpike, keys: ['Enter'] },
+        { label: T.keySkill, keys: ['/', '.'] }
+      ] },
+      { side: '', items: [{ label: T.keyDive, text: T.keyDiveVal }] }
+    ];
+  }
+  return [{ side: (mode === 'online') ? T.keyYou : 'P1', items: itemsP1 }];
+}
+function keyBarHTML(mode, lang, onlineS) {
+  var groups = keyHintModel(mode, lang, onlineS);
+  var html = '';
+  for (var g = 0; g < groups.length; g++) {
+    var grp = groups[g];
+    if (g > 0) html += '<span class="kbDivider"></span>';
+    html += '<span class="kbGroup">';
+    if (grp.side) html += '<span class="kbSide">' + grp.side + '</span>';
+    for (var i = 0; i < grp.items.length; i++) {
+      var it = grp.items[i];
+      html += '<span class="kbItem"><span class="kbLbl">' + it.label + '</span>';
+      if (it.keys) {
+        for (var k = 0; k < it.keys.length; k++) html += '<span class="kbKey">' + it.keys[k] + '</span>';
+      }
+      if (it.alt) {
+        html += '<span class="kbSlash">/</span>';
+        for (var a = 0; a < it.alt.length; a++) html += '<span class="kbKey">' + it.alt[a] + '</span>';
+      }
+      if (it.text) html += '<span class="kbTxt">' + it.text + '</span>';
+      html += '</span>';
+    }
+    html += '</span>';
+  }
+  return html;
 }
 function rallyTier(r) { r = r | 0; return r >= 15 ? 3 : (r >= 10 ? 2 : (r >= 5 ? 1 : 0)); }
 function rallySpeedMul(r) { return RALLY_TIERS[rallyTier(r)].speedMul; }
@@ -1012,9 +1032,11 @@ var I18N = {
     skillPreviewHint: '게이지 100% (MAX!)일 때 스킬 버튼으로 발동!',
     skillPreviewCharge: '스킬 게이지',
     skillPreviewBack: '밖을 눌러 닫기',
-    // Beta 1.0.8 — dedicated touch pad bar + 15-second hands-on tutorial
-    padOn: '패드 ON', padOff: '패드 OFF', padAria: '터치패드 켜기/끄기', padBarLabel: '전용 터치 조작 바',
-    padMid: '코트 가림 0% · 전용 조작 바',
+    // Beta 1.0.8/1.0.9 — top HUD 패드 ON/OFF toggle + 15-second hands-on tutorial
+    padOn: '패드 ON', padOff: '패드 OFF', padAria: '터치패드 켜기/끄기',
+    keyBarAria: '키보드 조작 안내', keyYou: '내 조작',
+    keyMove: '이동', keyJump: '점프', keyToss: '띄우기', keySpike: '스파이크', keySkill: '스킬', keyDive: '다이빙',
+    keyDiveVal: '지상 방향 + 스파이크',
     btnTutT: '⚡ 튜토리얼', tutSkip: '건너뛰기 ▶', tutSkipAria: '튜토리얼 건너뛰기',
     tutBadge: '⚡ 15초 튜토리얼',
     tut1Title: '1. 이동', tut1Hint: '◀ ▶ (PC: A · D)로 좌우로 움직여 봐!',
@@ -1110,9 +1132,11 @@ var I18N = {
     skillPreviewHint: 'At 100% (MAX!) press the SKILL button to fire!',
     skillPreviewCharge: 'Skill gauge',
     skillPreviewBack: 'Tap outside to close',
-    // Beta 1.0.8 — dedicated touch pad bar + 15-second hands-on tutorial
-    padOn: 'PAD ON', padOff: 'PAD OFF', padAria: 'Toggle touch pad', padBarLabel: 'Touch control bar',
-    padMid: 'COURT 0% COVERED · DEDICATED PAD',
+    // Beta 1.0.8/1.0.9 — top HUD 패드 ON/OFF toggle + 15-second hands-on tutorial
+    padOn: 'PAD ON', padOff: 'PAD OFF', padAria: 'Toggle touch pad',
+    keyBarAria: 'Keyboard controls', keyYou: 'YOUR KEYS',
+    keyMove: 'Move', keyJump: 'Jump', keyToss: 'Toss', keySpike: 'Spike', keySkill: 'Skill', keyDive: 'Dive',
+    keyDiveVal: 'ground: dir + Spike',
     btnTutT: '⚡ Tutorial', tutSkip: 'Skip ▶', tutSkipAria: 'Skip tutorial',
     tutBadge: '⚡ 15-SEC TUTORIAL',
     tut1Title: '1. Move', tut1Hint: 'Move left / right with ◀ ▶ (PC: A · D)!',
@@ -3222,7 +3246,7 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
 }
 function drawControls(ctx, t) {
   if (G.screen !== 'playing' || G.paused) return;
-  if (padBarActive()) return;   // Beta 1.0.8: the DOM pad bar owns the controls — the court stays 100% clean
+  if (!padOverlayOn()) return;   // Beta 1.0.9: fullscreen canvas overlay pads — hidden while 패드 OFF (PC keyboard mode)
   var list = controlLayout(G.vw);
   var fades = (G.phase === 'point' || G.phase === 'ended');
   // v2.2 real-volleyball serve formation: the server stands at the back baseline and the receiver
@@ -4734,10 +4758,11 @@ var G = {
   blindPref: '', blindStage: 2, blindRevealT: 0,                  // v3.2: local 2P blind pick ('' auto, '1' on, '0' off)
   skillPrev: null, skillPrevStart: 0,                            // v3.2.3: [스킬 보기] live preview modal (char id + open time)
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
-  // Beta 1.0.8: 15-second hands-on tutorial + dedicated touch pad bar state
+  // Beta 1.0.8/1.0.9: 15-second hands-on tutorial + fullscreen translucent touch pad overlay state
   tut: null,                        // tutorial state (null when not in the tutorial)
   padPref: '', padOn: false, touchDevice: false,   // pad preference '' auto / '1' on / '0' off; touch device detection
-  padBarOn: false, barPx: 0, worldH: 0,            // applied layout: dedicated bar height + court height (stage px)
+  worldH: 0,                        // full stage height (stage px) — the court is always 100% fullscreen (Beta 1.0.9)
+  keyBarSig: '',                    // last applied PC keyboard hint bar signature (show/hide + mode + lang)
   lay: null, s: 1, vw: 960, dpr: 1, cw: 0, ch: 0, winW: 0, winH: 0
 };
 
@@ -5331,8 +5356,8 @@ function onPointerDown(e) {
   }
   if (G.screen !== 'playing' || G.paused) return;
   if (G.phase !== 'serve' && G.phase !== 'rally') return;
-  if (padBarActive()) return;   // Beta 1.0.8: the DOM pad bar owns the controls — no invisible canvas pads on the court
   if (e.pointerType === 'touch') noteTouchDevice();
+  if (!padOverlayOn()) return;   // Beta 1.0.9: pads hidden (패드 OFF / PC keyboard mode) — no invisible canvas pads
   var pt = clientToVirtual(e.clientX, e.clientY);
   var c = controlAt(pt.x, pt.y, controlLayout(G.vw));
   if (!c) return;
@@ -5348,7 +5373,7 @@ function onPointerDown(e) {
 function onPointerMove(e) {
   var t = touchPtr.get(e.pointerId);
   if (!t) return;
-  if (padBarActive()) return;
+  if (!padOverlayOn()) return;
   if (t.id !== 'left' && t.id !== 'right') return;
   var pt = clientToVirtual(e.clientX, e.clientY);
   var c = controlAt(pt.x, pt.y, controlLayout(G.vw), t.side);
@@ -5863,7 +5888,7 @@ function startMatch(opts) {
   if (el.tutDone) el.tutDone.classList.add('hidden');
   if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
   if (el.hud) el.hud.classList.remove('hidden');
-  applyLayout();             // Beta 1.0.8: screen = playing → the dedicated pad bar (if ON) takes its 27% share
+  applyLayout();             // Beta 1.0.9: fullscreen court re-layout for the playing screen
   resetMatch();
   if (opts && opts.reveal) beginReveal();
   else G.matchupFlashT = matchupEdge(G.p1Char, G.p2Char) !== 0 ? 1.8 : 0;
@@ -5879,7 +5904,7 @@ function goTitle() {
   if (el.tutDone) el.tutDone.classList.add('hidden');
   if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
   if (el.hud) el.hud.classList.add('hidden');
-  applyLayout();             // Beta 1.0.8: back to the full-size title stage (no pad bar)
+  applyLayout();             // Beta 1.0.9: fullscreen title stage re-layout
   updateTitleUI();
   resetMatch();
 }
@@ -6138,7 +6163,7 @@ function endMatch(winner) {
   G.screen = 'ended'; G.phase = 'ended'; G.winner = winner; G.stateT = 0;
   G.reveal = null;
   clearInputs();
-  applyLayout();   // Beta 1.0.8: the victory screen gets the full stage back (the pad bar hides on 'ended')
+  applyLayout();   // Beta 1.0.9: victory screen re-layout (full stage, keyboard hint bar hidden on 'ended')
   if (G.mode === '1p') {
     if (winner === 0) {
       G.streak++;
@@ -7412,7 +7437,7 @@ function frame(ts) {
   update(rdt);
   render();
   tickVictoryStage(rdt);   // Beta 1.0.2: animate the victory result stage inside the match-end panel
-  updatePadBarUI();        // Beta 1.0.8: dedicated touch pad bar state (지금! / MAX! / lock ring / deny pulse / pressed)
+  updateKeyBarUI();        // Beta 1.0.9: PC keyboard hint bar visibility (hidden while pads are ON / on touch devices)
 }
 /* ============================================================
    젤리 스파이크 (Jelly Spike) — part 4b (v3.0, Beta 1.0.7 netcode):
@@ -8775,7 +8800,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.8';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.8: dedicated mobile touch pad bar (2×2 right hand, court 0% covered, 패드 ON/OFF toggle), TOSS vertical fix (no p.vx carry, TOSS_VX 16, hard net-safe clamp), ⚡ 15-second hands-on tutorial (skip anytime, js314_tut_done_v1), early-rally easing (rallies 0–4 ×0.92 speed / ×0.94 gravity / +4px receive) — all Beta 1.0.7 netcode features kept
+var GAME_VERSION = 'Beta 1.0.9';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.9: restored the Beta 1.0.6/1.0.7 fullscreen translucent canvas overlay pads (dedicated bottom pad bar removed, 패드 ON/OFF toggle kept) + PC keyboard hint bar (thin glass strip with the real KEY1/KEY2 bindings); everything from Beta 1.0.8 kept (TOSS vertical fix, 15-second tutorial, dig save, early-rally ease, JUMPV 650) and all Beta 1.0.7 netcode features
 var el = {};
 var helpPausedGame = false;
 
@@ -8797,10 +8822,9 @@ function grabEls() {
     'btnCopyCode', 'onWaiting', 'onSlot0', 'onSlot0Tag', 'onSlot0Name', 'onSlot1', 'onSlot1Tag', 'onSlot1Name',
     'onPickRow', 'onRoomStatus', 'btnOnlineStart', 'btnOnlineCancel', 'netDown', 'netDownTitle', 'netDownSub', 'btnNetDownTitle', 'toast',
     'onPick-lemong', 'onPick-soda', 'onPick-berry', 'onPick-matcha', 'onPick-grape', 'onPick-peach',
-    // Beta 1.0.8: dedicated touch pad bar + 15-second tutorial chrome
+    // Beta 1.0.8/1.0.9: top HUD 패드 ON/OFF toggle + 15-second tutorial chrome + PC keyboard hint bar
     'btnPadH', 'btnTutT', 'btnTutSkip', 'tutDone', 'tutDoneTitle', 'tutDoneSub', 'btnTutPlay', 'btnTutHome',
-    'padBar', 'padMid', 'pbLeft', 'pbRight', 'pbSkill', 'pbToss', 'pbJump', 'pbSpike',
-    'pbSkillLbl', 'pbSkillSub', 'pbTossLbl', 'pbTossSub', 'pbJumpLbl', 'pbJumpSub', 'pbSpikeLbl', 'pbSpikeSub'];
+    'keyBar'];
   for (var i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
   el.canvas = el.game;
 }
@@ -8925,7 +8949,7 @@ function openSelect() {
   if (el.pause) el.pause.classList.add('hidden');
   if (el.help) el.help.classList.add('hidden');
   clearInputs();
-  applyLayout();             // Beta 1.0.8: character select uses the full stage (no pad bar)
+  applyLayout();             // Beta 1.0.9: character select uses the full stage
   updateCharUI();
   sfx('ui');
   return G.screen;
@@ -8976,14 +9000,11 @@ function applyLayout() {
   st.style.transformOrigin = '0 0';
   st.style.transform = lay.rotated ? 'rotate(90deg) translateY(-100%)' : 'none';
   st.className = lay.rotated ? 'rotated' : '';
-  // Beta 1.0.8: dedicated touch control bar. When it is ON the court gets the top (1 − PAD_BAR_FRAC) of the stage
-  // and the navy bar fills the bottom PAD_BAR_FRAC (court occlusion 0%). With the bar OFF (PC default) the court
-  // keeps 100% of the stage, exactly like Beta 1.0.7.
-  var barOn = padBarActive();
-  G.padBarOn = barOn;
-  var barPx = barOn ? Math.round(v.h * PAD_BAR_FRAC) : 0;
-  var worldH = Math.max(40, v.h - barPx);
-  G.barPx = barPx; G.worldH = worldH;
+  // Beta 1.0.9: the dedicated bottom pad bar is gone — the court (canvas + #ui) is ALWAYS 100% of the stage,
+  // exactly like Beta 1.0.7; the touch pads are the slim translucent canvas overlay (drawControls) and the
+  // PC keyboard hint bar is the only DOM chrome at the bottom edge (shown only while the pads are OFF).
+  var worldH = v.h;
+  G.worldH = worldH;
   var s = worldH / VH;
   G.s = s; G.vw = v.w / s;
   if (el.ui) {
@@ -8992,17 +9013,9 @@ function applyLayout() {
     el.ui.style.transform = 'scale(' + s + ')';
     el.ui.style.transformOrigin = '0 0';
   }
-  if (el.padBar) {
-    if (el.padBar.classList) el.padBar.classList.toggle('hidden', !barOn);
-    if (barOn) {
-      el.padBar.style.left = '0px';
-      el.padBar.style.top = worldH + 'px';
-      el.padBar.style.width = v.w + 'px';
-      el.padBar.style.height = barPx + 'px';
-      if (el.padBar.style.setProperty) el.padBar.style.setProperty('--padH', barPx + 'px');
-    }
-  }
-  if (el.hud && el.hud.classList) el.hud.classList.toggle('padOn', barOn);
+  // Beta 1.0.9: thumb-size HUD (60px virtual, Beta 1.0.7) only on touch devices with the overlay pads ON; the PC HUD
+  // always uses the compact cluster (44px virtual) so the 5 buttons never touch the canvas scoreboard.
+  if (el.hud && el.hud.classList) el.hud.classList.toggle('padOn', !!(G.padOn && G.touchDevice));
   // v3.2.1: native-DPR backing store — size = round(stage px × dpr), CSS box = exact integer stage px.
   var dpr = effectiveDpr(window.devicePixelRatio);
   G.dpr = dpr;
@@ -9275,7 +9288,7 @@ function bindButton(id, fn) {
 }
 
 /* ============================================================
-   Beta 1.0.8 — dedicated touch pad bar (DOM) + tutorial chrome
+   Beta 1.0.8/1.0.9 — top HUD 패드 ON/OFF toggle + PC keyboard hint bar + tutorial chrome
    ============================================================ */
 // Touch hardware guess at boot (boot never writes localStorage): coarse pointer or any touch points.
 function detectTouchDefault() {
@@ -9289,7 +9302,8 @@ function noteTouchDevice() {
   G.touchDevice = true;
   if (G.padPref === '' && !G.padOn) { G.padOn = true; applyLayout(); updatePadHudUI(); }
 }
-// 패드 ON / OFF toggle (top HUD) — the user's choice is saved in localStorage (jv_pad)
+// 패드 ON / OFF toggle (top HUD) — the user's choice is saved in localStorage (jv_pad).
+// ON = Beta 1.0.6/1.0.7 slim translucent canvas overlay pads; OFF = clean court (+ PC keyboard hint bar).
 function togglePad(force) {
   var to = (force === undefined) ? !G.padOn : !!force;
   G.padPref = to ? '1' : '0';
@@ -9308,9 +9322,29 @@ function updatePadHudUI() {
       el.btnPadH.classList.toggle('hidden', G.mode === '2p');
     }
   }
-  setText('padMid', tr('padMid'));
-  if (el.padBar) setAria('padBar', tr('padBarLabel'));
   setAria('btnPadH', tr('padAria'));
+}
+
+/* ---------------- Beta 1.0.9: PC keyboard hint bar (thin glass strip at the bottom edge) ---------------- */
+// Visible only while the touch pad overlay is OFF on a non-touch device (PC keyboard play) during a live match —
+// hidden on touch phones, whenever the user turned the canvas overlay pads ON, and on title/select/pause/ended/tutorial.
+function keyBarVisible() {
+  if (typeof G === 'undefined' || !G) return false;
+  if (G.touchDevice || padOverlayOn()) return false;
+  if (G.screen !== 'playing' || G.paused || G.tut || G.attract) return false;
+  return true;
+}
+function updateKeyBarUI() {
+  if (!el.keyBar) return;
+  var show = keyBarVisible();
+  var mode = (G.mode === '2p') ? '2p' : ((G.mode === 'online') ? 'online' : '1p');
+  var lang = curLang();
+  var sig = (show ? '1' : '0') + '|' + mode + '|' + lang;
+  if (sig === G.keyBarSig) return;
+  G.keyBarSig = sig;
+  if (el.keyBar.classList) el.keyBar.classList.toggle('hidden', !show);
+  setAria('keyBar', tr('keyBarAria'));
+  if (show) el.keyBar.innerHTML = keyBarHTML(mode, lang);
 }
 function updateTutUI() {
   if (el.btnTutSkip) {
@@ -9330,84 +9364,6 @@ function showTutDoneUI() {
   if (el.btnTutSkip && el.btnTutSkip.classList) el.btnTutSkip.classList.add('hidden');
   if (el.tutDone.classList) el.tutDone.classList.remove('hidden');
 }
-function initPadBar() {
-  var map = [['pbLeft', 'left'], ['pbRight', 'right'], ['pbSkill', 'skill'], ['pbToss', 'toss'], ['pbJump', 'jump'], ['pbSpike', 'spike']];
-  for (var i = 0; i < map.length; i++) {
-    (function (bid, id) {
-      var b = el[bid]; if (!b || !b.addEventListener) return;
-      b.addEventListener('pointerdown', function (ev) {
-        if (ev && ev.preventDefault) ev.preventDefault();
-        if (ev && ev.stopPropagation) ev.stopPropagation();
-        unlockAudio();
-        if (ev && ev.pointerType === 'touch') noteTouchDevice();
-        if (!padBarActive() || G.paused) return;
-        if (G.phase !== 'serve' && G.phase !== 'rally') return;
-        var side = (G.mode === 'online') ? onlineSide() : 0;
-        var pid = (ev && ev.pointerId !== undefined) ? ev.pointerId : ('pb_' + id);
-        if (touchPtr.has(pid)) return;
-        try { if (b.setPointerCapture) b.setPointerCapture(pid); } catch (e) {}
-        touchPtr.set(pid, { side: side, id: id });
-        if (b.classList) b.classList.add('down');
-        pressControl(side, id);
-      });
-      var release = function (ev) {
-        var pid = (ev && ev.pointerId !== undefined) ? ev.pointerId : ('pb_' + id);
-        var t = touchPtr.get(pid);
-        if (t && t.id === id) touchPtr.delete(pid);
-        if (b.classList) b.classList.remove('down');
-      };
-      b.addEventListener('pointerup', release);
-      b.addEventListener('pointercancel', release);
-      b.addEventListener('lostpointercapture', release);
-    })(map[i][0], map[i][1]);
-  }
-}
-// Per-frame state sync of the DOM pad bar: 지금! glow, MAX! glow, TOSS lock ring / red deny pulse, subtle toss hint, pressed.
-function updatePadBarUI() {
-  if (!el.padBar || !el.padBar.classList) return;
-  if (el.padBar.classList.contains('hidden')) return;
-  var side = (G.mode === 'online') ? onlineSide() : 0;
-  var p = P[side];
-  var fades = (G.phase === 'point' || G.phase === 'ended');
-  var kSide = side;
-  setText('pbSkillLbl', tr('ctrlSkill'));
-  setText('pbTossLbl', tr('ctrlToss'));
-  setText('pbJumpLbl', tr('ctrlJump'));
-  setText('pbTossSub', kSide === 1 ? '↓' : 'S');
-  setText('pbJumpSub', kSide === 1 ? '↑' : 'W');
-  setText('pbSpikeSub', kSide === 1 ? 'Enter' : 'F');
-  var tele = G.spikeTele ? G.spikeTele[side] : null;
-  var teleOn = !!(tele && tele.on && !fades);
-  var teleReady = !!(teleOn && tele.level === 2);
-  setText('pbSpikeLbl', teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike'));
-  if (el.pbSpike && el.pbSpike.classList) {
-    el.pbSpike.classList.toggle('now', teleReady);
-    el.pbSpike.classList.toggle('tele', teleOn && !teleReady);
-  }
-  var tossLocked = !!(p && !fades && p.tossInputCd > 0);
-  var tossDeny = !!(p && !fades && p.tossDenyT > 0);
-  var tossHint = !!(p && !fades && !tossLocked && G.phase === 'rally' && G.tossTele && G.tossTele[side]);
-  if (el.pbToss && el.pbToss.classList) {
-    el.pbToss.classList.toggle('hint', tossHint);
-    el.pbToss.classList.toggle('lock', tossLocked);
-    el.pbToss.classList.toggle('deny', tossDeny);
-    if (tossLocked && el.pbToss.style && el.pbToss.style.setProperty) el.pbToss.style.setProperty('--cd', String(clamp(p.tossInputCd / TOSS_INPUT_CD, 0, 1)));
-  }
-  var sg = p ? clamp(p.sg / SKILL_MAX, 0, 1) : 0;
-  var ready = !!(p && p.sg >= SKILL_MAX && !p.sk && G.screen === 'playing' && !G.attract);
-  var active = !!(p && p.sk && p.skT > 0);
-  setText('pbSkillSub', ready ? tr('skillCue') : (active ? 'ON!' : (Math.round(sg * 100) + '%')));
-  if (el.pbSkill && el.pbSkill.classList) {
-    el.pbSkill.classList.toggle('ready', ready);
-    el.pbSkill.classList.toggle('on', active && !ready);
-  }
-  var pairs = [['pbLeft', 'left'], ['pbRight', 'right'], ['pbSkill', 'skill'], ['pbToss', 'toss'], ['pbJump', 'jump'], ['pbSpike', 'spike']];
-  for (var i = 0; i < pairs.length; i++) {
-    var b = el[pairs[i][0]];
-    if (b && b.classList) b.classList.toggle('down', controlPressed(side, pairs[i][1]));
-  }
-}
-
 /* ---------------- boot ---------------- */
 function initJelly() {
   grabEls();
@@ -9424,7 +9380,7 @@ function initJelly() {
   G.p2Char = rosterIdOr(store.get(KEYS.p2, ''), DEFAULT_P2);
   G.blindPref = store.get(KEYS.blind, '');
   if (G.blindPref !== '0' && G.blindPref !== '1') G.blindPref = '';   // '' = auto (ON for 2P, OFF for 1P)
-  // Beta 1.0.8: dedicated pad bar — auto ON for touch devices / OFF for PC, or the saved jv_pad choice
+  // Beta 1.0.8/1.0.9: touch pad overlay — auto ON for touch devices / OFF for PC, or the saved jv_pad choice
   G.padPref = store.get(KEYS.pad, '');
   if (G.padPref !== '1' && G.padPref !== '0') G.padPref = '';
   G.touchDevice = detectTouchDefault();
@@ -9520,7 +9476,6 @@ function initJelly() {
   bindButton('pt-11', function () { setPts(11); });
   bindButton('pt-15', function () { setPts(15); });
   initOnlineUI();   // v3.0 online lobby buttons
-  initPadBar();     // Beta 1.0.8 dedicated touch pad bar buttons
 
   applyLayout();
   applyLang();
@@ -9669,13 +9624,15 @@ window.__jv = {
   // Beta 1.0.2 additions KEPT in Beta 1.0.3: victory result stage + netVyLimit hook
   netVyLimit: netVyLimit,
   drawVictoryStage: drawVictoryStage, tickVictoryStage: tickVictoryStage, showMatchEnd: showMatchEnd,
-  // Beta 1.0.8 additions: dedicated touch pad bar + TOSS vertical fix + 15-second tutorial + early-rally easing
-  PAD_BAR_FRAC: PAD_BAR_FRAC, TOSS_NET_SAFE: TOSS_NET_SAFE, NETHALF: NETHALF, BR: BR,
+  // Beta 1.0.8/1.0.9 additions: fullscreen canvas overlay pads + TOSS vertical fix + 15-second tutorial + early-rally easing
+  TOSS_NET_SAFE: TOSS_NET_SAFE, NETHALF: NETHALF, BR: BR,
   DIG_VY: DIG_VY, DIG_VX: DIG_VX, DIG_NET_SAFE: DIG_NET_SAFE, DIG_BACK_SAFE: DIG_BACK_SAFE,
   EARLY_RALLY_MAX: EARLY_RALLY_MAX, EARLY_SPEED_MUL: EARLY_SPEED_MUL, EARLY_GRAV_MUL: EARLY_GRAV_MUL, RECEIVE_R_BONUS: RECEIVE_R_BONUS,
   earlyRallyOn: earlyRallyOn, ballSpeedMul: ballSpeedMul, ballGravMul: ballGravMul,
-  padBarActive: padBarActive, detectTouchDefault: detectTouchDefault, noteTouchDevice: noteTouchDevice, togglePad: togglePad,
-  initPadBar: initPadBar, updatePadBarUI: updatePadBarUI, updatePadHudUI: updatePadHudUI,
+  padOverlayOn: padOverlayOn, detectTouchDefault: detectTouchDefault, noteTouchDevice: noteTouchDevice, togglePad: togglePad,
+  updatePadHudUI: updatePadHudUI,
+  // Beta 1.0.9 additions: PC keyboard hint bar (thin glass strip at the bottom edge when the pads are OFF)
+  keyHintModel: keyHintModel, keyBarHTML: keyBarHTML, keyBarVisible: keyBarVisible, updateKeyBarUI: updateKeyBarUI,
   TUT_KEY: TUT_KEY, TUT_STEPS: TUT_STEPS, TUT_DONE_DELAY: TUT_DONE_DELAY, TUT_RETRY_DELAY: TUT_RETRY_DELAY,
   tutorialDoneFlag: tutorialDoneFlag, tutActive: tutActive, tutGravScale: tutGravScale, tutFeedBall: tutFeedBall,
   setupTutStep: setupTutStep, startTutorial: startTutorial, tickTutorial: tickTutorial, tutMarkSuccess: tutMarkSuccess,
