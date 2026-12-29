@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1277b8">
-<meta name="version" content="Beta 1.0.17">
+<meta name="version" content="Beta 1.0.0">
 <title>젤리 스파이크 - 2인용 비치 배구 게임</title>
 <meta name="description" content="귀여운 젤리 캐릭터 레몽과 소다의 2인용 비치 배구 웹 게임! PC 키보드·모바일 터치 모두 지원.">
 <meta name="keywords" content="젤리 스파이크, Jelly Spike, 비치 배구 게임, 2인용 게임, 브라우저 게임, 무료 웹게임, 모바일 게임">
@@ -201,12 +201,19 @@
     padding:14px 20px 16px;color:#f2fbff;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.08);}
   .panel.small{width:420px;}
   .panel h2{margin:0 0 6px;font-family:var(--f-pix);font-size:28px;color:#ffe066;text-shadow:2px 2px 0 var(--ink);letter-spacing:0;}
-  /* v3.2.3: wider two-column rules panel so the new [스킬 쓰는 법] guide + all rules fit a 390px-tall landscape phone with zero clipping */
-  .panel.helpPanel{width:860px;max-width:96%;padding:10px 16px 12px;}
-  .helpPanel h2{font-size:24px;margin-bottom:5px;}
-  .helpBody{display:flex;gap:12px;align-items:flex-start;text-align:left;}
-  .helpLeft{flex:0 0 344px;display:flex;flex-direction:column;gap:7px;min-width:0;}
-  .helpRight{flex:1;min-width:0;}
+  /* Beta 1.0.18: clean tabbed rules modal (Controls / Net & Skills / Rules) — short scannable rows, no wall of text */
+  .panel.helpPanel{width:900px;max-width:96%;padding:8px 14px 9px;}
+  .helpPanel h2{font-size:22px;margin-bottom:2px;}
+  .helpTabs{display:flex;gap:8px;justify-content:center;margin:0 0 6px;}
+  .helpTab{font-family:var(--f-pix);font-size:16px;font-weight:700;line-height:1;color:#e6f6ff;
+    background:rgba(255,255,255,.10);border:3px solid var(--ink);border-radius:12px;min-height:36px;padding:0 18px;
+    box-shadow:0 3px 0 rgba(0,0,0,.30);white-space:nowrap;transition:transform .06s, background .12s;}
+  .helpTab.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 3px 0 #9a5a12;}
+  .helpTab:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.30);}
+  .helpPanes{min-height:244px;}
+  .helpPane{display:none;text-align:left;}
+  .helpPane.on{display:block;}
+  .helpPanel .btn-arcade{min-height:40px;font-size:19px;padding:0 26px;border-radius:12px;box-shadow:0 4px 0 #9a5a12;}
   .meEmoji{font-size:42px;line-height:1.05;}
   .meTitle{font-family:var(--f-pix);font-size:38px;font-weight:700;color:#ffe066;text-shadow:3px 3px 0 var(--ink);letter-spacing:1px;}
   .meTitle.p2{color:#8fe3ff;}
@@ -245,24 +252,49 @@
   .panel.endPanel .btn-arcade{min-height:42px;font-size:17px;padding:0 12px;border-radius:12px;box-shadow:0 4px 0 #9a5a12;}
   .panel.endPanel .btn-arcade.ghost{box-shadow:0 4px 0 rgba(0,0,0,.36);}
   @media (max-height:400px){ .panel.endPanel .meTitle{font-size:31px;margin-top:4px;} .panel.endPanel .meScore{font-size:27px;} .panel.endPanel .btn-arcade{min-height:38px;font-size:15px;} .meChip{font-size:14px;padding:2px 10px;} }
-  .helpGrid{display:flex;flex-direction:column;gap:6px;text-align:left;font-family:var(--f-read);font-size:14.5px;line-height:1.28;margin-bottom:0;}
-  .helpGrid>div{background:rgba(255,255,255,.08);border-radius:12px;padding:5px 9px;border:2px solid rgba(255,255,255,.12);}
-  .helpGrid b{font-family:var(--f-pix);font-size:15px;display:block;margin-bottom:1px;}
+  .helpGrid{display:flex;flex-direction:row;gap:8px;text-align:left;font-family:var(--f-read);font-size:13px;line-height:1.35;margin-bottom:6px;}
+  .helpGrid>div{flex:1;min-width:0;background:rgba(255,255,255,.08);border-radius:12px;padding:5px 10px 6px;border:2px solid rgba(255,255,255,.13);}
+  .helpGrid b{font-family:var(--f-pix);font-size:15px;display:block;margin-bottom:2px;}
   .helpGrid .p1{color:#ffd94a;}
   .helpGrid .p2{color:#8fe3ff;}
-  .helpList{margin:0;padding-left:18px;text-align:left;font-family:var(--f-read);font-size:13.5px;line-height:1.3;}
-  .helpList li{margin-bottom:2px;}
-  .helpList b{color:#ffe066;font-weight:700;}
+  .helpGrid .rowLbl{font-weight:800;color:#bfe9ff;margin-right:3px;}
+  .kbd{display:inline-block;font-family:var(--f-pix);font-size:11.5px;line-height:1;color:var(--ink);
+    background:#fff6dc;border:2px solid var(--ink);border-radius:6px;padding:2px 5px 1px;margin:0 1px;box-shadow:0 2px 0 rgba(0,0,0,.25);}
+  .helpRows{display:flex;flex-direction:column;gap:5px;}
+  .helpRow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.13);
+    border-radius:12px;padding:4px 10px;min-height:40px;}
+  .helpRowIcon{flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:rgba(13,27,42,.5);border:2px solid rgba(255,255,255,.16);
+    display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;}
+  .helpRowBody{flex:1;min-width:0;font-family:var(--f-read);line-height:1.25;}
+  .helpRowTitle{font-family:var(--f-pix);font-size:15px;font-weight:700;color:#ffe066;margin-right:6px;}
+  .helpRowDesc{font-size:13.5px;color:#f4fbff;}
+  .helpRowDesc b{color:#ffe066;font-weight:800;}
+  .sendCard{padding:5px 10px 6px;border-radius:14px;text-align:left;margin-bottom:6px;
+    background:linear-gradient(180deg,rgba(120,230,255,.18) 0%,rgba(40,150,220,.12) 100%);
+    border:3px solid #7ad9f7;box-shadow:0 3px 0 rgba(0,0,0,.25), inset 0 0 0 2px rgba(13,27,42,.6);}
+  .sendHead{font-family:var(--f-pix);font-size:16px;font-weight:700;color:#bfeeff;text-shadow:1.5px 1.5px 0 #0d1b2a;text-align:center;line-height:1.25;margin-bottom:5px;}
+  .sendHead b{color:#ffe066;}
+  .sendSplit{display:flex;gap:8px;}
+  .sendOpt{flex:1;min-width:0;border-radius:11px;padding:5px 9px 6px;background:rgba(9,30,54,.62);border:2px solid rgba(255,255,255,.16);}
+  .sendOpt.short{border-color:#8ff0c0;}
+  .sendOpt.deep{border-color:#ffd27a;}
+  .sendOptTitle{font-family:var(--f-pix);font-size:15px;font-weight:700;line-height:1.15;margin-bottom:2px;}
+  .sendOpt.short .sendOptTitle{color:#9cf5c8;}
+  .sendOpt.deep .sendOptTitle{color:#ffd27a;}
+  .sendOptBody{font-family:var(--f-read);font-size:13px;line-height:1.28;color:#f4fbff;}
+  .sendOptBody b{color:#ffe066;}
+  .sendNote{font-family:var(--f-read);font-size:12px;color:#cfeaff;margin-top:4px;text-align:center;line-height:1.2;}
   /* ================= v3.2.3 스킬 쓰는 법 (2-line highlighted skill guide in the rules modal) ================= */
-  .skillHow{margin:0;padding:6px 10px 7px;border-radius:14px;text-align:left;
+  .skillHow{margin:0 0 6px;padding:4px 10px 5px;border-radius:14px;text-align:left;
     background:linear-gradient(180deg,rgba(255,224,102,.20) 0%,rgba(255,152,46,.14) 100%);
     border:3px solid #ffe066;box-shadow:0 3px 0 rgba(0,0,0,.25), inset 0 0 0 2px rgba(13,27,42,.6);}
-  .skillHowTitle{font-family:var(--f-pix);font-size:17px;font-weight:700;color:#ffe066;text-align:center;
-    text-shadow:2px 2px 0 #0d1b2a;margin:0 0 2px;letter-spacing:0;}
-  .skillHowList{margin:0;padding-left:20px;font-family:var(--f-read);font-size:14.5px;line-height:1.3;color:#ffffff;font-weight:700;}
-  .skillHowList li{margin:0 0 2px;}
+  .skillHowTitle{font-family:var(--f-pix);font-size:16px;font-weight:700;color:#ffe066;text-align:center;
+    text-shadow:1.5px 1.5px 0 #0d1b2a;margin:0 0 1px;letter-spacing:0;line-height:1.2;}
+  .skillHowList{margin:0;padding-left:19px;font-family:var(--f-read);font-size:14px;line-height:1.28;color:#ffffff;font-weight:700;}
+  .skillHowList li{margin:0 0 1px;}
   .skillHowList b{color:#ffe066;font-weight:800;}
-  @media (max-height:420px){ .helpPanel{padding:8px 14px 10px;} .helpPanel h2{font-size:22px;} .helpList{font-size:13px;line-height:1.26;} }
+  @media (max-height:420px){ .helpPanel{padding:6px 14px 7px;} .helpPanel h2{font-size:19px;margin-bottom:2px;} .helpTabs{margin-bottom:5px;} .helpTab{min-height:33px;font-size:15px;} .helpPanes{min-height:232px;} .helpRow{min-height:38px;padding:3px 10px;} .helpRows{gap:4px;} .sendCard{padding:4px 10px 5px;margin-bottom:5px;} .skillHow{padding:3px 10px 4px;margin-bottom:5px;} }
+  #stage.rotated .helpPanel{padding:6px 14px 7px;} #stage.rotated .helpPanel h2{font-size:19px;margin-bottom:2px;} #stage.rotated .helpTabs{margin-bottom:5px;} #stage.rotated .helpTab{min-height:33px;font-size:15px;} #stage.rotated .helpPanes{min-height:232px;} #stage.rotated .helpRow{min-height:38px;padding:3px 10px;} #stage.rotated .helpRows{gap:4px;} #stage.rotated .sendCard{padding:4px 10px 5px;margin-bottom:5px;} #stage.rotated .skillHow{padding:3px 10px 4px;margin-bottom:5px;}
 
   /* ================= v3.0 ONLINE INVITE-CODE LOBBY ================= */
   .onlineBtn{background:linear-gradient(180deg,#c8f3ff 0%,#4fc3f7 100%);color:var(--ink);border-color:var(--ink);
@@ -498,18 +530,40 @@
           <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
           <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.17</div>
+        <div class="verTag" id="verTag">Beta 1.0.0</div>
       </div>
 
-      <!-- ===== HELP ===== -->
+      <!-- ===== HELP (Beta 1.0.18: clean 3-tab rules modal) ===== -->
       <div id="help" class="overlay hidden">
         <div class="panel helpPanel">
           <h2 id="helpTitle">조작법 &amp; 규칙</h2>
-          <div class="helpBody">
-            <div class="helpLeft">
+          <div class="helpTabs" role="tablist">
+            <button id="helpTab0" class="helpTab on" role="tab">🎮 조작법</button>
+            <button id="helpTab1" class="helpTab" role="tab">🏐 네트·스킬</button>
+            <button id="helpTab2" class="helpTab" role="tab">📜 규칙</button>
+          </div>
+          <div class="helpPanes">
+            <div class="helpPane on" id="helpPane0">
               <div class="helpGrid" id="helpGrid">
-                <div><b class="p1">P1 (왼쪽)</b>터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크<br>키보드: A D · W(점프) · S(띄우기) · F / Space</div>
-                <div><b class="p2">P2 (오른쪽)</b>터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크<br>키보드: ← → · ↑ · ↓(띄우기) · Enter</div>
+                <div><b class="p1">P1 (왼쪽)</b>터치: 조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: A D · W · S · F / Space · E / Shift</div>
+                <div><b class="p2">P2 (오른쪽)</b>터치: 조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: ← → · ↑ · ↓ · Enter · / .</div>
+              </div>
+              <div class="helpRows" id="helpRows0"></div>
+            </div>
+            <div class="helpPane" id="helpPane1">
+              <div class="sendCard" id="sendCard">
+                <div class="sendHead" id="sendHead"></div>
+                <div class="sendSplit">
+                  <div class="sendOpt short">
+                    <div class="sendOptTitle" id="sendShortT"></div>
+                    <div class="sendOptBody" id="sendShortB"></div>
+                  </div>
+                  <div class="sendOpt deep">
+                    <div class="sendOptTitle" id="sendDeepT"></div>
+                    <div class="sendOptBody" id="sendDeepB"></div>
+                  </div>
+                </div>
+                <div class="sendNote" id="sendNote"></div>
               </div>
               <div class="skillHow" id="skillHow">
                 <div class="skillHowTitle" id="skillHowTitle">⚡ 스킬 쓰는 법</div>
@@ -518,18 +572,10 @@
                   <li>게이지 <b>MAX!</b> → <b>스킬 버튼 한 번만</b> 누르면 필살기 즉시 발동!</li>
                 </ol>
               </div>
+              <div class="helpRows" id="helpRows1"></div>
             </div>
-            <div class="helpRight">
-              <ul class="helpList" id="helpList">
-                <li>공이 몸에 닿으면 자동으로 받아넘겨요. (1P 모드에선 A/D/W 외에 ←→↑ 키도 함께 쓸 수 있어요!)</li>
-                <li><b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 사거리에 들어오면 스파이크 버튼이 커지며 <b>지금!</b>으로 바뀌어요.</li>
-                <li><b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요!</li>
-                <li>공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!</li>
-                <li>서브는 토스된 공을 치면 시작돼요. 서브 권은 득점한 쪽이 가져가요.</li>
-                <li><b>스킬</b> — 터치·스파이크·랠리 통과·실점으로 게이지가 차고 <b>MAX!</b>가 되면 스킬 버튼을 <b>한 번만</b> 눌러 즉시 발동!</li>
-                <li><b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%!</li>
-                <li><b>3터치 · 띄우기</b> — 자기 진영에서는 공을 3번까지 터치할 수 있어요. <b>띄우기</b>로 공을 높이 띄운 뒤 <b>점프 + 스파이크</b>로 마무리! 4번째 터치는 <b>4터치!</b> 실점이에요.</li>
-              </ul>
+            <div class="helpPane" id="helpPane2">
+              <div class="helpRows" id="helpRows2"></div>
             </div>
           </div>
           <button id="btnHelpClose" class="btn-arcade" style="margin-top:8px">알겠어!</button>
@@ -764,15 +810,28 @@ var READY_T = 0.45;           // serve-ready pause before the toss (was 0.55)
 
 /* ---------------- world constants (virtual pixels, VH tall) ---------------- */
 var VH = 540;
-var GROUNDY = 476;            // sand floor line (ball bounces / players stand here)
-var NETH = 128;               // net height above ground
+// Beta 1.0.20 (friend playtest: "조작 버튼이 너무 바닥쪽에 있어. 키 위치는 놔두고 애들이 게임하는 부분을 위로"):
+// the court floor rose 52px (476 → 424) while the touch pads stayed exactly where they were.
+// Every upward height, launch velocity and vertical gravity is scaled by GROUND_SCALE = (424−17)/(476−17) = 0.88671
+// around the fixed ceiling bounce line y=17, so the play field above the sand keeps the SAME rhythm/timing and
+// the SAME ceiling headroom as Beta 1.0.19 — only compressed into the new, shorter court.
+var GROUNDY = 424;            // sand floor line (ball bounces / players stand here) — was 476
+var CEIL_Y = 4 + 13;          // ceiling bounce line = 4 + BR = 17 (ball centre y)
+var GROUND_SCALE = (GROUNDY - CEIL_Y) / (476 - CEIL_Y);   // 0.8867102396514162
+function scaleYFromOld(y) { return CEIL_Y + (y - CEIL_Y) * GROUND_SCALE; }   // absolute Y of a pre-1.0.20 coordinate
+var NETH = 114;               // net height above ground — 128 × GROUND_SCALE = 113.5 → 114 (net top 310)
 var NETHALF = 10;             // half thickness of net (physics box)
 var BR = 13;                  // ball radius
 var PW = 46, PH = 50;         // mascot body size
 var HITR = 27;                // standing hit circle radius
-var PGRAV = 1500, JUMPV = 650 * TEMPO_MOVE, MOVESPD = 300 * TEMPO_MOVE, AIRSPD = 262 * TEMPO_MOVE;   // Beta 1.0.8: JUMPV 600 → 650 (peak 120 → 141px) for high balls / TOSS
-var BGRAV = 620 * TEMPO_BALL; // ball gravity (×1.12 → 694.4, snappier arcs)
+var PGRAV = 1330, JUMPV = 576 * TEMPO_MOVE, MOVESPD = 300 * TEMPO_MOVE, AIRSPD = 262 * TEMPO_MOVE;   // Beta 1.0.20: 1500/650 × 0.8867 (same jump rhythm, height 140.8 → 124.8px)
+var BGRAV = 550 * TEMPO_BALL; // Beta 1.0.20: 620 × 0.8867 (same arc timing, heights ×0.887)
 var FIXED = 1 / 120;          // physics fixed step
+/* ---------------- Beta 1.0.20: serve toss / hover heights (scaled with the raised ground) ---------------- */
+var SERVE_HOVER_H = 78;       // pre-serve hover height above the server's feet (88 × 0.8867)
+var SERVE_TOSS_H = 82;        // serve toss release height above the server's feet (92 × 0.8867)
+var SERVE_TOSS_VY = 399;      // serve toss pop velocity (450 × 0.8867) — same ~1.1s serve timing, peak 212 → 190
+var SERVE_TOSS_VX = 14;       // tiny sideways drift (unchanged)
 var POINT_DUR = 1.55;         // celebration length (scaled time; was 1.8 → −0.25s dead time)
 var TARGETS = [7, 11, 15];
 
@@ -781,15 +840,15 @@ var SPIKE_T = 0.30;           // spike swing window once armed (s)
 var SPIKE_BUF = 0.16;         // forgiving input buffer: an early tap still fires on contact (s)
 var SPIKE_ASSIST_R = 18;      // extra contact radius while the spike buffer is live (px)
 var SPIKE_ZONE_X = 170;       // spike telegraph: horizontal window around the player (px)
-var SPIKE_ZONE_LO = 292;      // telegraph: ball may be this high above the sand (approaching jump height)
-var SPIKE_IN_TOP = 238;       // in-range zone: highest ball this far above the sand
-var SPIKE_IN_BOT = 60;        // in-range zone: lowest ball this far above the sand
+var SPIKE_ZONE_LO = 259;      // Beta 1.0.20: 292 × 0.8867 — telegraph: ball may be this high above the sand
+var SPIKE_IN_TOP = 211;       // Beta 1.0.20: 238 × 0.8867 — in-range zone: highest ball this far above the sand
+var SPIKE_IN_BOT = 53;        // Beta 1.0.20: 60 × 0.8867 — in-range zone: lowest ball this far above the sand
 
 /* ---------------- v1.0.1 3-TOUCH RULE (same-side re-touch) + TOSS (띄우기) ---------------- */
 var TOUCH_MAX = 3;              // max consecutive touches per side (a 4th touch is an over-touch fault)
 var TOUCH_RETOUCH_CD = 0.24;    // min same-side re-touch cooldown (s) unless a net/wall/ceiling bounce clears it
 var TOSS_R = 62;                // generous TOSS catch radius from the hand centre (normal hit reach = 40)
-var TOSS_VY = 580;              // Beta 1.0.8: high near-vertical pop → peak ≈ 271px above the hand (ball rises to y≈170),
+var TOSS_VY = 514;              // Beta 1.0.20: 580 × 0.8867 → peak ≈ 240px above the hand (same ~1.87s hang, same ceiling margin);
                                 //           high enough for a full jump-spike / Matcha's Sky Shadow turbo-jump slam
 var TOSS_VX = 0;                // Beta 1.0.12: 띄우기 is now a PURE VERTICAL pop (was 16) — the only horizontal motion is
                                 //             the gentle directional nudge TOSS_DIR_VX below (0 = standing still → b.vx 0)
@@ -799,24 +858,26 @@ var TOSS_DIR_VX = 26;           // Beta 1.0.12 (user: "앞으로 가면서 띄�
 var TOSS_BACK_SAFE = 28;        // Beta 1.0.12: a backward nudge's landing x stays at least BR + 28px inside our own back wall
 var TOSS_NET_SAFE = 48;         // Beta 1.0.8: the tossed ball's predicted landing x must stay at least 48px on OUR side of the
                                 //           net box — a TOSS can never carry the ball over to the opponent's court
-/* ---------------- Beta 1.0.12: net-front 넘기기 (deep over-the-net send) ---------------- */
+/* ---------------- Beta 1.0.12 상속 · Beta 1.0.20 전면 업그레이드: net-front 넘기기 (low fast drop / low deep pass) ---------------- */
 var NET_PASS_ZONE = 92;         // px from the net centre cx to the player centre = "네트 바로 앞" (P1: cx − p.x ≤ 92 · P2: p.x − cx ≤ 92)
                                 //   inside this zone + HOLDING toward the net → the bowl becomes 넘기기 / SEND;
                                 //   inside the zone holding backward / neutral → stays normal 띄우기 (nudge / straight up)
-var SEND_FRAC = 0.78;           // 길게 (DEEP) landing target: 78% across the opponent's half measured from the net
-var SEND_DEEP_LO = 0.72, SEND_DEEP_HI = 0.84;   // accepted deep backcourt landing band (72–84% analytic; discrete steps stay inside)
-var SEND_SHORT_FRAC = 0.27;     // 짧게 (DROP) landing target: 27% across the opponent's half — just past the net (22–32% band)
-var SEND_SHORT_LO = 0.20, SEND_SHORT_HI = 0.34; // accepted short-drop landing band
-var SEND_CLEAR = 24;            // preferred clearance above the net tape + ball radius (px) — relaxed to SEND_CLEAR_MIN if needed
-var SEND_CLEAR_MIN = 10;        // tightest clearance used when the ball is right at the net
-var SEND_APEX_MIN = 48;         // ceiling-safe apex floor: the lob's highest ball centre is y = 48 (ceiling clamp is y 17)
+var SEND_FRAC = 0.82;           // Beta 1.0.20 길게 (DEEP) target: 82% across the opponent's half (deep backcourt pass)
+var SEND_DEEP_LO = 0.76, SEND_DEEP_HI = 0.88;   // accepted deep landing band (76–88%)
+var SEND_SHORT_FRAC = 0.28;     // Beta 1.0.20 짧게 (DROP) target: 28% across the opponent's half — paint just past the net
+var SEND_SHORT_LO = 0.24, SEND_SHORT_HI = 0.32; // accepted short-drop landing band (24–32%)
+var SEND_CLEAR = 12;            // preferred low skim clearance above the net tape + ball radius (px) — Beta 1.0.12 was 24 (high chance lob)
+var SEND_CLEAR_MIN = 4;         // tightest clearance tried first (lowest, fastest arc); simulation rejects any tape hit
+var SEND_APEX_MIN = 34;         // ceiling-safe apex floor: ball centre y ≥ 34 (ceiling bounce is y 17; old 48 maps to 44)
 var SEND_VX_MIN = 10;            // floor for the horizontal launch speed (px/s)
-var SEND_HOLD_T = 0.18;         // Beta 1.0.12 hold-charge threshold: quick release (< 0.18s) = 짧게 / DROP · hold ≥ 0.18s = 길게 / DEEP
-var SEND_FLASH_T = 0.28;         // brief gold "길게!" flash on the bowl right after the hold-charge completes
+var SEND_SHORT_MIN_T = 0.58;    // 공정성 바닥선: 최소 비행시간(초) — 반응 + 다이빙 세이브가 가능한 시간
+var SEND_LONG_MIN_T = 0.78;     //       길게도 최소 0.78s 체공 → 상대가 뒤로 빠져 다이빙으로 살릴 수 있음
+var SEND_HOLD_T = 0.18;         // hold-charge threshold: quick release (< 0.18s) = 짧게 / DROP · hold ≥ 0.18s = 길게 / DEEP
+var SEND_FLASH_T = 0.36;        // brief gold "길게!" flash on the bowl/character right after the hold-charge completes
 var TOSS_AWAY_VX = 10;          // Beta 1.0.12 safety: when a 띄우기 ball sits closer than the net barrier − 10px, nudge it gently AWAY
                                 //             from the net (never toward it); otherwise clamp b.vx = 0 so it can never cross on 띄우기
 /* ---------------- Beta 1.0.8: sliding DIG pops the ball HIGH inside our own court ---------------- */
-var DIG_VY = 540;               // High pop like TOSS → ~1.7s hang (peak ≈ 235px) so the jelly stands up into a TOSS / jump-spike combo
+var DIG_VY = 479;               // Beta 1.0.20: 540 × 0.8867 — same ~1.7s hang, peak ≈ 209px (was 235), scaled with the raised ground
 var DIG_VX = 64;                // only a tiny drift toward the middle of our own half (px/s)
 var DIG_NET_SAFE = 44;          // dig landing x stays at least 44px on OUR side of the net box
 var DIG_BACK_SAFE = 26;         // ... and inside our own back wall
@@ -895,7 +956,7 @@ function ballGravMul(r) { return rallyGravMul(r) * (earlyRallyOn(r) ? EARLY_GRAV
 
 /* ---------------- Beta 1.0.8/1.0.9: touch pad overlay + 15-second tutorial ---------------- */
 var TUT_KEY = 'js314_tut_done_v1';   // "tutorial finished or skipped" flag (written ONLY on finish/skip, never at boot)
-var TUT_STEPS = 4;              // Move → TOSS → Jump+SPIKE → SKILL
+var TUT_STEPS = 7;              // Beta 1.0.18: Move & Receive → TOSS → Jump+SPIKE → DROP (short) → DEEP (long) → Dive dig → SKILL
 var TUT_DONE_DELAY = 0.95;      // green-check celebration before the next step (s)
 var TUT_RETRY_DELAY = 0.62;     // short pause before the ball is re-fed after a miss (s)
 // Beta 1.0.9: the Beta 1.0.8 dedicated bottom pad bar is GONE — the court is 100% fullscreen again and the
@@ -1032,10 +1093,10 @@ var ROSTER = [
     id: 'lemong', ko: '레몽', en: 'Lemong', tagKo: '밸런스 에이스', tagEn: 'Balanced Ace',
     arch: 'power',
     skillKo: '썬더 스매시', skillEn: 'Thunder Smash', skillCallKo: '🍋 썬더 스매시!', skillCallEn: '🍋 THUNDER SMASH!',
-    skillDescKo: '다음 스파이크가 번개를 두른 낮고 빠른 로켓샷!', skillDescEn: 'Next spike becomes a low yellow lightning rocket!',
+    skillDescKo: '다음 스파이크가 번개를 두른 초고속 로켓샷 — 상대 코너를 찌르는 강타!', skillDescEn: 'Your next spike becomes a blazing lightning rocket to the far corner!',
     skillShortKo: '⚡ 썬더 스매시 · 코너 번개 로켓', skillShortEn: 'Thunder Smash · Far-corner rocket',
     skillTagKo: '썬더', skillTagEn: 'THUNDER',
-    passiveKo: '올라운더', passiveEn: 'All-Rounder', calloutKo: '올라운더 발동!', calloutEn: 'ACE SPIKE!',
+    passiveKo: '올라운더 · 회복+40%', passiveEn: 'All-Rounder Heal40%', calloutKo: '올라운더 발동!', calloutEn: 'ACE SPIKE!',
     stats: { spd: 4, jmp: 4, pwr: 4 }, body: { w: 1.0, h: 1.0 },
     col: { hi: '#fff6a8', main: '#ffd94a', lo: '#ffab2e', deep: '#e07f14', line: '#33204a', cheek: '#ff8f9c', accent: '#7cdc4c', accent2: '#4fae2c' },
     flame: { a: '255,211,77', b: '255,122,30', c: '255,87,34' }
@@ -1044,7 +1105,7 @@ var ROSTER = [
     id: 'soda', ko: '소다', en: 'Soda', tagKo: '스피드스터', tagEn: 'Speedster',
     arch: 'guard',
     skillKo: '아쿠아 실드', skillEn: 'Aqua Shield', skillCallKo: '💧 아쿠아 실드!', skillCallEn: '💧 AQUA SHIELD!',
-    skillDescKo: '2.2초간 물 방벽 — 받기 범위 +55% + 자동 팝업 세이브!', skillDescEn: '2.2s water barrier: +55% reach + auto pop-up save!',
+    skillDescKo: '2.2초 물 방벽 — 받기 범위 +55%, 강타는 높은 로브로 받아넘김!', skillDescEn: '2.2s water barrier: +55% reach — strong spikes return as a high lob!',
     skillShortKo: '🛡️ 아쿠아 실드 · 범위↑ 자동 세이브', skillShortEn: 'Aqua Shield · Wide auto-save',
     skillTagKo: '실드', skillTagEn: 'SHIELD',
     passiveKo: '롱 다이빙 +30%', passiveEn: 'Long Dive +30%', calloutKo: '롱 다이빙 발동!', calloutEn: 'LONG DIVE!',
@@ -1056,10 +1117,10 @@ var ROSTER = [
     id: 'berry', ko: '베리', en: 'Berry', tagKo: '파워 히터', tagEn: 'Power Hitter',
     arch: 'power',
     skillKo: '메테오 스파이크', skillEn: 'Meteor Spike', skillCallKo: '🍓 메테오 스파이크!', skillCallEn: '🍓 METEOR SPIKE!',
-    skillDescKo: '거대한 홍염 링 + 더 깊은 강타 각도, 세이브 시 수비수 넉백!', skillDescEn: 'Huge crimson ring + steeper smash that knocks the defender back!',
+    skillDescKo: '홍염을 두른 가파른 강타! 이걸 세이브하면 수비수가 뒤로 밀려나요!', skillDescEn: 'A crimson-ringed steep smash — saving it knocks the defender back!',
     skillShortKo: '🔥 메테오 스파이크 · 급강타+넉백', skillShortEn: 'Meteor Spike · Steep hit + knockback',
     skillTagKo: '강타', skillTagEn: 'SMASH',
-    passiveKo: '파워 스파이크', passiveEn: 'Power Spike', calloutKo: '파워 스파이크 발동!', calloutEn: 'POWER SPIKE!',
+    passiveKo: '파워 스파이크 +16%', passiveEn: 'Power Spike +16%', calloutKo: '파워 스파이크 발동!', calloutEn: 'POWER SPIKE!',
     stats: { spd: 3, jmp: 3, pwr: 5 }, body: { w: 1.08, h: 0.94 },
     col: { hi: '#ffd0dc', main: '#ff6f95', lo: '#e83a6c', deep: '#b81e52', line: '#33204a', cheek: '#ffe0ea', accent: '#ffd34d', accent2: '#a86a00' },
     flame: { a: '255,170,200', b: '255,74,120', c: '214,20,80' }
@@ -1068,7 +1129,7 @@ var ROSTER = [
     id: 'matcha', ko: '말차', en: 'Matcha', tagKo: '하늘 점퍼', tagEn: 'Sky Jumper',
     arch: 'tech',
     skillKo: '스카이 섀도우', skillEn: 'Sky Shadow', skillCallKo: '🍵 스카이 섀도우!', skillCallEn: '🍵 SKY SHADOW!',
-    skillDescKo: '빠르고 깎아치는 초고속 내리꽂기 스파이크!', skillDescEn: 'Blazing fast steep cut shot — a rapid downward smash!',
+    skillDescKo: '하늘 높이 뛰어올라 초고속으로 깎아치는 내리꽂기 스파이크!', skillDescEn: 'Leap high and cut a blazing-fast steep smash onto the sand!',
     skillShortKo: '🍃 스카이 섀도우 · 초고속 내리꽂기', skillShortEn: 'Sky Shadow · Rapid steep cut spike',
     skillTagKo: '섀도우', skillTagEn: 'SHADOW',
     passiveKo: '하늘 점프 +11%', passiveEn: 'Sky Jump +11%', calloutKo: '하늘 점프 발동!', calloutEn: 'SKY JUMP!',
@@ -1080,7 +1141,7 @@ var ROSTER = [
     id: 'grape', ko: '포도', en: 'Grape', tagKo: '스핀 트릭스터', tagEn: 'Spin Trickster',
     arch: 'tech',
     skillKo: '커브 마구', skillEn: 'Curve Pitch', skillCallKo: '🍇 커브 마구!', skillCallEn: '🍇 CURVE PITCH!',
-    skillDescKo: '보라 소용돌이 스핀 — 네트 바로 뒤에서 급강하!', skillDescEn: 'Purple vortex spin — drops sharply right past the net tape!',
+    skillDescKo: '스핀을 두른 마구 — 네트를 넘는 순간 속도가 줄며 네트 바로 뒤에서 급강하!', skillDescEn: 'A spinning curve ball — slows over the tape and drops sharply right past the net!',
     skillShortKo: '🌀 커브 마구 · 네트 앞 급낙하', skillShortEn: 'Curve Vortex · Sharp net-drop spin',
     skillTagKo: '드롭', skillTagEn: 'DROP',
     passiveKo: '급낙하 스핀', passiveEn: 'Drop Spin', calloutKo: '급낙하 스핀 발동!', calloutEn: 'DROP SPIN!',
@@ -1092,10 +1153,10 @@ var ROSTER = [
     id: 'peach', ko: '피치', en: 'Peach', tagKo: '철벽 디펜더', tagEn: 'Iron Defender',
     arch: 'guard',
     skillKo: '리와인드 가드', skillEn: 'Rewind Guard', skillCallKo: '🍑 리와인드 가드!', skillCallEn: '🍑 REWIND GUARD!',
-    skillDescKo: '황금 돔이 강력한 스파이크를 부드러운 높은 로브로 받아내고 점프력 업!', skillDescEn: 'Golden dome cushions rocket spikes into a soft high lob + boosts jump!',
+    skillDescKo: '2.4초 되감기 시계 돔 — 닿는 공을 부드러운 높은 로브로 되감고 점프력 +20%!', skillDescEn: '2.4s rewind clock dome: turns any touched ball into a soft high lob, jump +20%!',
     skillShortKo: '⏳ 리와인드 가드 · 강타 완화+점프↑', skillShortEn: 'Rewind Guard · Softens spikes + jump↑',
     skillTagKo: '철벽', skillTagEn: 'GUARD',
-    passiveKo: '철벽 세이브', passiveEn: 'Wide Save', calloutKo: '철벽 세이브 발동!', calloutEn: 'WIDE SAVE!',
+    passiveKo: '철벽 세이브 +8px', passiveEn: 'Wide Save +8px', calloutKo: '철벽 세이브 발동!', calloutEn: 'WIDE SAVE!',
     stats: { spd: 4, jmp: 3, pwr: 4 }, body: { w: 1.05, h: 0.95 },
     col: { hi: '#ffe6d0', main: '#ffb08a', lo: '#ff7f7a', deep: '#e0586a', line: '#33204a', cheek: '#ff8fa0', accent: '#ff6f8a', accent2: '#ffd0dc' },
     flame: { a: '255,214,170', b: '255,130,120', c: '255,70,110' }
@@ -1182,7 +1243,7 @@ var SKILL_CUTIN_DUR = 0.98;     // top cut-in banner lifetime (s) — Beta 1.0.1
 var SKILL_TAP_R = 150;          // tap-to-strike horizontal window on the ball's own half (px)
 var SKILL_ARM_BUF = 0.46;       // wide spike buffer while an attack skill is armed / auto-jumping
 var SKILL_MIN_VX = 820;         // hard horizontal speed floor for every attack-skill shot (px/s at 1.00×)
-var SKILL_MAX_VY = 1150;        // steepest downward slam speed (px/s)
+var SKILL_MAX_VY = 1020;        // Beta 1.0.20: 1150 × 0.8867 — steepest downward slam speed (same spike timing, scaled Y)
 var SKILL_SPD_HEADROOM = 1440;  // keep sqrt(vx²+vy²) under BALL_SPD_CAP so the solver trajectory is exact
 var SKILL_ARM_DUR = 3.2;        // armed (waiting-for-contact) window for every attack skill (s)
 var SKILLS = {
@@ -1190,7 +1251,7 @@ var SKILLS = {
   berry:  { kind: 'meteor',  dur: SKILL_ARM_DUR, spanMix: 0.62, spdMix: 1.18, floor: 1080 },
   soda:   { kind: 'shield',  dur: 2.2, radiusMul: 1.55 },
   peach:  { kind: 'dome',    dur: 2.4, jumpMul: 1.20, radiusMul: 1.16 },
-  matcha: { kind: 'shadow',  dur: SKILL_ARM_DUR, spanMix: 0.86, spdMix: 1.28, floor: 1120 },
+  matcha: { kind: 'shadow',  dur: SKILL_ARM_DUR, spanMix: 1.06, spdMix: 1.12, floor: 980, minVxMix: 0.70 },
   grape:  { kind: 'vortex',  dur: SKILL_ARM_DUR, spanMix: 0.52, spdMix: 1.10, dropGrav: 2400, floor: 1000 }
 };
 function skillDef(charId) { return SKILLS[charId] || SKILLS.lemong; }
@@ -1222,7 +1283,7 @@ function charMods(id) {
     jumpMul: rid === 'matcha' ? 1.11 : (rid === 'peach' ? 0.98 : (rid === 'berry' ? 0.92 : 1.00)),   // matcha +11% (was 1.15), peach 0.98 (was 0.92), berry 0.92
     spikeMul: rid === 'berry' ? 1.16 : (rid === 'soda' ? 0.95 : (s.pwr === 3 ? 0.91 : 1.00)),        // berry ×1.16; soda ×0.95 (was 0.91); matcha 0.91
     blockR: rid === 'matcha' ? 6 : (rid === 'berry' ? 0 : ((s.jmp - 4) * 3)),                           // matcha +6; berry 0 (was -3); peach -3
-    hitBonus: rid === 'peach' ? 8 : (rid === 'soda' ? 4 : 0),            // peach Wide Save +8px (calibrated; brief 5 → 28% quick, 8 → 53%) · soda +4px calibration (40% → 51%)
+    hitBonus: rid === 'peach' ? 8 : (rid === 'soda' ? 4 : (rid === 'berry' ? 2 : (rid === 'grape' ? 3 : 0))),   // Beta 1.0.19: Berry +2px / Grape +3px — the two sub-45% kits' missing reach, 1,080-match calibrated            // peach Wide Save +8px (calibrated; brief 5 → 28% quick, 8 → 53%) · soda +4px calibration (40% → 51%)
     digBonus: rid === 'peach' ? 8 : 0,                                    // peach Wide Save +8px dive reach (calibrated with hitBonus 8)
     bufferMul: rid === 'peach' ? 0.20 / SPIKE_BUF : 1,                    // peach: forgiving spike buffer 0.20s (was 0.26)
     steep: rid === 'grape' ? 0.70 : 1,                                   // grape Drop Spin: 30% shorter landing span (aimSpeed is NO LONGER penalised — full 940 speed)
@@ -1338,16 +1399,28 @@ var I18N = {
     nickLabel: '🏷 닉네임', nickMy: '🏷 내 닉네임', nickPlaceholder: '8자까지', nickAria: '닉네임 (최대 8자)',
     nickCtrlHint: '최대 8자', onSlotNick: '🏷 {nick}',
     helpTitle: '조작법 & 규칙',
-    helpP1: 'P1 (왼쪽)', helpP1Body: '터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: A D · W(점프) · S(띄우기) · F / Space(스파이크) · E / Shift(스킬)',
-    helpP2: 'P2 (오른쪽)', helpP2Body: '터치: 조이스틱(좌우) · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: ← → · ↑(점프) · ↓(띄우기) · Enter(스파이크) · / . (스킬)',
-    helpLi1: '공이 몸에 닿으면 자동으로 받아넘겨요. (1P 모드에선 A/D/W 외에 ←→↑ 키도 함께 쓸 수 있어요!)',
-    helpLi2: '<b>공중 스파이크</b> — 점프한 공중에서 스파이크 버튼을 누르고 치면 불꽃 강타! 공이 사거리에 들어오면 스파이크 버튼이 커지며 <b>지금!</b>으로 바뀌어요. 조금 일찍 눌러도 0.16초까지 자동으로 이어져요!',
-    helpLi3: '<b>다이빙</b> — 땅에서 방향 + 스파이크 버튼을 누르면 낮게 파고들어 공을 살려요! 공중에서 방향을 안 누르고 스파이크를 치면 정면 대각선 강타, 방향을 누르면 더 깎거나 더 깊게!',
-    helpLi4: '공이 상대 코트 땅에 닿으면 1점. 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
-    helpLi5: '서브는 토스된 공을 쳐서 넣어요. 실패하면 <b>폴트</b> — 한 번 더! 두 번째도 실패하면 <b>더블 폴트</b>: 상대가 1점을 얻고 서브 권을 가져가요.',
-    helpLi6: '<b>스킬</b> — 터치(+8%)·스파이크(+14%)·랠리 통과(+5%)·실점(+13%)으로 게이지가 차고, <b>MAX!</b>일 때 스킬 버튼(PC: E/Shift, P2: / ·)을 <b>한 번만</b> 누르면 즉시 발동! 가까이에 공이 있으면 바로 필살기, 멀면 다음 터치에 확실히 터져요!',
-    helpLi7: '<b>상성</b> — 🔥 파워 &gt; 💧 수비 &gt; ⚡ 테크 &gt; 🔥 파워. 유리한 상성은 스킬 게이지 +12%, 위력 +10%! 블라인드 픽에선 시작 전까지 상대 선택이 숨겨져요.',
-    helpLi8: '<b>3터치 · 띄우기</b> — 자기 진영에서는 공을 3번까지 터치할 수 있어요. <b>띄우기</b>로 공을 높이 띄운 뒤 <b>점프 + 스파이크</b>로 마무리! 4번째 터치는 <b>4터치!</b> 실점이에요.',
+    helpTab0: '🎮 조작법', helpTab1: '🏐 네트·스킬', helpTab2: '📜 규칙',
+    helpP1: 'P1 (왼쪽)', helpP1Body: '<span class="rowLbl">터치</span>조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br><span class="rowLbl">키보드</span><span class="kbd">A</span><span class="kbd">D</span> 이동 · <span class="kbd">W</span> 점프 · <span class="kbd">S</span> 띄우기 · <span class="kbd">F</span>/<span class="kbd">Space</span> 스파이크 · <span class="kbd">E</span>/<span class="kbd">Shift</span> 스킬',
+    helpP2: 'P2 (오른쪽)', helpP2Body: '<span class="rowLbl">터치</span>조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br><span class="rowLbl">키보드</span><span class="kbd">←</span><span class="kbd">→</span> 이동 · <span class="kbd">↑</span> 점프 · <span class="kbd">↓</span> 띄우기 · <span class="kbd">Enter</span> 스파이크 · <span class="kbd">/</span> <span class="kbd">.</span> 스킬',
+    // Beta 1.0.18 — clean tabbed rules modal (Controls tab rows)
+    helpR0_1t: '이동 & 리시브', helpR0_1d: '몸에 닿으면 <b>자동 리시브</b>! 조이스틱(PC: <span class="kbd">A</span><span class="kbd">D</span>)으로 공에 다가가요. 1P에선 <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span>도 OK!',
+    helpR0_2t: '띄우기 (TOSS)', helpR0_2d: '공을 내 코트 위로 <b>높게</b> 띄워요! (<span class="kbd">S</span>/<span class="kbd">↓</span>/띄우기 버튼) → 점프 스파이크로 마무리!',
+    helpR0_3t: '점프 스파이크', helpR0_3d: '공중에서 스파이크! 사거리면 버튼이 <b>지금!</b>으로 변해요. 방향으로 각도 조절 — <b>앞=짧게 · 뒤=깊게</b>.',
+    helpR0_4t: '다이빙 디그', helpR0_4d: '땅에서 <b>방향 + 스파이크</b>(<span class="kbd">F</span>) → 낮게 파고들어 먼 공을 살려요!',
+    // Beta 1.0.18 — Net & Skills tab: net-front SEND (short / long) + skill guide + 3-touch
+    sendHead: '🏐 네트 앞 <b>넘기기</b> — 네트 쪽 방향(▶)을 누른 채 <b>띄우기</b>! 톡=짧게 · 꾹=길게',
+    sendShortT: '톡! 짧게! (급드롭)', sendShortB: '<b>0.18초 미만</b> 톡 → 네트 너머 <b>24~32%</b>로 낮고 빠르게 툭! (다이빙으로 살릴 수 있는 공정 거리)',
+    sendDeepT: '꾹! 길게! (깊은 패스)', sendDeepB: '<b>0.18초 이상</b> 꾹 → 상대 뒷줄 <b>76~88%</b>로 낮고 탄력 있게 쭉! (다이빙 세이브 가능)',
+    sendNote: '※ 길게를 눌렀는데 각이 어려우면 짧게로 바뀌지 않고 <b>가장 깊게 닿는 안전한 착지점</b>으로 가요. 스파이크보다 낮고 느린 패스!',
+    helpR1_1t: '스킬 게이지', helpR1_1d: '터치 <b>+8%</b> · 스파이크 <b>+14%</b> · 네트 통과 <b>+5%</b> · 실점 <b>+13%</b>로 충전!',
+    helpR1_2t: '3터치 규칙', helpR1_2d: '자기 진영에서 최대 <b>3번</b> 터치! 4번째는 <b>4터치!</b> 실점이에요.',
+    helpR1_3t: '캐릭터 스킬 미리보기', helpR1_3d: '캐릭터 선택 카드의 <b>[스킬 보기]</b>로 6젤리의 필살기를 미리 볼 수 있어요!',
+    // Beta 1.0.18 — Rules tab rows
+    helpR2_1t: '점수', helpR2_1d: '공이 상대 코트 땅에 닿으면 <b>1점</b>! 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
+    helpR2_2t: '서브', helpR2_2d: '토스된 공을 쳐서 서브! 실패 = <b>폴트</b>(한 번 더), 두 번째 실패 = <b>더블 폴트</b>(상대 1점 + 서브권).',
+    helpR2_3t: '상성', helpR2_3d: '<b>파워 &gt; 수비 &gt; 테크 &gt; 파워</b>. 유리하면 스킬 게이지 <b>+12%</b> · 위력 <b>+10%</b>!',
+    helpR2_4t: '랠리 가속', helpR2_4d: '랠리 <b>5 / 10 / 15회</b>마다 공이 빨라져요! 10회부터는 조금씩 더 가속!',
+    helpR2_5t: '블라인드 픽', helpR2_5d: '2P에선 시작 전까지 상대 선택이 숨겨져요.',
     ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', ctrlSend: '넘기기', callSend: '넘기기!', ctrlDeep: '길게!', callShort: '짧게!', callDeep: '길게!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!', touchWarnSub: '다음 터치가 마지막!',
     skillTip: '한 번만 누르면 즉시 발동!',
     btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택',
@@ -1420,13 +1493,20 @@ var I18N = {
     keyMove: '이동', keyJump: '점프', keyToss: '띄우기', keySpike: '스파이크', keySkill: '스킬', keyDive: '다이빙',
     keyDiveVal: '지상 방향 + 스파이크',
     btnTutT: '⚡ 튜토리얼', tutSkip: '건너뛰기 ▶', tutSkipAria: '튜토리얼 건너뛰기',
-    tutBadge: '⚡ 15초 튜토리얼',
-    tut1Title: '1. 이동', tut1Hint: '조이스틱 (PC: A · D)으로 좌우로 움직여 봐!',
-    tut2Title: '2. 띄우기', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가!',
-    tut3Title: '3. 점프 + 스파이크', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)!',
-    tut4Title: '4. 스킬 (MAX!)', tut4Hint: '게이지 MAX! — 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
+    tutBadge: '⚡ 기초 튜토리얼',
+    tut1Title: '1. 이동 & 리시브', tut1Hint: '조이스틱 (PC: A · D)으로 공에 다가가! 몸에 닿으면 자동 리시브!',
+    tut2Title: '2. 띄우기 (TOSS)', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가!',
+    tut3Title: '3. 점프 스파이크', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)! 방향으로 각도 조절(앞=짧게·뒤=깊게)',
+    tut4Title: '4. 넘기기 · 짧게! (급드롭)', tut4Hint: '네트 앞! ▶ 누른 채 띄우기 톡!(0.18초 미만) → 24~32%로 낮고 빠르게!',
+    tut5Title: '5. 넘기기 · 길게! (깊은 패스)', tut5Hint: '네트 앞! ▶ 누른 채 띄우기 꾹!(0.18초 이상) → 76~88%로 낮고 탄력 있게!',
+    tut6Title: '6. 다이빙 디그', tut6Hint: '공 쪽 방향(◀) + 스파이크(PC: F) → 다이빙으로 먼 공 살리기!',
+    tut7Title: '7. 스킬 (MAX!)', tut7Hint: '게이지 MAX! — 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
     tutSuccess: '좋아! 성공!', tutRetry2: '괜찮아, 한 번 더!', tutRetry3: '아쉽다! 다시 한 번!',
-    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동 → 띄우기 → 점프 스파이크 → 스킬, 4단계 모두 해냈어요!',
+    tutRetryNet: '네트 쪽 방향(▶)을 누른 채 띄우기! 방향 없으면 그냥 띄우기!',
+    tutRetryTapShort: '톡! 0.18초 미만으로 누르면 24~32% 짧게!',
+    tutRetryHoldDeep: '꾹! 0.18초 이상 누르면 76~88% 길게!',
+    tutRetryDive: '방향(◀) + 스파이크로 다이빙!',
+    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동·리시브 → 띄우기 → 점프 스파이크 → 짧게 → 길게 → 다이빙 → 스킬 · 7단계 완료!',
     tutPlay: '▶ 바로 경기 시작', tutHome: '타이틀'
   },
   en: {
@@ -1449,16 +1529,25 @@ var I18N = {
     nickLabel: '🏷 Nickname', nickMy: '🏷 My Nickname', nickPlaceholder: 'Up to 8', nickAria: 'Nickname (max 8 characters)',
     nickCtrlHint: 'Max 8', onSlotNick: '🏷 {nick}',
     helpTitle: 'Controls & Rules',
-    helpP1: 'P1 (Left)', helpP1Body: 'Touch: JOYSTICK (left/right) · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: A D · W (JUMP) · S (TOSS) · F / Space (SPIKE) · E / Shift (SKILL)',
-    helpP2: 'P2 (Right)', helpP2Body: 'Touch: JOYSTICK (left/right) · JUMP · TOSS · SPIKE · SKILL<br>Keyboard: ← → · ↑ (JUMP) · ↓ (TOSS) · Enter (SPIKE) · / . (SKILL)',
-    helpLi1: 'The ball bounces off your body automatically. (In 1P mode, arrow keys ←→↑ work alongside A/D/W!)',
-    helpLi2: '<b>Air Spike</b> — press SPIKE in mid-air and hit the ball for a blazing smash! When the ball is in range the SPIKE button pops gold and says <b>HIT!</b>, and an early tap buffers up to 0.16s!',
-    helpLi3: '<b>Dive</b> — on the ground, hold a direction + SPIKE to dive low and save the ball! In the air, no direction = a clean diagonal spike; hold a direction to aim steeper or deeper.',
-    helpLi4: 'Ball on the opponent\'s sand = 1 point. Reach the target first and lead by <b>2</b> to win!',
-    helpLi5: 'Hit the tossed ball over the net to serve. Miss it and that\'s a <b>fault</b> — one more try. Fail twice and it\'s a <b>double fault</b>: the opponent gets the point and the serve.',
-    helpLi6: '<b>Skill</b> — touches (+8%), spikes (+14%), rally crossings (+5%) and conceding a point (+13%) fill the gauge. At <b>MAX!</b> tap SKILL (PC: E/Shift, P2: / ·) <b>once</b> to unleash! Near the ball = instant strike; far = guaranteed on the next touch!',
-    helpLi7: '<b>Matchup</b> — 🔥 Power &gt; 💧 Guard &gt; ⚡ Tech &gt; 🔥 Power: the advantaged side gets +12% gauge charge and +10% skill power! Blind pick hides the opponent\'s choice until the start.',
-    helpLi8: '<b>3 Touches · TOSS</b> — each side may touch the ball up to 3 times. Pop it up with <b>TOSS</b>, then finish with a <b>jump + SPIKE</b>! A 4th touch is a <b>4 TOUCHES!</b> fault.',
+    helpTab0: '🎮 Controls', helpTab1: '🏐 Net & Skills', helpTab2: '📜 Rules',
+    helpP1: 'P1 (Left)', helpP1Body: '<span class="rowLbl">Touch</span>JOYSTICK · JUMP · TOSS · SPIKE · SKILL<br><span class="rowLbl">Keyboard</span><span class="kbd">A</span><span class="kbd">D</span> move · <span class="kbd">W</span> jump · <span class="kbd">S</span> toss · <span class="kbd">F</span>/<span class="kbd">Space</span> spike · <span class="kbd">E</span>/<span class="kbd">Shift</span> skill',
+    helpP2: 'P2 (Right)', helpP2Body: '<span class="rowLbl">Touch</span>JOYSTICK · JUMP · TOSS · SPIKE · SKILL<br><span class="rowLbl">Keyboard</span><span class="kbd">←</span><span class="kbd">→</span> move · <span class="kbd">↑</span> jump · <span class="kbd">↓</span> toss · <span class="kbd">Enter</span> spike · <span class="kbd">/</span> <span class="kbd">.</span> skill',
+    helpR0_1t: 'Move & Receive', helpR0_1d: 'Body contact = <b>auto receive</b>! Move with the JOYSTICK (PC: <span class="kbd">A</span><span class="kbd">D</span>) to meet the ball. In 1P, <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span> work too!',
+    helpR0_2t: 'Toss (TOSS)', helpR0_2d: 'Pop the ball <b>high</b> over your own court! (<span class="kbd">S</span>/<span class="kbd">↓</span>/TOSS pad) → finish with a jump spike!',
+    helpR0_3t: 'Jump Spike', helpR0_3d: 'SPIKE in mid-air! In range the button flips to <b>HIT!</b> Hold a direction to aim — <b>toward net = steep · away = deep</b>.',
+    helpR0_4t: 'Diving Dig', helpR0_4d: 'On the ground, <b>direction + SPIKE</b> (<span class="kbd">F</span>) → slide low and save the far ball!',
+    sendHead: '🏐 Net-front <b>SEND</b> — hold toward the net (▶) and press <b>TOSS</b>! Tap = SHORT · Hold = LONG',
+    sendShortT: 'Tap: SHORT! (DROP)', sendShortB: '<b>Under 0.18s</b> tap → low, fast drop <b>24–32%</b> past the net! (fair range for a diving save)',
+    sendDeepT: 'Hold: LONG! (DEEP)', sendDeepB: '<b>0.18s or more</b> hold → low, springy pass deep to <b>76–88%</b>! (saveable by dive)',
+    sendNote: '※ A tough angle never turns LONG into a short drop — it keeps the <b>deepest safe landing</b> instead. Lower and slower than a spike!',
+    helpR1_1t: 'Skill Gauge', helpR1_1d: 'Touch <b>+8%</b> · spike <b>+14%</b> · net crossing <b>+5%</b> · concede <b>+13%</b> to charge!',
+    helpR1_2t: '3-Touch Rule', helpR1_2d: 'Up to <b>3 touches</b> on your side — a 4th is a <b>4 TOUCHES!</b> fault.',
+    helpR1_3t: 'Skill Preview', helpR1_3d: 'Tap <b>[PREVIEW]</b> on a character card to watch each jelly\'s ultimate!',
+    helpR2_1t: 'Scoring', helpR2_1d: 'Ball on the opponent\'s sand = <b>1 point</b>! First to the target with a <b>2-point lead</b> wins!',
+    helpR2_2t: 'Serve', helpR2_2d: 'Hit the tossed ball to serve! Miss = <b>fault</b> (one more); miss twice = <b>double fault</b> (opponent +1 point & serve).',
+    helpR2_3t: 'Matchup', helpR2_3d: '<b>Power &gt; Guard &gt; Tech &gt; Power</b>. Advantage gives <b>+12%</b> skill charge and <b>+10%</b> power!',
+    helpR2_4t: 'Rally Rush', helpR2_4d: 'The rally speeds up at <b>5 / 10 / 15</b> — and keeps building gently from 10!',
+    helpR2_5t: 'Blind Pick', helpR2_5d: 'In 2P, the opponent\'s pick stays hidden until the start.',
     ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', ctrlSend: 'SEND', callSend: 'SEND!', ctrlDeep: 'DEEP!', callShort: 'DROP!', callDeep: 'DEEP!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!', touchWarnSub: 'Next touch is the LAST!',
     skillTip: 'Tap once to unleash!',
     btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY',
@@ -1531,13 +1620,20 @@ var I18N = {
     keyMove: 'Move', keyJump: 'Jump', keyToss: 'Toss', keySpike: 'Spike', keySkill: 'Skill', keyDive: 'Dive',
     keyDiveVal: 'ground: dir + Spike',
     btnTutT: '⚡ Tutorial', tutSkip: 'Skip ▶', tutSkipAria: 'Skip tutorial',
-    tutBadge: '⚡ 15-SEC TUTORIAL',
-    tut1Title: '1. Move', tut1Hint: 'Move left / right with the JOYSTICK (PC: A · D)!',
-    tut2Title: '2. Toss', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high!',
-    tut3Title: '3. Jump + SPIKE', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)!',
-    tut4Title: '4. Skill (MAX!)', tut4Hint: 'Gauge is MAX! — tap SKILL (PC: E) to fire your ultimate!',
+    tutBadge: '⚡ BASIC TUTORIAL',
+    tut1Title: '1. Move & Receive', tut1Hint: 'Move with the JOYSTICK (PC: A · D) to meet the ball — body contact = auto receive!',
+    tut2Title: '2. Toss (TOSS)', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high!',
+    tut3Title: '3. Jump + SPIKE', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)! Hold a direction to aim (toward net = steep, away = deep)!',
+    tut4Title: '4. SEND · SHORT! (DROP)', tut4Hint: 'At the net: hold ▶ + quick TOSS tap (< 0.18s) → low, fast drop to 24–32%!',
+    tut5Title: '5. SEND · LONG! (DEEP)', tut5Hint: 'At the net: hold ▶ + hold TOSS (≥ 0.18s) → low, springy pass to 76–88%!',
+    tut6Title: '6. Diving Dig', tut6Hint: 'Hold toward the ball (◀) + SPIKE (PC: F) → dive and save the far ball!',
+    tut7Title: '7. Skill (MAX!)', tut7Hint: 'Gauge is MAX! — tap SKILL (PC: E) to fire your ultimate!',
     tutSuccess: 'Nice! Success!', tutRetry2: 'No worries, try again!', tutRetry3: 'Almost! One more try!',
-    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Jump Spike → Skill — all 4 steps cleared!',
+    tutRetryNet: 'Hold toward the net (▶) while pressing TOSS! With no direction it is a plain TOSS!',
+    tutRetryTapShort: 'Quick tap! (< 0.18s) for a 24–32% SHORT drop!',
+    tutRetryHoldDeep: 'Hold it! (≥ 0.18s) for a 76–88% LONG pass!',
+    tutRetryDive: 'Hold ◀ + SPIKE to dive!',
+    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Jump Spike → Drop → Deep → Dive → Skill — all 7 steps cleared!',
     tutPlay: '▶ Play now', tutHome: 'Title'
   }
 };
@@ -2038,7 +2134,7 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (predSpin) { predSpin *= Math.max(0, 1 - 0.9 * dt); if (Math.abs(predSpin) < 0.5) predSpin = 0; }
     t += dt;
-    if (b.y - r < 4) { b.y = 4 + r; if (b.vy < 0) b.vy = -b.vy * 0.72; }
+    if (b.y - r < 4) { b.y = CEIL_Y; if (b.vy < 0) b.vy = -b.vy * 0.72; }
     // v1.0.1: predict the REAL wall rebound (same WALL_REST / cap as stepBall) so the AI and the skill-shot
     // solver can read back-wall rebounds accurately.  Beta 1.0.1: crisp 0.78 restitution is back.
     if (b.x - r < 0) { b.x = r; if (b.vx < 0) { b.vx = Math.min(WALL_REBOUND_VX_MAX, -b.vx * WALL_REST); if (b.vy < 0) b.vy *= 0.5; out.wallHit = true; } }
@@ -2068,7 +2164,7 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
       }
     }
     if (b.vy > 0 && mine(b.x)) {
-      if (out.jumpT === null && b.y >= GROUNDY - 150) { out.jumpT = t; out.jumpX = b.x; }
+      if (out.jumpT === null && b.y >= GROUNDY - 133) { out.jumpT = t; out.jumpX = b.x; }   // Beta 1.0.20: 150 × 0.8867
       if (out.strikeT === null && b.y >= strikeY) { out.strikeT = t; out.strikeX = b.x; }
     }
     if (b.y + r >= GROUNDY) { out.groundT = t; out.groundX = b.x; break; }
@@ -2184,22 +2280,23 @@ function drawBackground(ctx, vw, t, bw) {
   }
   bgCropped = true;
   // canvas fallback (shown briefly before the image loads, or if it is unavailable)
-  var g1 = ctx.createLinearGradient(0, 0, 0, 290);
+  var _h292 = scaleYFromOld(292), _h384 = scaleYFromOld(384), _h388 = scaleYFromOld(388), _h390 = scaleYFromOld(390);
+  var g1 = ctx.createLinearGradient(0, 0, 0, _h292);
   g1.addColorStop(0, '#3aa9ea'); g1.addColorStop(0.6, '#7cd3f6'); g1.addColorStop(1, '#c9f2ff');
-  ctx.fillStyle = g1; ctx.fillRect(0, 0, vw, 292);
-  var g2 = ctx.createLinearGradient(0, 292, 0, 390);
+  ctx.fillStyle = g1; ctx.fillRect(0, 0, vw, _h292);
+  var g2 = ctx.createLinearGradient(0, _h292, 0, _h390);
   g2.addColorStop(0, '#1278c4'); g2.addColorStop(0.55, '#2bb7e2'); g2.addColorStop(1, '#6fe0e8');
-  ctx.fillStyle = g2; ctx.fillRect(0, 292, vw, 100);
+  ctx.fillStyle = g2; ctx.fillRect(0, _h292, vw, _h390 - _h292);
   // island
   ctx.fillStyle = '#3f9a54';
-  ctx.beginPath(); ctx.ellipse(vw * 0.38, 292, 130, 16, 0, PI, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(vw * 0.38, _h292, 130, 16, 0, PI, TAU); ctx.fill();
   ctx.fillStyle = '#59b866';
-  ctx.beginPath(); ctx.ellipse(vw * 0.42, 292, 70, 11, 0, PI, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(vw * 0.42, _h292, 70, 11, 0, PI, TAU); ctx.fill();
   // sand
-  var g3 = ctx.createLinearGradient(0, 388, 0, VH);
+  var g3 = ctx.createLinearGradient(0, _h388, 0, VH);
   g3.addColorStop(0, '#fde9bb'); g3.addColorStop(0.5, '#f8d797'); g3.addColorStop(1, '#eebf75');
-  ctx.fillStyle = g3; ctx.fillRect(0, 384, vw, VH - 384);
-  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(0, 384, vw, 6);
+  ctx.fillStyle = g3; ctx.fillRect(0, _h384, vw, VH - _h384);
+  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(0, _h384, vw, 6);
 }
 
 /* ---------------- v3.2 KST (Asia/Seoul, UTC+9) day / night atmosphere ----------------
@@ -2600,13 +2697,13 @@ function drawCourt(ctx, vw, t) {
 /* ---------------- shadows ---------------- */
 function drawShadows(ctx) {
   var b = G.ball;
-  var hgt = clamp((GROUNDY - b.y) / 430, 0, 1);
+  var hgt = clamp((GROUNDY - b.y) / 381, 0, 1);   // Beta 1.0.20: 430 × 0.8867
   var rx = BR * (1.32 - 0.62 * hgt), ry = rx * 0.36;
   ctx.fillStyle = 'rgba(92,52,16,' + (0.40 * (1 - 0.5 * hgt)).toFixed(3) + ')';
   ctx.beginPath(); ctx.ellipse(b.x, GROUNDY + 2, rx, ry, 0, 0, TAU); ctx.fill();
   for (var i = 0; i < 2; i++) {
     var p = P[i];
-    var jh = clamp((GROUNDY - p.y) / 190, 0, 1);
+    var jh = clamp((GROUNDY - p.y) / 169, 0, 1);   // Beta 1.0.20: 190 × 0.8867
     var w2 = 25 * (1 - 0.42 * jh);
     ctx.fillStyle = 'rgba(92,52,16,' + (0.34 * (1 - 0.5 * jh)).toFixed(3) + ')';
     ctx.beginPath(); ctx.ellipse(p.x, GROUNDY + 2, w2, 6.5 * (1 - 0.35 * jh), 0, 0, TAU); ctx.fill();
@@ -3408,6 +3505,7 @@ function drawSkillCutin(ctx, t) {
   var txt = charSkillCall(c.char);
   var size = curLang() === 'en' ? 30 : 36;
   var side = c.idx === 0 ? -1 : 1;
+  if (viewMirrorOn()) side = -side;   // Beta 1.0.0: guest left-side view — own ultimates whip in from the guest's (left) side
   var slide = (1 - easeOutCubic(inK)) * side * 170;
   var y = 106;   // clear of the scoreboard (was 78 → sat over its bottom edge)
   ctx.save();
@@ -4123,7 +4221,8 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
   var chargeF = charging ? clamp((tossP.sendHoldT || 0) / SEND_HOLD_T, 0, 1) : 0;
   var chargedFlash = !!(tossP && !fades && !charging && (tossP.sendFlashT || 0) > 0);
   var deepBuf = !!(tossP && !fades && tossP.tossBuf > 0 && tossP.sendBufDeep);
-  var deepReady = !!(charging && (tossP.sendHoldT || 0) >= SEND_HOLD_T) || chargedFlash || deepBuf;
+  var deepArmed = !!(tossP && !fades && (tossP.sendDeep || deepBuf));
+  var deepReady = !!(charging && (tossP.sendHoldT || 0) >= SEND_HOLD_T) || chargedFlash || deepBuf || deepArmed;   // Beta 1.0.20: stays lit while DEEP is armed
   if (charging) pressed = false;                 // while charging 넘기기 the bowl stays amber + shows the charge ring (not the solid pressed fill)
   var accent = sendMode ? SEND_COL : col;
   var r = c.r * (pressed ? 1.08 : 1);
@@ -4144,6 +4243,20 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
     shapePath(ctx, sh, c.x, c.y, r + 5);
     ctx.fillStyle = 'rgba(255,164,72,0.16)'; ctx.fill();
     ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,179,71,0.90)'; ctx.stroke();
+  }
+  // Beta 1.0.20 꾹! 길게 번쩍: pulsing gold halo + orbiting sparks around the bowl once DEEP is armed / just fired
+  if (deepReady && !fades) {
+    var _dp = 0.5 + 0.5 * Math.sin(t * 18);
+    var _ga = ctx.globalAlpha;
+    ctx.globalAlpha = 1;
+    shapePath(ctx, sh, c.x, c.y, r + 11 + _dp * 5);
+    ctx.fillStyle = 'rgba(255,217,74,' + (0.18 + 0.16 * _dp).toFixed(3) + ')'; ctx.fill();
+    ctx.lineWidth = 4.2 + 2 * _dp; ctx.strokeStyle = 'rgba(255,217,74,0.98)'; ctx.stroke();
+    for (var _si = 0; _si < 4; _si++) {
+      var _sa = t * 7.5 + _si * TAU / 4;
+      drawStar(ctx, c.x + Math.cos(_sa) * (r + 13), c.y + Math.sin(_sa) * (r + 13), 5.5 + 2 * _dp, 2.3, 4, '#fff6b0', '#33204a');
+    }
+    ctx.globalAlpha = _ga;
   }
   // ready hint: subtle thin dashed contour around the cup while the ball is in TOSS reach (never a press look)
   if (tossOn && !pressed) {
@@ -5095,7 +5208,7 @@ function drawSkillPreviewCourt(ctx, c, id, R, loopT) {
     attY = -64 * Math.sin(PI * seg(0.42, 0.86));
     attExpr = t > 0.5 && t < 1.3 ? 'happy' : 'normal';
     var p2 = seg(0.66, 1.10);
-    var mx0 = ax + 30, my0 = floorY - 104, mx1 = c.x + c.w * 0.70, my1 = floorY - 10;
+    var mx0 = ax + 30, my0 = floorY - 104, mx1 = c.x + c.w * 0.675, my1 = floorY - 10;   // Beta 1.0.18: meteor span 0.35×half (spanMix 0.62, matches the live steep smash)
     var pos2 = function (q) { return { x: lerp(mx0, mx1, q), y: lerp(my0, my1, q) - 42 * 4 * q * (1 - q) }; };
     if (t < 0.66) { ball.x = ax + 28; ball.y = floorY - 34 + attY; }
     else {
@@ -5108,6 +5221,8 @@ function drawSkillPreviewCourt(ctx, c, id, R, loopT) {
     defenderTilt = 0.28 * easeOutCubic(seg(1.10, 1.35));
     calloutT = 1.04;
   } else if (kind === 'shield') {
+    // Beta 1.0.18: Soda Aqua Shield (2.2s, +55% reach). A strong spike is deflected into a HIGH chance-ball lob back over the net
+    // into the opponent court (live highLobReturn) — the bubble pops the ball up and away.
     attExpr = t > 0.45 && t < 2.2 ? 'happy' : 'normal';
     var dr = 68 * easeOutCubic(seg(0.40, 0.62));
     dome = { r: dr, col: 'rgba(120,225,255,', stroke: 'rgba(215,250,255,', shape: 'water', alpha: 1 - seg(2.35, 2.75) * 0.85 };
@@ -5118,38 +5233,37 @@ function drawSkillPreviewCourt(ctx, c, id, R, loopT) {
       ball.glowA = 'rgba(120,225,255,0.5)'; ball.glowB = 'rgba(255,255,255,0.9)';
       var posi = function (q) { var qq = clamp(q, 0, 1); return { x: lerp(c.x + c.w - 34, ax + 44, qq), y: lerp(floorY - 70, floorY - 44, qq) - 16 * Math.sin(PI * qq) }; };
       ball.trail = sampleTrail(posi, pi, 5);
-    } else {
-      var u = t - 0.95;
-      var lx = ax + 44 + 62 * u;
-      var ly = floorY - 44 - 240 * u + 310 * u * u;
-      if (ly > floorY - 8) ly = floorY - 8;
-      ball.x = lx; ball.y = ly;
-      var posl = function (uu) { var q = Math.max(0, uu); var yy = floorY - 44 - 240 * q + 310 * q * q; if (yy > floorY - 8) yy = floorY - 8; return { x: ax + 44 + 62 * q, y: yy }; };
-      ball.trail = u < 0.34 ? sampleTrail(posl, u, 4) : [];
-      ball.glowA = 'rgba(120,225,255,0.5)'; ball.glowB = 'rgba(255,255,255,0.9)';
       impact = { x: ax + 44, y: floorY - 44, at: 0.95, col: 'rgba(190,245,255,0.95)', col2: '#ffffff' };
+    } else {
+      // high lob back over the net into the opponent court (lands ~0.66 of their half)
+      var uS = clamp((t - 0.95) / 0.95, 0, 1);
+      var sx0 = ax + 44, sy0 = floorY - 44, sx1 = netX + Math.round(c.w * 0.33), sy1 = floorY - 10;
+      var posS = function (q) { var qq = clamp(q, 0, 1); return { x: lerp(sx0, sx1, qq), y: lerp(sy0, sy1, qq) - 88 * 4 * qq * (1 - qq) }; };
+      var bS = posS(uS); ball.x = bS.x; ball.y = bS.y;
+      ball.trail = uS < 0.5 ? sampleTrail(posS, uS, 5) : [];
+      ball.glowA = 'rgba(120,225,255,0.5)'; ball.glowB = 'rgba(255,255,255,0.9)';
     }
     calloutT = 0.98;
   } else if (kind === 'dome') {
+    // Beta 1.0.18: Peach Rewind Guard (2.4s, jump +20%). The dome is the PINK CLOCK RING — any touched ball is
+    // cushioned into a soft high lob into the opponent court (live cushionLob / highLobReturn).
     attExpr = t > 0.45 && t < 2.2 ? 'happy' : 'normal';
     var dgr = 64 * easeOutCubic(seg(0.40, 0.62));
-    dome = { r: dgr, col: 'rgba(255,224,120,', stroke: 'rgba(255,246,180,', shape: 'dome', alpha: 1 - seg(2.35, 2.75) * 0.85 };
+    dome = { r: dgr, col: 'rgba(255,150,200,', stroke: 'rgba(255,228,240,', shape: 'dome', alpha: 1 - seg(2.35, 2.75) * 0.85 };
     if (t < 0.95) {
       var pd = seg(0.42, 0.95);
       ball.x = lerp(c.x + c.w - 34, ax + 36, pd); ball.y = lerp(floorY - 104, floorY - 56, pd) - 10 * Math.sin(PI * pd);
       ball.glowA = 'rgba(255,80,80,0.6)'; ball.glowB = 'rgba(255,190,120,0.95)';
       var posd = function (q) { var qq = clamp(q, 0, 1); return { x: lerp(c.x + c.w - 34, ax + 36, qq), y: lerp(floorY - 104, floorY - 56, qq) - 10 * Math.sin(PI * qq) }; };
       ball.trail = sampleTrail(posd, pd, 6);
+      impact = { x: ax + 36, y: floorY - 56, at: 0.95, col: 'rgba(255,210,230,0.95)', col2: '#ffffff' };
     } else {
-      var ud = t - 0.95;
-      var dlx = ax + 36 + 68 * ud;
-      var dly = floorY - 56 - 260 * ud + 320 * ud * ud;
-      if (dly > floorY - 8) dly = floorY - 8;
-      ball.x = dlx; ball.y = dly;
-      var posdl = function (uu) { var q = Math.max(0, uu); var yy = floorY - 56 - 260 * q + 320 * q * q; if (yy > floorY - 8) yy = floorY - 8; return { x: ax + 36 + 68 * q, y: yy }; };
-      ball.trail = ud < 0.32 ? sampleTrail(posdl, ud, 4) : [];
-      ball.glowA = 'rgba(255,224,120,0.5)'; ball.glowB = 'rgba(255,255,230,0.95)';
-      impact = { x: ax + 36, y: floorY - 56, at: 0.95, col: 'rgba(255,236,120,0.95)', col2: '#ffffff' };
+      var uD = clamp((t - 0.95) / 0.95, 0, 1);
+      var dx0s = ax + 36, dy0s = floorY - 56, dx1s = netX + Math.round(c.w * 0.34), dy1s = floorY - 10;
+      var posD = function (q) { var qq = clamp(q, 0, 1); return { x: lerp(dx0s, dx1s, qq), y: lerp(dy0s, dy1s, qq) - 108 * 4 * qq * (1 - qq) }; };
+      var bD = posD(uD); ball.x = bD.x; ball.y = bD.y;
+      ball.trail = uD < 0.5 ? sampleTrail(posD, uD, 5) : [];
+      ball.glowA = 'rgba(255,190,220,0.5)'; ball.glowB = 'rgba(255,245,250,0.95)';
     }
     calloutT = 0.98;
   } else if (kind === 'shadow') {
@@ -5160,7 +5274,7 @@ function drawSkillPreviewCourt(ctx, c, id, R, loopT) {
     if (t < 0.68) { ball.x = ax + 30; ball.y = floorY - 34 + attY * 0.92; }
     else {
       var p3 = seg(0.68, 1.04);
-      var hx0 = ax + 30, hy0 = floorY - 140, hx1 = netX + 92, hy1 = floorY - 10;
+      var hx0 = ax + 30, hy0 = floorY - 140, hx1 = netX + Math.round(c.w * 0.30), hy1 = floorY - 10;   // Beta 1.0.19: Sky Shadow lands ~0.59×half (spanMix 1.06) — the preview tracks the live shot again
       var pos3 = function (q) { return { x: lerp(hx0, hx1, q), y: lerp(hy0, hy1, q) - 34 * 4 * q * (1 - q) }; };
       var b3 = pos3(p3); ball.x = b3.x; ball.y = b3.y;
       ball.glowA = 'rgba(80,230,130,0.55)'; ball.glowB = 'rgba(230,255,200,0.95)';
@@ -5225,12 +5339,25 @@ function drawSkillPreviewCourt(ctx, c, id, R, loopT) {
     ctx.beginPath(); ctx.arc(ax, floorY - 28, Math.max(1, dome.r - 6), (t * 1.4) + PI, (t * 1.4) + PI * 1.9); ctx.stroke();
     ctx.restore();
     if (dome.shape === 'dome') {
+      // Beta 1.0.18: Peach's Rewind Guard = pink clock ring (rotating ticks + rewinding hands + rising hearts — the live in-game look)
+      ctx.save();
+      ctx.globalAlpha = da;
+      ctx.translate(ax, floorY - 28);
+      for (var tk = 0; tk < 8; tk++) {
+        var ta = -t * 1.6 + tk * TAU / 8;
+        ctx.strokeStyle = 'rgba(255,228,240,0.9)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(Math.cos(ta) * (dome.r - 10), Math.sin(ta) * (dome.r - 10) * 0.78);
+        ctx.lineTo(Math.cos(ta) * (dome.r - 2), Math.sin(ta) * (dome.r - 2) * 0.78); ctx.stroke();
+      }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-t * 3.2) * 17, Math.sin(-t * 3.2) * 13); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-t * 7.6) * 10, Math.sin(-t * 7.6) * 8); ctx.stroke();
+      ctx.restore();
       for (var chv = 0; chv < 3; chv++) {
-        var cyy = floorY - 112 - ((t * 70 + chv * 26) % 70);
+        var hyy = floorY - 108 - ((t * 34 + chv * 18) % 42);
         ctx.save();
-        ctx.globalAlpha = 0.85 * (1 - ((t * 70 + chv * 26) % 70) / 70) * da;
-        ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(ax - 9, cyy + 8); ctx.lineTo(ax, cyy); ctx.lineTo(ax + 9, cyy + 8); ctx.stroke();
+        ctx.globalAlpha = 0.8 * (1 - ((t * 34 + chv * 18) % 42) / 42) * da;
+        drawHeart(ctx, ax - 26 + chv * 26, hyy, 6, '#ffc2d6', '#7a2c4a');
         ctx.restore();
       }
     }
@@ -5253,6 +5380,11 @@ function drawSkillPreviewCourt(ctx, c, id, R, loopT) {
   }
   if (kind === 'meteor' && t > 1.10 && t < 1.34) {
     drawPreviewRing(ctx, dx0 + defenderShift, floorY - 24, t - 1.10, 0.24, 12, 18, '#ffffff', 3);
+  }
+  // Beta 1.0.18: land rings for the guard lob returns (Aqua Shield / Rewind Guard) when the lob touches the opponent sand
+  if ((kind === 'shield' || kind === 'dome') && t >= 1.90 && t < 2.24) {
+    var lring = kind === 'shield' ? '#bff2ff' : '#ffd0e4';
+    drawPreviewRing(ctx, netX + Math.round(c.w * (kind === 'shield' ? 0.33 : 0.34)), floorY - 10, t - 1.90, 0.30, 5, 24, lring, 3.2);
   }
 
   // ---- mini SKILL pad (bottom-left) filling 0 -> 100% then glowing MAX! ----
@@ -5507,6 +5639,25 @@ function drawSkillAuras(ctx, t) {
     if (!p) continue;
     var cx = p.x, cy = p.y - 26;
     var pulse = 0.5 + 0.5 * Math.sin(t * 9 + i * 1.3);
+    // Beta 1.0.20: visible gold "길게!" flash on the jelly when the 0.18s hold-charge completes / fires (and while armed)
+    var _sndA = (p.sendFlashT > 0) ? clamp(p.sendFlashT / SEND_FLASH_T, 0, 1) : (p.sendDeep ? 0.85 : 0);
+    if (_sndA > 0.03) {
+      var _sp = 0.5 + 0.5 * Math.sin(t * 20);
+      ctx.save();
+      ctx.globalAlpha = _sndA;
+      ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, 47 + 5 * _sp, 0, TAU);
+      ctx.fillStyle = 'rgba(255,217,74,' + (0.16 + 0.14 * _sp).toFixed(3) + ')'; ctx.fill();
+      ctx.lineWidth = 4.2 + 1.8 * _sp; ctx.strokeStyle = '#ffe066'; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fffbe0';
+      ctx.beginPath(); ctx.arc(cx, cy, 52 + 6 * _sp, -PI * 0.75, -PI * 0.15); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 52 + 6 * _sp, PI * 0.25, PI * 0.85); ctx.stroke();
+      for (var _si = 0; _si < 4; _si++) {
+        var _sa = t * 8 + _si * TAU / 4;
+        drawStar(ctx, cx + Math.cos(_sa) * (52 + 6 * _sp), cy + Math.sin(_sa) * (52 + 6 * _sp), 6 + 2 * _sp, 2.5, 4, '#fff6b0', '#33204a');
+      }
+      ctx.restore();
+    }
     if (p.skillFlash > 0) {
       var fk = clamp(p.skillFlash / 0.36, 0, 1);
       var fcol = SKILL_ACT_COL[skillDef(p.sk || p.char).kind] || '#ffe066';
@@ -5630,14 +5781,20 @@ function drawReveal(ctx, t) {
   ctx.globalAlpha = al;
   var p1 = rosterOf(rv.p1), p2 = rosterOf(rv.p2);
   var slide = (1 - easeOutCubic(inK)) * 90;
-  // left (P1) panel
-  drawJellyFace(ctx, cx - 190 - slide, 240, 46, p1, t, 'happy', 1);
-  drawArcadeText(ctx, charName(rv.p1), cx - 190 - slide, 318, curLang() === 'en' ? 26 : 30, '#ffd94a', al);
-  drawPassivePill(ctx, cx - 240 - slide, 338, 100, 22, archBadgeText(rv.p1), ARCH[charArch(rv.p1)].colBg);
-  // right (P2) panel
-  drawJellyFace(ctx, cx + 190 + slide, 240, 46, p2, t, 'happy', 2);
-  drawArcadeText(ctx, charName(rv.p2), cx + 190 + slide, 318, curLang() === 'en' ? 26 : 30, '#8fe3ff', al);
-  drawPassivePill(ctx, cx + 140 + slide, 338, 100, 22, archBadgeText(rv.p2), ARCH[charArch(rv.p2)].colBg);
+  // Beta 1.0.0 guest left-side view: the guest's own pick is shown on the LEFT panel (colors follow the side: gold = P1/host, blue = P2/guest)
+  var mirRev = viewMirrorOn();
+  var lId = mirRev ? rv.p2 : rv.p1, rId = mirRev ? rv.p1 : rv.p2;
+  var lRoster = mirRev ? p2 : p1, rRoster = mirRev ? p1 : p2;
+  var lCol = mirRev ? '#8fe3ff' : '#ffd94a', rCol = mirRev ? '#ffd94a' : '#8fe3ff';
+  var lPh = mirRev ? 2 : 1, rPh = mirRev ? 1 : 2;
+  // left panel
+  drawJellyFace(ctx, cx - 190 - slide, 240, 46, lRoster, t, 'happy', lPh);
+  drawArcadeText(ctx, charName(lId), cx - 190 - slide, 318, curLang() === 'en' ? 26 : 30, lCol, al);
+  drawPassivePill(ctx, cx - 240 - slide, 338, 100, 22, archBadgeText(lId), ARCH[charArch(lId)].colBg);
+  // right panel
+  drawJellyFace(ctx, cx + 190 + slide, 240, 46, rRoster, t, 'happy', rPh);
+  drawArcadeText(ctx, charName(rId), cx + 190 + slide, 318, curLang() === 'en' ? 26 : 30, rCol, al);
+  drawPassivePill(ctx, cx + 140 + slide, 338, 100, 22, archBadgeText(rId), ARCH[charArch(rId)].colBg);
   // VS burst
   var vsc = lerp(0.5, 1, easeOutBack(clamp(rv.t / 0.22, 0, 1)));
   ctx.save(); ctx.translate(cx, 250); ctx.scale(vsc, vsc);
@@ -5898,7 +6055,7 @@ function drawTutorial(ctx, t) {
   if (!tut || tut.complete) return;
   var cx = G.vw / 2;
   var step = clamp(tut.step | 0, 1, TUT_STEPS);
-  var w = Math.min(760, Math.round(G.vw * 0.60)), h = 94, x = Math.round(cx - w / 2), y = 8;
+  var w = Math.min(820, Math.round(G.vw * 0.66)), h = 94, x = Math.round(cx - w / 2), y = 8;
   var title = tr('tut' + step + 'Title'), hint = tr('tut' + step + 'Hint');
   ctx.save();
   // card
@@ -5975,6 +6132,12 @@ function drawWorld(ctx, t) {
   var h = kstHour();
   var pal = kstPalette(h);
   var bw = kstBackdropWeights(h);
+  // Beta 1.0.0 guest left-side view: everything anchored in WORLD space (court, jellies, ball, scoreboard, banners,
+  // callouts, badges) is drawn under a horizontal flip so the guest's own jelly sits on the LEFT. HUD panels that belong
+  // to the screen (touch pads, ping badge, cut-in, reveal) are drawn outside the flip in normal coordinates.
+  var mir = viewMirrorOn();
+  G._mirrorTxt = false;
+  if (mir) { G._mirrorTxt = true; ctx.save(); ctx.translate(vw, 0); ctx.scale(-1, 1); }
   drawBackground(ctx, vw, t, bw);
   var nightArt = bw.night > 0.01 && bgNightReady && !!bgNightImg;
   var sunsetArt = bw.sunset > 0.01 && bgSunsetReady && !!bgSunsetImg;
@@ -6006,17 +6169,26 @@ function drawWorld(ctx, t) {
     ctx.fillStyle = hexToRgba(G.skFlashCol || '#ffe066', 0.22 * sfA); ctx.fillRect(0, 0, vw, VH);
     ctx.restore();
   }
+  if (mir) { ctx.restore(); G._mirrorTxt = false; }
   if (G.screen === 'select') { drawCharacterSelect(ctx, t); return; }
   drawKstTag(ctx);
+  if (mir) { G._mirrorTxt = true; ctx.save(); ctx.translate(vw, 0); ctx.scale(-1, 1); }
   if (!G.tut) drawScoreboard(ctx, t);
+  if (mir) { ctx.restore(); G._mirrorTxt = false; }
   drawNetPing(ctx);
+  if (mir) { G._mirrorTxt = true; ctx.save(); ctx.translate(vw, 0); ctx.scale(-1, 1); }
   if (!G.tut) drawMatchupFlash(ctx, t);
   if (!G.tut) drawBanners(ctx, t);
+  if (mir) { ctx.restore(); G._mirrorTxt = false; }
   if (!G.tut) drawRallyRush(ctx, t);
+  if (mir) { G._mirrorTxt = true; ctx.save(); ctx.translate(vw, 0); ctx.scale(-1, 1); }
   drawCallouts(ctx, t);
+  if (mir) { ctx.restore(); G._mirrorTxt = false; }
   drawSkillCutin(ctx, t);
+  if (mir) { G._mirrorTxt = true; ctx.save(); ctx.translate(vw, 0); ctx.scale(-1, 1); }
   drawTouchBadges(ctx, t);
   if (!G.tut) drawLastTouchWarn(ctx, t);
+  if (mir) { ctx.restore(); G._mirrorTxt = false; }
   drawControls(ctx, t);
   drawTutorial(ctx, t);
   drawReveal(ctx, t);
@@ -6032,6 +6204,7 @@ var G = {
   serveReturnPending: false,   // Beta 1.0.13: true from the server's serve touch until the receiver's first contact (blocks direct serve-return spikes / attack skills)
   ctrlOpen: false,        // Beta 1.0.13: ⚙ 조작 설정 drawer open (pauses physics but keeps the overlay live for preview)
   hudOpen: false,         // Beta 1.0.14: collapsible ≡ HUD popover open (never pauses the match)
+  helpTab: 0,             // Beta 1.0.18: active tab of the clean rules modal (0 조작법 · 1 네트·스킬 · 2 규칙)
   serveFaults: 0,         // 0 = first serve, 1 = on 2nd serve after a fault
   lastPointKind: 'normal',// normal | doubleFault (drives the point banner)
   readyT: READY_T,
@@ -6525,14 +6698,16 @@ function victoryTimpani(ac, dest, delay, vol, dur, f0) {
   victoryCrack(ac, dest, delay, 0.04, vol * 0.30);
 }
 function victoryBrassChord(ac, dest, freqs, start, dur, level) {
+  // Beta 1.0.0: brighter party brass — the sub-octave body (0.5f triangle) was moved up to an octave shimmer (1.5f / 2f / 4f)
+  // so the chord keeps its weight in the phone-speaker band (HP500 energy up, same gain budget)
   for (var i = 0; i < freqs.length; i++) {
     var f = freqs[i];
     var lv = level * (i === freqs.length - 1 ? 1.12 : 1);
     fanfareVoice(ac, dest, 'sawtooth', f * 0.9975, f * 0.9975, dur, lv, start, 0.035, 0.78);
     fanfareVoice(ac, dest, 'sawtooth', f * 1.0025, f * 1.0025, dur, lv, start + 0.008, 0.035, 0.78);
-    fanfareVoice(ac, dest, 'triangle', f * 0.5, f * 0.5, dur, lv * 0.64, start, 0.03, 0.8);
-    fanfareVoice(ac, dest, 'triangle', f * 2, f * 2, dur, lv * 0.62, start, 0.028, 0.78);
-    fanfareVoice(ac, dest, 'sawtooth', f * 4, f * 4, dur, lv * 0.16, start + 0.005, 0.04, 0.72);
+    fanfareVoice(ac, dest, 'triangle', f * 1.5, f * 1.5, dur, lv * 0.60, start, 0.03, 0.8);
+    fanfareVoice(ac, dest, 'triangle', f * 2, f * 2, dur, lv * 0.74, start, 0.028, 0.78);
+    fanfareVoice(ac, dest, 'sawtooth', f * 4, f * 4, dur, lv * 0.24, start + 0.005, 0.04, 0.72);
   }
 }
 // Beta 1.0.17: bright trumpet/arcade lead voice for the ascending victory riff (D5–F#6 range → clear on phone speakers).
@@ -6541,6 +6716,38 @@ function victoryLead(ac, dest, f, start, dur, level) {
   fanfareVoice(ac, dest, 'triangle', f * 0.5, f * 0.5, dur, level * 0.42, start, 0.015, 0.82);
   fanfareVoice(ac, dest, 'triangle', f * 2, f * 2, dur * 0.9, level * 0.5, start, 0.01, 0.8);
 }
+// Beta 1.0.0: hand-clap / party snare layer (band-passed noise double-burst — bright & clear on a phone speaker)
+function victoryClap(ac, dest, delay, vol) {
+  if (!audio.ready || G.muted) return;
+  try {
+    noiseBurst(0.055, vol, delay, 1900, 1300, true);
+    noiseBurst(0.075, vol * 0.85, delay + 0.014, 1700, 1100, true);
+    noiseBurst(0.05, vol * 0.45, delay + 0.004, 950, 420, false);
+  } catch (e) {}
+}
+// Beta 1.0.0: bouncy octave bass pluck (short, round — the party bounce under the brass)
+function victoryBass(ac, dest, f, start, dur, level) {
+  fanfareVoice(ac, dest, 'triangle', f, f, dur, level, start, 0.006, 0.55);
+  fanfareVoice(ac, dest, 'sawtooth', f * 2, f * 2, dur * 0.9, level * 0.34, start, 0.006, 0.5);
+}
+/* Beta 1.0.0 (user: "승리했을 때 좀 더 신나게 바꿔봐 노래"): upbeat 140 BPM PARTY FANFARE in D major.
+   Immediate bright brass hit + cymbal crash + sparkling bell arpeggio at 0.02s → bouncing kick/clap/octave-bass groove
+   → fast I–IV–V–I brass stabs with a hopping high lead melody → high-octave flourish cadence & shimmering tail (~4.6s). */
+var VICTORY_BPM = 140;
+var VICTORY_BEAT = 60 / VICTORY_BPM;        // 0.4286s per beat
+var VICTORY_LEAD_MELODY = [
+  // [freq, beat(0 = first downbeat), dur(s), level]   —— bouncing D-major victory riff
+  [587.33, 0.0, 0.19, 0.185], [587.33, 0.5, 0.16, 0.168], [1174.66, 1.0, 0.19, 0.185], [1174.66, 1.5, 0.16, 0.168],
+  [1479.98, 2.0, 0.19, 0.185], [1318.51, 2.5, 0.16, 0.168], [1174.66, 3.0, 0.19, 0.185], [1318.51, 3.5, 0.16, 0.168],
+  // IV (G): B5–D6–G6–D6
+  [987.77, 4.0, 0.19, 0.185], [1174.66, 4.5, 0.16, 0.168], [1567.98, 5.0, 0.19, 0.185], [1174.66, 5.5, 0.16, 0.168],
+  // V (A): A5–C#6–E6–A6 rising tension
+  [880.00, 6.0, 0.19, 0.185], [1108.73, 6.5, 0.16, 0.168], [1318.51, 7.0, 0.19, 0.185], [1760.00, 7.5, 0.16, 0.174],
+  // final D: high-octave flourish
+  [1174.66, 8.0, 0.32, 0.197], [1479.98, 8.5, 0.19, 0.191], [1760.00, 9.0, 0.19, 0.191], [2349.32, 9.5, 0.36, 0.197],
+  [1760.00, 10.0, 0.16, 0.174], [2349.32, 10.25, 0.34, 0.191]
+];
+var VICTORY_BASS_PATTERN = [0, 12, 0, 12, 7, 12, 7, 12];   // semitone offsets from the bar root (octave bounce), 8ths
 function victoryFanfare() {
   if (!audio.ready || G.muted) return false;
   var ac = audio.ctx;
@@ -6549,66 +6756,77 @@ function victoryFanfare() {
   try {
     // warm brass lowpass → existing master SFX bus (0.55 → 3600Hz lowpass → compressor → -2dB ceiling)
     var warm = ac.createBiquadFilter();
-    warm.type = 'lowpass'; warm.frequency.setValueAtTime(4800, ac.currentTime); if (warm.Q) warm.Q.value = 0.7;
+    warm.type = 'lowpass'; warm.frequency.setValueAtTime(5200, ac.currentTime); if (warm.Q) warm.Q.value = 0.7;
     warm.connect(audio.master);
-    var DB = 0.14;   // Beta 1.0.17: bright brass + snare + cymbal + timpani punch at 0.14s (inside 0.1–0.25s)
-    var i;
-    // 0) tiny 3-hit pickup roll with crisp cracks (0.00–0.09s) → immediate downbeat punch
-    for (i = 0; i < 3; i++) {
-      victoryTimpani(ac, warm, i * 0.045, 0.15 + i * 0.055, 0.16, 90 + i * 4);
-      victoryCrack(ac, audio.master, i * 0.045, 0.035, 0.11 + i * 0.045);
+    var B = VICTORY_BEAT, T0 = 0.02, i;
+    function bt(n) { return T0 + n * B; }
+    // 0) IMMEDIATE PARTY HIT at 0.02s: brass stab + timpani kick + cymbal crash + clap + sparkling 32nd bell arpeggio
+    victoryTimpani(ac, audio.master, T0, 0.42, 0.30, 112);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_D, T0, 1.72, 0.103);
+    victoryCymbal(ac, audio.master, T0, 1.60, 0.22);
+    victoryClap(ac, audio.master, T0, 0.26);
+    var spark0 = [1174.66, 1479.98, 1760.00, 2349.32];
+    for (i = 0; i < spark0.length; i++) {
+      var sd = T0 + i * 0.052, sf = spark0[i];
+      fanfareVoice(ac, audio.master, 'sine', sf, sf, 0.42, 0.185, sd, 0.005, 0.10);
+      fanfareVoice(ac, audio.master, 'triangle', sf * 1.5, sf * 1.5, 0.30, 0.077, sd, 0.005, 0.10);
     }
-    // 1) Section D (I): big chord + snappy ascending lead D5–F#5–A5–D6 + march snare
-    victoryTimpani(ac, audio.master, DB, 0.55, 0.50, 104);
-    victoryBrassChord(ac, warm, VICTORY_CHORD_D, DB, 0.68, 0.106);
-    victoryLead(ac, audio.master, 587.33, 0.14, 0.18, 0.13);
-    victoryLead(ac, audio.master, 739.99, 0.33, 0.16, 0.13);
-    victoryLead(ac, audio.master, 880.00, 0.50, 0.16, 0.13);
-    victoryLead(ac, audio.master, 1174.66, 0.67, 0.17, 0.135);
-    victorySnare(ac, audio.master, 0.14, 0.26); victorySnare(ac, audio.master, 0.33, 0.22);
-    victorySnare(ac, audio.master, 0.50, 0.22); victorySnare(ac, audio.master, 0.67, 0.24);
-    // 2) Section G (IV): G5–B5–D6–G6
-    victoryTimpani(ac, warm, 0.86, 0.26, 0.24, 98);
-    victoryBrassChord(ac, warm, VICTORY_CHORD_G, 0.86, 0.58, 0.103);
-    victoryLead(ac, audio.master, 783.99, 0.86, 0.15, 0.13);
-    victoryLead(ac, audio.master, 987.77, 1.02, 0.14, 0.13);
-    victoryLead(ac, audio.master, 1174.66, 1.17, 0.14, 0.13);
-    victoryLead(ac, audio.master, 1567.98, 1.32, 0.14, 0.135);
-    victorySnare(ac, audio.master, 0.86, 0.24); victorySnare(ac, audio.master, 1.02, 0.22);
-    victorySnare(ac, audio.master, 1.17, 0.22); victorySnare(ac, audio.master, 1.32, 0.24);
-    // 3) Section A (V): E5–A5–C#6–E6 (rising tension)
-    victoryTimpani(ac, warm, 1.48, 0.28, 0.24, 98);
-    victoryBrassChord(ac, warm, VICTORY_CHORD_A, 1.48, 0.58, 0.108);
-    victoryLead(ac, audio.master, 659.25, 1.48, 0.16, 0.13);
-    victoryLead(ac, audio.master, 880.00, 1.65, 0.15, 0.13);
-    victoryLead(ac, audio.master, 1108.73, 1.81, 0.14, 0.13);
-    victoryLead(ac, audio.master, 1318.51, 1.96, 0.12, 0.135);
-    victorySnare(ac, audio.master, 1.48, 0.24); victorySnare(ac, audio.master, 1.65, 0.22);
-    victorySnare(ac, audio.master, 1.81, 0.22); victorySnare(ac, audio.master, 1.96, 0.24);
-    // 4) Final D major tonic + high flourish D6–F#6–A6–D7 → cadence + shimmering bells / cymbals
-    victoryTimpani(ac, audio.master, 2.10, 0.56, 0.60, 108);
-    victoryBrassChord(ac, warm, VICTORY_CHORD_DF, 2.10, 2.20, 0.099);
-    var stab = [587.33, 739.99, 880.00, 1174.66];
-    for (i = 0; i < stab.length; i++) {
-      fanfareVoice(ac, audio.master, 'sawtooth', stab[i], stab[i], 2.10, 0.055, 2.10, 0.03, 0.8);
-      fanfareVoice(ac, audio.master, 'triangle', stab[i] * 2, stab[i] * 2, 2.10, 0.035, 2.10, 0.025, 0.78);
+    // 1) GROOVE: bouncing kick (timpani + crack) on every beat, claps on 2 & 4, and the octave-jump bass in 8ths
+    for (i = 0; i <= 9; i++) {
+      var kt = bt(i);
+      victoryTimpani(ac, warm, kt, (i % 2 === 0) ? 0.26 : 0.20, 0.20, (i % 4 === 3) ? 98 : 108);
+      victoryCrack(ac, audio.master, kt, 0.03, 0.12);
+      if (i % 4 === 1 || i % 4 === 3) { victorySnare(ac, audio.master, kt, 0.26); victoryClap(ac, audio.master, kt, 0.22); }
     }
-    victoryLead(ac, audio.master, 1174.66, 2.10, 0.27, 0.14);
-    victoryLead(ac, audio.master, 1479.98, 2.38, 0.16, 0.135);
-    victoryLead(ac, audio.master, 1760.00, 2.55, 0.16, 0.135);
-    victoryLead(ac, audio.master, 2349.32, 2.72, 0.26, 0.135);
-    victoryLead(ac, audio.master, 1760.00, 3.00, 0.18, 0.12);
-    victoryLead(ac, audio.master, 2349.32, 3.20, 0.55, 0.13);
-    victorySnare(ac, audio.master, 2.10, 0.30); victorySnare(ac, audio.master, 2.38, 0.22);
-    victorySnare(ac, audio.master, 2.55, 0.22); victorySnare(ac, audio.master, 2.72, 0.26);
-    victorySnare(ac, audio.master, 3.00, 0.22); victorySnare(ac, audio.master, 3.20, 0.26);
+    // bright 8th-note hi-hat ticks (very short 6.5–9kHz bursts) — keeps the 140 BPM bounce sparkling on phone speakers
+    for (i = 0; i <= 20; i++) noiseBurst(0.036, (i % 2 === 1) ? 0.12 : 0.09, bt(i * 0.5), 3600, 2500, true);
+    // harmonic rhythm = 2 beats per chord after the opening I:  D(0–3.5) · G(4–5.5) · A(6–7.5) · D final (8+)
+    var bassPlan = [[73.42, 0, 8], [98.00, 4, 4], [110.00, 6, 4], [73.42, 8, 4]];
+    for (var bp = 0; bp < bassPlan.length; bp++) {
+      for (var s = 0; s < bassPlan[bp][2]; s++) {
+        var semi = VICTORY_BASS_PATTERN[s];
+        var bf = bassPlan[bp][0] * Math.pow(2, semi / 12);
+        victoryBass(ac, warm, bf, bt(bassPlan[bp][1] + s * 0.5), 0.17, 0.042);
+      }
+    }
+    victoryBass(ac, warm, 146.83, bt(10), 0.30, 0.065);
+    // bright noise shimmer beds across the I / IV / V sections (keeps the phone-band energy full during the groove)
+    noiseBurst(1.42, 0.075, bt(0.62), 1500, 2600, true);
+    noiseBurst(0.92, 0.075, bt(4.08), 1600, 2800, true);
+    noiseBurst(0.92, 0.075, bt(6.08), 1700, 2900, true);
+    // 2) BRASS STABS: short punchy chord on each beat (party stab) + sustained harmony I → IV → V → I
+    for (i = 1; i <= 7; i++) {
+      if (i === 4 || i === 6) continue;   // chord-change beats carry the long chord
+      var st = (i >= 6) ? VICTORY_CHORD_A : ((i >= 4) ? VICTORY_CHORD_G : VICTORY_CHORD_D);
+      victoryBrassChord(ac, warm, st, bt(i), 0.15, (i === 5 || i === 7) ? 0.062 : 0.045);
+    }
+    victoryBrassChord(ac, warm, VICTORY_CHORD_G, bt(4), 0.84, 0.118);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_A, bt(6), 0.84, 0.106);
+    victoryTimpani(ac, audio.master, bt(4), 0.40, 0.26, 100);
+    victoryClap(ac, audio.master, bt(4), 0.24);
+    victoryTimpani(ac, audio.master, bt(6), 0.34, 0.26, 100);
+    // 3) LEAD MELODY (bright trumpet/arcade voice, D5–D7)
+    for (i = 0; i < VICTORY_LEAD_MELODY.length; i++) {
+      var mn = VICTORY_LEAD_MELODY[i];
+      victoryLead(ac, audio.master, mn[0], bt(mn[1]), mn[2], mn[3]);
+    }
+    // 4) FINAL D MAJOR TONIC (beat 8) + high-octave fanfare flourish + sparkles + big cymbal tail
+    var TF = bt(8);
+    victoryTimpani(ac, audio.master, TF, 0.36, 0.46, 108);
+    victoryBrassChord(ac, warm, VICTORY_CHORD_DF, TF, 1.24, 0.088);
     for (i = 0; i < VICTORY_BELL_NOTES.length; i++) {
-      var bd = 2.74 + i * 0.11, bf = VICTORY_BELL_NOTES[i];
-      fanfareVoice(ac, audio.master, 'sine', bf, bf, 0.62, 0.165, bd, 0.006, 0.10);
-      fanfareVoice(ac, audio.master, 'triangle', bf * 1.5, bf * 1.5, 0.45, 0.066, bd, 0.006, 0.10);
+      var bd = TF + 0.02 + i * 0.095, bn = VICTORY_BELL_NOTES[i];
+      fanfareVoice(ac, audio.master, 'sine', bn, bn, 0.60, 0.18, bd, 0.006, 0.10);
+      fanfareVoice(ac, audio.master, 'triangle', bn * 1.5, bn * 1.5, 0.42, 0.071, bd, 0.006, 0.10);
     }
-    victoryCymbal(ac, audio.master, DB, 1.10, 0.18);
-    victoryCymbal(ac, audio.master, 2.10, 1.90, 0.27);
+    for (i = 0; i < 4; i++) {
+      var td = bt(9.5 + i * 0.25);
+      victorySnare(ac, audio.master, td, 0.22);
+    }
+    victorySnare(ac, audio.master, bt(10), 0.26);
+    victoryClap(ac, audio.master, TF, 0.24);
+    victoryCymbal(ac, audio.master, TF, 1.40, 0.25);
+    noiseBurst(1.15, 0.10, TF, 1700, 2900, true);   // sustained bright shimmer bed under the final D chord (phone-band presence)
     return true;
   } catch (e) {
     try { if (typeof console !== 'undefined' && console.warn) console.warn('[victoryFanfare] failed', e); } catch (e2) {}
@@ -6689,10 +6907,15 @@ function sfx(name) {
       tone('sine', 240, 660, 0.17, 0.22); tone('sine', 660, 990, 0.12, 0.12, 0.07);
       tone('triangle', 330, 520, 0.12, 0.09);
       break;
+    case 'senddrop':
+      // Beta 1.0.20 넘기기 짧게 (low fast drop): crisp "톡—툭!" — short downward tap, unmistakably lighter than a spike
+      tone('triangle', 920, 390, 0.07, 0.20); tone('sine', 540, 250, 0.09, 0.12, 0.03);
+      noiseBurst(0.05, 0.08, 0, 2500, 900, true);
+      break;
     case 'sendup':
-      // Beta 1.0.12 넘기기 (deep over-the-net send): brighter sweeping "휙—뽕!" — toss-up pop + airy rise
-      tone('sine', 300, 720, 0.16, 0.22); tone('triangle', 520, 1180, 0.14, 0.13, 0.06);
-      noiseBurst(0.14, 0.10, 0, 900, 2600, true);
+      // Beta 1.0.20 넘기기 길게 (low springy deep pass): deeper "휙—뽕!" sweep, clearly different from senddrop / spike pow
+      tone('sine', 250, 590, 0.16, 0.21); tone('triangle', 440, 960, 0.14, 0.12, 0.05);
+      noiseBurst(0.13, 0.09, 0, 760, 2300, true);
       break;
     case 'lastTouch':
       // Beta 1.0.4: the 3rd (LAST!) touch — short two-note "위험!" warning chime, clear but never harsh
@@ -6895,6 +7118,10 @@ function gatherInputs() {
     var pp = P[t.side];
     if (t.id === 'left') pp.holdL = true; else if (t.id === 'right') pp.holdR = true;
   });
+  // Beta 1.0.0 guest left-side view: the guest's SCREEN is mirrored, so physical left/right (keys, joystick, ◀▶ pads)
+  // must map to the opposite world direction. Swapping holdL/holdR right here keeps prediction (netPredictGuest),
+  // aim, holdTowardNet (넘기기) and the input packet (world-space l/r) consistent without touching the protocol.
+  if (viewMirrorOn()) { var hmR = P[1].holdL; P[1].holdL = P[1].holdR; P[1].holdR = hmR; }
   // v3.0 ONLINE host: P2's holds / jump / spike edges come from the guest's input packets
   if (G.net && G.net.role === 'host' && G.net.inMatch) applyGuestInput();
 }
@@ -6957,6 +7184,14 @@ function tickSendCharge(p, dt) {
   if (p.sendHoldT >= SEND_HOLD_T) {
     p.sendCharging = false; p.sendHoldT = 0;
     p.sendDeep = true; p.sendFlashT = SEND_FLASH_T; p.tossEdge = true;
+    // Beta 1.0.20: unmistakable gold "꾹! 길게" pop on the jelly itself (the bowl also flashes on its own draw pass)
+    if (typeof addPart === 'function') {
+      addPart({ type: 'ring', x: p.x, y: p.y - 30, vx: 0, vy: 0, life: 0.30, max: 0.30, size: 14, grow: 52, color: 'rgba(255,217,74,0.96)' });
+      for (var fxi = 0; fxi < 8; fxi++) {
+        var fa = -PI / 2 + (fxi - 3.5) * 0.32, fs = rnd(90, 210);
+        addPart({ type: 'spark', x: p.x, y: p.y - 34, vx: Math.cos(fa) * fs, vy: Math.sin(fa) * fs, life: rnd(0.24, 0.42), max: 0.42, size: 3.6, color: fxi % 2 ? '#ffe066' : '#ffc46b', drag: 2.2 });
+      }
+    }
   }
 }
 function cancelSendCharge(p) {
@@ -7323,7 +7558,7 @@ function fireSkill(idx) {
   }
   p.sg = 0; p.sk = p.char; p.skT = d.dur * pm; p.skPow = pm; p.skTipT = 0;
   skillAnnounce(p);
-  if (G.tut && idx === 0 && G.tut.step === 4) tutMarkSuccess();
+  if (G.tut && idx === 0 && G.tut.step === 7) tutMarkSuccess();   // Beta 1.0.18: SKILL is step 7
   if (skillIsGuard(d.kind)) {
     // Soda Aqua Shield / Peach Rewind Guard — the giant bubble / pink clock ring unfolds on the tap itself
     spawnGuardOpenFx(p, d);
@@ -7399,7 +7634,7 @@ function highLobReturn(p, out, vyUp) {
 // missed) into a soft, stable high lob — the "rewind" save chance ball.
 function cushionLob(p, out, b) {
   var pm = p.skPow || 1;
-  highLobReturn(p, out, 620 * pm);
+  highLobReturn(p, out, 550 * pm);   // Beta 1.0.20: 620 × 0.8867
   sfx('chime'); sfx('rewind');
   spawnGuardDeflectFx(p, b, true, 'dome');
   spawnHitSpark(b.x, b.y);
@@ -7505,7 +7740,7 @@ function receiverHome(idx) { return serveSpot(idx, RECEIVER_MID_FRAC); }
 /* ---------------- match flow ---------------- */
 function resetBallForServe() {
   var b = ball, s = P[G.server];
-  b.x = s.x; b.y = s.y - 88; b.vx = 0; b.vy = 0; b.rot = 0; b.spin = 0; b.flame = null;
+  b.x = s.x; b.y = s.y - SERVE_HOVER_H; b.vx = 0; b.vy = 0; b.rot = 0; b.spin = 0; b.flame = null;
   b.ownerSide = 0; b.hitCd = 0; b.retouchCd = 0; b.fiery = 0; b.trail.length = 0; b.netTouch = 0; b.hold = true;
   b.skShot = ''; b.skDropped = false; b.tossLock = false; b.tossLockSide = -1; b.lastHitIdx = -1; b.trappedIdx = -1;
 }
@@ -7537,7 +7772,7 @@ function doToss() {
   G.servePhase = 'toss'; G.stateT = 0;
   G.serveActive = true;       // serve is live: it must clear the net or it is a fault
   G.serveReturnPending = false;   // Beta 1.0.13: cleared on every toss (armed again by the server's serve touch)
-  b.x = s.x; b.y = s.y - 92; b.vx = s.side * 14; b.vy = -450; b.hold = false; b.hitCd = 0; b.retouchCd = 0; b.ownerSide = 0;
+  b.x = s.x; b.y = s.y - SERVE_TOSS_H; b.vx = s.side * SERVE_TOSS_VX; b.vy = -SERVE_TOSS_VY; b.hold = false; b.hitCd = 0; b.retouchCd = 0; b.ownerSide = 0;
   b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0; b.skShot = ''; b.skDropped = false;
   b.tossLock = false; b.tossLockSide = -1; b.lastHitIdx = -1; b.trappedIdx = -1;
   G.hitSeq++;
@@ -7611,27 +7846,34 @@ function tutActive() { return !!(G.tut && !G.tut.complete); }
 // Slow-mo gravity for the auto-fed tutorial balls (returns to 1.0 the instant a step succeeds or outside the tutorial)
 function tutGravScale() {
   if (!G.tut || G.tut.complete || G.tut.successT > 0) return 1;
-  if (G.tut.step === 2) return 0;      // hovering ball in TOSS reach (moved directly by tickTutorial)
+  // Beta 1.0.18 7-step tutorial: every hovering drill ball (1 receive · 2 TOSS · 4 DROP · 5 DEEP · 6 dive · 7 SKILL) sits still,
+  // only step 3 keeps a slow hanging gravity so the jump → SPIKE timing feels real.
   if (G.tut.step === 3) return 0.32;   // slow hanging ball for jump → spike
-  if (G.tut.step === 4) return 0;      // hovering MAX! ball until SKILL is pressed
-  return 1;
+  return 0;
 }
 function tutFeedBall(step) {
   var b = ball, p = P[0];
   b.trail.length = 0; b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
   b.hitCd = 0; b.retouchCd = 0; b.tossLock = false; b.tossLockSide = -1; b.netTouch = 0; b.ownerSide = 0; b.hold = false;
-  var leftLimit = G.vw / 2 - 70;
-  if (step === 2) {
+  var cx = G.vw / 2, leftLimit = cx - 70;
+  if (step === 1) {
+    // step 1 (이동 & 리시브): a soft ball hovering to the right — walk into it and the body receives it automatically
+    b.x = clamp(p.x + 74, 60, leftLimit); b.y = GROUNDY - 32; b.vx = 0; b.vy = 0;
+  } else if (step === 2) {
     // a soft ball drifting into the TOSS reach and hovering there (never drops, never scores)
     b.x = clamp(p.x + 24, 60, leftLimit); b.y = GROUNDY - 80; b.vx = 0; b.vy = 0;
   } else if (step === 3) {
     // a slow hanging ball high above the player — jump and spike it over
-    b.x = clamp(p.x + 6, 60, leftLimit); b.y = GROUNDY - 292; b.vx = 0; b.vy = 0;
-  } else if (step === 4) {
-    // a floating ball beside the player while the gauge is MAX! — press SKILL and the ultimate fires it
-    b.x = clamp(p.x + 26, 60, leftLimit); b.y = GROUNDY - 266; b.vx = 0; b.vy = 0;
+    b.x = clamp(p.x + 6, 60, leftLimit); b.y = GROUNDY - 259; b.vx = 0; b.vy = 0;
+  } else if (step === 4 || step === 5) {
+    // net-front SEND drill: a ball hovering in TOSS reach right beside the net (cx−66 → both DROP 27% and DEEP 78% arcs are physically valid)
+    b.x = cx - 66; b.y = GROUNDY - 78; b.vx = 0; b.vy = 0;
+  } else if (step === 6) {
+    // diving dig drill: a ball hovering low and 150px to the player's left — slide left (direction + SPIKE) to save it
+    b.x = (G.tut && G.tut.anchorX) ? G.tut.anchorX : clamp(p.x - 150, 60, leftLimit); b.y = GROUNDY - 42; b.vx = 0; b.vy = 0;
   } else {
-    b.x = clamp(p.x, BR, leftLimit); b.y = p.y - 88; b.vx = 0; b.vy = 0;
+    // step 7 (SKILL): a floating ball beside the player while the gauge is MAX! — press SKILL and the ultimate fires it
+    b.x = clamp(p.x + 26, 60, leftLimit); b.y = GROUNDY - 236; b.vx = 0; b.vy = 0;
   }
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   if (G.tut) { G.tut.attemptT = 0; G.tut.spiked = false; }
@@ -7640,32 +7882,44 @@ function setupTutStep(step) {
   var t = G.tut; if (!t) return;
   step = clamp(step | 0, 1, TUT_STEPS);
   t.step = step; t.t = 0; t.successT = 0; t.retryT = 0; t.retryKey = ''; t.moved = 0; t.attemptT = 0; t.resetting = 0; t.spiked = false;
-  var p = P[0], q = P[1];
+  var p = P[0], q = P[1], cx = G.vw / 2, leftLimit = cx - 70;
   // the partner jelly just stands still far away (no AI, no collision, no score)
   q.x = G.vw * 0.84; q.y = GROUNDY; q.vx = 0; q.vy = 0; q.onGround = true; q.sg = 0; q.sk = null; q.skT = 0;
   q.holdL = false; q.holdR = false; q.jumpEdge = false; q.spikeEdge = false; q.tossEdge = false; q.diveT = 0; q.spikeT = 0; q.recoverT = 0; q.spikeBuf = 0; q.tossBuf = 0; q.sendCharging = false; q.sendHoldT = 0; q.sendDeep = false; q.sendBufDeep = false; q.sendFlashT = 0; q.tossIntentT = 0;
   p.holdL = false; p.holdR = false; p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
   p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0;
   p.knockT = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY;
-  G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0; G.serveActive = false; G.serveFaults = 0; G.lastPointKind = 'normal';
+  G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0; G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0; G.lastPointKind = 'normal';
+  // Beta 1.0.18: every step is a live rally (ball hover handled by tickTutorial); no serve state, no scoring
+  G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
   if (step === 1) {
-    // walk phase: frozen serve-ready pose (ball hovers overhead, no toss) — just move ◀ / ▶
-    G.phase = 'serve'; G.servePhase = 'ready'; G.readyT = 1e9; G.server = 0;
-    p.sg = 0; p.sk = null; p.skT = 0;
-    resetBallForServe();
+    // 1. move & auto-receive: a soft ball hovers to the right — move into it (or just move 46px)
+    p.x = G.vw * 0.30; p.sg = 0; p.sk = null; p.skT = 0;
+    t.anchorX = clamp(p.x + 74, 60, leftLimit);
     t.startX = p.x;
+    tutFeedBall(1);
   } else if (step === 2) {
-    G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
+    // 2. TOSS: ball hovers in TOSS reach far from the net (pure vertical 띄우기)
     p.sg = 0; p.sk = null; p.skT = 0;
     tutFeedBall(2);
   } else if (step === 3) {
-    G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
+    // 3. jump + SPIKE: slow hanging ball high above the player
     p.sg = 0; p.sk = null; p.skT = 0;
     tutFeedBall(3);
-  } else if (step === 4) {
-    G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
+  } else if (step === 4 || step === 5) {
+    // 4. 네트 앞 톡! 짧게 (DROP)  ·  5. 네트 앞 꾹! 길게 (DEEP) — stand inside NET_PASS_ZONE (cx−86), hold toward net + TOSS
+    p.x = cx - 86; p.sg = 0; p.sk = null; p.skT = 0;
+    t.anchorX = cx - 66;
+    tutFeedBall(step);
+  } else if (step === 6) {
+    // 6. diving dig: ball hovers low 150px to the left; hold ◀ + SPIKE to dive-save
+    p.x = G.vw * 0.36; p.sg = 0; p.sk = null; p.skT = 0;
+    t.anchorX = clamp(p.x - 150, 60, leftLimit);
+    tutFeedBall(6);
+  } else {
+    // 7. SKILL: gauge pre-filled to MAX!, floating ball beside the player
     p.sg = SKILL_MAX; p.sk = null; p.skT = 0; p.skTipT = 0; p.skTipShown = true;
-    tutFeedBall(4);
+    tutFeedBall(7);
   }
   t.prevX = p.x;
 }
@@ -7673,7 +7927,7 @@ function startTutorial(from) {
   unlockAudio();
   resetHudMenu();             // Beta 1.0.14: tutorial hides the HUD → start with the ≡ menu collapsed
   G.attract = false; G.screen = 'playing'; G.paused = false;
-  G.tut = { step: 1, t: 0, successT: 0, retryT: 0, retryKey: '', moved: 0, attemptT: 0, resetting: 0, spiked: false, prevX: 0, startX: 0, complete: false, from: from || 'title' };
+  G.tut = { step: 1, t: 0, successT: 0, retryT: 0, retryKey: '', moved: 0, attemptT: 0, resetting: 0, spiked: false, prevX: 0, startX: 0, anchorX: 0, complete: false, from: from || 'title' };
   if (el.title) el.title.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   if (el.pause) el.pause.classList.add('hidden');
@@ -7736,32 +7990,49 @@ function tickTutorial(dt) {
     }
     return;
   }
-  var p = P[0], b = ball;
+  var p = P[0], b = ball, cx = G.vw / 2, leftLimit = cx - 70;
   if (t.resetting > 0) {
     t.resetting -= dt;
     if (t.resetting <= 0) { t.resetting = 0; tutFeedBall(t.step); }
     return;
   }
   if (t.step === 1) {
+    // 1. move & auto-receive: the soft ball hovers just to the right (walk into it = auto receive)
     t.moved += Math.abs(p.x - t.prevX); t.prevX = p.x;
+    var hx1 = clamp(p.x + 74, 60, leftLimit), hy1 = GROUNDY - 32 + Math.sin(t.t * 2.6) * 3;
+    b.vx = clamp((hx1 - b.x) * 3.2, -160, 160);
+    b.vy = clamp((hy1 - b.y) * 3.2, -120, 120);
+    if (Math.abs(b.x - p.x) > 260 || b.y > GROUNDY + 20) tutFeedBall(1);
     if (t.moved >= 46) tutMarkSuccess();
   } else if (t.step === 2) {
     // the ball softly hovers in TOSS reach beside the player's hand and follows them
-    var hx2 = clamp(p.x + 24, 60, G.vw / 2 - 70), hy2 = GROUNDY - 80 + Math.sin(t.t * 2.6) * 3;
+    var hx2 = clamp(p.x + 24, 60, leftLimit), hy2 = GROUNDY - 80 + Math.sin(t.t * 2.6) * 3;
     b.vx = clamp((hx2 - b.x) * 3.2, -140, 140);
     b.vy = clamp((hy2 - b.y) * 3.2, -110, 110);
     if (Math.abs(b.x - p.x) > 240 || b.y > GROUNDY + 20) tutFeedBall(2);
   } else if (t.step === 3) {
     t.attemptT += dt;
     // the first half second the hanging ball gently drifts over the player so a wobbly walk-in never strands it
-    if (!t.spiked && t.attemptT < 0.5) b.x += (clamp(p.x + 6, 60, G.vw / 2 - 70) - b.x) * Math.min(1, dt * 10);
-  } else if (t.step === 4) {
+    if (!t.spiked && t.attemptT < 0.5) b.x += (clamp(p.x + 6, 60, leftLimit) - b.x) * Math.min(1, dt * 10);
+  } else if (t.step === 4 || t.step === 5) {
+    // 4/5. net-front SEND drill: the ball hovers at a fixed spot right beside the net (cx−66) until TOSS resolves it
+    var hxN = cx - 66, hyN = GROUNDY - 78 + Math.sin(t.t * 2.6) * 2.5;
+    b.vx = clamp((hxN - b.x) * 3.2, -160, 160);
+    b.vy = clamp((hyN - b.y) * 3.2, -120, 120);
+    if (Math.abs(b.x - hxN) > 220 || b.y > GROUNDY + 20) tutFeedBall(t.step);
+  } else if (t.step === 6) {
+    // 6. diving dig: the ball hovers low at the saved anchor 150px to the left — dive into it
+    var hx6 = (t.anchorX || clamp(p.x - 150, 60, leftLimit)), hy6 = GROUNDY - 42 + Math.sin(t.t * 2.6) * 2.5;
+    b.vx = clamp((hx6 - b.x) * 3.2, -180, 180);
+    b.vy = clamp((hy6 - b.y) * 3.2, -140, 140);
+    if (Math.abs(b.x - hx6) > 220 || b.y > GROUNDY + 20) tutFeedBall(6);
+  } else if (t.step === 7) {
     // MAX! gauge is held full while the ball floats beside the player until SKILL is pressed
     if (p.sg < SKILL_MAX && !p.sk) p.sg = SKILL_MAX;
-    var hx4 = clamp(p.x + 26, 60, G.vw / 2 - 70), hy4 = GROUNDY - 266 + Math.sin(t.t * 2.4) * 4;
-    b.vx = clamp((hx4 - b.x) * 3.0, -140, 140);
-    b.vy = clamp((hy4 - b.y) * 3.0, -110, 110);
-    if (Math.abs(b.x - p.x) > 240) tutFeedBall(4);
+    var hx7 = clamp(p.x + 26, 60, leftLimit), hy7 = GROUNDY - 236 + Math.sin(t.t * 2.4) * 4;
+    b.vx = clamp((hx7 - b.x) * 3.0, -140, 140);
+    b.vy = clamp((hy7 - b.y) * 3.0, -110, 110);
+    if (Math.abs(b.x - p.x) > 240) tutFeedBall(7);
   }
 }
 function tutComplete() {
@@ -7928,7 +8199,7 @@ function ballOverheadForSpike(p) {
   if (!onMySide) return false;
   var dx = Math.abs(b.x - p.x);
   if (dx > 88 * rallyCatchScale(G.rally)) return false;      // v3.1: high rallies tighten the auto-spike window
-  if (b.y < GROUNDY - 215 || b.y > GROUNDY - 72) return false;
+  if (b.y < GROUNDY - 191 || b.y > GROUNDY - 64) return false;   // Beta 1.0.20: 215/72 × 0.8867
   if (b.vy < -60) return false;        // still rocketing upward
   return true;
 }
@@ -7945,7 +8216,7 @@ function spikeTelegraph(p) {
   var cs = rallyCatchScale(G.rally);
   var dx = Math.abs(b.x - p.x);
   if (dx > SPIKE_ZONE_X * cs) return out;
-  if (b.y < GROUNDY - SPIKE_ZONE_LO || b.y > GROUNDY - 30) return out;
+  if (b.y < GROUNDY - SPIKE_ZONE_LO || b.y > GROUNDY - 27) return out;   // Beta 1.0.20: 30 × 0.8867
   if (b.vy < -140) return out;           // fired upward from below – too early
   var inZone = dx <= 96 * cs && b.y >= GROUNDY - SPIKE_IN_TOP && b.y <= GROUNDY - SPIKE_IN_BOT;
   out.on = true; out.level = inZone ? 2 : 1;
@@ -8226,7 +8497,7 @@ function stepBall(dt) {
   if (b.fiery > 0) { b.fiery -= dt; if (b.fiery <= 0) b.fiery = 0; }
 
   // ceiling
-  if (b.y - BR < 4) { b.y = 4 + BR; if (b.vy < 0) { b.vy = -b.vy * 0.72; clearTouchLocks(); if (G.phase !== 'ended') sfx('wall'); } }
+  if (b.y - BR < 4) { b.y = CEIL_Y; if (b.vy < 0) { b.vy = -b.vy * 0.72; clearTouchLocks(); if (G.phase !== 'ended') sfx('wall'); } }
   // side walls (the beach court has invisible side boards, like arcade volleyball)
   // v3.2.3 boomerang fix: a spike that reaches the far back wall used to rebound at 84% speed and
   // fly back OVER the net onto the attacker's own sand.  Now the board kills the horizontal rebound
@@ -8365,7 +8636,7 @@ function spawnLastTouchCallout(idx) {
   var isEn = curLang() === 'en';
   var c = {
     idx: idx, last: true, text: touchBadgeText(TOUCH_MAX), col: '#ffe066',
-    x: clamp(p.x, 118, G.vw - 118), y: clamp(p.y - 124, 96, 398),
+    x: clamp(p.x, 118, G.vw - 118), y: clamp(p.y - 124, 87, 355),
     t: 0, dur: 1.05, size: isEn ? 26 : 30, rise: 34
   };
   G.callouts.push(c);
@@ -8407,34 +8678,47 @@ function spawnTossCallout(x, y, kind) {
   var isShort = (kind === 'short');
   var c;
   if (isDeep) {
-    c = { idx: -1, send: 'deep', text: tr('callDeep'), col: '#ffc46b', x: clamp(x, 70, G.vw - 70), y: clamp(y, 90, 420), t: 0, dur: 0.90, size: curLang() === 'en' ? 20 : 22 };
+    c = { idx: -1, send: 'deep', text: tr('callDeep'), col: '#ffc46b', x: clamp(x, 70, G.vw - 70), y: clamp(y, 82, 374), t: 0, dur: 0.90, size: curLang() === 'en' ? 20 : 22 };
   } else if (isShort) {
-    c = { idx: -1, send: 'short', text: tr('callShort'), col: '#b8f5d0', x: clamp(x, 70, G.vw - 70), y: clamp(y, 90, 420), t: 0, dur: 0.78, size: curLang() === 'en' ? 18 : 20 };
+    c = { idx: -1, send: 'short', text: tr('callShort'), col: '#b8f5d0', x: clamp(x, 70, G.vw - 70), y: clamp(y, 82, 374), t: 0, dur: 0.78, size: curLang() === 'en' ? 18 : 20 };
   } else {
-    c = { idx: -1, text: tr('callToss'), col: '#bfefff', x: clamp(x, 70, G.vw - 70), y: clamp(y, 90, 420), t: 0, dur: 0.72, size: curLang() === 'en' ? 18 : 20 };
+    c = { idx: -1, text: tr('callToss'), col: '#bfefff', x: clamp(x, 70, G.vw - 70), y: clamp(y, 82, 374), t: 0, dur: 0.72, size: curLang() === 'en' ? 18 : 20 };
   }
   G.callouts.push(c);
   return c;
 }
-// Beta 1.0.12 넘기기 FX — deep: warm amber ring + sparks · short: soft mint/peach ring + sparks; both sprinkle along the arc
+// Beta 1.0.20 넘기기 FX — 짧게(DROP): mint quick paint-splash (small ring + fast downward droplets)
+//                            길게(DEEP): warm amber springy pass (two rings + sparks along the full deep arc)
 function spawnSendFx(x, y, out, vx, vy, g, deep) {
-  var c1 = deep ? 'rgba(255,196,107,0.92)' : 'rgba(190,246,220,0.92)';
-  var sA = deep ? '#ffe3b0' : '#d8fbe8', sB = deep ? '#ffb347' : '#ffd3a8';
-  addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.36, max: 0.36, size: 12, grow: 64, color: c1 });
-  for (var i = 0; i < 9; i++) {
-    var a = -PI / 2 + rnd(-0.8, 0.8) + out * 0.25, sp = rnd(80, 210);
-    addPart({ type: 'spark', x: x, y: y, vx: Math.cos(a) * sp + out * 70, vy: Math.sin(a) * sp, life: rnd(0.28, 0.5), max: 0.5, size: 3.4, color: i % 2 ? sA : sB, drag: 2.2 });
-  }
-  for (var k = 1; k <= 6; k++) {
-    var tt = k * 0.05;
-    addPart({ type: 'spark', x: x + vx * tt, y: y + vy * tt + 0.5 * g * tt * tt, vx: rnd(-16, 16) + out * 24, vy: rnd(-26, 6), life: 0.36, max: 0.36, size: 3.0, color: k % 2 ? sA : sB, drag: 1.2 });
+  if (deep) {
+    addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.42, max: 0.42, size: 12, grow: 78, color: 'rgba(255,196,107,0.95)' });
+    addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.26, max: 0.26, size: 6, grow: 40, color: 'rgba(255,255,235,0.9)' });
+    for (var i = 0; i < 11; i++) {
+      var a = -PI / 2 + rnd(-0.85, 0.85) + out * 0.28, sp = rnd(95, 230);
+      addPart({ type: 'spark', x: x, y: y, vx: Math.cos(a) * sp + out * 85, vy: Math.sin(a) * sp, life: rnd(0.30, 0.54), max: 0.54, size: 3.5, color: i % 2 ? '#ffe3b0' : '#ffb347', drag: 2.0 });
+    }
+    for (var k = 1; k <= 8; k++) {
+      var tt = k * 0.055;
+      addPart({ type: 'spark', x: x + vx * tt, y: y + vy * tt + 0.5 * g * tt * tt, vx: rnd(-12, 12) + out * 34, vy: rnd(-22, 8), life: 0.40, max: 0.40, size: 3.0, color: k % 2 ? '#ffe3b0' : '#ffb347', drag: 1.1 });
+    }
+  } else {
+    // 톡! 급드롭: compact mint splash that DROPS quickly over the net (no tall lob ring)
+    addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.24, max: 0.24, size: 9, grow: 42, color: 'rgba(190,246,220,0.95)' });
+    for (var j = 0; j < 8; j++) {
+      var aj = -PI / 2 + (j - 3.5) * 0.26 + out * 0.35, sj = rnd(70, 175);
+      addPart({ type: 'spark', x: x, y: y, vx: Math.cos(aj) * sj + out * 105, vy: Math.sin(aj) * sj + 35, life: rnd(0.20, 0.34), max: 0.34, size: 3.2, color: j % 2 ? '#d8fbe8' : '#ffd3a8', drag: 2.4, g: 160 });
+    }
+    for (var q = 1; q <= 4; q++) {
+      var tq = q * 0.04;
+      addPart({ type: 'spark', x: x + vx * tq, y: y + vy * tq + 0.5 * g * tq * tq, vx: out * 56, vy: 55, life: 0.28, max: 0.28, size: 3.0, color: q % 2 ? '#d8fbe8' : '#ffd3a8', drag: 1.4 });
+    }
   }
 }
 function spawnOverTouchCallout(p) {
   if (!p || G.attract) return null;
   if (!G.callouts) G.callouts = [];
   while (G.callouts.length >= CALLOUT_MAX) G.callouts.shift();
-  var c = { idx: p.idx, text: tr('callOverTouch'), col: '#ff7a59', x: clamp(p.x, 90, G.vw - 90), y: clamp(p.y - 118, 112, 400), t: 0, dur: 1.15, size: curLang() === 'en' ? 26 : 28 };
+  var c = { idx: p.idx, text: tr('callOverTouch'), col: '#ff7a59', x: clamp(p.x, 90, G.vw - 90), y: clamp(p.y - 118, 101, 357), t: 0, dur: 1.15, size: curLang() === 'en' ? 26 : 28 };
   G.callouts.push(c);
   return c;
 }
@@ -8525,7 +8809,10 @@ function applyTossPop(p, touchNo) {
   spawnTossFx(b.x, b.y);
   var c = spawnTossCallout(b.x, b.y - 34);
   if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'toss', i: p.idx, x: c.x, y: c.y });
-  if (G.tut && p.idx === 0 && G.tut.step === 2) tutMarkSuccess();
+  if (G.tut && p.idx === 0) {
+    if (G.tut.step === 2) tutMarkSuccess();
+    else if (G.tut.step === 4 || G.tut.step === 5) tutMarkRetry('tutRetryNet');   // Beta 1.0.18: a plain TOSS is not a net-front SEND — remind + re-feed
+  }
   return true;
 }
 // Beta 1.0.12 넘기기 (send over the net): the net-front + toward-net bowl press. deep=true → 길게 (DEEP): a high,
@@ -8537,20 +8824,100 @@ function applyTossPop(p, touchNo) {
 function simulateSendArc(bx, by, vx, vy, g) {
   var cx = G.vw / 2, nL = cx - NETHALF, nR = cx + NETHALF, nT = netTopY();
   var x = bx, y = by, yy = vy, t = 0, dt = 1 / 120;
+  var hitCeil = false;
   for (var i = 0; i < 720; i++) {
     var px = x;
     yy += g * dt; x += vx * dt; y += yy * dt; t += dt;
-    if (y - BR < 4) { y = 4 + BR; if (yy < 0) yy = -yy * 0.72; }
+    if (y - BR < 4) { y = CEIL_Y; if (yy < 0) { yy = -yy * 0.72; hitCeil = true; } }
     if ((px < cx && x >= cx) || (px > cx && x <= cx)) {
-      if (y + BR > nT) return { hitNet: true, landX: x, t: t };
+      if (y + BR > nT) return { hitNet: true, hitCeil: hitCeil, landX: x, t: t };
     }
     var qx = clamp(x, nL, nR), qy = clamp(y, nT, GROUNDY);
     var dx = x - qx, dy = y - qy;
-    if (dx * dx + dy * dy < BR * BR) return { hitNet: true, landX: x, t: t };
-    if (y + BR >= GROUNDY && yy > 0) return { hitNet: false, landX: x, t: t };
-    if (x < BR || x > G.vw - BR) return { hitNet: true, landX: x, t: t };
+    if (dx * dx + dy * dy < BR * BR) return { hitNet: true, hitCeil: hitCeil, landX: x, t: t };
+    if (y + BR >= GROUNDY && yy > 0) return { hitNet: false, hitCeil: hitCeil, landX: x, t: t };
+    if (x < BR || x > G.vw - BR) return { hitNet: true, hitCeil: hitCeil, landX: x, t: t };
   }
-  return { hitNet: true, landX: x, t: t };
+  return { hitNet: true, hitCeil: hitCeil, landX: x, t: t };
+}
+// Beta 1.0.20: one candidate arc for a net-front send.
+// The lowest/fastest ballistic path from the contact to targetFrac that still clears the net near face by `margin`
+// (plus the ball radius) is found analytically, then floored at minT (fair reaction + dive-save time) and capped
+// at the ceiling-safe apex. Exact stepBall simulation verifies the tape clearance and the REAL landing point.
+function sendArcCandidate(b, out, cx, targetFrac, margin, minT, g) {
+  var targetX = clamp(cx + out * targetFrac * cx, BR + 24, G.vw - BR - 24);
+  var dx = (targetX - b.x) * out;
+  if (dx < 20) return null;
+  var netFace = cx - out * (NETHALF + BR);      // near net face (first line the ball edge can touch)
+  var dxNet = (netFace - b.x) * out;
+  if (dxNet <= 0.5) return null;
+  var r = dxNet / dx;
+  if (r <= 0.002 || r >= 0.995) return null;
+  var yLand = GROUNDY - BR, netT = netTopY();
+  var clearY = netT - BR - margin;
+  var need = b.y + (yLand - b.y) * r - clearY;
+  var T = need > 0 ? Math.sqrt((2 * need) / (g * r * (1 - r))) : 0;
+  if (T < minT) T = minT;
+  var vy = (yLand - b.y - 0.5 * g * T * T) / T;   // signed (negative = up)
+  if (vy < 0) {
+    var maxUp = Math.sqrt(2 * g * Math.max(0, b.y - SEND_APEX_MIN));
+    if (-vy > maxUp) {
+      vy = -maxUp;
+      T = (-vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, yLand - b.y))) / g;
+      if (T < 0.05) return null;
+    }
+  }
+  var vx = dx / T;
+  if (vx < SEND_VX_MIN) return null;
+  var tCross = r * T;
+  var yCross = b.y + vy * tCross + 0.5 * g * tCross * tCross;
+  if (yCross > clearY + 0.02) return null;
+  var apexY = vy < 0 ? b.y - (vy * vy) / (2 * g) : b.y;
+  if (apexY < SEND_APEX_MIN) return null;
+  var sim = simulateSendArc(b.x, b.y, out * vx, vy, g);
+  if (sim.hitNet || sim.hitCeil) return null;
+  var landFrac = out > 0 ? (sim.landX - cx) / cx : (cx - sim.landX) / cx;
+  if (landFrac <= 0.02) return null;
+  return { vx: out * vx, vy: vy, T: T, apexY: apexY, landFrac: landFrac, landX: sim.landX, clearance: clearY - yCross, targetFrac: targetFrac, margin: margin };
+}
+// Beta 1.0.20 planSendArc: pick the FIRST valid arc in priority order.
+//   SHORT: target 28% first, then nearest in-band fractions within 24–32%.
+//   DEEP : 82% → 76% (full deep band); if that spot is physically impossible (hugging the net / low contact),
+//          keep searching DOWN into 74% → 50% for the DEEPEST safe landing that actually clears the tape.
+//          DEEP is NEVER downgraded to a SHORT drop — the deep intent stays DEEP and the real landing is recorded.
+function planSendArc(b, out, cx, deep, g) {
+  var margins = [SEND_CLEAR_MIN, 6, 8, SEND_CLEAR, 16, 22, 30, 42];
+  var fracs;
+  if (deep) {
+    fracs = [];
+    for (var f = SEND_FRAC; f >= SEND_DEEP_LO - 0.001; f -= 0.01) fracs.push(Math.round(f * 100) / 100);
+    for (var f2 = 0.74; f2 >= 0.34; f2 -= 0.02) fracs.push(Math.round(f2 * 100) / 100);
+  } else {
+    fracs = [SEND_SHORT_FRAC, 0.30, 0.26, SEND_SHORT_HI, SEND_SHORT_LO];
+  }
+  var minT = deep ? SEND_LONG_MIN_T : SEND_SHORT_MIN_T;
+  for (var fi = 0; fi < fracs.length; fi++) {
+    var targetF = fracs[fi];
+    for (var mi = 0; mi < margins.length; mi++) {
+      var cand = sendArcCandidate(b, out, cx, targetF, margins[mi], minT, g);
+      if (!cand) continue;
+      if (deep) {
+        if (cand.landFrac < SEND_DEEP_LO && targetF >= SEND_DEEP_LO) {
+          // analytic/sim mismatch inside the main deep search: accept only if the actual landing is still close
+          if (Math.abs(cand.landFrac - targetF) > 0.035) continue;
+        }
+        if (cand.landFrac < 0.34) continue;        // extreme fallback never collapses into the 24–32% SHORT band
+      } else {
+        if (cand.landFrac < SEND_SHORT_LO - 0.001 || cand.landFrac > SEND_SHORT_HI + 0.001) {
+          if (Math.abs(cand.landFrac - targetF) > 0.025) continue;
+        }
+        if (cand.landFrac < SEND_SHORT_LO || cand.landFrac > SEND_SHORT_HI) continue;
+      }
+      cand.deep = !!deep;
+      return cand;
+    }
+  }
+  return null;
 }
 function sendOverNet(p, deep) {
   var b = ball;
@@ -8559,75 +8926,14 @@ function sendOverNet(p, deep) {
   deep = deep !== false;                         // default = deep (길게)
   var cx = G.vw / 2, out = p.idx === 0 ? 1 : -1;
   var gm = ballGravMul(G.rally), g = BGRAV * gm;
-  var yLand = GROUNDY - BR, netT = netTopY();
-  var fracTarget = deep ? SEND_FRAC : SEND_SHORT_FRAC;
-  var targetX = clamp(cx + out * fracTarget * cx, BR + 24, G.vw - BR - 24);
-  // distance to the net's NEAR FACE (net box edge + ball radius = where the ball would touch the net side) — the
-  // clearance must hold there, not at the net centre line (the ball is blocked as soon as it touches the box side)
-  var netFace = out > 0 ? (cx - NETHALF - BR) : (cx + NETHALF + BR);
-  var dxNet = out > 0 ? (netFace - b.x) : (b.x - netFace);
-  if (dxNet < 1) dxNet = 1;
-  var distTarget = Math.abs(targetX - b.x);
-  var vyMag = 0, vxMag = 0, picked = false, askedDeep = deep;
-  function validArc(vxM, vyM) {
-    var sim = simulateSendArc(b.x, b.y, out * vxM, -vyM, g);
-    if (sim.hitNet) return -1;
-    var onOpp = out > 0 ? (sim.landX > cx + 8) : (sim.landX < cx - 8);
-    if (!onOpp) return -1;
-    return Math.abs(sim.landX - cx) / cx;
-  }
-  if (deep) {
-    // 길게: the highest ceiling-safe lob (apex y = SEND_APEX_MIN) — relax clearance 24 → 17 → 10 and accept only a
-    // trajectory whose simulated landing is inside the deep band (72–84%).
-    vyMag = Math.sqrt(2 * g * Math.max(40, b.y - SEND_APEX_MIN));
-    var tLandD = (vyMag + Math.sqrt(vyMag * vyMag + 2 * g * Math.max(0, yLand - b.y))) / g;
-    var wantVx = distTarget / tLandD;
-    var clearsD = [SEND_CLEAR, Math.round((SEND_CLEAR + SEND_CLEAR_MIN) / 2), SEND_CLEAR_MIN];
-    for (var di = 0; di < clearsD.length; di++) {
-      var yLimD = netT - BR - clearsD[di];
-      var discD = vyMag * vyMag - 2 * g * (b.y - yLimD);
-      if (discD <= 0) continue;
-      var tClD = (vyMag - Math.sqrt(discD)) / g;
-      if (tClD <= 0.001) continue;
-      var maxVxD = dxNet / (tClD * 1.06);
-      var vxD = Math.min(maxVxD, wantVx);
-      if (vxD < SEND_VX_MIN) continue;
-      var frD = validArc(vxD, vyMag);
-      if (frD >= SEND_DEEP_LO - 0.015 && frD <= SEND_DEEP_HI + 0.015) { vxMag = vxD; picked = true; break; }
-    }
-  }
-  if (!picked) {
-    // 짧게 (or a 길게 request that cannot physically reach the deep band from this spot — e.g. cx−60 → 안전한 짧게!):
-    // search apex heights from just above the clearance line DOWN (lowest, softest arc first) for one whose simulated
-    // arc clears the net box and lands in the short band (20–34%). Each candidate is verified with simulateSendArc.
-    deep = false;
-    fracTarget = SEND_SHORT_FRAC;
-    targetX = clamp(cx + out * fracTarget * cx, BR + 24, G.vw - BR - 24);
-    distTarget = Math.abs(targetX - b.x);
-    var marginsS = [SEND_CLEAR, Math.round((SEND_CLEAR + SEND_CLEAR_MIN) / 2), SEND_CLEAR_MIN];
-    for (var mi = 0; mi < marginsS.length && !picked; mi++) {
-      var yLimS = netT - BR - marginsS[mi];
-      for (var apexY = Math.round(yLimS - 8); apexY >= SEND_APEX_MIN; apexY -= 4) {
-        if (apexY >= b.y - 30) continue;
-        var vyS = Math.sqrt(2 * g * (b.y - apexY));
-        var tLandS = (vyS + Math.sqrt(vyS * vyS + 2 * g * Math.max(0, yLand - b.y))) / g;
-        var vxS = distTarget / tLandS;
-        if (vxS < SEND_VX_MIN) continue;
-        var tCrossS = dxNet / vxS;
-        var yCrossS = b.y - vyS * tCrossS + 0.5 * g * tCrossS * tCrossS;
-        if (yCrossS > yLimS) continue;
-        var frS = validArc(vxS, vyS);
-        if (frS >= SEND_SHORT_LO - 0.02 && frS <= SEND_SHORT_HI + 0.02) { vyMag = vyS; vxMag = vxS; picked = true; break; }
-      }
-    }
-  }
-  if (!picked) {
-    // Beta 1.0.17 P1-4: net clearance is mathematically impossible from here (e.g. x = cx−37, ball hugging the net) →
-    // cleanly fall back to the safe vertical 띄우기 pop/toss (never force SEND_VX_MIN into the tape).
+  var cand = planSendArc(b, out, cx, deep, g);
+  if (!cand) {
+    // Beta 1.0.17 P1-4: net clearance is physically impossible from here (ball hugging the net) → clean vertical
+    // 띄우기 pop/toss. It is NEVER converted into a SHORT drop.
     return applyTossPop(p, touchNo);
   }
-  b.vx = out * vxMag;
-  b.vy = -vyMag;
+  b.vx = cand.vx;
+  b.vy = cand.vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
   b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOSS_BODY_CD; b.netTouch = 0;
   b.tossLock = true; b.tossLockSide = p.idx;
@@ -8635,17 +8941,22 @@ function sendOverNet(p, deep) {
   p.tossBuf = 0;
   p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0;
   p.sendFlashT = deep ? SEND_FLASH_T : 0;
+  p.sendLast = { deep: deep, frac: cand.landFrac, T: cand.T, apexY: cand.apexY, vx: cand.vx, vy: cand.vy, clearance: cand.clearance };
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
-  registerSideTouch(p, touchNo);   // Beta 1.0.16: my touch wipes the opponent's counter / badge / stale 3/3 callout at once
+  registerSideTouch(p, touchNo);   // Beta 1.0.16: my touch wipes the opponent's counter / badge / stale 3/3 touch
   G.serveReturnPending = false;   // Beta 1.0.13: the first serve return played as 넘기기 → rally opens
   spawnTouchBadge(p.idx, touchNo);
   addSkillCharge(p, SKILL_GAIN_TOUCH);
-  sfx(deep ? 'sendup' : 'tossup');
+  sfx(deep ? 'sendup' : 'senddrop');
   spawnSendFx(b.x, b.y, out, b.vx, b.vy, g, deep);
   var c = spawnTossCallout(b.x, b.y - 34, deep ? 'deep' : 'short');
   if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'toss', i: p.idx, x: c.x, y: c.y, snd: deep ? 2 : 1 });
-  if (G.tut && p.idx === 0 && G.tut.step === 2) tutMarkSuccess();
+  if (G.tut && p.idx === 0) {
+    if (G.tut.step === 2) tutMarkSuccess();
+    else if (G.tut.step === 4) { if (!deep) tutMarkSuccess(); else tutMarkRetry('tutRetryTapShort'); }   // step 4 = 톡! 짧게 (DROP)
+    else if (G.tut.step === 5) { if (deep) tutMarkSuccess(); else tutMarkRetry('tutRetryHoldDeep'); }  // step 5 = 꾹! 길게 (DEEP)
+  }
   return true;
 }
 function collidePlayersBall() {
@@ -8731,9 +9042,15 @@ function doHit(p) {
   var b = ball;
   var kind = 'hit';
   var serveTouch = G.phase === 'serve';   // the server's FIRST touch of the toss
+  // Beta 1.0.18 tutorial step 1 (이동 & 리시브): any body contact with the hovering ball = automatic receive → success
+  if (G.tut && p.idx === 0 && G.tut.step === 1 && !serveTouch) tutMarkSuccess();
   // Beta 1.0.13 (bug 8402): the RECEIVER's very first contact of a live serve is a clean receive/toss ONLY —
   // no direct jump-spike / attack-skill slam off the serve. Captured before the flag is cleared below.
   var firstServeReturn = G.serveReturnPending && !serveTouch;
+  // Beta 1.0.19 (user: "글씨도 조정해!"): the 하늘 점프 callout is decided from the state at the START of this contact.  Later in
+  // doHit the serve turns into a rally (G.phase) and the serve-return guard is cleared, so a callout evaluated at the end of the
+  // function saw "sky jump active" and printed the passive text on the SERVE.  Captured here it stays off for both.
+  var skyJumpDisp = skyJumpActive(p);
   // Beta 1.0.12 CONTACT FALLBACK: the ball reached the body while the 넘기기 button is still held (charging < 0.18s)
   // → resolve the send RIGHT NOW (짧게 if < 0.18s, 길게 if ≥ 0.18s) so the held press is never dropped and normalHit
   // can never steal the ball. A power spike / active attack / guard skill still wins.
@@ -8803,7 +9120,7 @@ function doHit(p) {
     var strong = b.fiery > 0 || !!inShot || Math.hypot(b.vx, b.vy) > 700;
     normalHit(p, out);
     if (strong) {
-      highLobReturn(p, out, 470 * (p.skPow || 1));
+      highLobReturn(p, out, 417 * (p.skPow || 1));   // Beta 1.0.20: 470 × 0.8867
       G.shake = Math.max(G.shake, 9); G.shakeT = Math.max(G.shakeT, 0.22);
       spawnGuardDeflectFx(p, b, true, 'shield');
       sfx('bubblepop');
@@ -8850,6 +9167,11 @@ function doHit(p) {
   G.lastHitter = p.idx;
   // Beta 1.0.8 tutorial step 3: a successful airborne spike over the slow hanging ball clears the step
   if (G.tut && p.idx === 0 && G.tut.step === 3 && kind === 'spike' && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
+  // Beta 1.0.18 tutorial step 6 (다이빙 디그): a real dive dig clears the step; a plain bump reminds the player to dive + re-feeds
+  if (G.tut && p.idx === 0 && G.tut.step === 6) {
+    if (kind === 'dig') tutMarkSuccess();
+    else if (kind !== 'spike' && kind !== 'cushion') tutMarkRetry('tutRetryDive');
+  }
   // v1.0.1 3-touch counter: the serve itself is NOT a touch (resets to 0); every rally touch counts 1→2→3
   // Beta 1.0.16: EVERY valid contact goes through registerSideTouch() → the opponent's counter, its badge and any
   // lingering LAST callout are cleared the instant this side touches the ball (no more carried-over 3/3).
@@ -8878,7 +9200,8 @@ function doHit(p) {
   else if (kind === 'dig') { sfx('dig'); }
   // v2.1 passive callouts that fire on contact (spike hitters already fired inside powerSpike)
   if (p.char === 'peach' && peachWide) passiveCallout(p, p.x, p.y - 90);      // Peach: 철벽 세이브
-  else if (p.char === 'matcha' && !p.onGround && !firstServeReturn) passiveCallout(p, p.x, p.y - 92); // Matcha: air block
+  // Beta 1.0.19: the air-block callout now obeys the same serve guard (no stray "하늘 점프 발동!" on the serve / first serve return).
+  else if (p.char === 'matcha' && !p.onGround && !firstServeReturn && skyJumpDisp) passiveCallout(p, p.x, p.y - 92); // Matcha: air block
 }
 // True when the ball is within Peach's contact range but outside the base reach a
 // non-Peach jelly would have (her +6px hitBonus / digBonus actually made the save),
@@ -8929,11 +9252,11 @@ function normalHit(p, out) {
     vy = (landY - b.y - 0.5 * eg * T * T) / T;
     vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8, eg);
     if (vy <= vmax) break;
-    if (T >= 1.6) { vy = Math.min(vy, Math.max(vmax, -700 * spd)); break; }
+    if (T >= 1.6) { vy = Math.min(vy, Math.max(vmax, -621 * spd)); break; }   // Beta 1.0.20: 700 × 0.8867
     T = Math.min(1.6, T + 0.07);
   }
   vx = out * clamp(Math.abs(vx), 60, 780 * spd);
-  vy = clamp(vy, -700 * spd, 560 * spd);
+  vy = clamp(vy, -621 * spd, 497 * spd);   // Beta 1.0.20: 700/560 × 0.8867
   b.vx = vx + p.vx * 0.12;
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
@@ -8973,7 +9296,7 @@ function trySkillVy(bx, by, out, vxs, vy, vmax, velCap, cx, eg, allowWall) {
   // Beta 1.0.17 P2: never slam the ceiling — an upward shot's apex (ball centre y) must stay >= 36px.
   if (vy < 0) {
     var apexY = by - (vy * vy) / (2 * eg);
-    if (apexY < 36) return null;
+    if (apexY < 34) return null;   // Beta 1.0.20: 36 mapped around the fixed ceiling (17 + 19×0.8867 = 34)
   }
   var pr = predictBall({ x: bx, y: by, vx: out * vxs, vy: vy }, G.vw, netTopY(), 4.8, out, eg);
   if (pr.groundT !== null && landInOpponentCourt(pr.groundX, cx, out, 26) && (allowWall || !pr.wallHit)) {
@@ -8981,16 +9304,22 @@ function trySkillVy(bx, by, out, vxs, vy, vmax, velCap, cx, eg, allowWall) {
   }
   return null;
 }
-function solveSkillShot(bx, by, out, vxAbs, span, eg) {
+function solveSkillShot(bx, by, out, vxAbs, span, eg, minMix) {
   var cx = G.vw / 2, landY = GROUNDY - BR;
+  // Beta 1.0.19: a per-ultimate horizontal-speed floor. Matcha's Sky Shadow (minVxMix 0.70) may no longer be slowed to a
+  // near-vertical "stick into the sand" drop right behind the net — when even the floor cannot clear the tape the shot
+  // returns null and doHit plays a clean normal receive instead (the armed ultimate stays armed for the next touch).
+  var fMin = (typeof minMix === 'number' && minMix > 0) ? minMix : 0.12;
   // Beta 1.0.17 P2: normal fast tries first (unchanged), then progressively SLOWER horizontal speeds when a low /
   // net-hugging contact cannot clear the tape without slamming the ceiling (trySkillVy requires apexY >= 36).
   var vxTry = [vxAbs, vxAbs * 0.90, vxAbs * 0.80, vxAbs * 0.72, Math.max(SKILL_MIN_VX, vxAbs * 0.62)];
   var extraF = [0.54, 0.46, 0.38, 0.30, 0.24, 0.18, 0.12];
   for (var ef = 0; ef < extraF.length; ef++) {
+    if (extraF[ef] < fMin - 1e-9) continue;
     var ev = Math.max(240, vxAbs * extraF[ef]);
     if (ev < vxTry[vxTry.length - 1] - 4) vxTry.push(ev);
   }
+  vxTry = vxTry.filter(function (vv2) { return vv2 >= vxAbs * fMin - 1e-9; });
   function attempt(vxs, allowWall) {
     var vmax = netVyLimit(bx, by, out, vxs, 8, eg);
     var velCap = Math.sqrt(Math.max(0, SKILL_SPD_HEADROOM * SKILL_SPD_HEADROOM - vxs * vxs));
@@ -9037,7 +9366,7 @@ function powerSpike(p, out) {
     vxAbs = Math.max(vxAbs, (skDef.floor || SKILL_MIN_VX) * spd, SKILL_MIN_VX * spd);   // hard speed floor
     vxAbs = Math.min(vxAbs, SKILL_SPD_HEADROOM - 120);
     var span = skillShotSpan(p, out, skShot, skDef, mods);
-    var sol = solveSkillShot(b.x, b.y, out, vxAbs, span, eg);
+    var sol = solveSkillShot(b.x, b.y, out, vxAbs, span, eg, skDef.minVxMix);
     if (!sol) return false;
     vx = sol.vx; vy = sol.vy;
     b.vx = vx; b.vy = vy;
@@ -9068,12 +9397,15 @@ function powerSpike(p, out) {
   var spanN;
   // Aiming (v2.0): no direction held = clean forward diagonal to mid court;
   // holding toward the net = steeper / shorter; holding away from the net = deeper.
-  if (p.spikeAim > 0) spanN = baseSpan * 0.62;
+  // Beta 1.0.19 (matcha): holding toward the net used to plant the ball almost vertically right behind the tape — the
+  // steep short cut is eased a little so the smash stays a readable diagonal.
+  if (p.spikeAim > 0) spanN = baseSpan * (p.char === 'matcha' ? 0.82 : 0.62);
   else if (p.spikeAim < 0) spanN = baseSpan * 1.24;
   else spanN = half * 0.56;
   // a steep cut dips harder with a slightly slower horizontal ball; grape always cuts sharper
   var aimSpeed = (p.spikeAim > 0 ? 0.74 : 1);   // Beta 1.0.17: no mods.steep speed penalty (full 940 for Grape)
-  spanN = clamp(spanN * mods.steep, 82, half - 30);
+  // Beta 1.0.19 (matcha): a minimum landing distance from the tape — a matcha spike may never die right at the net.
+  spanN = clamp(spanN * mods.steep, p.char === 'matcha' ? half * 0.30 : 82, half - 30);
   var target = cx + out * spanN;
   var dist = Math.abs(target - b.x);
   // Beta 1.0.17: removed dead serve branch (a serve touch is always normalHit since Beta 1.0.13) + removed the
@@ -9084,7 +9416,7 @@ function powerSpike(p, out) {
   // 1) straight blazing spike — arcs just over the tape if the ball sits low
   vmax = netVyLimit(b.x, b.y, out, baseVx, 8, eg);
   if (vy > vmax) vy = vmax;
-  vy = clamp(vy, -620 * spd, 480 * spd);
+  vy = clamp(vy, -550 * spd, 426 * spd);   // Beta 1.0.20: 620/480 × 0.8867
   pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
   var good = pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24);
   // 2) awkward (low / too close to the net) contact → lift a higher arc to the open spot
@@ -9153,18 +9485,41 @@ function digHit(p, out) {
 //            but still human at RALLY RUSH 10+/15+ and against trick skill shots (reaction/error penalties).
 var AI_CFG = {
   easy: {
-    spd: 0.80, react: 0.32, reactTier: 0.10, err: 58, errTier: 0.30, jumpMiss: 0.42, spike: 0.20, dive: 0.28,
-    home: 0.42, predDt: 0.10, predMax: 2.2, hotJump: 0.55, aim: 0, skill: 0, toss: 0.70, overTouch: 0.30, serveErr: 18, diveRange: 110
+    // Beta 1.0.19 (user: "에이아이 쉬움 너무 못 하는데.. 스킬은 안 써도 자기가 실수해서 점수 잃는건 고쳐야할거같아"):
+    // still the friendliest rung (no skills, slow hands, wide aim error, weak spikes) but its own free points are gone —
+    // comboFinish makes it FINISH its own TOSS, and the aim error is capped so it can never stand further off a ball than
+    // its own body can reach.  charBias evens out the 6 jellies (see AI_CHAR_BIAS).
+    spd: 0.83, react: 0.31, reactTier: 0.10, err: 50, errCap: 44, errTier: 0.30, jumpMiss: 0.36, spike: 0.24, dive: 0.30,
+    home: 0.42, predDt: 0.09, predMax: 2.2, hotJump: 0.55, aim: 0, skill: 0, toss: 0.38, overTouch: 0.06, serveErr: 12, diveRange: 120, comboFinish: true, charBias: true
   },
   normal: {
     spd: 0.96, react: 0.13, reactTier: 0.05, err: 22, errTier: 0.45, jumpMiss: 0.06, spike: 0.70, dive: 0.62,   // Beta 1.0.8: aim error 15 → 22 (keeps NORMAL an even match after the early-rally ease + higher jump + dig save)
     home: 0.42, predDt: 0.05, predMax: 2.6, aim: 0.6, skill: 0.75, toss: 0.95, overTouch: 0.04, serveErr: 11, diveRange: 150, hotJump: 0.40
   },
   hard: {
-    spd: 1.00, react: 0.053, reactTier: 0.62, err: 5.5, errTier: 1.55, jumpMiss: 0.02, spike: 0.94, dive: 0.92,
-    home: 0.44, predDt: 0.026, predMax: 3.0, aim: 0.9, skill: 0.97, toss: 1.0, overTouch: 0.0, serveErr: 6, diveRange: 200, hotJump: 0.03
+    // Beta 1.0.0 (user: "다음 업뎃 때 ai 고수는 저번처럼 다시 엄청 잘 하게 바꿔줘"): restored to the Beta 1.0.16 boss level and
+    // pushed further — only JUDGMENT knobs (reaction, aim error, prediction refresh, aggression, dive range, skill timing,
+    // own-TOSS completion), still the honest 1.00 human speed and zero stat cheats. Easy/Normal rows are untouched.
+    spd: 1.00, react: 0.046, reactTier: 0.42, err: 3.6, errTier: 0.95, jumpMiss: 0.01, spike: 0.98, dive: 0.96,
+    home: 0.44, predDt: 0.02, predMax: 3.2, aim: 1.0, skill: 1.0, toss: 1.0, overTouch: 0.0, serveErr: 4, diveRange: 230, hotJump: 0.015,
+    comboFinish: true, skPenReact: 0.02, skPenErr: 8, awayErrMul: 0.6, climaxReact: 0.03, climaxErr: 0.06,
+    climax2: 2, climax2React: 0.10, climax2Err: 0.22, climax2Quad: 0.035
   }
 };
+// Beta 1.0.19 (user: "ai가 캐릭터 마다 잘하고 못하고가 다르던데 그것도 균일하게 맞춰줘"): the easy AI's sloppy positioning
+// (a wide aim error + slow hands) punishes the slow / short-jumping kits (Berry, Grape) far more than the reach passives
+// (Soda +4px, Peach +8px), so EASY played 6 very different opponents. These multipliers only ever touch the AI's own
+// judgment — no character stat, hitbox or physics changes: the weaker kits get a slightly tighter aim error, the reach
+// kits a slightly looser one, so every character's easy AI lands in the same band.
+var AI_CHAR_BIAS = {
+  lemong: { err: 0.72, spike: 1.28, hot: 0.72, jumpMiss: 0.72, dive: 1.28 },
+  soda:   { err: 1.33, spike: 0.67, hot: 1.33, jumpMiss: 1.33, dive: 0.67 },
+  berry:  { err: 0.63, spike: 1.37, hot: 0.63, jumpMiss: 0.63, dive: 1.37 },
+  matcha: { err: 1.06, spike: 0.94, hot: 1.06, jumpMiss: 1.06, dive: 0.94 },
+  grape:  { err: 0.95, spike: 1.05, hot: 0.95, jumpMiss: 0.95, dive: 1.05 },
+  peach:  { err: 1.49, spike: 0.51, hot: 1.49, jumpMiss: 1.49, dive: 0.51 }
+};
+function aiCharBias(cfg, char) { return (cfg && cfg.charBias && AI_CHAR_BIAS[char]) ? AI_CHAR_BIAS[char] : null; }
 function aiCfg() { return AI_CFG[G.attract ? 'hard' : G.ai] || AI_CFG.normal; }   // Beta 1.0.17: title demo shows the HARD (고수) AI
 function isAI(i) {
   if (G.attract) return true;
@@ -9204,25 +9559,41 @@ function updateAI(p, dt, cfgOverride) {
     // Beta 1.0.17 P1-6: HARD AI gets gentle human variance from rally 12 onward (react +5% / err +7% per rally) so
     // hard-vs-hard rallies conclude crisply instead of running 12+ minutes.
     var hcV = (cfg === AI_CFG.hard) ? hardAiClimaxVariance(G.rally) : 0;
-    if (hcV > 0) { reactT *= (1 + 0.07 * hcV); errT *= (1 + 0.12 * hcV); }
-    // HARD still has human limits: trick skill shots + wide corner cuts cost extra reaction/accuracy
-    if (b.skShot) { reactT += 0.05; errT += 20; }
-    if (incoming && pred && Math.abs(pred.strikeX - (cx + side * half * cfg.home)) > half * 0.55) errT += cfg.err * 1.2;
+    if (hcV > 0) {
+      reactT *= (1 + ((cfg.climaxReact !== undefined) ? cfg.climaxReact : 0.07) * hcV); errT *= (1 + ((cfg.climaxErr !== undefined) ? cfg.climaxErr : 0.12) * hcV);
+      // Beta 1.0.0 HARD final-stage fatigue: only in marathon rallies (rally 19+, hcV > climax2) does the boss start to
+      // crack a little, so a hard-vs-hard thriller still concludes instead of rallying forever (early/mid game stays flawless).
+      var c2 = cfg.climax2 || 0;
+      if (c2 > 0 && hcV > c2) {
+        var e2 = hcV - c2;
+        reactT *= (1 + (cfg.climax2React || 0) * e2); errT *= (1 + (cfg.climax2Err || 0) * e2 + (cfg.climax2Quad || 0) * e2 * e2);
+      }
+    }
+    // HARD still has human limits: trick skill shots + wide corner cuts cost extra reaction/accuracy (Beta 1.0.0: per-difficulty
+    // penalty strength — HARD shrugs off most of it, EASY/NORMAL keep the original 0.05s / +20px / ×1.2 values)
+    if (b.skShot) { reactT += ((cfg.skPenReact !== undefined) ? cfg.skPenReact : 0.05); errT += ((cfg.skPenErr !== undefined) ? cfg.skPenErr : 20); }
+    if (incoming && pred && Math.abs(pred.strikeX - (cx + side * half * cfg.home)) > half * 0.55) errT += cfg.err * ((cfg.awayErrMul !== undefined) ? cfg.awayErrMul : 1.2);
+    var bias = aiCharBias(cfg, p.char);
+    if (bias) errT *= (bias.err || 1);   // Beta 1.0.19: per-character AI bias (easy ladder evening)
     p.aiErr = (Math.random() * 2 - 1) * errT;
     p.aiWait = reactT;
-    p.aiWillSpike = Math.random() < cfg.spike;
+    var biasS = aiCharBias(cfg, p.char);
+    p.aiWillSpike = Math.random() < (cfg.spike * (biasS ? (biasS.spike || 1) : 1));
     p.aiSpiked = false;
-    p.aiCanJump = !(incoming && pred.jumpT !== null && Math.random() < cfg.jumpMiss);
+    var biasJ = aiCharBias(cfg, p.char);
+    p.aiCanJump = !(incoming && pred.jumpT !== null && Math.random() < Math.min(0.9, cfg.jumpMiss * (biasJ && biasJ.jumpMiss || 1)));   // Beta 1.0.19: per-character jump discipline
     p.aiDiveCd = 0;
     p.aiTossWill = Math.random() < cfg.toss;
     p.aiAimRoll = Math.random();
     // hot incoming (opponent fiery spike / skill shot / rocket speed): jumping at it usually whiffs —
     // a strong AI stays grounded to body-bump / TOSS / dive instead (cfg.hotJump = chance it still jumps)
     var hot = b.fiery > 0 || !!b.skShot || Math.hypot(b.vx, b.vy) > 800;
-    p.aiHotOk = !hot || Math.random() < (cfg.hotJump || 0);
+    var biasH = aiCharBias(cfg, p.char);
+    p.aiHotOk = !hot || Math.random() < Math.min(0.95, (cfg.hotJump || 0) * (biasH && biasH.hot || 1));   // Beta 1.0.19: per-character hot-ball discipline
   }
   if (p.aiWait > 0) p.aiWait -= dt;
   if (p.aiDiveCd > 0) p.aiDiveCd -= dt;
+  if (p.aiComboT > 0) p.aiComboT -= dt;   // Beta 1.0.19: easy "finish my own TOSS" window
 
   // v1.0.1 3-touch rule: with 3 touches used, any more contact is a 4터치! fault.
   // hard/normal retreat and let the ball land; easy occasionally blunders into the 4th touch.
@@ -9231,6 +9602,7 @@ function updateAI(p, dt, cfgOverride) {
   if (!overRisk) { p.aiOverRolled = false; p.aiOverBlunder = false; }
   else if (!p.aiOverRolled) { p.aiOverRolled = true; p.aiOverBlunder = Math.random() < cfg.overTouch; }
   var active = incoming && !(overRisk && !p.aiOverBlunder);
+  var comboOn = !!(cfg.comboFinish && p.aiComboT > 0);   // Beta 1.0.19: this ball came from our OWN TOSS — finish the combo
 
   // v1.0.1: home is the depth-based ready spot (no more fieldMargin clamp that pinned the AI to the
   // net on 960-wide fields like 1280×720 desktop — it could never retreat to defend deep balls)
@@ -9246,14 +9618,17 @@ function updateAI(p, dt, cfgOverride) {
   // only jump-spike if the jump spot is actually reachable before the ball drops there (no doomed leaps)
   var canReachJump = !!(pred && pred.jumpT !== null && Math.abs(jumpSpot - p.x) <= 296 * Math.max(0, pred.jumpT - Math.max(0, p.aiWait)) + 30);
   // Beta 1.0.13 (bug 8402): never jump-spike the incoming serve (serveReturnPending) — the first serve return is a clean receive/toss
-  var wantJump = !!(pred && pred.jumpT !== null && p.aiWillSpike && p.aiCanJump && canReachJump && p.aiHotOk) && active && !G.serveReturnPending;
+  var wantJump = !!(pred && pred.jumpT !== null && (p.aiWillSpike || comboOn) && (p.aiCanJump || comboOn) && canReachJump && (p.aiHotOk || comboOn)) && active && !G.serveReturnPending;
   if (active) {
     if (!p.onGround) targetX = clamp(b.x + b.vx * 0.12, bnd.lo, bnd.hi);       // steer in the air toward the ball
-    else if (wantJump && b.y < GROUNDY - 150) targetX = jumpSpot;              // run under the jump spot
+    else if (wantJump && b.y < GROUNDY - 133) targetX = jumpSpot;              // Beta 1.0.20: 150 × 0.8867 — run under the jump spot
     else targetX = strikeSpot;
     // the server always meets its own toss (from the back baseline a wild err would whiff the toss)
     var errX = (G.phase === 'serve' && G.server === p.idx) ? clamp(p.aiErr, -cfg.serveErr, cfg.serveErr) : p.aiErr;
+    if (cfg.errCap) errX = clamp(errX, -cfg.errCap, cfg.errCap);   // Beta 1.0.19 (easy): the aim error never pushes it out of its own reach
     targetX = clamp(targetX + errX, Math.max(24, bnd.lo), Math.min(G.vw - 24, bnd.hi));
+    // Beta 1.0.19: after its OWN toss the AI walks back under its own popped ball and finishes the combo (no free point).
+    if (comboOn) targetX = clamp(strikeSpot, Math.max(24, bnd.lo), Math.min(G.vw - 24, bnd.hi));
   }
   if (G.phase === 'serve' && G.servePhase === 'ready') targetX = serveX;
 
@@ -9264,7 +9639,7 @@ function updateAI(p, dt, cfgOverride) {
   }
   // low / wide ball about to touch the sand → dive for it when running alone cannot get there in time.
   // (dive covers ~640 px/s for up to 0.28s → reachable when |dxg| ≤ 640 × groundT; trigger only then.)
-  if (active && p.onGround && p.recoverT <= 0 && p.diveT <= 0 && p.aiDiveCd <= 0 && p.aiWait <= 0 && G.phase === 'rally' && pred.groundT !== null && pred.groundT < 0.42 && b.y > GROUNDY - 155) {
+  if (active && p.onGround && p.recoverT <= 0 && p.diveT <= 0 && p.aiDiveCd <= 0 && p.aiWait <= 0 && G.phase === 'rally' && pred.groundT !== null && pred.groundT < 0.42 && b.y > GROUNDY - 137) {   // Beta 1.0.20: 155 × 0.8867
     var dxg = pred.groundX - p.x, adx = Math.abs(dxg), tG = pred.groundT;
     var diveSpd = (p.mods && p.mods.diveSpd) ? p.mods.diveSpd : 640;
     var dDur = Math.min(tG, (p.mods && p.mods.diveDur) || 0.28);
@@ -9273,18 +9648,19 @@ function updateAI(p, dt, cfgOverride) {
     var runReach = 285 * tG + 42;
     var diveReach = 285 * Math.max(0, tG - dDur) + diveSpd * dDur * 0.95 + 62;
     var mustDive = adx > runReach && adx > 30;
-    if (mustDive && adx <= diveReach && adx < cfg.diveRange + 130 && Math.random() < cfg.dive * dt * 16) {
+    var biasD = aiCharBias(cfg, p.char);
+    if (mustDive && adx <= diveReach && adx < cfg.diveRange + 130 && Math.random() < Math.min(1, cfg.dive * (biasD && biasD.dive || 1)) * dt * 16) {   // Beta 1.0.19: per-character dive willingness
       p.holdL = dxg < 0; p.holdR = dxg > 0; p.pendingSpike = true; p.aiDiveCd = 0.85;
     }
   }
   // jump and spike (with corner aim) — Beta 1.0.13: NEVER during the serve toss (G.phase === 'serve') and never on the first serve return
   if (active && p.aiWait <= 0 && G.phase === 'rally' && !G.serveReturnPending) {
     var dyb = b.y - p.y, dbx = b.x - p.x;
-    var bandHi = GROUNDY - (G.phase === 'serve' ? 88 : 92), bandLo = GROUNDY - (G.phase === 'serve' ? 152 : 165);
-    if (p.onGround && p.aiCanJump && p.aiWillSpike && canReachJump && p.aiHotOk && b.vy > 0 && onMySide && Math.abs(dbx) < 40 && b.y > bandLo && b.y < bandHi) {
+    var bandHi = GROUNDY - (G.phase === 'serve' ? 78 : 82), bandLo = GROUNDY - (G.phase === 'serve' ? 135 : 146);   // Beta 1.0.20: 88/92/152/165 × 0.8867
+    if (p.onGround && (p.aiCanJump || comboOn) && (p.aiWillSpike || comboOn) && canReachJump && (p.aiHotOk || comboOn) && b.vy > 0 && onMySide && Math.abs(dbx) < 40 && b.y > bandLo && b.y < bandHi) {
       p.jumpEdge = true; p.aiCanJump = false; p.aiSpiked = false;
     }
-    if (!p.onGround && !p.aiSpiked && p.aiWillSpike && b.vy > 0 && Math.abs(dbx) < 46 && dyb > -182 && dyb < -60) {
+    if (!p.onGround && !p.aiSpiked && (p.aiWillSpike || comboOn) && b.vy > 0 && Math.abs(dbx) < 46 && dyb > -161 && dyb < -53) {   // Beta 1.0.20: 182/60 × 0.8867
       p.aiSpiked = true; p.pendingSpike = true;
       // aim: opponent deep → steep near-net drop; opponent at the net → deep far corner; else clean diagonal
       if (cfg.aim > 0 && (cfg.aim >= 1 || p.aiAimRoll < cfg.aim)) {
@@ -9310,7 +9686,7 @@ function updateAI(p, dt, cfgOverride) {
           (pred && pred.groundT !== null && pred.groundT < 0.34);
         if (danger) wantSk = true;
       } else if (skKind === 'shadow') {
-        if (b.vy > 0 && Math.abs(b.x - p.x) < 70 && b.y > GROUNDY - 235) wantSk = true;
+        if (b.vy > 0 && Math.abs(b.x - p.x) < 70 && b.y > GROUNDY - 208) wantSk = true;   // Beta 1.0.20: 235 × 0.8867
       } else if (pred && pred.strikeT !== null && pred.strikeT < 0.5) {
         wantSk = true;
       }
@@ -9319,10 +9695,11 @@ function updateAI(p, dt, cfgOverride) {
   }
   // TOSS setup: zero touches and a LOW ball dropping into the TOSS reach → pop it up so the next touch
   // can be a jump-spike combo (a high ball instead goes straight to the jump-spike).
-  if (active && G.phase === 'rally' && myTouch === 0 && p.onGround && !p.jumpEdge && p.recoverT <= 0 && p.diveT <= 0 && p.aiWait <= 0 && p.aiTossWill && b.vy > 0 && b.y > GROUNDY - 96 && canTossNow(p)) {   // Beta 1.0.17: attract hard-AI also uses TOSS → jump-spike combos
+  if (active && G.phase === 'rally' && myTouch === 0 && p.onGround && !p.jumpEdge && p.recoverT <= 0 && p.diveT <= 0 && p.aiWait <= 0 && p.aiTossWill && b.vy > 0 && b.y > GROUNDY - 85 && canTossNow(p)) {   // Beta 1.0.20: 96 × 0.8867   // Beta 1.0.17: attract hard-AI also uses TOSS → jump-spike combos
     // Beta 1.0.12: the AI plants its feet for the TOSS — a neutral 띄우기 (b.vx = 0), never a directional nudge / net-front send
     p.holdL = false; p.holdR = false;
     p.tossEdge = true;
+    if (cfg.comboFinish) { p.aiComboT = 1.6; p.aiWillSpike = true; p.aiCanJump = true; p.aiHotOk = true; }   // Beta 1.0.19: never let our own toss die
   }
 }
 
@@ -9380,7 +9757,7 @@ function stepSim(dt) {
     if (G.servePhase === 'ready') {
       G.readyT -= dt;
       var s = P[G.server];
-      ball.x = s.x; ball.y = s.y - 88; ball.vx = 0; ball.vy = 0; ball.trail.length = 0;
+      ball.x = s.x; ball.y = s.y - SERVE_HOVER_H; ball.vx = 0; ball.vy = 0; ball.trail.length = 0;
       if (G.readyT <= 0) doToss();
     } else if (G.servePhase === 'toss') {
       stepBall(dt);
@@ -9407,9 +9784,9 @@ function stepSim(dt) {
   // v2.0: live auto-spike telegraph for each side (drives the glowing SPIKE button)
   G.spikeTele[0] = spikeTelegraph(P[0]);
   G.spikeTele[1] = spikeTelegraph(P[1]);
-  // Beta 1.0.8: during the guided tutorial only the step's own control glows — step 2 (띄우기) and step 4 (스킬)
-  // never flash 지금! on the SPIKE button.
-  if (G.tut && (G.tut.step === 2 || G.tut.step === 4)) { G.spikeTele[0] = { on: false, level: 0 }; G.spikeTele[1] = { on: false, level: 0 }; }
+  // Beta 1.0.8: during the guided tutorial only the step's own control glows — the hover/TOSS/SKILL steps
+  // (Beta 1.0.18: 2 TOSS · 4 DROP · 5 DEEP · 7 SKILL) never flash 지금! on the SPIKE button.
+  if (G.tut && (G.tut.step === 2 || G.tut.step === 4 || G.tut.step === 5 || G.tut.step === 7)) { G.spikeTele[0] = { on: false, level: 0 }; G.spikeTele[1] = { on: false, level: 0 }; }
   // v1.0.1: TOSS pad glow when the ball is on my side inside the TOSS reach (and a 4th touch isn't coming)
   G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0]));
   G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1]));
@@ -9442,7 +9819,7 @@ function update(rdt) {
   if (G.hitstop > 0) { G.hitstop -= rdt; updateParticles(rdt * 0.2); return; }
   var tscale = 1;
   if (G.phase === 'point') tscale = G.stateT < 0.28 ? 0.45 : 1;
-  else if (G.phase === 'rally' && ball.vy > 120 && ball.y > GROUNDY - 82) tscale = 0.5;
+  else if (G.phase === 'rally' && ball.vy > 106 && ball.y > GROUNDY - 73) tscale = 0.5;   // Beta 1.0.20: 120/82 × 0.8867
   acc += rdt * tscale;
   var steps = 0;
   while (acc >= FIXED && steps < 10) { stepSim(FIXED); acc -= FIXED; steps++; }
@@ -9469,6 +9846,8 @@ function render() {
   pctx.imageSmoothingEnabled = true;
   pctx.imageSmoothingQuality = 'high';
   pctx.setTransform(kx, 0, 0, ky, 0, 0);
+  if (!pctx.__jvMirrorText && typeof installMirrorText === 'function') installMirrorText(pctx);   // Beta 1.0.0: upright text under the guest mirror
+  G._mirrorTextDraws = 0;
   drawWorld(pctx, G.uiTime);
   pctx.setTransform(1, 0, 0, 1, 0, 0);
   var shx = 0, shy = 0;
@@ -9547,6 +9926,15 @@ var ONLINE_PLAYER_SOFT_ERR = 0.34;        // fraction of the remaining P2 predic
 var ONLINE_PRED_JUMP_TOL = 56;            // px local jump allowance while the host snapshot still says onGround
 var ONLINE_PRED_JUMP_GRACE = 0.30;        // s local jump stays predicted before a grounded snapshot may cancel it
 var ONLINE_PING_DT = 2.0;                 // s between tiny ping/pong RTT probes (corner `42ms` badge)
+// Beta 1.0.0 (user: "호스트는 렉 안 걸리는데 게스트로 들어간 사람이 렉이 심해"): guest-side smoothness tuning.
+var ONLINE_GUEST_IN_HIST = 180;           // input packets kept for acknowledge-based reconciliation of the guest's own jelly
+var ONLINE_BALL_CORR_TAU = 0.065;         // s — decay constant of the rendered ball's residual correction after each snapshot
+var ONLINE_P0_CORR_TAU = 0.07;            // s — same for the opponent jelly
+var ONLINE_P0_EXTRAP_MAX = 0.12;          // s — max age the opponent's velocity feed-forward extrapolates
+var ONLINE_IN_KEEPALIVE = 1 / 60;         // idle input heartbeat (same 60Hz as before)
+var ONLINE_RECON_DEAD = 6;                // px — ack error dead-zone: smaller jitter noise never touches the smooth local prediction
+var ONLINE_TCAP_RESYNC = 0.25;            // s — snapshot capture-timeline lead that forces a re-anchor to the arrival clock
+var ONLINE_SNAP_LAG_MAX = 0.06;           // s — max render lag of the jitter-smoothed snapshot timeline (keep extrap age < ONLINE_BALL_EXTRAP_MAX 0.09)
 
 function onlineSupported() { return (typeof Peer !== 'undefined') && !!Peer; }
 function isOnlineHost() { return !!(G.net && G.net.role === 'host'); }
@@ -9554,6 +9942,49 @@ function isOnlineGuest() { return !!(G.net && G.net.role === 'guest'); }
 function isOnline() { return isOnlineHost() || isOnlineGuest(); }
 // The local human's player index: host drives P1 (left), guest drives P2 (right).
 function onlineSide() { return (G.net && G.net.role === 'guest') ? 1 : 0; }
+/* ---------------- Beta 1.0.0: guest left-side view (mirror) ----------------
+   Friend feedback: "멀티할 때 자기 기준으로 무조건 왼쪽에서 보이게 해달래."
+   Network coordinates, physics, host authority and packet format stay EXACTLY as they were (P2 = guest = world right side).
+   Only the guest's SCREEN is mirrored: the world/scoreboard/callouts are drawn under a horizontal flip (ctx.translate(vw,0)·scale(-1,1)),
+   text is counter-flipped in place so it stays upright, and the guest's physical left/right inputs are swapped before prediction/sending
+   so pressing screen-left moves the guest left on screen. Host (onlineSide()===0) and local 1P/2P screens are untouched. */
+function viewMirrorOn() {
+  return !!(G.net && G.net.role === 'guest' && G.net.inMatch) && G.mode === 'online' && (G.screen === 'playing' || G.screen === 'ended');
+}
+// textAlign mapping for counter-flipped text (mirror the box layout, keep the glyphs upright)
+function mirrorTextAlign(al) {
+  if (al === 'left' || al === 'start') return 'right';
+  if (al === 'right' || al === 'end') return 'left';
+  return al;
+}
+// Override fillText / strokeText on OUR offscreen pixel context only: when the guest view is mirrored every text draw is
+// re-drawn un-flipped around its own anchor (translate(x,y)·scale(-1,1) + swapped alignment) → readable glyphs, mirrored layout.
+function installMirrorText(ctx) {
+  if (!ctx || ctx.__jvMirrorText) return false;
+  var origFill = ctx.fillText, origStroke = ctx.strokeText;
+  if (typeof origFill !== 'function') return false;
+  ctx.__jvMirrorText = true;
+  function wrap(orig) {
+    return function (text, x, y, maxW) {
+      // only text drawn INSIDE the world-flip blocks (G._mirrorTxt) needs the upright counter-flip; screen-space HUD text
+      // (touch pads, rally chip, ping, cut-in, tutorial, reveal) is drawn unmirrored and passes straight through
+      if (!viewMirrorOn() || !G._mirrorTxt) return (maxW === undefined) ? orig.call(this, text, x, y) : orig.call(this, text, x, y, maxW);
+      var al = this.textAlign;
+      this.save();
+      this.translate(x, y);
+      this.scale(-1, 1);
+      this.textAlign = mirrorTextAlign(al);
+      var r = (maxW === undefined) ? orig.call(this, text, 0, 0) : orig.call(this, text, 0, 0, maxW);
+      this.restore();
+      this.textAlign = al;            // harness mocks have no-op save/restore → restore the align state explicitly
+      if (G) G._mirrorTextDraws = (G._mirrorTextDraws | 0) + 1;
+      return r;
+    };
+  }
+  ctx.fillText = wrap(origFill);
+  if (typeof origStroke === 'function') ctx.strokeText = wrap(origStroke);
+  return true;
+}
 function genRoomCode() {
   if (ONLINE_FORCE_CODE) return ONLINE_FORCE_CODE;
   return ONLINE_CODE_MIN + Math.floor(Math.random() * (ONLINE_CODE_MAX - ONLINE_CODE_MIN + 1));
@@ -9577,6 +10008,8 @@ function netBlank() {
     // Beta 1.0.15: per-side nicknames (index 0 = host/P1, 1 = guest/P2) exchanged in hello/hi + messages + snapshots
     nicks: ['', ''],
     snapT: 0, inT: 0, lastInKey: '', snapSeen: false, hostVw: 0,
+    // Beta 1.0.0 guest smoothness: outgoing input sequence + history, host ack (snapshot `ia`), rendered-error smoothing
+    inSeq: 0, inSeqRx: 0, inHist: [], hostIa: 0, smooth: { tx: 0, ty: 0 }, snapTcap: undefined, snapHt: undefined,
     tWait: 0, retried: false, errKey: '',
     myRematch: false, oppRematch: false,
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
@@ -9721,6 +10154,8 @@ function netResetSync() {
   if (!net) return;
   net.stateConn = null; net.stateOpen = false; net.stateFallback = false; net.stateT = 0;
   net.snapSeq = 0; net.lastSeq = 0; net.rttMs = -1; net.pingT = 0;
+  net.inSeq = 0; net.inSeqRx = 0; net.inHist = []; net.hostIa = 0; net.smooth = { tx: 0, ty: 0 };
+  net.snapTcap = undefined; net.snapHt = undefined;
 }
 function netTeardownPeer() {
   var net = G.net;
@@ -10227,6 +10662,7 @@ function onlineHostCommitStart() {
   net.inMatch = true; net.state = 'match'; net.snapT = 0; net.lastInKey = '';
   net.pingT = 0; net.rttMs = -1;
   net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
+  net.inSeqRx = 0;
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
   net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false;
   net.nicks = net.nicks || ['', ''];
@@ -10247,6 +10683,8 @@ function onlineGuestApplyMatch(m) {
   net.myRematch = false; net.oppRematch = false; net.hostVw = 0;
   net.clkLocal = 0; net.stateTBase = 0; net.stateTAt = 0;
   net.pingT = 0; net.rttMs = -1;
+  net.inSeq = 0; net.inSeqRx = 0; net.inHist = []; net.hostIa = 0; net.smooth = { tx: 0, ty: 0 };   // Beta 1.0.0 guest reconciliation reset
+  net.snapTcap = undefined; net.snapHt = undefined;
   net.state = 'match'; net.down = false; net.leaving = false; net.errKey = '';
   net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false; net.rx.pzq = net.rx.pzq || 0;
   net.nicks = net.nicks || ['', ''];
@@ -10279,11 +10717,11 @@ function onlineGuestApplyMatch(m) {
     var p = P[i];
     p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.hitFlash = 0; p.diveT = 0; p.recoverT = 0; p.spikeT = 0; p.spikeBuf = 0;
     p.sq = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY; p._tx = undefined; p._ty = undefined;
-    p._hvx = 0; p._predJumpAt = undefined;
+    p._hvx = 0; p._predJumpAt = undefined; p._predJumpSeq = undefined; p._snapAt = undefined; p._pvy = 0;
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false;
     p.sg = 0; p.sk = null; p.skT = 0; p.skPow = 1; p.skillEdge = false; p.knockT = 0; p.knockDir = 0; p.skTipT = 0; p.skTipShown = false;
   }
-  ball._tx = undefined; ball._ty = undefined; ball._vx = 0; ball._vy = 0; ball._snapAt = 0;
+  ball._tx = undefined; ball._ty = undefined; ball._vx = 0; ball._vy = 0; ball._snapAt = 0; ball._cx = 0; ball._cy = 0;
   ball.trail.length = 0; ball.fiery = 0; ball.spin = 0; ball.flame = null;
   ball.skShot = ''; ball.skDropped = false;
   G.skillPrev = null; G.skillPrevStart = 0;
@@ -10326,6 +10764,7 @@ function hostStartRematch() {
   net.myRematch = false; net.oppRematch = false;
   netSend({ t: 'rmgo' });
   net.snapT = 0; net.lastInKey = ''; net.pingT = 0; net.rttMs = -1; net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
+  net.inSeqRx = 0;
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   startMatch({ reveal: true });
   return true;
@@ -10372,7 +10811,11 @@ function netBuildSnapshot() {
     // Beta 1.0.15: per-side nicknames + victory stats (max rally · skills used · aces · best point run)
     nk: [onlineSideNick(0), onlineSideNick(1)],
     mr: G.maxRally | 0, sk: [G.skillUses[0] | 0, G.skillUses[1] | 0],
-    ac: [G.aceCount[0] | 0, G.aceCount[1] | 0], br: [G.bestRun[0] | 0, G.bestRun[1] | 0]
+    ac: [G.aceCount[0] | 0, G.aceCount[1] | 0], br: [G.bestRun[0] | 0, G.bestRun[1] | 0],
+    // Beta 1.0.0: the highest guest input sequence the host has processed (guest reconciles its own jelly against it)
+    ia: net ? (net.inSeqRx | 0) : 0,
+    // Beta 1.0.0: host capture timestamp (ms) → lets the guest rebuild a jitter-free snapshot timeline (see netSnapTcap)
+    ht: Math.round((G.uiTime || 0) * 1000)
   };
 }
 function netHostTick(rdt) {
@@ -10392,11 +10835,36 @@ function netHostTick(rdt) {
 }
 
 /* ---------------- guest: snapshot apply + prediction + reconciliation + input ---------------- */
-function netApplySnapPlayer(p, a, kx, first, self) {
+function netSnapTcap(net, s, arrival) {
+  // Beta 1.0.0: rebuild a JITTER-FREE capture timeline for the snapshots. Host capture spacing comes from the host's own
+  // `ht` timestamps, so arrival jitter (±20ms) no longer shakes the extrapolated ball / opponent: extrapolating from a
+  // smooth capture time makes every snapshot lie on the same trajectory. The anchor is the first arrival (constant one-way
+  // lag = fair); if the rebuilt timeline ever leads the local clock by > ONLINE_TCAP_RESYNC (batch delivery / clock jump)
+  // it re-anchors to the arrival clock.
+  var ht = (typeof s.ht === 'number' && isFinite(s.ht)) ? s.ht / 1000 : -1;
+  if (ht < 0) { net.snapTcap = arrival; net.snapHt = -1; return arrival; }
+  if (net.snapTcap === undefined || net.snapHt === undefined || net.snapHt < 0) { net.snapTcap = arrival; net.snapHt = ht; return arrival; }
+  var dHt = ht - net.snapHt;
+  if (dHt < 0) dHt = 0;
+  var tc = net.snapTcap + dHt;
+  // The capture timeline must never run ahead of a snapshot's own arrival (age would go negative → freeze). If a
+  // high-jitter arrival leaves it lagging more than ONLINE_SNAP_LAG_MAX behind, slide the timeline forward to that
+  // bound so the extrapolation age stays safely below ONLINE_BALL_EXTRAP_MAX (0.09s). A huge lag (> ONLINE_TCAP_RESYNC)
+  // means a batch delivery / clock jump → re-anchor to the arrival clock.
+  if (tc > arrival) tc = arrival;
+  else if (arrival - tc > ONLINE_TCAP_RESYNC) tc = arrival;
+  else if (arrival - tc > ONLINE_SNAP_LAG_MAX) tc = arrival - ONLINE_SNAP_LAG_MAX;
+  net.snapTcap = tc; net.snapHt = ht;
+  return tc;
+}
+function netApplySnapPlayer(p, a, kx, first, self, ia) {
   if (!a) return;
   var net = G.net;
+  var prevTx = p._tx, prevTy = p._ty, prevSnapAt = p._snapAt;
   p._tx = a[0] * kx; p._ty = a[1];
   p._hvx = a[2] || 0;
+  p._snapAt = net ? net.clkLocal : 0;
+  p._tcap = net ? net.snapTcap : undefined;
   if (first) { p.x = p._tx; p.y = p._ty; }
   p.vx = a[2] || 0; p.sq = a[3] || 0;
   var hostGround = !!a[4];
@@ -10414,7 +10882,13 @@ function netApplySnapPlayer(p, a, kx, first, self) {
     if (prevSg < SKILL_MAX && p.sg >= SKILL_MAX && !p.sk) skillTipTrigger(p);
   }
   if (!self) {
-    // host's P1 / opponent: pure exponential interpolation toward the snapshot target (updateGuest)
+    // host's P1 / opponent: velocity feed-forward + exponential smoothing (updateGuest) — Beta 1.0.0 adds an implicit
+    // vertical velocity from consecutive snapshots so the opponent's jump arcs also glide between snapshots
+    if (first || prevSnapAt === undefined) p._pvy = 0;
+    else {
+      var dtS = (net ? net.clkLocal : 0) - prevSnapAt;
+      p._pvy = (dtS > 0.004 && dtS < 0.25) ? clamp((p._ty - prevTy) / dtS, -1600, 1600) : 0;
+    }
     p.onGround = hostGround;
     p.vy = 0;
     return;
@@ -10422,15 +10896,62 @@ function netApplySnapPlayer(p, a, kx, first, self) {
   // Beta 1.0.7 client prediction for the guest's OWN P2 jelly: the host stays authoritative —
   // blend out small differences every snapshot and snap only on a real teleport / reset / dive.
   if (first || !net) { p.onGround = hostGround; p.vy = 0; return; }
-  var ex = p.x - p._tx, ey = p.y - p._ty;
-  var dist = Math.sqrt(ex * ex + ey * ey);
-  if (dist > ONLINE_PLAYER_SNAP_ERR) {
-    p.x = p._tx; p.y = p._ty; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
-    return;
+  // Beta 1.0.0 ACK-BASED RECONCILIATION: a snapshot describes the host state after processing guest input #ia.
+  // Compare it to the guest's OWN predicted state recorded when that input was sent (inHist), not to the live position
+  // that already runs RTT ahead — the old compare made every snapshot pull the jelly back/toward a stale point
+  // (rubber-band on release, squashed jumps). Only a NEW ack reconciles (duplicate-ack snapshots skip it, otherwise the
+  // one-host-frame bias is re-applied every snapshot and pushes the jelly forward); a small dead-zone keeps jitter noise
+  // from touching the perfectly-smooth local prediction. Unknown ack (synthetic snapshot) → legacy formula.
+  var hRef = null;
+  var iaN = (ia === undefined || ia === null) ? -1 : (ia | 0);
+  if (iaN > 0 && net.inHist && net.inHist.length) {
+    for (var hi = net.inHist.length - 1; hi >= 0; hi--) {
+      if (net.inHist[hi].n === iaN) { hRef = net.inHist[hi]; break; }
+      if (net.inHist[hi].n < iaN) break;
+    }
   }
-  p.x -= ex * ONLINE_PLAYER_SOFT_ERR;
-  p.y -= ey * ONLINE_PLAYER_SOFT_ERR;
-  var jumpGrace = (p._predJumpAt !== undefined) && (net.clkLocal - p._predJumpAt < ONLINE_PRED_JUMP_GRACE) && (Math.abs(ey) < ONLINE_PRED_JUMP_TOL) && p.vy <= 0;
+  var ex = 0, ey = 0;
+  if (iaN > 0) {
+    // acked snapshots: reconcile ONLY when the ack advances (duplicate-ack snapshots carry no new information about our
+    // prediction and their one-host-frame offset would otherwise be re-applied 60×/s as a forward push)
+    if (iaN > (net.hostIa | 0) && hRef) {
+      net.hostIa = iaN;
+      ex = hRef.x - p._tx; ey = hRef.y - p._ty;
+      var dist = Math.sqrt(ex * ex + ey * ey);
+      var shiftX = 0, shiftY = 0;
+      if (dist > ONLINE_PLAYER_SNAP_ERR) {
+        // large mismatch (teleport / reset / mis-predicted dive): shift the prediction by the full error — keeping the
+        // guest's own in-flight input displacement intact instead of jumping back to the RTT-old host position
+        shiftX = -ex; shiftY = -ey;
+        p.x += shiftX; p.y += shiftY; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
+      } else if (dist > ONLINE_RECON_DEAD) {
+        var rg = ONLINE_PLAYER_SOFT_ERR * clamp((dist - ONLINE_RECON_DEAD) / (44 - ONLINE_RECON_DEAD), 0.12, 1);
+        shiftX = -ex * rg; shiftY = -ey * rg;
+        p.x += shiftX; p.y += shiftY;
+      }
+      // shift every still-in-flight history entry by the same correction, so a later ack compares against the corrected
+      // prediction path (otherwise old/new history generations keep disagreeing → feedback oscillation / teleport jumps)
+      if ((shiftX || shiftY) && net.inHist) {
+        for (var hj = net.inHist.length - 1; hj >= 0; hj--) {
+          if (net.inHist[hj].n <= iaN) break;
+          net.inHist[hj].x += shiftX; net.inHist[hj].y += shiftY;
+        }
+      }
+      if (dist > ONLINE_PLAYER_SNAP_ERR) return;
+    }
+  } else {
+    // legacy path (no ack in this snapshot: synthetic snapshots / first frames before any input reached the host)
+    ex = p.x - p._tx; ey = p.y - p._ty;
+    var distL = Math.sqrt(ex * ex + ey * ey);
+    if (distL > ONLINE_PLAYER_SNAP_ERR) {
+      p.x -= ex; p.y -= ey; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
+      return;
+    }
+    p.x -= ex * ONLINE_PLAYER_SOFT_ERR;
+    p.y -= ey * ONLINE_PLAYER_SOFT_ERR;
+  }
+  var hostSawJump = !!(iaN > 0 && p._predJumpSeq && iaN >= p._predJumpSeq);   // the host snapshot already includes our jump input
+  var jumpGrace = (p._predJumpAt !== undefined) && !hostSawJump && (net.clkLocal - p._predJumpAt < ONLINE_PRED_JUMP_GRACE) && (Math.abs(ey) < ONLINE_PRED_JUMP_TOL) && p.vy <= 0;
   if (hostGround) {
     if (jumpGrace && p.y < GROUNDY - 1) { p.onGround = false; }   // a jump the host hasn't processed yet stays predicted locally
     else { p.onGround = true; p.vy = 0; p.y = GROUNDY; p._predJumpAt = undefined; }
@@ -10449,6 +10970,7 @@ function netApplySnapshot(s) {
   var now = net.clkLocal;
   var kx = (s.w && s.w > 0) ? (G.vw / s.w) : 1;
   net.hostVw = s.w || G.vw;
+  netSnapTcap(net, s, now);   // Beta 1.0.0 jitter-free capture timeline (before any entity reads net.snapTcap)
   var first = !net.snapSeen;
   net.snapSeen = true;
   if (s.ph) G.phase = s.ph;
@@ -10492,8 +11014,8 @@ function netApplySnapshot(s) {
       G.score[i] = v;
     }
   }
-  netApplySnapPlayer(P[0], s.p0, kx, first, false);
-  netApplySnapPlayer(P[1], s.p1, kx, first, true);
+  netApplySnapPlayer(P[0], s.p0, kx, first, false, null);
+  netApplySnapPlayer(P[1], s.p1, kx, first, true, (typeof s.ia === 'number') ? s.ia : null);
   var bb = s.b || [], b = ball;
   var nbx = (bb[0] || 0) * kx, nby = bb[1] || 0;
   b.vx = bb[2] || 0; b.vy = bb[3] || 0; b.fiery = bb[4] || 0; b.spin = bb[5] || 0;
@@ -10512,11 +11034,14 @@ function netApplySnapshot(s) {
   if (s.sk && s.sk.length === 2) { G.skillUses[0] = s.sk[0] | 0; G.skillUses[1] = s.sk[1] | 0; }
   if (s.ac && s.ac.length === 2) { G.aceCount[0] = s.ac[0] | 0; G.aceCount[1] = s.ac[1] | 0; }
   if (s.br && s.br.length === 2) { G.bestRun[0] = s.br[0] | 0; G.bestRun[1] = s.br[1] | 0; }
-  b._tx = nbx; b._ty = nby; b._vx = b.vx; b._vy = b.vy; b._snapAt = now;
-  if (first) { b.x = nbx; b.y = nby; b.trail.length = 0; }
+  b._tx = nbx; b._ty = nby; b._vx = b.vx; b._vy = b.vy; b._snapAt = now; b._tcap = net.snapTcap;
+  if (first) { b.x = nbx; b.y = nby; b.trail.length = 0; b._cx = 0; b._cy = 0; }
   else {
     var bex = b.x - nbx, bey = b.y - nby;
-    if (Math.sqrt(bex * bex + bey * bey) > ONLINE_BALL_SNAP_DIST) { b.x = nbx; b.y = nby; }  // teleport / reset → hard snap
+    if (Math.sqrt(bex * bex + bey * bey) > ONLINE_BALL_SNAP_DIST) { b.x = nbx; b.y = nby; b._cx = 0; b._cy = 0; }  // teleport / reset → hard snap
+    // Beta 1.0.0: otherwise DON'T teleport the rendered ball. Keep where it is drawn and treat the gap as a residual
+    // correction that decays smoothly in updateGuest (past: the exponential chase kept chasing a staircase target → stutter).
+    else { b._cx = bex; b._cy = bey; }
   }
   return true;
 }
@@ -10542,7 +11067,13 @@ function netGuestSendInput(rdt) {
   net.inT += rdt;
   if (j || s || u || o || key !== net.lastInKey || net.inT >= ONLINE_IN_DT) {
     net.inT = 0; net.lastInKey = key;
-    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, od: od, oh: oh, aim: aim });
+    // Beta 1.0.0: every input packet carries a sequence number n; the host echoes the last processed n as snapshot `ia`,
+    // and the guest stores the predicted jelly state at send time so that ack can be compared apples-to-apples.
+    net.inSeq = (net.inSeq | 0) + 1;
+    if (!net.inHist) net.inHist = [];
+    net.inHist.push({ n: net.inSeq, x: p.x, y: p.y });
+    if (net.inHist.length > ONLINE_GUEST_IN_HIST) net.inHist.shift();
+    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, od: od, oh: oh, aim: aim, n: net.inSeq });
   }
 }
 function netPredictGuest(rdt) {
@@ -10555,6 +11086,7 @@ function netPredictGuest(rdt) {
   if (p.jumpEdge && p.onGround && p.recoverT <= 0 && p.diveT <= 0) {
     p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.jumpBuf = 0; p.coyote = 0; p.sq = -0.28;
     p._predJumpAt = net.clkLocal;
+    p._predJumpSeq = (net.inSeq | 0) + 1;   // the input packet sent this frame carries the jump (seq = inSeq+1)
   }
   // horizontal motion with the same speeds as updatePlayer (no ball / scoring authority here)
   var dir = 0;
@@ -10591,10 +11123,17 @@ function updateGuest(rdt) {
   netPingTick(rdt);
   var now = net.clkLocal;
   // smooth exponential interpolation toward the host's latest snapshot (P0 opponent; P1 is locally predicted)
+  // Beta 1.0.0: the opponent's snapshot target gets a velocity feed-forward (x + vx·age, y + implicit-vy·age) so the goal
+  // moves continuously between snapshots — the jelly glides instead of stepping every time a snapshot lands.
   var k = 1 - Math.exp(-rdt * 30); if (k > 1) k = 1;
   for (i = 0; i < 2; i++) {
     var p = P[i];
-    if (i !== 1 && p._tx !== undefined) { p.x = lerp(p.x, p._tx, k); p.y = lerp(p.y, p._ty, k); }
+    if (i !== 1 && p._tx !== undefined) {
+      var pa = clamp(now - (p._tcap !== undefined ? p._tcap : (p._snapAt || now)), 0, ONLINE_P0_EXTRAP_MAX);
+      var pgx = clamp(p._tx + (p._hvx || 0) * pa, 0, G.vw);
+      var pgy = p.onGround ? p._ty : clamp(p._ty + (p._pvy || 0) * pa, 0, GROUNDY);
+      p.x = lerp(p.x, pgx, k); p.y = lerp(p.y, pgy, k);
+    }
     if (Math.abs(p.vx) > 30 && p.onGround) p.walkPhase += Math.abs(p.vx) * rdt * 0.05;
     // v3.2 guest mirror: let active-skill timers tick locally between snapshots
     if (p.skT > 0) { p.skT -= rdt; if (p.skT <= 0) { p.skT = 0; p.sk = null; p.skPow = 1; } }
@@ -10608,10 +11147,19 @@ function updateGuest(rdt) {
   var b = ball;
   if (b._tx !== undefined) {
     // Beta 1.0.7: ball velocity extrapolation for up to 0.09s of snapshot age (gravity + wall/ceiling/sand/net clamps)
+    // Beta 1.0.0: render ON the extrapolated trajectory (ballistic = continuous across snapshots) + a decaying residual
+    // correction captured in netApplySnapshot → no staircase-chase stutter, bounce/hit discontinuities still smooth out.
+    // (Ball keeps the arrival-clock age: its ballistic extrapolation + decaying residual already cut the stutter by ~60%
+    //  and stays exact for every bounce; the capture-timeline smoothing is applied to the opponent jelly below.)
     var age = clamp(now - (b._snapAt || 0), 0, ONLINE_BALL_EXTRAP_MAX);
     var bt = onlineBallExtrapTarget(b._tx, b._ty, b._vx || 0, b._vy || 0, age, G.vw);
-    var kb = 1 - Math.exp(-rdt * 36); if (kb > 1) kb = 1;
-    b.x = lerp(b.x, bt.x, kb); b.y = lerp(b.y, bt.y, kb);
+    if (b._cx || b._cy) {
+      var bdec = Math.exp(-rdt / ONLINE_BALL_CORR_TAU);
+      b._cx *= bdec; b._cy *= bdec;
+      if (Math.abs(b._cx) < 0.05) b._cx = 0;
+      if (Math.abs(b._cy) < 0.05) b._cy = 0;
+    }
+    b.x = bt.x + (b._cx || 0); b.y = bt.y + (b._cy || 0);
   }
   if (G.rallyPopT > 0) { G.rallyPopT -= rdt; if (G.rallyPopT < 0) G.rallyPopT = 0; }
   b.rot += (b.vx / BR) * 0.55 * rdt + (b.spin || 0) * rdt;
@@ -10828,6 +11376,7 @@ function handleNetData(m) {
     case 'in':
       if (net.role !== 'host' || !net.inMatch) return;
       net.rx.in++;
+      if (typeof m.n === 'number' && isFinite(m.n)) net.inSeqRx = m.n | 0;   // Beta 1.0.0: ack the guest input sequence (echoed as `ia`)
       net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
       if (m.j) net.gin.j = 1;
       if (m.s) net.gin.s = 1;
@@ -11017,7 +11566,7 @@ function initOnlineUI() {
 /* ============================================================
    젤리 스파이크 — part 5: DOM bindings, layout, title UI, boot
    ============================================================ */
-var GAME_VERSION = 'Beta 1.0.17';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.17 mega-patch: P0 fixes (net auto re-touch → 4터치!, point-blank attack skill evaporation, online guest pause sync) + P1 fixes (ended-screen keep on opponent leave, local victory/lose jingles, serve-return telegraph guard + srp snapshot, safe send fallback, Matcha dead turbo-hop copy removed, rally≥10 climax speed curve + hard-AI rally≥12 variance, tuned skill gauge +8/+5) + 6-character balance tuning (peach/grape/berry/soda/matcha) + P2 polish (skill shot apex≥36 no ceiling slam, 내 스킬 chip, dead branch/helper cleanup); all Beta 1.0.16 and earlier features kept
+var GAME_VERSION = 'Beta 1.0.0';   // open-beta release label (title corner + <meta name="version">) — Beta 1.0.0: online guest LEFT-SIDE view (guest screen mirrored, upright text, input swap; host/local unchanged) · guest lag fix (ack-based own-jelly reconciliation, decayed ball correction, opponent velocity feed-forward + jitter-free capture timeline) · HARD AI restored to Beta 1.0.16 boss level and pushed further (easy/normal untouched) · upbeat 140 BPM party victory fanfare
 var el = {};
 var helpPausedGame = false;
 var ctrlPausedGame = false;   // Beta 1.0.13: ⚙ 조작 설정 opened during a live match paused the physics (restored on close)
@@ -11038,7 +11587,9 @@ function grabEls() {
     'ctrlShape-jump-round', 'ctrlShape-jump-custom', 'ctrlShape-toss-round', 'ctrlShape-toss-custom',
     'ctrlShape-spike-round', 'ctrlShape-spike-custom', 'ctrlShape-skill-round', 'ctrlShape-skill-custom',
     'btnStart', 'btnMuteT', 'btnRotT', 'btnHelpT', 'btnLangT', 'lgKo', 'lgEn', 'logoEn', 'logoKo', 'logoSub', 'lblMode', 'lblAi', 'lblPts',
-    'tBest', 'tBestL', 'tFootTail', 'bgmPill', 'verTag', 'help', 'helpTitle', 'helpGrid', 'helpList', 'btnHelpClose',
+    'tBest', 'tBestL', 'tFootTail', 'bgmPill', 'verTag', 'help', 'helpTitle', 'helpGrid', 'btnHelpClose',
+    'helpTab0', 'helpTab1', 'helpTab2', 'helpPane0', 'helpPane1', 'helpPane2', 'helpRows0', 'helpRows1', 'helpRows2',
+    'sendHead', 'sendShortT', 'sendShortB', 'sendDeepT', 'sendDeepB', 'sendNote',
     'skillHow', 'skillHowTitle', 'skillHowList', 'pause', 'pauseTitle', 'pauseScore', 'btnResume', 'btnQuit',
     'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm', 'btnChars', 'charNow',
     'meStage', 'meChips', 'meChipRally', 'meChipSkill', 'meChipAce', 'meChipLose', 'btnEndChars',
@@ -11080,6 +11631,65 @@ function updateCharUI() {
     el.helpGrid.innerHTML = '<div><b class="p1">' + helpP1Text() + '</b>' + tr('helpP1Body') + '</div>' +
       '<div><b class="p2">' + helpP2Text() + '</b>' + tr('helpP2Body') + '</div>';
   }
+}
+/* ============================================================
+   Beta 1.0.18 — clean 3-tab rules modal (HELP):
+     tab 0 조작법 / Controls   : dynamic P1·P2 control cards + 4 short control rows
+     tab 1 네트·스킬 / Net & Skills : net-front 넘기기 (톡! 짧게 <0.18s / 꾹! 길게 ≥0.18s) + ⚡ skill guide + gauge / 3-touch / preview
+     tab 2 규칙 / Rules        : scoring · serve · matchup · rally rush · blind pick
+   Each row is one short line (title + description). All copy lives in I18N ko/en — paintHelp() repaints instantly on 한|EN.
+   ============================================================ */
+var HELP_TAB_COUNT = 3;
+var HELP_ROWS = [
+  [['🏃', 'helpR0_1t', 'helpR0_1d'], ['🥣', 'helpR0_2t', 'helpR0_2d'], ['⚡', 'helpR0_3t', 'helpR0_3d'], ['🛝', 'helpR0_4t', 'helpR0_4d']],
+  [['⚡', 'helpR1_1t', 'helpR1_1d'], ['🖐', 'helpR1_2t', 'helpR1_2d'], ['🎬', 'helpR1_3t', 'helpR1_3d']],
+  [['🏆', 'helpR2_1t', 'helpR2_1d'], ['🎯', 'helpR2_2t', 'helpR2_2d'], ['🔥', 'helpR2_3t', 'helpR2_3d'], ['🚀', 'helpR2_4t', 'helpR2_4d'], ['🙈', 'helpR2_5t', 'helpR2_5d']]
+];
+function helpRowHTML(icon, title, desc) {
+  return '<div class="helpRow"><div class="helpRowIcon">' + icon + '</div>' +
+    '<div class="helpRowBody"><span class="helpRowTitle">' + title + '</span><span class="helpRowDesc">' + desc + '</span></div></div>';
+}
+function paintHelp() {
+  if (typeof G !== 'undefined' && G && G.helpTab === undefined) G.helpTab = 0;
+  setText('helpTitle', tr('helpTitle'));
+  var i, j;
+  for (i = 0; i < HELP_TAB_COUNT; i++) {
+    setText('helpTab' + i, tr('helpTab' + i));
+    var rows = el['helpRows' + i];
+    if (!rows) continue;
+    var html = '';
+    for (j = 0; j < HELP_ROWS[i].length; j++) {
+      var r = HELP_ROWS[i][j];
+      html += helpRowHTML(r[0], tr(r[1]), tr(r[2]));
+    }
+    rows.innerHTML = html;
+  }
+  if (el.sendHead) el.sendHead.innerHTML = tr('sendHead');
+  if (el.sendShortT) el.sendShortT.textContent = tr('sendShortT');
+  if (el.sendShortB) el.sendShortB.innerHTML = tr('sendShortB');
+  if (el.sendDeepT) el.sendDeepT.textContent = tr('sendDeepT');
+  if (el.sendDeepB) el.sendDeepB.innerHTML = tr('sendDeepB');
+  if (el.sendNote) el.sendNote.innerHTML = tr('sendNote');
+  if (el.skillHowTitle) el.skillHowTitle.innerHTML = tr('skillHowTitle');
+  if (el.skillHowList) {
+    el.skillHowList.innerHTML = '<li>' + tr('skillHow1') + '</li><li>' + tr('skillHow2') + '</li>';
+  }
+  // keep the active tab classes in sync (mock DOM safe)
+  for (i = 0; i < HELP_TAB_COUNT; i++) {
+    var act = ((G && G.helpTab) | 0) === i;
+    if (el['helpTab' + i] && el['helpTab' + i].classList) el['helpTab' + i].classList.toggle('on', act);
+    if (el['helpPane' + i] && el['helpPane' + i].classList) el['helpPane' + i].classList.toggle('on', act);
+  }
+}
+function setHelpTab(i, withSfx) {
+  i = Math.max(0, Math.min(HELP_TAB_COUNT - 1, i | 0));
+  if (typeof G !== 'undefined' && G) G.helpTab = i;
+  for (var k = 0; k < HELP_TAB_COUNT; k++) {
+    if (el['helpTab' + k] && el['helpTab' + k].classList) el['helpTab' + k].classList.toggle('on', k === i);
+    if (el['helpPane' + k] && el['helpPane' + k].classList) el['helpPane' + k].classList.toggle('on', k === i);
+  }
+  if (withSfx) sfx('ui');
+  return i;
 }
 // Save a pick for slot 0 (P1) or 1 (P2/AI).  Only an explicit pick writes jv_p1 / jv_p2.
 function setCharacter(slot, id) {
@@ -11509,17 +12119,8 @@ function applyLang() {
     el.btnLangH.textContent = L === 'ko' ? 'EN' : '한';
     if (el.btnLangH.classList) el.btnLangH.classList.toggle('en', L === 'ko');
   }
-  // help panel body
-  setText('helpTitle', tr('helpTitle'));
-  updateCharUI();
-  if (el.skillHowTitle) el.skillHowTitle.innerHTML = tr('skillHowTitle');
-  if (el.skillHowList) {
-    el.skillHowList.innerHTML = '<li>' + tr('skillHow1') + '</li><li>' + tr('skillHow2') + '</li>';
-  }
-  if (el.helpList) {
-    el.helpList.innerHTML = '<li>' + tr('helpLi1') + '</li><li>' + tr('helpLi2') + '</li><li>' + tr('helpLi3') + '</li>' +
-      '<li>' + tr('helpLi4') + '</li><li>' + tr('helpLi5') + '</li><li>' + tr('helpLi6') + '</li><li>' + tr('helpLi7') + '</li><li>' + tr('helpLi8') + '</li>';
-  }
+  // help panel body (Beta 1.0.18: 3-tab clean rules modal)
+  paintHelp();
   // pause panel
   setText('pauseTitle', tr('pauseTitle'));
   setText('btnResume', tr('btnResume'));
@@ -11697,6 +12298,7 @@ function showHelp(v) {
   el.help.classList.toggle('hidden', !v);
   if (v) {
     resetHudMenu();           // Beta 1.0.14: the ≡ menu collapses when the rules panel opens
+    setHelpTab(0, false);     // Beta 1.0.18: always open on the first tab (조작법 / Controls)
     if (G.screen === 'playing' && !G.paused) {
       helpPausedGame = true; G.paused = true; clearInputs();
       if (isOnlineGuest() && G.net.inMatch) netSend({ t: 'in', l: 0, r: 0, j: 0, s: 0, aim: 0 });
@@ -12014,6 +12616,10 @@ function initJelly() {
   bindButton('btnHelpT', function () { showHelp(true); });
   bindButton('btnHelp', function () { showHelp(true); });
   bindButton('btnHelpClose', function () { showHelp(false); });
+  // Beta 1.0.18: rules modal tabs (조작법 / 네트·스킬 / 규칙)
+  for (var hti = 0; hti < HELP_TAB_COUNT; hti++) {
+    (function (ti) { bindButton('helpTab' + ti, function () { setHelpTab(ti, true); }); })(hti);
+  }
   bindButton('m-1p', function () { setMode('1p'); });
   bindButton('m-2p', function () { setMode('2p'); });
   bindButton('ai-easy', function () { setAi('easy'); });
@@ -12054,7 +12660,7 @@ window.__jv = {
   startMatch: startMatch, goTitle: goTitle, toggleMute: toggleMute, toggleLand: toggleLand, togglePause: togglePause,
   toggleLang: toggleLang, applyLang: applyLang, detectLang: detectLang, tr: tr, trf: trf, I18N: I18N, curLang: curLang,
   setMode: setMode, setAi: setAi, setPts: setPts, applyLayout: applyLayout, setPaused: setPaused,
-  showHelp: showHelp, netTopY: netTopY, stepSim: stepSim, update: update, render: render,
+  showHelp: showHelp, paintHelp: paintHelp, setHelpTab: setHelpTab, HELP_ROWS: HELP_ROWS, HELP_TAB_COUNT: HELP_TAB_COUNT, netTopY: netTopY, stepSim: stepSim, update: update, render: render,
   sfx: sfx, audio: audio, bgm: bgm, startBgm: startBgm, pauseBgm: pauseBgm, unlockAudio: unlockAudio,
   bgmWebAudio: bgmWebAudio, playWebAudioBgm: playWebAudioBgm, stopWebAudioBgm: stopWebAudioBgm, BGM_VOL: BGM_VOL, updateBgmUI: updateBgmUI, isAI: isAI, AI_CFG: AI_CFG, KEYS: KEYS, store: store,
   duckBgm: duckBgm, updateBgmDuck: updateBgmDuck, bgmDuck: bgmDuck, bgmDuckScale: bgmDuckScale, SFX: SFX,
@@ -12087,6 +12693,8 @@ window.__jv = {
   netDropped: netDropped, netGuestPause: netGuestPause, netSyncPause: netSyncPause, showToast: showToast, updateToast: updateToast,
   netGlobalTick: netGlobalTick, applyGuestInput: applyGuestInput, netGuestSendInput: netGuestSendInput, updateOnlineEndUI: updateOnlineEndUI,
   isOnline: isOnline, isOnlineHost: isOnlineHost, isOnlineGuest: isOnlineGuest, onlineSide: onlineSide,
+  // Beta 1.0.0 guest left-side view (mirror)
+  viewMirrorOn: viewMirrorOn, mirrorTextAlign: mirrorTextAlign, installMirrorText: installMirrorText,
   keyAction: keyAction, gatherInputs: gatherInputs,
   ONLINE_NS: ONLINE_NS, ONLINE_CODE_MIN: ONLINE_CODE_MIN, ONLINE_CODE_MAX: ONLINE_CODE_MAX,
   ONLINE_SNAP_DT: ONLINE_SNAP_DT, ONLINE_IN_DT: ONLINE_IN_DT, ONLINE_WAIT_TIMEOUT: ONLINE_WAIT_TIMEOUT,
@@ -12095,6 +12703,8 @@ window.__jv = {
   ONLINE_BALL_EXTRAP_MAX: ONLINE_BALL_EXTRAP_MAX, ONLINE_BALL_SNAP_DIST: ONLINE_BALL_SNAP_DIST,
   ONLINE_PLAYER_SNAP_ERR: ONLINE_PLAYER_SNAP_ERR, ONLINE_PLAYER_SOFT_ERR: ONLINE_PLAYER_SOFT_ERR,
   ONLINE_PRED_JUMP_TOL: ONLINE_PRED_JUMP_TOL, ONLINE_PRED_JUMP_GRACE: ONLINE_PRED_JUMP_GRACE, ONLINE_PING_DT: ONLINE_PING_DT,
+  // Beta 1.0.0 guest smoothness (ack reconciliation + decaying correction + opponent feed-forward)
+  ONLINE_GUEST_IN_HIST: ONLINE_GUEST_IN_HIST, ONLINE_BALL_CORR_TAU: ONLINE_BALL_CORR_TAU, ONLINE_P0_CORR_TAU: ONLINE_P0_CORR_TAU, ONLINE_P0_EXTRAP_MAX: ONLINE_P0_EXTRAP_MAX, ONLINE_RECON_DEAD: ONLINE_RECON_DEAD, ONLINE_TCAP_RESYNC: ONLINE_TCAP_RESYNC, netSnapTcap: netSnapTcap,
   onlineBallExtrapTarget: onlineBallExtrapTarget, netSnapshotConn: netSnapshotConn, netIsStateConn: netIsStateConn,
   netSendSnapshot: netSendSnapshot, netPingTick: netPingTick, netPredictGuest: netPredictGuest, drawNetPing: drawNetPing,
   netResetSync: netResetSync,
@@ -12141,12 +12751,15 @@ window.__jv = {
   drawSkillPreview: drawSkillPreview, drawSkillPreviewCourt: drawSkillPreviewCourt,
   drawArcadeText: drawArcadeText, drawCallouts: drawCallouts, drawSkillPad: drawSkillPad, OUTLINE_INK: OUTLINE_INK,
   GAME_VERSION: GAME_VERSION,
+  GROUNDY: GROUNDY, NETH: NETH, CEIL_Y: CEIL_Y, GROUND_SCALE: GROUND_SCALE, scaleYFromOld: scaleYFromOld, VH: VH,
+  SERVE_HOVER_H: SERVE_HOVER_H, SERVE_TOSS_H: SERVE_TOSS_H, SERVE_TOSS_VY: SERVE_TOSS_VY, SERVE_TOSS_VX: SERVE_TOSS_VX,
   // v3.2.3 physics/audio fixes: boomerang wall rebound limits + -2.0 dB master limiter ceiling
   WALL_REST: WALL_REST, WALL_REBOUND_VX_MAX: WALL_REBOUND_VX_MAX,
   SFX_CEILING_DB: SFX_CEILING_DB, SFX_CEILING_GAIN: SFX_CEILING_GAIN,
   // v1.0.1 additions: 3-touch rule (same-side re-touch → 4터치! fault) + TOSS (띄우기) pad
   TOUCH_MAX: TOUCH_MAX, TOUCH_RETOUCH_CD: TOUCH_RETOUCH_CD, TOUCH_BADGE_DUR: TOUCH_BADGE_DUR,
   TOSS_R: TOSS_R, TOSS_VY: TOSS_VY, TOSS_VX: TOSS_VX,
+  SPIKE_ZONE_X: SPIKE_ZONE_X, SPIKE_ZONE_LO: SPIKE_ZONE_LO, SPIKE_IN_TOP: SPIKE_IN_TOP, SPIKE_IN_BOT: SPIKE_IN_BOT,
   // Beta 1.0.5 additions: TOSS anti-mash lock constants + input hook
   TOSS_INPUT_CD: TOSS_INPUT_CD, TOSS_BODY_CD: TOSS_BODY_CD, TOSS_LOCK_DIST: TOSS_LOCK_DIST, TOSS_MASH_WINDOW: TOSS_MASH_WINDOW, TOSS_MASH_MAX: TOSS_MASH_MAX,
   // Beta 1.0.10 additions: 띄우기 input buffer constant + tossReason() (why a TOSS is blocked / 'range' = bufferable)
@@ -12161,7 +12774,7 @@ window.__jv = {
   forceToss: function (idx) { return tryToss(P[idx]); },
   drawTouchBadges: drawTouchBadges,
   // v1.0.1 AI difficulty ladder (benchmark hook: G.benchProxy = AI_CFG.normal drives P1 as the player proxy)
-  AI_CFG: AI_CFG, updateAI: updateAI, aiCfg: aiCfg,
+  AI_CFG: AI_CFG, updateAI: updateAI, aiCfg: aiCfg, AI_CHAR_BIAS: AI_CHAR_BIAS, aiCharBias: aiCharBias,
   // Beta 1.0.1 additions: ONE-TAP ultimate activation + fast skill-shot solver + guard deflect lobs + cut-in banner
   SKILL_HITSTOP_ACT: SKILL_HITSTOP_ACT, SKILL_HITSTOP_HIT: SKILL_HITSTOP_HIT, SKILL_CUTIN_DUR: SKILL_CUTIN_DUR,
   SKILL_TAP_R: SKILL_TAP_R, SKILL_ARM_BUF: SKILL_ARM_BUF, SKILL_MIN_VX: SKILL_MIN_VX, SKILL_MAX_VY: SKILL_MAX_VY,
@@ -12211,6 +12824,7 @@ window.__jv = {
   SEND_SHORT_FRAC: SEND_SHORT_FRAC, SEND_SHORT_LO: SEND_SHORT_LO, SEND_SHORT_HI: SEND_SHORT_HI,
   SEND_HOLD_T: SEND_HOLD_T, SEND_FLASH_T: SEND_FLASH_T,
   SEND_CLEAR: SEND_CLEAR, SEND_CLEAR_MIN: SEND_CLEAR_MIN, SEND_APEX_MIN: SEND_APEX_MIN, SEND_VX_MIN: SEND_VX_MIN,
+  SEND_SHORT_MIN_T: SEND_SHORT_MIN_T, SEND_LONG_MIN_T: SEND_LONG_MIN_T, planSendArc: planSendArc, sendArcCandidate: sendArcCandidate,
   isNearNetZone: isNearNetZone, holdTowardNet: holdTowardNet, isSendOverNet: isSendOverNet, tossMoveDir: tossMoveDir,
   sendOverNet: sendOverNet, spawnSendFx: spawnSendFx, tossPadMode: function (p) { return isSendOverNet(p) ? 'send' : 'toss'; },
   // Beta 1.0.12b additions: 0.18s 넘기기 hold-charge (짧게/길게) + 0.35s 띄우기 intent (mashing never falls back to normalHit)
@@ -12233,6 +12847,7 @@ window.__jv = {
   victoryFanfare: victoryFanfare, VICTORY_FANFARE_DUR: VICTORY_FANFARE_DUR,
   hushBgmForVictory: hushBgmForVictory, restoreBgmAfterVictory: restoreBgmAfterVictory,
   VICTORY_CHORD_D: VICTORY_CHORD_D, VICTORY_CHORD_G: VICTORY_CHORD_G, VICTORY_CHORD_A: VICTORY_CHORD_A, VICTORY_CHORD_DF: VICTORY_CHORD_DF, VICTORY_BELL_NOTES: VICTORY_BELL_NOTES,
+  VICTORY_BPM: VICTORY_BPM, VICTORY_BEAT: VICTORY_BEAT, VICTORY_LEAD_MELODY: VICTORY_LEAD_MELODY, victoryClap: victoryClap, victoryBass: victoryBass,
   // Beta 1.0.16 additions: 3-touch possession-change reset (every contact clears the opponent's counter/badge/callout) + silent match-end ball
   SAND_BOUNCE_MIN: SAND_BOUNCE_MIN, registerSideTouch: registerSideTouch, clearLastTouchCallout: clearLastTouchCallout,
   // Beta 1.0.17 additions: climax rally curve + hard-AI variance, bounce hitCd floor, safe send simulator / toss pop, spin physics
