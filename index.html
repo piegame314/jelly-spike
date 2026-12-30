@@ -472,21 +472,31 @@
   .panel.tutDonePanel h2{font-size:24px;line-height:1.25;}
   .tutBtn{background:linear-gradient(180deg,#c8f3ff 0%,#5cc8f2 100%);color:var(--ink);box-shadow:0 3px 0 #1f6c96;}
 
-  /* ================= Beta 1.0.0 UI v2 — STUDIO 314 splash intro ================= */
-  #splash{position:absolute;left:0;top:0;right:0;bottom:0;z-index:9999;background:#05060b;
-    display:flex;align-items:center;justify-content:center;pointer-events:auto;overflow:hidden;opacity:1;}
-  #splash.go{animation:splashSeq 1.7s ease-in-out forwards;}
+  /* ================= Beta 1.0.0 UI v2 — STUDIO 314 splash intro =================
+     Container is ALWAYS opaque #000 (never animates) → no first-frame bleed; applyLayout() mirrors the stage rect +
+     90° rotation onto #splash so a portrait phone (stage rotated) shows the logo in game orientation.
+     Timeline synced to assets/sfx-splash.mp3 (08_glass_pulse_mono, 2.10s — glass pulses at 0.06s / 0.40s):
+       0.00–0.06s  black hold · 0.06s 1st pulse → π fades in
+       0.40s       2nd pulse → STUDIO 314 · piegame settle (scale 0.97 → 1.00)
+       0.45–1.65s  airy pad → centred hold
+       1.65–2.15s  reverb tail → fade out → main screen
+     Percent of 2.15s: 0.06s=2.8% · 0.40s=18.6% · 0.54s=25% · 1.65s=76.7% */
+  #splash{position:absolute;left:0;top:0;right:0;bottom:0;z-index:9999;background:#000;
+    display:flex;align-items:center;justify-content:center;pointer-events:auto;overflow:hidden;opacity:1;transform-origin:0 0;}
   #splash.hidden{display:none !important;}
   .splashInner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;will-change:transform,opacity;}
-  #splash.go .splashInner{animation:splashPop 1.7s cubic-bezier(.25,.7,.25,1) forwards;}
-  .splashPi{display:block;width:78px;height:75px;color:#ffffff;margin:0 auto;}
+  .splashPi{display:block;width:78px;height:75px;color:#ffffff;margin:0 auto;opacity:0;transform-origin:50% 50%;}
   .splashPi svg{display:block;width:100%;height:100%;}
   .splashName{margin-top:16px;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans CJK KR","Liberation Sans","Helvetica Neue",Arial,"FreeSans",sans-serif;
-    font-weight:600;font-size:28px;line-height:1;letter-spacing:.44em;padding-left:.44em;color:#ffffff;white-space:nowrap;text-align:center;}
+    font-weight:600;font-size:28px;line-height:1;letter-spacing:.44em;padding-left:.44em;color:#ffffff;white-space:nowrap;text-align:center;opacity:0;transform-origin:50% 50%;}
   .splashSub{margin-top:12px;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans CJK KR","Liberation Sans","Helvetica Neue",Arial,"FreeSans",sans-serif;
-    font-weight:400;font-size:13px;line-height:1;letter-spacing:.36em;padding-left:.36em;color:rgba(206,216,232,.72);white-space:nowrap;text-align:center;}
-  @keyframes splashSeq{0%{opacity:0}26%{opacity:1}70%{opacity:1}100%{opacity:0}}
-  @keyframes splashPop{0%{transform:scale(.965)}26%{transform:scale(1)}70%{transform:scale(1)}100%{transform:scale(1.025)}}
+    font-weight:400;font-size:13px;line-height:1;letter-spacing:.36em;padding-left:.36em;color:rgba(206,216,232,.72);white-space:nowrap;text-align:center;opacity:0;transform-origin:50% 50%;}
+  #splash.go .splashPi{animation:splashPiSeq 2.15s linear forwards;}
+  #splash.go .splashName{animation:splashNameSeq 2.15s cubic-bezier(.22,.7,.3,1) forwards;}
+  #splash.go .splashSub{animation:splashSubSeq 2.15s cubic-bezier(.22,.7,.3,1) forwards;}
+  @keyframes splashPiSeq{0%,2.8%{opacity:0;transform:scale(.94)}18.6%{opacity:.9;transform:scale(1)}27%{opacity:1;transform:scale(1)}76.7%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+  @keyframes splashNameSeq{0%,18.6%{opacity:0;transform:scale(.97)}25%{opacity:1;transform:scale(1)}76.7%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
+  @keyframes splashSubSeq{0%,19.5%{opacity:0;transform:scale(.97)}26.5%{opacity:1;transform:scale(1)}76.7%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
   @media (min-width:900px){
     .splashPi{width:104px;height:100px;}
     .splashName{margin-top:20px;font-size:38px;}
@@ -495,9 +505,13 @@
 
   /* ================= Beta 1.0.0 UI v2 — clean 5-element main screen ================= */
   #title{background:none;}
-  .mainLogo{position:absolute;left:50%;top:6px;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap;}
-  .mainLogo .logo-en{font-size:13px;letter-spacing:6px;margin-bottom:2px;color:#fff3c4;text-shadow:2px 2px 0 var(--ink);}
-  .mainLogo .logo-ko{font-size:58px;letter-spacing:2px;}
+  /* Beta 1.0.0 polish (8513): title block sits well below the top edge (padding-top — zero top clipping) and the
+     젤리 스파이크 logo is bigger and juicier. */
+  .mainLogo{position:absolute;left:50%;top:0;transform:translateX(-50%);padding-top:18px;text-align:center;pointer-events:none;white-space:nowrap;line-height:1;}
+  .mainLogo .logo-en{display:block;font-size:14px;line-height:1.3;letter-spacing:6px;margin-bottom:4px;color:#fff3c4;text-shadow:2px 2px 0 var(--ink);}
+  .mainLogo .logo-ko{font-size:74px;line-height:1.04;letter-spacing:2px;}
+  #stage.rotated .mainLogo .logo-en{font-size:14px;line-height:1.3;margin-bottom:4px;}
+  #stage.rotated .mainLogo .logo-ko{font-size:74px;}
   .heroCard{position:absolute;left:18px;top:51%;transform:translateY(-50%);width:152px;display:flex;flex-direction:column;align-items:center;gap:2px;
     background:rgba(10,34,62,.70);border:4px solid var(--ink);border-radius:20px;padding:8px 8px 7px;
     box-shadow:0 5px 0 rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.10);transition:transform .07s, box-shadow .07s;}
@@ -506,13 +520,15 @@
     filter:drop-shadow(0 5px 0 rgba(0,0,0,.28));}
   .heroCardImg.noart{visibility:hidden;}
   .heroCardLabel{font-family:var(--f-pix);font-size:19px;line-height:1;color:#ffe066;text-shadow:2px 2px 0 var(--ink);letter-spacing:1px;}
-  .mainCenter{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;}
+  /* Beta 1.0.0 polish (8513): both buttons sit low toward the sand, stacked with identical width + height (no overlap) */
+  .mainCenter{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;}
   .mainBtn{font-family:var(--f-pix);font-weight:700;border:4px solid var(--ink);border-radius:16px;color:var(--ink);
-    transition:transform .06s, box-shadow .06s;white-space:nowrap;letter-spacing:1px;}
-  #btnTutT{min-width:226px;min-height:48px;font-size:21px;background:linear-gradient(180deg,#9be8ff 0%,#3aa9e6 100%);
+    transition:transform .06s, box-shadow .06s;white-space:nowrap;letter-spacing:1px;
+    width:336px;min-width:336px;height:62px;min-height:62px;font-size:32px;line-height:1;padding:0 10px;display:flex;align-items:center;justify-content:center;}
+  #btnTutT{background:linear-gradient(180deg,#9be8ff 0%,#3aa9e6 100%);
     box-shadow:0 5px 0 #1a6e9c, 0 6px 14px rgba(0,0,0,.28);}
   #btnTutT:active{transform:translateY(3px);box-shadow:0 2px 0 #1a6e9c;}
-  #btnPlay{min-width:290px;min-height:82px;font-size:40px;background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);
+  #btnPlay{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);
     box-shadow:0 7px 0 #9a5a12, 0 10px 20px rgba(0,0,0,.34), 0 0 22px rgba(255,214,90,.35);}
   #btnPlay:active{transform:translateY(4px);box-shadow:0 3px 0 #9a5a12;}
   .cornerBtn{position:absolute;font-family:var(--f-pix);font-weight:700;font-size:19px;line-height:1;color:#f3fbff;
@@ -654,9 +670,10 @@
           </div>
           <div class="setGrid">
             <div class="setItem"><span class="setLbl" id="setSoundLbl">소리</span><button id="btnMuteT" class="chip">🔊 소리</button></div>
-            <div class="setItem"><span class="setLbl" id="setScreenLbl">화면</span><button id="btnRotT" class="chip">가로</button></div>
+            <!-- Beta 1.0.0: 화면(가로/세로) 행은 설정 화면에서 숨김 — 세로 기기 자동 가로 회전이 기본값. ID는 호환용으로 유지(비표시). -->
+            <div class="setItem hidden" id="rowScreen" aria-hidden="true"><span class="setLbl" id="setScreenLbl">화면</span><button id="btnRotT" class="chip">가로</button></div>
             <div class="setItem"><span class="setLbl" id="setLangLbl">언어</span><button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한</span><span class="lg" id="lgEn">EN</span></button></div>
-            <div class="setItem"><span class="setLbl" id="setCtrlLbl">조작</span><button id="btnCtrlT" class="chip">⚙ 조작 설정</button></div>
+            <div class="setItem wide"><span class="setLbl" id="setCtrlLbl">조작</span><button id="btnCtrlT" class="chip">⚙ 조작 설정</button></div>
             <div class="setItem wide"><span class="setLbl" id="ctrlQualLabel">그래픽 품질</span>
               <div class="seg" id="segQual">
                 <button id="ctrlQual-auto" class="ctrlOpt" data-v="auto">자동 (DPR 2)</button>
@@ -962,7 +979,7 @@
     <!-- ===== Beta 1.0.9 PC keyboard hint bar (shown only when the touch pads are OFF on a non-touch device) ===== -->
     <div id="keyBar" class="hidden" aria-label="키보드 조작 안내"></div>
   </div>
-  <!-- ===== STUDIO 314 splash intro — screen-space (never rotated/scaled with the stage) → always optically centered ===== -->
+  <!-- ===== STUDIO 314 splash intro — #app child, but applyLayout() mirrors the stage rect + 90° rotation onto it → optically centered in game orientation ===== -->
   <div id="splash" aria-hidden="true">
     <div class="splashInner">
       <div class="splashPi" aria-hidden="true">
@@ -980,6 +997,7 @@
   </div>
 </div>
 <audio id="bgm" src="assets/bgm-beach.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
+<audio id="sfxSplash" src="assets/sfx-splash.mp3" preload="auto" playsinline webkit-playsinline></audio>
 <script>
 
 'use strict';
@@ -1037,6 +1055,9 @@ var TARGETS = [7, 11, 15];
 var SPIKE_T = 0.30;           // spike swing window once armed (s)
 var SPIKE_BUF = 0.16;         // forgiving input buffer: an early tap still fires on contact (s)
 var SPIKE_ASSIST_R = 18;      // extra contact radius while the spike buffer is live (px)
+var SPIKE_PREBUF = 0.18;      // Beta 1.0.0 (jump+SPIKE 씹힘 수정): a ground SPIKE tap is remembered this long and arms the swing at take-off
+var SPIKE_AIR_BUF = 0.16;     // Beta 1.0.0 (jump+SPIKE 씹힘 수정): airborne spike intent grace AFTER the 0.30s swing — contact still spikes
+
 var SPIKE_ZONE_X = 170;       // spike telegraph: horizontal window around the player (px)
 var SPIKE_ZONE_LO = 259;      // Beta 1.0.20: 292 × 0.8867 — telegraph: ball may be this high above the sand
 var SPIKE_IN_TOP = 211;       // Beta 1.0.20: 238 × 0.8867 — in-range zone: highest ball this far above the sand
@@ -1566,15 +1587,127 @@ function sanitizeNick(raw) {
   if (gs.length > NICK_MAX) s = gs.slice(0, NICK_MAX).join('');
   return s.replace(/\s+$/g, '');
 }
-function loadNickname() { return sanitizeNick(store.get(NICK_KEY, '')); }
+/* ============================================================
+   Beta 1.0.0 — nickname character validation + profanity filter (KO / EN)
+   ------------------------------------------------------------
+   · Allowed: precomposed Hangul (가–힣) · Latin letters · digits · one inner space (sanitizeNick trims the ends and
+     collapses runs). HTML specials (& " ' plus tags/brackets) / control / zero-width / bidi / emoji are rejected at
+     COMMIT time (blur · Enter · change · compositionend · online send) — IME composition is never interrupted.
+   · isBadNick(str): Korean / English profanity, hate and sexual slurs incl. common evasions (spaces, punctuation,
+     leetspeak, stretched letters, standalone jamo like ㅅㅂ). Tuned so ordinary words never trip it:
+     시발점 · 시발역 · 지랄석 · 개구리 · 개나리 · 병아리 · 자전거 · class · passion · grass · button · cocktail · assault · grape.
+   ============================================================ */
+var NICK_CHAR_RE = /^[가-힣A-Za-z0-9 ]*$/;
+function nickAllowedChars(str) { return NICK_CHAR_RE.test(String(str === undefined || str === null ? '' : str)); }
+// Korean stems — checked on the Hangul-only stream (시1발 / 시.발 / 시 발 all fold to 시발).
+var NICK_KO_EXEMPT = ['시발점', '시발역', '지랄석'];
+var NICK_KO_BAD = (
+  '씨발 시발 씨팔 시팔 씨빨 시빨 씨펄 시펄 씨봘 시봘 씨부랄 시부랄 씹 ' +
+  '좆 좃 존나 좆같 좆밥 좆만 ' +
+  '병신 병싄 빙신 븅신 ' +
+  '지랄 지랄맞 지랄병 ' +
+  '새끼 쌔끼 쎄끼 색끼 쉐끼 새꺄 ' +
+  '개년 개놈 개씹 개좆 개지랄 개병신 개빙신 개미친 개같 개색 ' +
+  '미친놈 미친년 미췬 ' +
+  '니애미 애미창 엠창 애미 느금마 니엄마 너엄마 엄창 ' +
+  '창녀 창년 걸레년 걸레놈 ' +
+  '보지 자지 잠지 음부 음핵 음경 음란 변태 야동 야설 포르노 섹스 섹시 ' +
+  '딸치 딸딸이 자위행위 좆물 애액 보짓 질싸 질내사정 오르가즘 정액 ' +
+  '강간 윤간 성폭행 성추행 몰카 ' +
+  '짱깨 쪽바리 틀딱 맘충 김치녀 김치남 한남충 메갈 워마드 니그로 호모'
+).split(' ');
+// English — leet digits/symbols fold to letters, a-z only; a repeat-collapsed copy catches stretched letters (fuuuck → fuck).
+var NICK_EN_LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '9': 'g', '@': 'a', '$': 's', '!': 'i', '|': 'i' };
+// Unambiguous stems — matched anywhere in the letter-only squeezed string (class · passion · grass · assault · cocktail never contain them).
+var NICK_EN_SUB = (
+  'fuck fuk fck fux phuck fucc motherf mothaf ' +
+  'shit shyt biatch bitch btch ' +
+  'whore whoar slut cunt cnt pssy ' +
+  'nigg ngger faggot fagg fagot ' +
+  'asshole asshat asswad asswipe ' +
+  'bastard basterd dickhead dickwad dickface cocksuck cockhead cck ' +
+  'pussy pussies titties titty ' +
+  'porn jizz hentai gangbang blowjob handjob rimjob cumshot creampie ' +
+  'retard tranny wetback negro'
+).split(' ');
+// Ordinary loan words that only fold into a stem after collapsing (shiitake → shitake) stay clean.
+var NICK_EN_EXEMPT = ['shiitake', 'shiitakes'];
+// Short / ambiguous words — matched only as a WHOLE token (or the entire squeezed name), so class · passion · grass · button · cocktail · grape · assault pass.
+var NICK_EN_WORD = (
+  'ass asses arse arsehole cock dicks dick fag fags sex sexy sexting sexo ' +
+  'rape raped rapes raping rapist rapists tit tits boob boobs butt butts cum cums cumming ' +
+  'hoe hoes milf anal anus clit clits nude nudes sperm semen penis vagina horny dildo boner boners ' +
+  'kike spic chink chinks coon beaner pedo loli lolicon xxx'
+).split(' ');
+function nickEnNorm(s) {
+  var out = '', i, c;
+  for (i = 0; i < s.length; i++) {
+    c = s.charAt(i);
+    if (c >= 'a' && c <= 'z') out += c;
+    else if (NICK_EN_LEET[c] !== undefined) out += NICK_EN_LEET[c];
+  }
+  return out;
+}
+function nickCollapse(s) { return s.replace(/(.)\1+/g, '$1'); }
+function isBadNick(str) {
+  var raw = String(str === undefined || str === null ? '' : str);
+  if (!raw) return false;
+  var low = raw.toLowerCase(), i, j;
+  // 1) standalone jamo slang: ㅅㅂ · ㅆㅂ · ㅂㅅ · ㅈㄹ · ㅅㄲ · ㅈㄴ · ㅁㅊ · ㄲㅈ
+  var jamo = low.replace(/[^ㄱ-ㅎㅏ-ㅣ]/g, '');
+  if (jamo && /(ㅅㅂ|ㅆㅂ|ㅂㅅ|ㅈㄹ|ㅅㄲ|ㅈㄴ|ㅁㅊ|ㄲㅈ)/.test(jamo)) return true;
+  // 2) Korean stems on the Hangul-only stream
+  var ko = low.replace(/[^가-힣]/g, '');
+  if (ko) {
+    for (i = 0; i < NICK_KO_EXEMPT.length; i++) ko = ko.split(NICK_KO_EXEMPT[i]).join('|');
+    var koc = nickCollapse(ko);
+    for (i = 0; i < NICK_KO_BAD.length; i++) {
+      if (ko.indexOf(NICK_KO_BAD[i]) >= 0 || koc.indexOf(NICK_KO_BAD[i]) >= 0) return true;
+    }
+  }
+  // 3) English stems on the squeezed letters + whole-word hits on the token stream / the entire name
+  var parts = low.split(/[^a-z0-9@$!|]+/), squeezed = '', normTok;
+  for (i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    normTok = nickEnNorm(parts[i]);
+    if (!normTok) continue;
+    if (NICK_EN_EXEMPT.indexOf(normTok) >= 0) continue;
+    squeezed += normTok;
+    if (NICK_EN_WORD.indexOf(normTok) >= 0 || NICK_EN_WORD.indexOf(nickCollapse(normTok)) >= 0) return true;
+    for (j = 0; j < NICK_EN_SUB.length; j++) if (normTok.indexOf(NICK_EN_SUB[j]) >= 0) return true;
+  }
+  if (squeezed) {
+    var sqc = nickCollapse(squeezed);
+    if (NICK_EN_WORD.indexOf(squeezed) >= 0 || NICK_EN_WORD.indexOf(sqc) >= 0) return true;
+    for (i = 0; i < NICK_EN_SUB.length; i++) {
+      if (squeezed.indexOf(NICK_EN_SUB[i]) >= 0 || sqc.indexOf(NICK_EN_SUB[i]) >= 0) return true;
+    }
+  }
+  return false;
+}
+// { clean, ok, reason } — reason: '' | 'chars' (not 한글·영문·숫자) | 'bad' (blocked word)
+function nickValidate(raw) {
+  var clean = sanitizeNick(raw);
+  if (!clean) return { clean: '', ok: true, reason: '' };
+  if (!nickAllowedChars(clean)) return { clean: clean, ok: false, reason: 'chars' };
+  if (isBadNick(clean)) return { clean: clean, ok: false, reason: 'bad' };
+  return { clean: clean, ok: true, reason: '' };
+}
+// Sanitized + validated nickname for storage / network send / network receive. Invalid → '' (callers fall back to a safe default name).
+function safeNick(raw) {
+  var v = nickValidate(raw);
+  return v.ok ? v.clean : '';
+}
+function loadNickname() { return safeNick(store.get(NICK_KEY, '')); }
 // Online: the nickname belonging to player side (0 = host/P1, 1 = guest/P2).  Own side falls back to G.nick.
+// Both sides are re-validated here, so a hostile hello/hi/nick/snapshot value can never reach the screen.
 function onlineSideNick(side) {
   side = side === 1 ? 1 : 0;
   var net = (typeof G !== 'undefined' && G) ? G.net : null;
   var n = '';
-  if (net && net.nicks) n = sanitizeNick(net.nicks[side]);
+  if (net && net.nicks) n = safeNick(net.nicks[side]);
   if (!n && net && net.role) {
-    if ((net.role === 'host' && side === 0) || (net.role === 'guest' && side === 1)) n = sanitizeNick(G && G.nick);
+    if ((net.role === 'host' && side === 0) || (net.role === 'guest' && side === 1)) n = safeNick(G && G.nick);
   }
   return n;
 }
@@ -1593,7 +1726,7 @@ function playerName(idx, opts) {
     if (on) return on;
     return charName(idx === 0 ? G_.p1Char : G_.p2Char);
   }
-  var my = sanitizeNick(G_.nick);
+  var my = safeNick(G_.nick);
   if (idx === 0) {
     if (my) return my;
   } else {
@@ -1635,6 +1768,7 @@ var I18N = {
     // Beta 1.0.15 — nickname chip / online lobby / ⚙ drawer / ace·run victory chip
     nickLabel: '🏷 닉네임', nickMy: '🏷 내 닉네임', nickPlaceholder: '8자까지', nickAria: '닉네임 (최대 8자)',
     nickCtrlHint: '최대 8자', onSlotNick: '🏷 {nick}',
+    nickBlocked: '사용할 수 없는 닉네임이에요.', nickBadChars: '한글·영문·숫자만 쓸 수 있어요.', onNickSafe: '상대',
     helpTitle: '조작법 & 규칙',
     helpTab0: '🎮 조작법', helpTab1: '🏐 네트·스킬', helpTab2: '📜 규칙',
     helpP1: 'P1 (왼쪽)', helpP1Body: '<span class="rowLbl">터치</span>조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br><span class="rowLbl">키보드</span><span class="kbd">A</span><span class="kbd">D</span> 이동 · <span class="kbd">W</span> 점프 · <span class="kbd">S</span> 띄우기 · <span class="kbd">F</span>/<span class="kbd">Space</span> 스파이크 · <span class="kbd">E</span>/<span class="kbd">Shift</span> 스킬',
@@ -1721,6 +1855,11 @@ var I18N = {
     skillPreviewHint: '게이지 100% (MAX!)일 때 스킬 버튼으로 발동!',
     skillPreviewCharge: '스킬 게이지',
     skillPreviewBack: '밖을 눌러 닫기',
+    detailBtn: '설명 보기',
+    detailClose: '닫기',
+    detailPassive: '패시브',
+    detailTrait: '성격',
+    detailSkill: '궁극기',
     // Beta 1.0.8/1.0.9 — top HUD 패드 ON/OFF toggle + 15-second hands-on tutorial
     padOn: '패드 ON', padOff: '패드 OFF', padAria: '터치패드 켜기/끄기',
     // Beta 1.0.13 — ⚙ 조작 설정 (control settings drawer) + dynamic 스파이크/슬라이딩 label
@@ -1787,6 +1926,7 @@ var I18N = {
     // Beta 1.0.15 — nickname chip / online lobby / ⚙ drawer / ace·run victory chip
     nickLabel: '🏷 Nickname', nickMy: '🏷 My Nickname', nickPlaceholder: 'Up to 8', nickAria: 'Nickname (max 8 characters)',
     nickCtrlHint: 'Max 8', onSlotNick: '🏷 {nick}',
+    nickBlocked: "That nickname isn't allowed.", nickBadChars: 'Letters, numbers, and Korean only.', onNickSafe: 'Opponent',
     helpTitle: 'Controls & Rules',
     helpTab0: '🎮 Controls', helpTab1: '🏐 Net & Skills', helpTab2: '📜 Rules',
     helpP1: 'P1 (Left)', helpP1Body: '<span class="rowLbl">Touch</span>JOYSTICK · JUMP · TOSS · SPIKE · SKILL<br><span class="rowLbl">Keyboard</span><span class="kbd">A</span><span class="kbd">D</span> move · <span class="kbd">W</span> jump · <span class="kbd">S</span> toss · <span class="kbd">F</span>/<span class="kbd">Space</span> spike · <span class="kbd">E</span>/<span class="kbd">Shift</span> skill',
@@ -1870,6 +2010,11 @@ var I18N = {
     skillPreviewHint: 'At 100% (MAX!) press the SKILL button to fire!',
     skillPreviewCharge: 'Skill gauge',
     skillPreviewBack: 'Tap outside to close',
+    detailBtn: 'Details',
+    detailClose: 'Close',
+    detailPassive: 'Passive',
+    detailTrait: 'Personality',
+    detailSkill: 'Ultimate',
     // Beta 1.0.8/1.0.9 — top HUD 패드 ON/OFF toggle + 15-second hands-on tutorial
     padOn: 'PAD ON', padOff: 'PAD OFF', padAria: 'Toggle touch pad',
     // Beta 1.0.13 — ⚙ Controls drawer + dynamic SPIKE/SLIDE label
@@ -2567,38 +2712,32 @@ function selectLayout(vw) {
   var legend = { x: 10, y: 5, w: 250, h: 28 };
   return { cx: cx, cxI: cxI, panels: panels, cards: cards, back: back, go: go, btnY: btnY, btnH: btnH, hintY: btnY + btnH + 12, cardW: cardW, cardH: cardH, rowGap: rowGap, blind: blind, legend: legend };
 }
-// v2.1: where the passive badge pill sits inside a character card (pure, testable).
-// v3.2.3: stays at y+58 — the 15px stat rows below free room for the bigger two-line skill block at the foot.
-function selectPassiveRect(card) {
-  return { x: card.x + 82, y: card.y + 52, w: card.w - 82 - 12, h: 18 };
-}
+// Beta 1.0.0 polish (8515): clean character card — arch badge · portrait · name · tagline · 3 stat rows ·
+// two identical bottom buttons [설명 보기] + [▶ 스킬 보기]. The old passive pill / 2-line trait strip / skill copy
+// lived inside the card and made it cluttered; they now live in the [설명 보기] detail modal / skill preview modal.
 function selectStatRowY(card, i) {
-  return card.y + 108 + i * 13;
+  return card.y + 76 + i * 15;
 }
-// Beta 1.0.0 UI v2: 성격·개성 한 줄 소개(KO/EN) — 2-line trait strip between the passive pill and the stat rows.
-function selectTraitRect(card) {
-  return { x: card.x + 8, y: card.y + 73, w: card.w - 16, h: 26 };
+var SELECT_BTN_Y = 128, SELECT_BTN_H = 34, SELECT_BTN_GAP = 8, SELECT_BTN_PAD = 8;
+function selectBtnW(card) { return Math.floor((card.w - SELECT_BTN_PAD * 2 - SELECT_BTN_GAP) / 2); }
+// the whole bottom button strip (compatibility alias for the old "skill block" rect)
+function selectSkillRect(card) { return { x: card.x + SELECT_BTN_PAD, y: card.y + SELECT_BTN_Y, w: card.w - SELECT_BTN_PAD * 2, h: SELECT_BTN_H }; }
+function selectDetailBtnRect(card) { return { x: card.x + SELECT_BTN_PAD, y: card.y + SELECT_BTN_Y, w: selectBtnW(card), h: SELECT_BTN_H }; }
+function selectSkillBtnRect(card) { return { x: card.x + SELECT_BTN_PAD + selectBtnW(card) + SELECT_BTN_GAP, y: card.y + SELECT_BTN_Y, w: selectBtnW(card), h: SELECT_BTN_H }; }
+// generous invisible tap targets, clamped inside the card and never overlapping each other
+function selectDetailHitRect(card) {
+  var b = selectDetailBtnRect(card);
+  return { x: card.x + 4, y: b.y - 5, w: (b.x + b.w + 2) - (card.x + 4), h: b.h + 8 };
 }
-// v3.2.3: the bigger, higher-contrast two-line skill block at the foot of every card
-// (title + effect + the [스킬 보기] preview button docked on its right).
-function selectSkillRect(card) {
-  return { x: card.x + 8, y: card.y + 141, w: card.w - 16, h: 30 };
-}
-// v3.2.3: [스킬 보기] / [PREVIEW] button docked inside the skill block (drawn size).
-function selectSkillBtnRect(card) {
-  return { x: card.x + card.w - 8 - 72, y: card.y + 141, w: 72, h: 30 };
-}
-// v3.2.3: generous invisible tap target around the [스킬 보기] button (easy thumb hit on a
-// 390px-tall landscape phone) — clamped inside the card so it never leaks into a neighbour.
 function selectSkillHitRect(card) {
   var b = selectSkillBtnRect(card);
-  return { x: Math.max(card.x + 4, b.x - 10), y: b.y - 5, w: b.w + 14, h: b.h + 8 };
+  return { x: b.x - 3, y: b.y - 5, w: (card.x + card.w - 4) - (b.x - 3), h: b.h + 8 };
 }
 function selectHitTest(vx, vy, lay) {
   lay = lay || selectLayout(G.vw);
   var i;
-  // v3.2.3: the [스킬 보기] button wins over the card underneath it (opens the live skill preview,
-  // never commits a character pick / never skips the blind-pick stage).
+  // the two bottom buttons win over the card underneath them (never commit a character pick / never skip blind pick)
+  for (i = 0; i < lay.cards.length; i++) if (inRect(vx, vy, selectDetailHitRect(lay.cards[i]))) return { type: 'detail', id: lay.cards[i].id, index: i };
   for (i = 0; i < lay.cards.length; i++) if (inRect(vx, vy, selectSkillHitRect(lay.cards[i]))) return { type: 'preview', id: lay.cards[i].id, index: i };
   for (i = 0; i < lay.cards.length; i++) if (inRect(vx, vy, lay.cards[i])) return { type: 'card', id: lay.cards[i].id, index: i };
   for (i = 0; i < lay.panels.length; i++) if (inRect(vx, vy, lay.panels[i])) return { type: 'panel', slot: lay.panels[i].slot };
@@ -2606,6 +2745,25 @@ function selectHitTest(vx, vy, lay) {
   if (inRect(vx, vy, lay.go)) return { type: 'go' };
   if (inRect(vx, vy, lay.back)) return { type: 'back' };
   return null;
+}
+/* ---------------- Beta 1.0.0 [설명 보기] character detail modal layout (pure, unit-testable) ---------------- */
+function charDetailLayout(vw) {
+  vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
+  var pw = Math.min(Math.round(vw) - 40, 720), ph = 452;
+  var px = Math.round((vw - pw) / 2), py = Math.round((540 - ph) / 2);
+  var colX = px + 212, colW = pw - 212 - 30;
+  return {
+    panel: { x: px, y: py, w: pw, h: ph },
+    close: { x: px + pw - 54, y: py + 12, w: 40, h: 40 },
+    dismiss: { x: px + Math.round(pw / 2) - 100, y: py + ph - 60, w: 200, h: 46 },
+    arch: { x: px + 46, y: py + 34, w: 118, h: 30 },
+    face: { x: px + 105, y: py + 190, r: 78 },
+    nameX: colX, nameY: py + 58,
+    tagX: colX, tagY: py + 98,
+    passive: { x: colX, y: py + 120, w: colW, h: 46 },
+    trait: { x: colX, y: py + 178, w: colW, h: 68 },
+    skill: { x: colX, y: py + 256, w: colW, h: 112 }
+  };
 }
 /* ---------------- v3.2.3 live skill-preview modal layout (pure, unit-testable) ---------------- */
 var SKILL_PREVIEW_LOOP = 2.8;      // seconds per looping mini-court demo
@@ -5486,7 +5644,7 @@ function drawStatBar(ctx, x, y, w, frac, col) {
   var fw = Math.max(10, Math.round(w * frac));
   roundRect(ctx, x + 2, y + 2, fw - 4, 6, 3); ctx.fillStyle = col; ctx.fill();
 }
-function drawPassivePill(ctx, x, y, w, h, text, bg) {
+function drawPassivePill(ctx, x, y, w, h, text, bg, baseSize) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -5496,7 +5654,7 @@ function drawPassivePill(ctx, x, y, w, h, text, bg) {
   ctx.lineWidth = 2; ctx.strokeStyle = '#33204a';
   roundRect(ctx, x + 1, y + 1, w - 2, h - 2, (h - 2) / 2); ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  setFitFont(ctx, text, w - 12, 12);
+  setFitFont(ctx, text, w - 16, baseSize || 12);
   ctx.fillStyle = '#33204a';
   ctx.fillText(text, x + w / 2, y + h / 2 + 1);
   ctx.restore();
@@ -5538,25 +5696,7 @@ function wrapTextLines(ctx, text, maxW, base, minSz, maxLines) {
   }
   return { size: sz, lines: lines };
 }
-// Beta 1.0.0 UI v2: personality / trait one-liner strip on every character card (KO/EN, 2 lines, accent bar).
-function drawTraitBlock(ctx, card, R) {
-  var trt = selectTraitRect(card);
-  var tx0 = Math.round(trt.x), ty0 = Math.round(trt.y), tw0 = Math.round(trt.w), th0 = Math.round(trt.h);
-  var lay = wrapTextLines(ctx, charTrait(R.id), tw0 - 22, 11, 9, 2);
-  ctx.save();
-  ctx.fillStyle = 'rgba(3,13,28,0.60)';
-  roundRect(ctx, tx0, ty0, tw0, th0, 9); ctx.fill();
-  ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,255,255,0.24)';
-  roundRect(ctx, tx0 + 0.7, ty0 + 0.7, tw0 - 1.4, th0 - 1.4, 8.4); ctx.stroke();
-  ctx.fillStyle = R.col.accent || '#ffe066';
-  roundRect(ctx, tx0 + 4, ty0 + 5, 3, th0 - 10, 1.5); ctx.fill();
-  ctx.font = 'bold ' + lay.size + 'px Galmuri11, sans-serif';
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#eaf7ff';
-  var ly = lay.lines.length > 1 ? ty0 + 8 : ty0 + Math.round(th0 / 2) + 1;
-  for (var i = 0; i < lay.lines.length; i++) ctx.fillText(lay.lines[i], tx0 + 12, ly + i * 12);
-  ctx.restore();
-}
+// Beta 1.0.0 polish: trait text is shown inside the [설명 보기] detail modal (wrapTextLines keeps it to 2 lines).
 // v3.2.3: [스킬 보기] / [PREVIEW] button pill — taps open the live animated skill demo (never picks the card)
 function drawSkillPreviewBtn(ctx, b, R, pressed, t) {
   var x = Math.round(b.x), y = Math.round(b.y), w = Math.round(b.w), h = Math.round(b.h);
@@ -5573,50 +5713,35 @@ function drawSkillPreviewBtn(ctx, b, R, pressed, t) {
   ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px0, y + h - 9); ctx.lineTo(px0 + 11, y + h / 2); ctx.closePath(); ctx.fill();
   var lbl = tr('skillPreviewBtn');
   var tx = x + 22, tw = w - 26;
-  var fs = fitTextSize(ctx, lbl, tw, 12, 9);
+  var fs = fitTextSize(ctx, lbl, tw, 13, 10);
   ctx.font = 'bold ' + fs + 'px Galmuri11, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#0d1b2a';
   ctx.fillText(lbl, tx + tw / 2, y + h / 2 + 1);
   ctx.restore();
 }
-// v3.2.3: bigger, higher-contrast two-line skill description at the foot of every select card
-// + the [스킬 보기] preview button docked on its right (all inside selectSkillRect).
-function drawSkillCardBlock(ctx, card, R, t) {
-  var sk = selectSkillRect(card);
-  sk.x = Math.round(sk.x); sk.y = Math.round(sk.y); sk.w = Math.round(sk.w); sk.h = Math.round(sk.h);
-  var lines = charSkillLines(R.id);
-  var btn = selectSkillBtnRect(card);
+// Beta 1.0.0 polish: [설명 보기] / [Details] button — identical size to [▶ 스킬 보기], gold info pill.
+function drawDetailBtn(ctx, b, R, t) {
+  var x = Math.round(b.x), y = Math.round(b.y), w = Math.round(b.w), h = Math.round(b.h);
   ctx.save();
-  // deep dark strip (much higher contrast than the old 30% black) + bright accent bar + crisp border
-  ctx.fillStyle = 'rgba(3,13,28,0.82)';
-  roundRect(ctx, sk.x, sk.y, sk.w, sk.h, 10); ctx.fill();
-  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(150,220,255,0.42)';
-  roundRect(ctx, sk.x + 0.8, sk.y + 0.8, sk.w - 1.6, sk.h - 1.6, 9.2); ctx.stroke();
-  ctx.fillStyle = R.col.accent || '#ffe066';
-  roundRect(ctx, sk.x + 4, sk.y + 5, 4, sk.h - 10, 2); ctx.fill();
-  var tx = sk.x + 13, tw = Math.max(60, btn.x - 5 - tx);
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  // line 1: skill title — larger, bright gold/yellow
-  var fs1 = fitTextSize(ctx, lines.title, tw, curLang() === 'en' ? 14 : 15, 10);
-  if (fs1 > 14) fs1 = 14;   // Beta 1.0.0 UI v2: 30px strip → crisp 14px title line
-  ctx.font = 'bold ' + fs1 + 'px Galmuri11, sans-serif';
-  ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(3,13,28,0.9)';
-  ctx.strokeText(lines.title, tx, sk.y + 9);
-  ctx.fillStyle = '#ffe066';
-  ctx.fillText(lines.title, tx, sk.y + 9);
-  // line 2: what it does — larger, pure white
-  if (lines.effect) {
-    var fs2 = fitTextSize(ctx, lines.effect, tw, curLang() === 'en' ? 13 : 14, 9);
-    if (fs2 > 12) fs2 = 12;
-    ctx.font = 'bold ' + fs2 + 'px Galmuri11, sans-serif';
-    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(3,13,28,0.9)';
-    ctx.strokeText(lines.effect, tx, sk.y + 22);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(lines.effect, tx, sk.y + 22);
-  }
-  var pressed = G.prevBtnPress && G.prevBtnPress.id === R.id;
-  drawSkillPreviewBtn(ctx, btn, R, pressed, t);
+  ctx.fillStyle = '#0d1b2a'; roundRect(ctx, x - 2.5, y - 2.5, w + 5, h + 5, 11); ctx.fill();
+  var g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#fff6c8'); g.addColorStop(1, '#ffc24a');
+  ctx.fillStyle = g; roundRect(ctx, x, y, w, h, 9); ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#0d1b2a'; roundRect(ctx, x + 1.25, y + 1.25, w - 2.5, h - 2.5, 8); ctx.stroke();
+  // small vector info icon (circle + i) — crisp on every device, no emoji fallback
+  var ix = x + 15, iy = y + Math.round(h / 2);
+  ctx.beginPath(); ctx.arc(ix, iy, 7, 0, TAU); ctx.fillStyle = '#0d1b2a'; ctx.fill();
+  ctx.fillStyle = '#fff6c8'; ctx.font = 'bold 11px Galmuri11, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('i', ix, iy + 1);
+  var lbl = tr('detailBtn');
+  var tx = x + 25, tw = w - 30;
+  var fs = fitTextSize(ctx, lbl, tw, 13, 10);
+  ctx.font = 'bold ' + fs + 'px Galmuri11, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0d1b2a';
+  ctx.fillText(lbl, tx + tw / 2, y + h / 2 + 1);
   ctx.restore();
 }
 function drawSelectCard(ctx, card, R, t) {
@@ -5631,21 +5756,18 @@ function drawSelectCard(ctx, card, R, t) {
   ctx.strokeStyle = any ? (isP1 ? '#ffd94a' : '#7ad9f7') : 'rgba(255,255,255,0.28)';
   roundRect(ctx, x + 2, y + 2, w - 4, h - 4, 12); ctx.stroke();
   if (isP1 && isP2) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#7ad9f7'; roundRect(ctx, x + 6, y + 6, w - 12, h - 12, 9); ctx.stroke(); }
-  // mini portrait (canvas) — v3.2.3: nudged up 4px to make room for the taller skill block
+  // mini portrait (canvas)
   drawJellyFace(ctx, x + 42, y + 43, 26, R, t, 'normal', card.index !== undefined ? card.index : 1);
-  // v3.2 crisp archetype badge pinned to the card's top-left corner (🔥 파워 / 💧 수비 / ⚡ 테크)
+  // crisp archetype badge pinned to the card's top-left corner (🔥 파워 / 💧 수비 / ⚡ 테크)
   drawArchBadge(ctx, x + 9, y + 7, 58, 18, R.id);
-  // name + tagline
+  // name + tagline (the only text besides the 3 stat labels)
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = 'bold ' + (curLang() === 'en' ? 19 : 23) + 'px Galmuri11, sans-serif';
   ctx.fillStyle = '#fff6dc';
-  ctx.fillText(charName(R.id), x + 80, y + 18);
+  ctx.fillText(charName(R.id), x + 80, y + 19);
   ctx.font = 'bold 13px Galmuri11, sans-serif';
   ctx.fillStyle = 'rgba(' + R.flame.a + ',1)';
-  ctx.fillText(charTag(R.id), x + 80, y + 38);
-  // v2.1 unique passive badge pill (signature accent colour, fits inside the card)
-  var pf = selectPassiveRect(card);
-  drawPassivePill(ctx, pf.x, pf.y, pf.w, pf.h, charPassive(R.id), R.col.accent);
+  ctx.fillText(charTag(R.id), x + 80, y + 41);
   // selection pills
   if (isP2) drawSelectPill(ctx, x + w - 40, y + 8, 30, 18, tr('charSlotP2'), '#7ad9f7');
   if (isP1) drawSelectPill(ctx, x + w - (isP2 ? 76 : 40), y + 8, 30, 18, tr('charSlotP1'), '#ffd94a');
@@ -5668,10 +5790,9 @@ function drawSelectCard(ctx, card, R, t) {
     ctx.fillStyle = rows[i].col;
     ctx.fillText(String(rows[i].v), x + w - 10, ry);
   }
-  // Beta 1.0.0 UI v2: 성격·개성 한 줄 소개 strip
-  drawTraitBlock(ctx, card, R);
-  // v3.2.3 bigger, clearer two-line skill description + [스킬 보기] live-preview button
-  drawSkillCardBlock(ctx, card, R, t);
+  // bottom row: [설명 보기] + [▶ 스킬 보기] — identical size, side by side
+  drawDetailBtn(ctx, selectDetailBtnRect(card), R, t);
+  drawSkillPreviewBtn(ctx, selectSkillBtnRect(card), R, G.prevBtnPress && G.prevBtnPress.id === R.id, t);
   ctx.restore();
 }
 function drawSelectButton(ctx, b, label, primary) {
@@ -5728,7 +5849,93 @@ function drawCharacterSelect(ctx, t) {
       }
     }
   }
-  if (G.skillPrev) drawSkillPreview(ctx, t);   // v3.2.3 live looping skill demo modal
+  if (G.charDetail) drawCharDetail(ctx, t);          // Beta 1.0.0 [설명 보기] character detail modal
+  else if (G.skillPrev) drawSkillPreview(ctx, t);    // v3.2.3 live looping skill demo modal
+  ctx.restore();
+}
+/* ============================================================
+   Beta 1.0.0 polish (8515) — [설명 보기] / [Details] character detail modal
+   Big face · name · 속성(arch) · 별명(tagline) · 패시브 효과 · 성격/개성 2줄 · 궁극기 이름 + 설명
+   ============================================================ */
+function openCharDetail(id) {
+  if (!ROSTER_BY_ID[id]) return false;
+  if (G.skillPrev) { G.skillPrev = null; G.skillPrevStart = 0; }
+  G.charDetail = id;
+  sfx('ui');
+  return true;
+}
+function closeCharDetail() {
+  if (!G.charDetail) return false;
+  G.charDetail = null;
+  sfx('ui');
+  return true;
+}
+function drawCharDetail(ctx, t) {
+  var id = G.charDetail, R = rosterOf(id), lay = charDetailLayout(G.vw);
+  var pan = lay.panel, x = Math.round(pan.x), y = Math.round(pan.y), w = Math.round(pan.w), h = Math.round(pan.h);
+  var en = curLang() === 'en';
+  var accent = R.col.accent || '#ffd94a';
+  var colX = Math.round(lay.nameX);
+  ctx.save();
+  // dim backdrop (tap outside closes)
+  ctx.fillStyle = 'rgba(4,14,28,0.80)'; ctx.fillRect(0, 0, G.vw, VH);
+  // panel
+  ctx.fillStyle = 'rgba(0,0,0,0.34)'; roundRect(ctx, x + 4, y + 6, w, h, 20); ctx.fill();
+  ctx.fillStyle = 'rgba(10,32,58,0.98)'; roundRect(ctx, x, y, w, h, 20); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = accent; roundRect(ctx, x + 2, y + 2, w - 4, h - 4, 18); ctx.stroke();
+  // left column: 속성 badge + BIG face
+  drawArchBadge(ctx, lay.arch.x, lay.arch.y, lay.arch.w, lay.arch.h, id);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(lay.face.x, lay.face.y, lay.face.r + 18, 0, TAU);
+  ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.stroke();
+  ctx.restore();
+  drawJellyFace(ctx, lay.face.x, lay.face.y, lay.face.r, R, t, 'happy', 1);
+  // name (big) + tagline (별명)
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  var nm = charName(id);
+  var nfs = en ? 32 : 40;
+  ctx.font = 'bold ' + nfs + 'px Galmuri11, "Press Start 2P", sans-serif';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 6; ctx.strokeStyle = OUTLINE_INK; ctx.strokeText(nm, colX, lay.nameY);
+  ctx.fillStyle = '#fff6dc'; ctx.fillText(nm, colX, lay.nameY);
+  ctx.font = 'bold ' + (en ? 17 : 20) + 'px Galmuri11, sans-serif';
+  ctx.fillStyle = 'rgba(' + R.flame.a + ',1)';
+  ctx.fillText(charTag(id), lay.tagX, lay.tagY);
+  // passive effect pill (large)
+  drawPassivePill(ctx, lay.passive.x, lay.passive.y, lay.passive.w, lay.passive.h,
+    tr('detailPassive') + ' · ' + charPassive(id), accent, 16);
+  // personality / trait (2 lines)
+  var trc = lay.trait;
+  ctx.fillStyle = 'rgba(3,13,28,0.62)'; roundRect(ctx, trc.x, trc.y, trc.w, trc.h, 12); ctx.fill();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; roundRect(ctx, trc.x + 0.8, trc.y + 0.8, trc.w - 1.6, trc.h - 1.6, 11.2); ctx.stroke();
+  ctx.fillStyle = accent; roundRect(ctx, trc.x + 6, trc.y + 8, 4, trc.h - 16, 2); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 11px Galmuri11, sans-serif'; ctx.fillStyle = '#bfe9ff';
+  ctx.fillText(tr('detailTrait'), trc.x + 16, trc.y + 13);
+  var trl = wrapTextLines(ctx, charTrait(id), trc.w - 30, 16, 11, 2);
+  ctx.font = 'bold ' + trl.size + 'px Galmuri11, sans-serif'; ctx.fillStyle = '#eaf7ff';
+  var tly = trl.lines.length > 1 ? trc.y + 33 : trc.y + 44;
+  for (var ti = 0; ti < trl.lines.length; ti++) ctx.fillText(trl.lines[ti], trc.x + 16, tly + ti * (trl.size + 4));
+  // ultimate: name + description
+  var skc = lay.skill;
+  ctx.fillStyle = 'rgba(3,13,28,0.62)'; roundRect(ctx, skc.x, skc.y, skc.w, skc.h, 12); ctx.fill();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(150,220,255,0.42)'; roundRect(ctx, skc.x + 0.8, skc.y + 0.8, skc.w - 1.6, skc.h - 1.6, 11.2); ctx.stroke();
+  ctx.fillStyle = accent; roundRect(ctx, skc.x + 6, skc.y + 8, 4, skc.h - 16, 2); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 11px Galmuri11, sans-serif'; ctx.fillStyle = '#bfe9ff';
+  ctx.fillText(tr('detailSkill'), skc.x + 16, skc.y + 14);
+  ctx.font = 'bold ' + (en ? 19 : 22) + 'px Galmuri11, sans-serif';
+  var snm = charSkillEmoji(id) + ' ' + charSkillName(id);
+  setFitFont(ctx, snm, skc.w - 30, en ? 19 : 22);
+  ctx.fillStyle = '#ffe066';
+  ctx.fillText(snm, skc.x + 16, skc.y + 38);
+  var skl = wrapTextLines(ctx, charSkillDesc(id), skc.w - 30, 15, 11, 3);
+  ctx.font = 'bold ' + skl.size + 'px Galmuri11, sans-serif'; ctx.fillStyle = '#ffffff';
+  for (var si = 0; si < skl.lines.length; si++) ctx.fillText(skl.lines[si], skc.x + 16, skc.y + 62 + si * (skl.size + 4));
+  // ✕ (top-right) + 닫기 (bottom centre)
+  drawSelectButton(ctx, lay.close, '✕', false);
+  drawSelectButton(ctx, lay.dismiss, tr('detailClose'), true);
   ctx.restore();
 }
 
@@ -6915,8 +7122,9 @@ var G = {
   skFlashCol: '#ffe066', cutin: null,                            // Beta 1.0.1: colored skill flash + top cut-in banner
   blindPref: '', blindStage: 2, blindRevealT: 0,                  // v3.2: local 2P blind pick ('' auto, '1' on, '0' off)
   skillPrev: null, skillPrevStart: 0,                            // v3.2.3: [스킬 보기] live preview modal (char id + open time)
+  charDetail: null,                                              // Beta 1.0.0: [설명 보기] character detail modal (char id)
   // Beta 1.0.0 UI v2 — STUDIO 314 splash intro (boot 1회) + 우웅~ sound state · main-screen modal ('play' | 'set' | null)
-  splashOn: true, splashT: 0, splashSfxPlayed: false, splashSfxPending: false, splashGrace: 0, modal: null,
+  splashOn: true, splashT: 0, splashSfxPlayed: false, splashSfxPending: false, splashSfxTried: false, splashSfxPlaying: false, splashSfxRingOut: false, splashGrace: 0, modal: null,
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
   // Beta 1.0.8/1.0.9: 15-second hands-on tutorial + fullscreen translucent touch pad overlay state
   tut: null,                        // tutorial state (null when not in the tutorial)
@@ -6935,6 +7143,7 @@ function makePlayer(idx) {
     holdL: false, holdR: false, jumpEdge: false, spikeEdge: false, tossEdge: false, pendingSpike: false,
     diveEdge: false, jumpDblT: 0, jumpDblArmed: false, jumpTapFresh: false, jumpQueued: 0,   // Beta 1.0.0 FINAL: 점프 더블탭=슬라이딩 · diveEdge(AI/더블탭 전용)
     jumpBuf: 0, coyote: 0, spikeT: 0, spikeBuf: 0, spikeAim: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
+    spikePreBuf: 0, spikePre: false, spikePreAim: 0, spikeWinT: 0,   // Beta 1.0.0: jump+SPIKE pre-input (ground press) + air grace window
     // Beta 1.0.5 TOSS anti-mash lock: 0.50s hard input cooldown (set by TOSS or any body touch) + mash guard
     tossInputCd: 0, tossDenyT: 0, tossMashN: 0, tossPressAt: -9,
     // Beta 1.0.10 띄우기 input buffer: seconds left on an early press that only missed the TOSS_R distance
@@ -7980,6 +8189,11 @@ function onKeyDown(e) {
   unlockAudio();
   if (code === 'KeyM') { toggleMute(); return; }
   if (G.screen === 'select') {
+    if (G.charDetail) {
+      // Beta 1.0.0 [설명 보기]: the detail modal owns input — Esc / Enter / Space dismiss it only
+      if (code === 'Escape' || code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { if (e.preventDefault) e.preventDefault(); closeCharDetail(); }
+      return;
+    }
     if (G.skillPrev) {
       // v3.2.3: the [스킬 보기] preview modal owns input — Esc / Enter / Space dismiss it only
       // (never picks a character, never skips the blind-pick stage, never leaves the screen)
@@ -8451,7 +8665,7 @@ function startServe(serverIdx) {
     var b2 = playerBounds(i);
     p.x = clamp(i === G.server ? serverHome(i) : receiverHome(i), b2.lo, b2.hi);
     p.y = GROUNDY; p.vx = 0; p.vy = 0; p.onGround = true;
-    p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
+    p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.spikeWinT = 0; p.spikePre = false; p.spikePreBuf = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
     p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
     p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false;
@@ -8483,9 +8697,9 @@ function resetMatch() {
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0; G.cutin = null; G.skFlashCol = '#ffe066';
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
-  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; P[i].skTipT = 0; P[i].skTipShown = false; P[i].skillFlash = 0; P[i].tossBuf = 0; P[i].sendDeep = false; P[i].sendBufDeep = false; P[i].sendFlashT = 0; P[i].tossIntentT = 0; P[i].tossHeldNet = false; }
+  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].spikeWinT = 0; P[i].spikePre = false; P[i].spikePreBuf = 0; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; P[i].skTipT = 0; P[i].skTipShown = false; P[i].skillFlash = 0; P[i].tossBuf = 0; P[i].sendDeep = false; P[i].sendBufDeep = false; P[i].sendFlashT = 0; P[i].tossIntentT = 0; P[i].tossHeldNet = false; }
   ball.skShot = ''; ball.skDropped = false;
-  G.skillPrev = null; G.skillPrevStart = 0;   // v3.2.3: close any open [스킬 보기] preview
+  G.skillPrev = null; G.skillPrevStart = 0; G.charDetail = null;   // v3.2.3: close any open [스킬 보기] preview / [설명 보기] detail
   clearFx(); clearInputs();
   startServe(0);
 }
@@ -8914,7 +9128,15 @@ function armSpike(p, toward) {
   // v3.1 RALLY RUSH: the spike sweet-spot buffer tightens gently at high rallies
   p.spikeBuf = SPIKE_BUF * mods.bufferMul * rallyCatchScale(G.rally);
   p.spikeAim = toward > 0 ? 1 : (toward < 0 ? -1 : 0);
+  p.spikeWinT = SPIKE_T + SPIKE_AIR_BUF;   // Beta 1.0.0: full intent window (swing + air grace)
+  p.spikePre = false;                       // a direct arming is not a pre-jump press (the slide may not hijack it)
   sfx('swish');
+}
+// Beta 1.0.0: the server cannot walk left/right while the ball is still hovering for the serve (servePhase 'ready').
+// Jump / serve swing (spike · jump-serve · body serve) stay available; the lock lifts the instant the ball is tossed
+// (doToss → servePhase 'toss') or the rally starts. Used by updatePlayer (host authority) AND netPredictGuest (guest).
+function serveMoveLocked(p) {
+  return !!(p && G.phase === 'serve' && G.servePhase === 'ready' && p.idx === G.server);
 }
 // Smart spike auto-assist: on the ground, with NO direction held, a ball hanging right above
 // the player in the jump-spike zone → one tap of SPIKE jumps and buffers the spike.
@@ -8968,7 +9190,7 @@ function updatePlayer(p, dt) {
   if (p.tossIntentT > 0) { p.tossIntentT -= dt; if (p.tossIntentT < 0) p.tossIntentT = 0; }
   if (G.phase === 'rally' && canPlay && isTossHeld(p)) p.tossIntentT = TOSS_INTENT_T;
   if (canPlay) {
-    if (p.recoverT <= 0 && p.diveT <= 0) {
+    if (p.recoverT <= 0 && p.diveT <= 0 && !serveMoveLocked(p)) {
       if (p.holdL) dir -= 1;
       if (p.holdR) dir += 1;
     }
@@ -8977,10 +9199,15 @@ function updatePlayer(p, dt) {
       // Beta 1.0.0 FINAL (사용자 확정): 점프 두 번 = 슬라이딩 — 지상에서 첫 점프 탭 뒤 0.28s 안의 두 번째 점프 탭은
       // 점프를 캔슬하고 지상 슬라이딩(startDive)으로 전환한다. 공중 스파이크를 이미 준비/스윙한 상태(spikeT·spikeBuf·
       // pendingSpike·spikeEdge)이거나 허용 높이(JUMP_DBL_MAX_H)보다 높으면 절대 가로채지 않는다(공중 오발동 방지).
-      if (p.jumpDblT > 0 && p.jumpDblArmed && p.recoverT <= 0 && p.diveT <= 0 && p.spikeT <= 0 && p.spikeBuf <= 0 &&
-          !p.pendingSpike && !p.spikeEdge && (p.onGround || p.y >= GROUNDY - JUMP_DBL_MAX_H)) {
+      // Beta 1.0.0: a swing armed ONLY by the pre-jump SPIKE pre-input (p.spikePre) never blocks the double-tap slide —
+      // the slide cancels that early swing (a mid-air SPIKE press still wins, exactly as before).
+      var preSpikeOnly = !!(p.spikePre && p.spikeT > 0);
+      if (p.jumpDblT > 0 && p.jumpDblArmed && p.recoverT <= 0 && p.diveT <= 0 && !p.pendingSpike && !p.spikeEdge &&
+          (preSpikeOnly || (p.spikeT <= 0 && p.spikeBuf <= 0)) &&
+          (p.onGround || p.y >= GROUNDY - JUMP_DBL_MAX_H)) {
         p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpBuf = 0;
         p.vy = 0; p.onGround = true; p.y = GROUNDY; p.coyote = 0; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+        p.spikeWinT = 0; p.spikePre = false; p.spikePreBuf = 0;
         startDive(p, dir);
         G.jumpSlideN = (G.jumpSlideN | 0) + 1;
       } else {
@@ -8993,7 +9220,10 @@ function updatePlayer(p, dt) {
   } else {
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false; p.diveEdge = false;
     p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
+    p.spikePreBuf = 0; p.spikePre = false; p.spikeWinT = 0;
   }
+  if (p.spikeWinT > 0) { p.spikeWinT -= dt; if (p.spikeWinT < 0) p.spikeWinT = 0; }
+  if (p.spikePreBuf > 0) { p.spikePreBuf -= dt; if (p.spikePreBuf < 0) p.spikePreBuf = 0; }
   if (p.jumpBuf > 0) p.jumpBuf -= dt;
   if (p.jumpBuf <= 0) p.jumpTapFresh = false;
   if (p.coyote > 0) p.coyote -= dt;
@@ -9008,18 +9238,24 @@ function updatePlayer(p, dt) {
         // v3.2.3 serve-spike-leak fix: while in the serve phase (toss / serve before the ball crosses)
         // NO spike can be armed or buffered — jumping + mashing SPIKE can never smash the serve.
         if (G.phase !== 'serve') {
+          p.spikePreBuf = 0;
           if (p.spikeT <= 0) armSpike(p, toward);
-          else p.spikeBuf = Math.max(p.spikeBuf, SPIKE_BUF * mods.bufferMul);
+          else { p.spikeBuf = Math.max(p.spikeBuf, SPIKE_BUF * mods.bufferMul); p.spikeWinT = Math.max(p.spikeWinT || 0, SPIKE_T + SPIKE_AIR_BUF); }
         }
       } else if (dir === 0 && G.screen === 'playing' && G.phase === 'rally' && ballOverheadForSpike(p)) {
         // smart auto-assist: no direction under a hanging ball → jump + buffered spike
         p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.28;
         sfx('jump'); spawnDust(p.x, GROUNDY - 2, 3, 0);
         if (p.char === 'matcha' && skyJumpActive(p)) passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프 (Beta 1.0.13: off during serve / first serve return)
+        p.spikePreBuf = 0;
         armSpike(p, 0);
+      } else if (G.screen === 'playing' && G.phase === 'rally') {
+        // Beta 1.0.0 jump+SPIKE 씹힘 수정: SPIKE pressed on the ground (same physics step as JUMP, just before the jump,
+        // while holding a direction, or with the ball slightly off-centre) is no longer dropped — it is remembered for
+        // SPIKE_PREBUF (180ms) and the swing arms the instant the jump lifts off inside that window. A double-tap JUMP
+        // slide still wins over this pre-jump press (p.spikePre). Still aerial-only: no slide from SPIKE, no arm on ground.
+        p.spikePreBuf = SPIKE_PREBUF; p.spikePreAim = toward; p.spikePre = false;
       }
-      // else: 지상에서 스파이크 버튼/키를 눌렀지만 점프-스파이크 유효 구간(공이 바로 위, 무방향)이 아니면 조용히 무시
-      // (Beta 1.0.0 FINAL: 스파이크 버튼은 공중 스파이크 전용 — 지상에서 슬라이딩이 나가지 않는다! 슬라이딩은 점프 두 번)
     }
   }
 
@@ -9096,6 +9332,14 @@ function updatePlayer(p, dt) {
     if (p.char === 'matcha' && skyJumpActive(p)) passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프 (Beta 1.0.13: off during serve / first serve return)
     // 지상 점프가 실제로 실행된 순간에만 더블탭(→슬라이딩) 창을 무장한다 — 공중 점프 탭은 창을 열지 않는다.
     if (p.jumpTapFresh) { p.jumpDblT = JUMP_DBL_T; p.jumpDblArmed = true; p.jumpTapFresh = false; }
+    // Beta 1.0.0 jump+SPIKE pre-input: a ground SPIKE tap remembered within SPIKE_PREBUF arms the swing at take-off
+    // with the aim captured at press time (spikePre marks it so 점프 두 번 = 슬라이딩 can still win).
+    if (p.spikePreBuf > 0 && G.phase === 'rally') {
+      var preAim = p.spikePreAim | 0;
+      p.spikePreBuf = 0;
+      if (p.spikeT <= 0) { armSpike(p, preAim); p.spikePre = true; }
+      else { p.spikeBuf = Math.max(p.spikeBuf, SPIKE_BUF * mods.bufferMul); p.spikeWinT = Math.max(p.spikeWinT || 0, SPIKE_T + SPIKE_AIR_BUF); }
+    }
   }
 
   // gravity
@@ -9104,6 +9348,7 @@ function updatePlayer(p, dt) {
     p.y += p.vy * dt;
     if (p.y >= GROUNDY) {
       p.y = GROUNDY; p.vy = 0; p.onGround = true; p.coyote = 0; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.34;
+      p.spikeWinT = 0; p.spikePre = false; p.spikePreBuf = 0;
       spawnDust(p.x, GROUNDY - 2, 2, 0);
     }
   } else {
@@ -9932,9 +10177,13 @@ function doHit(p) {
     if (p.diveT > 0) { kind = 'dig'; digHit(p, out); }
     else normalHit(p, out);
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
-  } else if (p.spikeT > 0 && !p.onGround && G.phase === 'rally') {
+  } else if ((p.spikeT > 0 || p.spikeWinT > 0) && !p.onGround && G.phase === 'rally') {
+    // Beta 1.0.0: spikeT = live swing (0.30s) · spikeWinT = swing + SPIKE_AIR_BUF grace (0.46s) so an early jump-time
+    // tap that arrives a hair after the swing still fires the spike instead of falling through to a plain bump.
     if (powerSpike(p, out)) kind = 'spike';
     else { normalHit(p, out); p.spikeT = 0; }
+    p.spikeWinT = 0; p.spikePre = false;
+    p.spikeT = 0;
   } else if (skillIsAttack(skKind) && G.phase === 'rally') {
     // Beta 1.0.1: an armed attack ultimate NEVER evaporates into a plain bump — any contact
     // (ground receive, late swipe, dive) launches that jelly's guaranteed skill shot from here.
@@ -11301,7 +11550,7 @@ function onlineCreateRoom() {
   net.role = 'host'; net.connected = false; net.retried = false; net.errKey = '';
   net.myRematch = false; net.oppRematch = false; net.inMatch = false; net.down = false; net.rejects = [];
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
-  net.nicks = [sanitizeNick(G.nick), ''];
+  net.nicks = [safeNick(G.nick), ''];
   netResetSync();
   net.code = String(genRoomCode());
   netHostOpenPeer();
@@ -11402,7 +11651,7 @@ function onlineJoinRoom(codeRaw) {
   net.state = 'joining'; net.tWait = ONLINE_WAIT_TIMEOUT; net.errKey = '';
   net.myRematch = false; net.oppRematch = false;
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
-  net.nicks = ['', sanitizeNick(G.nick)];
+  net.nicks = ['', safeNick(G.nick)];
   netResetSync();
   var peer;
   try { peer = new Peer({ debug: 0 }); }
@@ -11453,13 +11702,13 @@ function netOnConnOpen(conn) {
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false; net.stateFallback = false;
   net.nicks = net.nicks || ['', ''];
   if (net.role === 'host') {
-    net.nicks[0] = sanitizeNick(G.nick);
+    net.nicks[0] = safeNick(G.nick);
     // v3.2 BLIND PICK: only match settings cross the wire here — NEVER the character id
     // Beta 1.0.15: nicknames are public lobby metadata (not a character pick) → both sides see real names
-    netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0, nick: sanitizeNick(G.nick), pv: GAME_PROTO, gy: GROUNDY });
+    netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0, nick: safeNick(G.nick), pv: GAME_PROTO, gy: GROUNDY });
   } else if (net.role === 'guest') {
-    net.nicks[1] = sanitizeNick(G.nick);
-    netSend({ t: 'hi', pts: G.pts, lock: net.myLock ? 1 : 0, nick: sanitizeNick(G.nick), pv: GAME_PROTO, gy: GROUNDY });
+    net.nicks[1] = safeNick(G.nick);
+    netSend({ t: 'hi', pts: G.pts, lock: net.myLock ? 1 : 0, nick: safeNick(G.nick), pv: GAME_PROTO, gy: GROUNDY });
     // Beta 1.0.7: once the reliable control channel is up, open the unordered snapshot channel too
     netGuestOpenStateChannel();
   }
@@ -11591,7 +11840,7 @@ function netSyncOwnNick() {
   if (!net || !net.role) return '';
   net.nicks = net.nicks || ['', ''];
   var side = onlineSide();
-  net.nicks[side] = sanitizeNick(G.nick);
+  net.nicks[side] = safeNick(G.nick);
   if (net.conn && net.conn.open && (net.state === 'lobby' || net.state === 'waiting' || net.state === 'hostConnecting' || net.state === 'joining' || net.state === 'match' || net.inMatch)) {
     netSend({ t: 'nick', nick: net.nicks[side] });
   }
@@ -11639,8 +11888,8 @@ function netRenderLobby() {
   if (el.onSlot1) { el.onSlot1.classList.toggle('me', net.role === 'guest'); el.onSlot1.classList.toggle('mystery', net.role !== 'guest'); }
   // Beta 1.0.15: per-slot nickname line (own + connected opponent's real nickname; empty → hidden)
   var mySide = isHost ? 0 : 1;
-  var myNick = onlineSideNick(mySide) || sanitizeNick(G.nick);
-  var oppNick = connected ? onlineSideNick(1 - mySide) : '';
+  var myNick = onlineSideNick(mySide) || safeNick(G.nick);
+  var oppNick = connected ? (onlineSideNick(1 - mySide) || tr('onNickSafe')) : '';   // Beta 1.0.0: blocked relayed nick → safe default 상대 / Opponent
   var slotNic = isHost ? [myNick, oppNick] : [oppNick, myNick];
   for (var sn = 0; sn < 2; sn++) {
     var snEl = el['onSlot' + sn + 'Nick'];
@@ -11685,8 +11934,8 @@ function onlineHostStartMatch() {
   var net = G.net;
   if (!net || net.role !== 'host' || !net.connected || net.state !== 'lobby' || !net.guestInfo || net.pendingStart) return false;
   net.pendingStart = true;
-  if (net.nicks) net.nicks[0] = sanitizeNick(G.nick);
-  if (net.conn && net.conn.open) netSend({ t: 'pickLock', p1: G.p1Char, pts: G.pts, vw: r1(G.vw), nick: sanitizeNick(G.nick) });
+  if (net.nicks) net.nicks[0] = safeNick(G.nick);
+  if (net.conn && net.conn.open) netSend({ t: 'pickLock', p1: G.p1Char, pts: G.pts, vw: r1(G.vw), nick: safeNick(G.nick) });
   netRenderLobby();
   sfx('ui');
   return true;
@@ -11704,10 +11953,10 @@ function onlineHostCommitStart() {
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
   net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false;
   net.nicks = net.nicks || ['', ''];
-  net.nicks[0] = sanitizeNick(G.nick);
+  net.nicks[0] = safeNick(G.nick);
   G.mode = 'online';
   applyChars();
-  netSend({ t: 'go', p1: G.p1Char, p2: G.p2Char, pts: G.pts, vw: r1(G.vw), nick: sanitizeNick(G.nick), p2nick: net.nicks[1] || '' });
+  netSend({ t: 'go', p1: G.p1Char, p2: G.p2Char, pts: G.pts, vw: r1(G.vw), nick: safeNick(G.nick), p2nick: net.nicks[1] || '' });
   if (el.online) el.online.classList.add('hidden');
   if (el.netDown) el.netDown.classList.add('hidden');
   startMatch({ reveal: true });
@@ -11727,14 +11976,14 @@ function onlineGuestApplyMatch(m) {
   net.state = 'match'; net.down = false; net.leaving = false; net.errKey = '';
   net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false; net.rx.pzq = net.rx.pzq || 0;
   net.nicks = net.nicks || ['', ''];
-  net.nicks[1] = sanitizeNick(G.nick);
+  net.nicks[1] = safeNick(G.nick);
   if (m) {
     if (m.p1) G.p1Char = rosterIdOr(m.p1, G.p1Char);
     if (m.p2) G.p2Char = rosterIdOr(m.p2, G.p2Char);
     if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
     if (m.vw) net.hostVw = m.vw;
-    if (m.nick !== undefined) net.nicks[0] = sanitizeNick(m.nick);
-    if (m.p2nick !== undefined && net.nicks[1] === '') net.nicks[1] = sanitizeNick(m.p2nick);
+    if (m.nick !== undefined) net.nicks[0] = safeNick(m.nick);
+    if (m.p2nick !== undefined && net.nicks[1] === '') net.nicks[1] = safeNick(m.p2nick);
   }
   if (typeof restoreBgmAfterVictory === 'function') restoreBgmAfterVictory();   // Beta 1.0.15 rematch → beach BGM returns
   G.mode = 'online'; G.attract = false; G.paused = false;
@@ -11764,7 +12013,7 @@ function onlineGuestApplyMatch(m) {
   ball._tx = undefined; ball._ty = undefined; ball._vx = 0; ball._vy = 0; ball._snapAt = 0; ball._cx = 0; ball._cy = 0;
   ball.trail.length = 0; ball.fiery = 0; ball.spin = 0; ball.flame = null;
   ball.skShot = ''; ball.skDropped = false;
-  G.skillPrev = null; G.skillPrevStart = 0;
+  G.skillPrev = null; G.skillPrevStart = 0; G.charDetail = null;
   if (el.online) el.online.classList.add('hidden');
   if (el.title) el.title.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
@@ -12179,7 +12428,7 @@ function netApplySnapshot(s) {
   // Beta 1.0.15: per-side nicknames + victory stats from the host snapshot
   if (s.nk && s.nk.length === 2) {
     if (!net.nicks) net.nicks = ['', ''];
-    net.nicks[0] = sanitizeNick(s.nk[0]); net.nicks[1] = sanitizeNick(s.nk[1]);
+    net.nicks[0] = safeNick(s.nk[0]); net.nicks[1] = safeNick(s.nk[1]);
   }
   if (typeof s.mr === 'number' && (s.mr | 0) > (G.maxRally | 0)) G.maxRally = s.mr | 0;
   if (s.sk && s.sk.length === 2) { G.skillUses[0] = s.sk[0] | 0; G.skillUses[1] = s.sk[1] | 0; }
@@ -12263,13 +12512,17 @@ function netPredictGuest(rdt) {
   // Beta 1.0.0 FINAL: guest local 점프 더블탭(→슬라이딩) 창 — host 가 최종 권위, 여기서는 즉시 반응용 예측만 한다.
   if (p._predJumpDblT > 0) { p._predJumpDblT -= rdt; if (p._predJumpDblT < 0) { p._predJumpDblT = 0; p._predJumpArmed = false; } }
   var dir = 0;
-  if (p.recoverT <= 0 && p.diveT <= 0) { if (p.holdL) dir -= 1; if (p.holdR) dir += 1; }
+  // Beta 1.0.0: same serve-wait lock as updatePlayer (guest's own jelly does not slide while the ball hovers for its serve)
+  if (p.recoverT <= 0 && p.diveT <= 0 && !serveMoveLocked(p)) { if (p.holdL) dir -= 1; if (p.holdR) dir += 1; }
   // jump edge → instant local hop (the jump input packet still goes to the host right after) OR double-tap → local slide
   if (p.jumpEdge) {
-    if (p._predJumpDblT > 0 && p._predJumpArmed && p.recoverT <= 0 && p.diveT <= 0 && p.spikeT <= 0 && p.spikeBuf <= 0 &&
+    var predPreSpike = !!(p.spikePre && p.spikeT > 0);
+    if (p._predJumpDblT > 0 && p._predJumpArmed && p.recoverT <= 0 && p.diveT <= 0 && !p.pendingSpike && !p.spikeEdge &&
+        (predPreSpike || (p.spikeT <= 0 && p.spikeBuf <= 0)) &&
         (p.onGround || p.y >= GROUNDY - JUMP_DBL_MAX_H)) {
       p._predJumpDblT = 0; p._predJumpArmed = false; p._predJumpAt = undefined;
       p.y = GROUNDY; p.vy = 0; p.onGround = true; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+      p.spikeWinT = 0; p.spikePre = false; p.spikePreBuf = 0;
       p.diveDir = diveAimDir(p, dir); p.diveT = mods.diveDur; p.sq = -0.1;
     } else if (p.onGround && p.recoverT <= 0 && p.diveT <= 0) {
       p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.jumpBuf = 0; p.coyote = 0; p.sq = -0.28;
@@ -12550,8 +12803,8 @@ function handleNetData(m) {
       net.oppPv = (typeof m.pv === 'number') ? (m.pv | 0) : 0; net.oppGy = (typeof m.gy === 'number') ? m.gy : LEGACY_GROUNDY;
       if (net.oppPv < GAME_PROTO) netOppVersionWarn();
       net.nicks = net.nicks || ['', ''];
-      if (m.nick !== undefined) net.nicks[0] = sanitizeNick(m.nick);
-      net.nicks[1] = sanitizeNick(G.nick);
+      if (m.nick !== undefined) net.nicks[0] = safeNick(m.nick);
+      net.nicks[1] = safeNick(G.nick);
       netRenderLobby();
       break;
     case 'hi':
@@ -12560,8 +12813,8 @@ function handleNetData(m) {
       net.oppPv = (typeof m.pv === 'number') ? (m.pv | 0) : 0; net.oppGy = (typeof m.gy === 'number') ? m.gy : LEGACY_GROUNDY;
       if (net.oppPv < GAME_PROTO) netOppVersionWarn();
       net.nicks = net.nicks || ['', ''];
-      if (m.nick !== undefined) net.nicks[1] = sanitizeNick(m.nick);
-      net.nicks[0] = sanitizeNick(G.nick);
+      if (m.nick !== undefined) net.nicks[1] = safeNick(m.nick);
+      net.nicks[0] = safeNick(G.nick);
       net.guestInfo = true;
       netRenderLobby();
       break;
@@ -12570,7 +12823,7 @@ function handleNetData(m) {
       if (net.role !== 'host' && net.role !== 'guest') return;
       net.nicks = net.nicks || ['', ''];
       var oppSide = net.role === 'host' ? 1 : 0;
-      net.nicks[oppSide] = sanitizeNick(m.nick);
+      net.nicks[oppSide] = safeNick(m.nick);
       if (net.state !== 'match' && !net.inMatch) netRenderLobby();
       break;
     case 'lock':
@@ -12587,9 +12840,9 @@ function handleNetData(m) {
       net.oppPick = rosterIdOr(m.p1, DEFAULT_P1);
       if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
       net.nicks = net.nicks || ['', ''];
-      if (m.nick !== undefined) net.nicks[0] = sanitizeNick(m.nick);
-      net.nicks[1] = sanitizeNick(G.nick);
-      netSend({ t: 'reveal', p2: G.p2Char, nick: sanitizeNick(G.nick) });
+      if (m.nick !== undefined) net.nicks[0] = safeNick(m.nick);
+      net.nicks[1] = safeNick(G.nick);
+      netSend({ t: 'reveal', p2: G.p2Char, nick: safeNick(G.nick) });
       netRenderLobby();
       break;
     case 'reveal':
@@ -12598,7 +12851,7 @@ function handleNetData(m) {
       net.rx.reveal++;
       if (m.p2) net.oppPick = rosterIdOr(m.p2, G.p2Char);
       net.nicks = net.nicks || ['', ''];
-      if (m.nick !== undefined) net.nicks[1] = sanitizeNick(m.nick);
+      if (m.nick !== undefined) net.nicks[1] = safeNick(m.nick);
       if (net.pendingStart) onlineHostCommitStart();
       break;
     case 'full':
@@ -12846,7 +13099,7 @@ function grabEls() {
     'helpTab0', 'helpTab1', 'helpTab2', 'helpPane0', 'helpPane1', 'helpPane2', 'helpRows0', 'helpRows1', 'helpRows2',
     'sendHead', 'sendShortT', 'sendShortB', 'sendDeepT', 'sendDeepB', 'sendBackT', 'sendBackB', 'sendNote',
     'skillHow', 'skillHowTitle', 'skillHowList', 'pause', 'pauseTitle', 'pauseScore', 'btnResume', 'btnQuit',
-    'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm', 'btnChars', 'charNow',
+    'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm', 'sfxSplash', 'btnChars', 'charNow',
     'meStage', 'meChips', 'meChipRally', 'meChipSkill', 'meChipAce', 'meChipLose', 'btnEndChars',
     // Beta 1.0.15: nickname inputs / labels (title pill · online lobby · ⚙ 조작 설정)
     'nickRow', 'nickPillTitle', 'nickTag', 'nickInputTitle', 'onNickRow', 'onNickLbl', 'nickInputOnline',
@@ -13005,6 +13258,7 @@ function pickCharInUI(id) {
 }
 function openSkillPreview(id) {
   if (!ROSTER_BY_ID[id]) return false;
+  if (G.charDetail) G.charDetail = null;
   G.skillPrev = id; G.skillPrevStart = G.uiTime;
   sfx('ui');
   return true;
@@ -13017,6 +13271,12 @@ function closeSkillPreview() {
 }
 function handleSelectTap(vx, vy) {
   var lay = selectLayout(G.vw);
+  // Beta 1.0.0 [설명 보기]: while the detail modal is open, ONLY the backdrop / ✕ / 닫기 closes it
+  if (G.charDetail) {
+    var dl = charDetailLayout(G.vw);
+    if (inRect(vx, vy, dl.close) || inRect(vx, vy, dl.dismiss) || !inRect(vx, vy, dl.panel)) { closeCharDetail(); return 'detail-close'; }
+    return 'detail';
+  }
   // v3.2.3: while the [스킬 보기] live preview modal is open, ONLY the backdrop / ✕ / 닫기 closes it
   // (taps on the modal itself are swallowed: never locks in a pick, never breaks blind pick)
   if (G.skillPrev) {
@@ -13026,6 +13286,7 @@ function handleSelectTap(vx, vy) {
   }
   var hit = selectHitTest(vx, vy, lay);
   if (!hit) return null;
+  if (hit.type === 'detail') { openCharDetail(hit.id); return 'detail-open'; }
   if (hit.type === 'preview') { openSkillPreview(hit.id); return 'preview-open'; }
   if (hit.type === 'blind') { if (G.mode === '2p') toggleBlindPick(); return 'blind'; }
   if (hit.type === 'card') { pickCharInUI(hit.id); return 'card'; }
@@ -13046,7 +13307,7 @@ function openSelect() {
   closeTitleModals();         // Beta 1.0.0 UI v2
   G.screen = 'select'; G.attract = true; G.paused = false; G.pickSlot = 0;
   G.blindRevealT = 0;
-  G.skillPrev = null; G.skillPrevStart = 0;
+  G.skillPrev = null; G.skillPrevStart = 0; G.charDetail = null;
   G.blindStage = blindActive() ? 0 : 2;
   if (el.title) el.title.classList.add('hidden');
   if (el.hud) el.hud.classList.add('hidden');
@@ -13091,11 +13352,36 @@ function paintNickUI() {
   if (el.nickPillTitle && el.nickPillTitle.classList) el.nickPillTitle.classList.toggle('empty', !G.nick);
   syncNickInputs();
 }
+function showNickBlockedToast(reason) {
+  if (typeof showToast !== 'function') return;
+  showToast(tr(reason === 'chars' ? 'nickBadChars' : 'nickBlocked'));
+}
+// The last safely COMMITTED nickname of an input (refreshed on focus, after each valid commit, and on external setNick).
+// Invalid commits restore it — per-keystroke live saves never move it, so a half-typed blocked word cannot stick.
+function nickBaseOf(inp) {
+  return (inp && inp._nickBase !== undefined) ? inp._nickBase : G.nick;
+}
+function refreshNickBases() {
+  var ids = ['nickInputTitle', 'nickInputOnline', 'nickInputCtrl'];
+  for (var i = 0; i < ids.length; i++) if (el[ids[i]]) el[ids[i]]._nickBase = G.nick;
+}
+function revertNickInput(inp, reason) {
+  var base = nickBaseOf(inp);
+  if (base !== G.nick) setNick(base, { fromInput: inp });   // drop any partial text that was live-saved, restore the previous safe nickname
+  if (inp) inp.value = G.nick;
+  syncNickInputs();
+  if (el.nickPillTitle && el.nickPillTitle.classList) el.nickPillTitle.classList.toggle('empty', !G.nick);
+  if (reason) showNickBlockedToast(reason);
+  return G.nick;
+}
 function setNick(raw, opts) {
   opts = opts || {};
-  var clean = sanitizeNick(raw);
+  var v = nickValidate(raw);
+  if (!v.ok) { if (opts.toast) showNickBlockedToast(v.reason); return G.nick; }   // never store / broadcast a blocked nickname
+  var clean = v.clean;
   G.nick = clean;
   if (!opts.silentSave) store.set(NICK_KEY, clean);
+  if (!opts.fromInput) refreshNickBases();   // external setNick (API / boot) = new committed baseline
   if (opts.fromInput && opts.fromInput.id) syncNickInputs(opts.fromInput.id); else syncNickInputs();
   if (el.nickPillTitle && el.nickPillTitle.classList) el.nickPillTitle.classList.toggle('empty', !clean);
   if (typeof netSyncOwnNick === 'function') netSyncOwnNick();
@@ -13106,13 +13392,16 @@ function setNick(raw, opts) {
 function commitNickInput(inp) {
   if (!inp) return G.nick;
   var raw = inp.value === undefined || inp.value === null ? '' : String(inp.value);
-  var clean = sanitizeNick(raw);
+  var v = nickValidate(raw);
+  if (!v.ok) return revertNickInput(inp, v.reason);   // blocked word / disallowed chars → toast + keep the previous safe nickname (localStorage untouched)
+  var clean = v.clean;
   if (inp.value !== clean) inp.value = clean;
   if (clean !== G.nick) setNick(clean, { fromInput: inp });
   else {
     G.nick = clean;
     if (el.nickPillTitle && el.nickPillTitle.classList) el.nickPillTitle.classList.toggle('empty', !clean);
   }
+  inp._nickBase = G.nick;   // a valid commit becomes the new safe baseline (even if focus stays in the field)
   return clean;
 }
 function commitNickInputs() {
@@ -13120,10 +13409,13 @@ function commitNickInputs() {
   for (var i = 0; i < ids.length; i++) {
     var inp = el[ids[i]];
     if (!inp || inp.value === undefined || inp.value === null) continue;
-    var clean = sanitizeNick(inp.value);
-    if (inp.value !== clean) inp.value = clean;
-    if (clean !== G.nick) setNick(clean, { fromInput: inp });
+    var v = nickValidate(inp.value);
+    if (!v.ok) { revertNickInput(inp, ''); continue; }
+    if (inp.value !== v.clean) inp.value = v.clean;
+    if (v.clean !== G.nick) setNick(v.clean, { fromInput: inp });
   }
+  syncNickInputs();
+  refreshNickBases();
   return G.nick;
 }
 function initNickInputs() {
@@ -13132,14 +13424,17 @@ function initNickInputs() {
   for (var i = 0; i < ids.length; i++) {
     (function (inp) {
       if (!inp || !inp.addEventListener) return;
+      inp.addEventListener('focus', function () { inp._nickBase = G.nick; });   // remember the safe nickname before this edit
       inp.addEventListener('compositionstart', function () { composing[inp.id] = true; });
       inp.addEventListener('compositionend', function () { composing[inp.id] = false; commitNickInput(inp); });
       inp.addEventListener('input', function (ev) {
-        if ((ev && ev.isComposing) || composing[inp.id]) return;
+        if ((ev && ev.isComposing) || composing[inp.id]) return;   // never touch text while the IME is composing (한글 조합)
         var raw = inp.value === undefined || inp.value === null ? '' : String(inp.value);
         var clean = sanitizeNick(raw);
         if (clean !== raw) inp.value = clean;
-        if (clean !== G.nick) setNick(clean, { fromInput: inp });
+        var v = nickValidate(clean);
+        if (v.ok) { if (v.clean !== G.nick) setNick(v.clean, { fromInput: inp }); }
+        // blocked / disallowed text stays in the field for editing; it is validated on commit (blur · Enter · change · compositionend)
       });
       inp.addEventListener('change', function () { commitNickInput(inp); });
       inp.addEventListener('blur', function () { commitNickInput(inp); });
@@ -13204,6 +13499,16 @@ function applyLayout() {
   st.style.transformOrigin = '0 0';
   st.style.transform = lay.rotated ? 'rotate(90deg) translateY(-100%)' : 'none';
   st.className = lay.rotated ? 'rotated' : '';
+  // Beta 1.0.0 fix: the STUDIO 314 splash covers the exact stage rect and follows the same rotation, so on a portrait
+  // phone (stage rotated 90°) the π / STUDIO 314 / piegame logo reads in game orientation — still dead-centre.
+  if (el.splash) {
+    el.splash.style.left = v.left + 'px';
+    el.splash.style.top = v.top + 'px';
+    el.splash.style.width = v.w + 'px';
+    el.splash.style.height = v.h + 'px';
+    el.splash.style.transformOrigin = '0 0';
+    el.splash.style.transform = lay.rotated ? 'rotate(90deg) translateY(-100%)' : 'none';
+  }
   // Beta 1.0.9: the dedicated bottom pad bar is gone — the court (canvas + #ui) is ALWAYS 100% of the stage,
   // exactly like Beta 1.0.7; the touch pads are the slim translucent canvas overlay (drawControls) and the
   // PC keyboard hint bar is the only DOM chrome at the bottom edge (shown only while the pads are OFF).
@@ -13679,8 +13984,8 @@ function toggleMute() {
   G.muted = !G.muted;
   store.set(KEYS.mute, G.muted ? '1' : '0');
   updateMuteUI();
-  if (G.muted) pauseBgm();
-  else { unlockAudio(); sfx('ui'); }
+  if (G.muted) { pauseBgm(); if (typeof splashSfxHalt === 'function') splashSfxHalt(); }
+  else { unlockAudio(); sfx('ui'); if (G.splashOn && !G.splashSfxPlayed) { G.splashSfxPending = false; G.splashSfxTried = false; } }
   return G.muted;
 }
 function toggleLand() {
@@ -13912,100 +14217,112 @@ function showTutDoneUI() {
   if (el.tutDone.classList) el.tutDone.classList.remove('hidden');
 }
 /* ============================================================
-   Beta 1.0.0 UI v2 — STUDIO 314 splash intro + 우웅~ synth hum
+   Beta 1.0.0 UI v2 — STUDIO 314 splash intro (assets/sfx-splash.mp3)
    ------------------------------------------------------------
-   · Screen-space DOM overlay (#splash, never rotated/scaled with the stage) → the π + STUDIO 314 + piegame
-     block sits at x=50% / y=50% on every viewport (mobile portrait / landscape / PC).
-   · Plays ONCE per page load (boot only — goTitle / rematch never re-show it).
-   · Any tap / click / key skips it instantly (document capture gesture → onUserGesture → splashSkip).
-   · 우웅~: warm low swell (D2 62→73.42Hz) blooming into a D-major chord (D3·A3·D4·F#4·A4) through a
-     low-pass that opens and closes — 1.05s, peak ≤ 0.447 pre-master (≈ -7 dBFS, never clips), follows 소리 mute.
+   · #splash is an #app child whose rect + 90° rotation are mirrored from the stage in applyLayout(), so on a portrait
+     phone the π / STUDIO 314 / piegame logo reads in game orientation — dead-centre on every viewport.
+   · The container is ALWAYS opaque #000 (never animates) → the main screen cannot bleed through on the first frames.
+   · Sound: assets/sfx-splash.mp3 (08_glass_pulse_mono — 2.10s, 100% original synth: glass pulses at 0.06s / 0.40s,
+     airy pad + hall tail). Plain <audio id="sfxSplash">; follows G.muted; autoplay-blocked → one clean retry on the
+     first gesture; a mid-play skip fades out quickly (0.12s); BGM waits 0.55s (G.splashGrace) after skip / end.
+   · Timeline (CSS + SPLASH_TOTAL = 2.15s, synced to the 2.10s cue):
+       0.00–0.06s  static black · 0.06s 1st glass pulse → π fades in
+       0.40s       2nd pulse → STUDIO 314 · piegame settle (scale 0.97 → 1.00)
+       0.45–1.65s  airy pad → centred hold
+       1.65–2.15s  reverb decay → fade out → main screen appears
+   · Plays ONCE per page load (boot only — goTitle / rematch never re-show it). Any tap / click / key skips it.
    ============================================================ */
-var SPLASH_TOTAL = 1.7;            // s — fade-in 0.44 · hold 0.75 · fade-out 0.51 (matches the CSS 1.7s keyframes)
-var SPLASH_DUR = 1.05;             // 우웅~ length (s) — inside the requested 0.9–1.2s window
-var SPLASH_SFX = {
-  dur: SPLASH_DUR,
-  peak: 0.17,                      // loudest voice (D2 sub) — total 0.447 pre-master
-  voices: [
-    { type: 'sine',     f0: 62.00,  f1: 73.42,  delay: 0.00, dur: 1.05, vol: 0.170 },   // 묵직한 저음: D2 sub swell 62→73.42Hz
-    { type: 'sawtooth', f0: 146.83, f1: 146.83, delay: 0.05, dur: 0.98, vol: 0.055 },   // D3 warm saw body
-    { type: 'triangle', f0: 220.00, f1: 220.00, delay: 0.10, dur: 0.92, vol: 0.075 },   // A3
-    { type: 'sine',     f0: 293.66, f1: 293.66, delay: 0.15, dur: 0.86, vol: 0.065 },   // D4
-    { type: 'sine',     f0: 369.99, f1: 369.99, delay: 0.20, dur: 0.80, vol: 0.050 },   // F#4 (warm major colour)
-    { type: 'sine',     f0: 440.00, f1: 440.00, delay: 0.25, dur: 0.76, vol: 0.032 }    // A4 shimmer
-  ]
-};
-function splashSchedule() {
-  if (!audio.ready || !audio.ctx || G.muted || G.splashSfxPlayed) return false;
-  try {
-    var ac = audio.ctx, t0 = ac.currentTime, S = SPLASH_SFX, i;
-    // warm low-pass: opens with the swell (340 → 1800Hz) then closes softly to 520Hz (PS1/Switch-style hum)
-    var lp = null;
-    if (ac.createBiquadFilter) {
-      try {
-        lp = ac.createBiquadFilter(); lp.type = 'lowpass';
-        if (lp.Q) lp.Q.value = 0.7;
-        lp.frequency.setValueAtTime(340, t0);
-        lp.frequency.exponentialRampToValueAtTime(1800, t0 + 0.30);
-        lp.frequency.exponentialRampToValueAtTime(520, t0 + S.dur);
-        lp.connect(audio.master);
-      } catch (e1) { lp = null; }
-    }
-    var dest = lp || audio.master;
-    for (i = 0; i < S.voices.length; i++) {
-      var v = S.voices[i];
-      var o = ac.createOscillator(), g = ac.createGain();
-      o.type = v.type;
-      var tv = t0 + v.delay;
-      o.frequency.setValueAtTime(Math.max(20, v.f0), tv);
-      if (v.f1 !== v.f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, v.f1), tv + v.dur * 0.85);
-      g.gain.setValueAtTime(0.0001, tv);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v.vol), tv + 0.16);                // soft 0.16s swell (no click)
-      g.gain.setValueAtTime(Math.max(0.0002, v.vol * 0.92), tv + v.dur * 0.52);              // gentle sustain
-      g.gain.exponentialRampToValueAtTime(0.0006, tv + v.dur);                               // long warm release
-      o.connect(g); g.connect(dest);
-      o.start(tv); o.stop(tv + v.dur + 0.05);
-    }
-    G.splashSfxPlayed = true; G.splashSfxPending = false;
-    return true;
-  } catch (e) { return false; }
+var SPLASH_TOTAL = 2.15;           // s — 0.06 π · 0.40 text · hold → 1.65 · fade-out → 2.15 (matches the CSS 2.15s keyframes)
+var SPLASH_AUDIO_DUR = 2.10;       // assets/sfx-splash.mp3 length (08_glass_pulse_mono)
+var SPLASH_SFX_SRC = 'assets/sfx-splash.mp3';
+var SPLASH_VOL = 0.9;              // cue gain (file mastered at -14 LUFS / -2.5 dBTP → no clipping)
+var SPLASH_SKIP_FADE = 0.12;       // quick fade-out when the user skips mid-play (s)
+var SPLASH_CUES = { pi: 0.06, text: 0.40, holdEnd: 1.65, end: 2.15 };   // keep in sync with the CSS keyframes
+var splashSfxFadeT = 0, splashSfxFadeDur = SPLASH_SKIP_FADE;
+function splashAudioEl() { return (typeof el !== 'undefined' && el && el.sfxSplash) ? el.sfxSplash : null; }
+function stopSplashAudio() {
+  var a = splashAudioEl();
+  splashSfxFadeT = 0;
+  G.splashSfxPlaying = false;
+  if (!a) return;
+  try { if (a.pause) a.pause(); } catch (e) {}
+  try { a.currentTime = 0; } catch (e2) {}
+  try { a.volume = SPLASH_VOL; } catch (e3) {}
 }
-// Try to play 우웅~ now; if the browser has not allowed audio yet (suspended / no gesture), arm a retry on resume().
+function splashSfxBlocked() {
+  if (G.splashSfxPlayed) return;
+  G.splashSfxPending = true; G.splashSfxPlaying = false;   // autoplay refused → retry once on the first gesture
+}
+// Play the splash cue from the top (nil when muted). Returns true when the attempt started (promise may still reject).
 function playSplashSfx() {
-  if (G.muted || G.splashSfxPlayed) return false;
-  initAudio();
-  var ac = audio.ctx;
-  if (!audio.ready || !ac) return false;
-  if (ac.state === 'suspended') {
-    G.splashSfxPending = true;
-    try {
-      var pr = ac.resume && ac.resume();
-      if (pr && pr.then) pr.then(function () {
-        if (G.splashSfxPending && !G.splashSfxPlayed && !G.muted) splashSchedule();
-      });
-    } catch (e) {}
-    return false;
-  }
-  return splashSchedule();
+  if (G.muted) return false;
+  var a = splashAudioEl();
+  if (!a || !a.play) return false;
+  if (G.splashSfxPlaying && splashSfxFadeT <= 0) return true;
+  G.splashSfxTried = true;
+  splashSfxFadeT = 0;
+  try {
+    if (a.pause) a.pause();
+    try { a.currentTime = 0; } catch (e1) {}
+    try { a.volume = SPLASH_VOL; } catch (e2) {}
+  } catch (e) {}
+  var started = function () {
+    G.splashSfxPlayed = true; G.splashSfxPending = false; G.splashSfxPlaying = true;
+  };
+  try {
+    var pr = a.play();
+    if (pr && typeof pr.then === 'function') {
+      pr.then(started, function () { splashSfxBlocked(); });
+      return true;
+    }
+    started();
+    return true;
+  } catch (e3) { splashSfxBlocked(); return false; }
+}
+// Quick frame-driven fade-out (skip while playing).
+function splashSfxFadeOut(dur) {
+  if (!G.splashSfxPlaying) return false;
+  splashSfxFadeDur = Math.max(0.02, dur === undefined ? SPLASH_SKIP_FADE : dur);
+  splashSfxFadeT = splashSfxFadeDur;
+  return true;
+}
+// Immediate stop (mute) — keeps the "never played" state so unmuting re-arms the cue.
+function splashSfxHalt() {
+  stopSplashAudio();
+  if (!G.splashSfxPlayed) { G.splashSfxPending = false; G.splashSfxTried = false; }
 }
 function finishSplash(skipped) {
   if (!G.splashOn) return false;
   G.splashOn = false; G.splashT = 0;
-  G.splashGrace = skipped ? 0.6 : 0;      // brief BGM grace after a skip tap so 우웅~ rings out cleanly
+  G.splashGrace = 0.55;                   // 0.4–0.6s BGM grace after skip / natural end → the cue tail rings out cleanly
   if (el.splash && el.splash.classList) el.splash.classList.add('hidden');
+  if (!skipped) stopSplashAudio();        // natural end: the 2.10s cue is already over at 2.15s
   return true;
 }
 function splashSkip() {
   if (!G.splashOn) return false;
-  if (!G.splashSfxPlayed && !G.muted) playSplashSfx();
+  if (!G.splashSfxRingOut && !G.muted) {
+    if (!G.splashSfxPlayed) {
+      // blocked at boot (pending) or skipped inside the first 0.06s → this gesture plays the cue ONCE; it rings out
+      playSplashSfx(); G.splashSfxRingOut = true;
+    } else if (G.splashSfxPlaying) {
+      splashSfxFadeOut(SPLASH_SKIP_FADE);   // skipped mid-play → quick fade-out
+    }
+  }
   finishSplash(true);
   return true;
 }
 function tickSplash(rdt) {
   if (G.splashGrace > 0) { G.splashGrace -= rdt; if (G.splashGrace < 0) G.splashGrace = 0; }
+  if (splashSfxFadeT > 0) {
+    splashSfxFadeT -= rdt;
+    var a = splashAudioEl();
+    if (a) { try { a.volume = Math.max(0, SPLASH_VOL * Math.max(0, splashSfxFadeT) / splashSfxFadeDur); } catch (e) {} }
+    if (splashSfxFadeT <= 0) stopSplashAudio();
+  }
   if (!G.splashOn) return;
   G.splashT += rdt;
-  if (!G.splashSfxPlayed && !G.splashSfxPending && !G.muted && G.splashT >= 0.06) playSplashSfx();
+  if (!G.splashSfxPlayed && !G.splashSfxPending && !G.splashSfxTried && !G.muted && G.splashT >= SPLASH_CUES.pi) playSplashSfx();
   if (G.splashT >= SPLASH_TOTAL) finishSplash(false);
 }
 
@@ -14176,6 +14493,9 @@ function initJelly() {
     el.bgm.addEventListener('error', function () { bgm.playing = false; bgm.pending = false; bgmWebAudio(); updateBgmUI(); });
     el.bgm.addEventListener('canplay', function () { if (bgm.unlocked && !bgmBlocked() && el.bgm.paused !== false) startBgm(); });
   }
+  if (el.sfxSplash && el.sfxSplash.addEventListener) {
+    el.sfxSplash.addEventListener('ended', function () { G.splashSfxPlaying = false; });   // splash cue tail finished
+  }
 
   bindButton('btnStart', function () { onStartPress(); });
   // Beta 1.0.0 UI v2 — main-screen PLAY / SETTINGS modals
@@ -14293,11 +14613,10 @@ function initJelly() {
 
 /* ---------------- audio unlock (first gesture anywhere) ---------------- */
 function onUserGesture() {
-  // Beta 1.0.0 UI v2: during the splash (or the brief skip-grace) the first gesture unlocks the AudioContext for the
-  // 우웅~ hum, skips the splash, and leaves BGM to the next tap (so the intro hum rings out cleanly).
+  // Beta 1.0.0 UI v2: during the splash (or the brief skip-grace) the first gesture skips the splash and leaves BGM
+  // to the next tap (so the splash cue / its reverb tail rings out cleanly). splashSkip() retries a blocked cue once.
   if (G.splashOn) {
     initAudio(); audioCtxResume();
-    if (!G.splashSfxPlayed && !G.muted) playSplashSfx();
     splashSkip();
     return;
   }
@@ -14325,11 +14644,14 @@ window.__jv = {
   charNameAiShort: charNameAiShort, charNameAiParen: charNameAiParen, applyChars: applyChars, setCharacter: setCharacter,
   selectPickSlot: selectPickSlot, pickCharInUI: pickCharInUI, handleSelectTap: handleSelectTap, openSelect: openSelect,
   selectLayout: selectLayout, selectHitTest: selectHitTest, updateCharUI: updateCharUI, charMatchupText: charMatchupText,
-  SPIKE_BUF: SPIKE_BUF, SPIKE_T: SPIKE_T, SPIKE_ASSIST_R: SPIKE_ASSIST_R, spikeTelegraph: spikeTelegraph,
+  SPIKE_BUF: SPIKE_BUF, SPIKE_T: SPIKE_T, SPIKE_ASSIST_R: SPIKE_ASSIST_R, SPIKE_PREBUF: SPIKE_PREBUF, SPIKE_AIR_BUF: SPIKE_AIR_BUF,
+  serveMoveLocked: serveMoveLocked, spikeTelegraph: spikeTelegraph,
   armSpike: armSpike, ballOverheadForSpike: ballOverheadForSpike, updatePlayer: updatePlayer, startDive: startDive,
   powerSpike: powerSpike, collidePlayersBall: collidePlayersBall, spawnStarburst: spawnStarburst, spawnFlame: spawnFlame,
   // v2.1 additions
-  charPassive: charPassive, charCallout: charCallout, selectPassiveRect: selectPassiveRect, selectStatRowY: selectStatRowY,
+  charPassive: charPassive, charCallout: charCallout, selectStatRowY: selectStatRowY,
+  selectDetailBtnRect: selectDetailBtnRect, selectDetailHitRect: selectDetailHitRect, charDetailLayout: charDetailLayout,
+  openCharDetail: openCharDetail, closeCharDetail: closeCharDetail, drawCharDetail: drawCharDetail,
   spawnCallout: spawnCallout, passiveCallout: passiveCallout, updateCallouts: updateCallouts, calloutPose: calloutPose,
   CALLOUT_DUR: CALLOUT_DUR, CALLOUT_CD: CALLOUT_CD, CALLOUT_RISE: CALLOUT_RISE, SPIKE_READY_SCALE: SPIKE_READY_SCALE,
   // v2.2 additions: real-volleyball serve formation + phone-speaker audio bus
@@ -14524,6 +14846,7 @@ window.__jv = {
   hudMenuOpen: hudMenuOpen, openHudMenu: openHudMenu, closeHudMenu: closeHudMenu, toggleHudMenu: toggleHudMenu, resetHudMenu: resetHudMenu,
   // Beta 1.0.15 additions: nicknames (js314_nick_v1) + grand victory celebration & orchestral fanfare
   NICK_KEY: NICK_KEY, NICK_MAX: NICK_MAX, sanitizeNick: sanitizeNick, loadNickname: loadNickname, onlineSideNick: onlineSideNick,
+  nickAllowedChars: nickAllowedChars, isBadNick: isBadNick, nickValidate: nickValidate, safeNick: safeNick, revertNickInput: revertNickInput,
   playerName: playerName, setNick: setNick, commitNickInput: commitNickInput, commitNickInputs: commitNickInputs,
   syncNickInputs: syncNickInputs, paintNickUI: paintNickUI, initNickInputs: initNickInputs, isTypingTarget: isTypingTarget,
   netSyncOwnNick: netSyncOwnNick,
@@ -14544,12 +14867,14 @@ window.__jv = {
   SPIN_DROP_K: SPIN_DROP_K, SPIN_CURVE_K: SPIN_CURVE_K, finishImmediateSkillContact: finishImmediateSkillContact,
   netKeepEndedResult: netKeepEndedResult,
   // Beta 1.0.0 UI v2 — STUDIO 314 splash · 5-element main screen · PLAY/SETTINGS modals · hero card · 6 trait lines
-  SPLASH_TOTAL: SPLASH_TOTAL, SPLASH_SFX: SPLASH_SFX, SPLASH_DUR: SPLASH_DUR,
+  SPLASH_TOTAL: SPLASH_TOTAL, SPLASH_AUDIO_DUR: SPLASH_AUDIO_DUR, SPLASH_SFX_SRC: SPLASH_SFX_SRC, SPLASH_VOL: SPLASH_VOL,
+  SPLASH_SKIP_FADE: SPLASH_SKIP_FADE, SPLASH_CUES: SPLASH_CUES,
   splashSkip: splashSkip, finishSplash: finishSplash, tickSplash: tickSplash, playSplashSfx: playSplashSfx,
+  splashSfxFadeOut: splashSfxFadeOut, splashSfxHalt: splashSfxHalt, stopSplashAudio: stopSplashAudio, splashAudioEl: splashAudioEl,
   openPlayModal: openPlayModal, openSetModal: openSetModal, closeTitleModals: closeTitleModals,
   playModalOpen: playModalOpen, setModalOpen: setModalOpen,
   HERO_CARD_ART_URL: HERO_CARD_ART_URL, heroCardSource: heroCardSource, setHeroCardArt: setHeroCardArt, paintHeroCard: paintHeroCard, drawHeroSpriteDataUrl: drawHeroSpriteDataUrl,
-  charTrait: charTrait, selectTraitRect: selectTraitRect, wrapTextLines: wrapTextLines, drawTraitBlock: drawTraitBlock
+  charTrait: charTrait, wrapTextLines: wrapTextLines
 };
 
 initJelly();
