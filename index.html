@@ -1468,10 +1468,10 @@ var ROSTER = [
     traitKo: '다정하고 끈질긴 수호천사. 위기 순간 시간을 되감아 팀을 구한다!', traitEn: 'Warm, relentless guardian who rewinds danger to save the point.',
     arch: 'guard',
     skillKo: '리와인드 가드', skillEn: 'Rewind Guard', skillCallKo: '🍑 리와인드 가드!', skillCallEn: '🍑 REWIND GUARD!',
-    skillDescKo: '2.4초 되감기 시계 돔 — 닿는 공을 부드러운 높은 로브로 되감고 점프력 +20%!', skillDescEn: '2.4s rewind clock dome: turns any touched ball into a soft high lob, jump +20%!',
+    skillDescKo: '2.1초 되감기 시계 돔 — 닿는 공을 부드러운 높은 로브로 되감고 점프력 +20%!', skillDescEn: '2.1s rewind clock dome: turns any touched ball into a soft high lob, jump +20%!',
     skillShortKo: '⏳ 리와인드 가드 · 강타 완화+점프↑', skillShortEn: 'Rewind Guard · Softens spikes + jump↑',
     skillTagKo: '철벽', skillTagEn: 'GUARD',
-    passiveKo: '철벽 세이브 +8px', passiveEn: 'Wide Save +8px', calloutKo: '철벽 세이브 발동!', calloutEn: 'WIDE SAVE!',
+    passiveKo: '철벽 세이브 +6px', passiveEn: 'Wide Save +6px', calloutKo: '철벽 세이브 발동!', calloutEn: 'WIDE SAVE!',
     stats: { spd: 4, jmp: 3, pwr: 4 }, body: { w: 1.05, h: 0.95 },
     col: { hi: '#ffe6d0', main: '#ffb08a', lo: '#ff7f7a', deep: '#e0586a', line: '#33204a', cheek: '#ff8fa0', accent: '#ff6f8a', accent2: '#ffd0dc' },
     flame: { a: '255,214,170', b: '255,130,120', c: '255,70,110' }
@@ -1534,8 +1534,8 @@ function matchupEdge(charA, charB) {
   if (aa === ab) return 0;
   return ARCH[aa].beats === ab ? 1 : -1;
 }
-var SKILL_ADV_CHARGE = 1.12;   // advantaged player: +12% faster skill gauge gain
-var SKILL_ADV_POWER = 1.10;    // advantaged player: +10% active skill power / duration
+var SKILL_ADV_CHARGE = 1.25;   // advantaged player: +25% faster skill gauge gain (balance patch 2026-12-31: 1.12 → 1.25)
+var SKILL_ADV_POWER = 1.20;    // advantaged player: +20% active skill power / duration (balance patch 2026-12-31: 1.10 → 1.20)
 function skillChargeMul(p) { return (p && p.archEdge > 0) ? SKILL_ADV_CHARGE : 1; }
 function skillPowerMulOf(p) { return (p && p.archEdge > 0) ? SKILL_ADV_POWER : 1; }
 function matchupChargeMul(charId, otherCharId) { return matchupEdge(charId, otherCharId) > 0 ? SKILL_ADV_CHARGE : 1; }
@@ -1546,10 +1546,10 @@ var SKILL_MAX = 100;            // gauge is 0 → 100%
 var SKILL_TIP_DUR = 2.6;        // v3.2.1: first-MAX! "눌러서 필살기!" tooltip lifetime above the SKILL pad (s)
 // Beta 1.0.2 (user's final ruling, KEPT in Beta 1.0.3): skill POWER/SPEED stays at the Beta 1.0.1 feel, but the gauge fills
 // at HALF speed (×0.50) so a MAX! ultimate is a real finisher earned over a longer rally — not a spam button.
-var SKILL_GAIN_TOUCH = 8;       // Beta 1.0.17 P1-7: +8% per own touch (was 10; target ~25–30s per skill, 8–12 skills / 15-pt match)
-var SKILL_GAIN_SPIKE = 14;      // +14% per spike (unchanged)
-var SKILL_GAIN_CROSS = 5;       // Beta 1.0.17 P1-7: +5% per rally net crossing, both players (was 8 — rallies were charging the gauge too fast)
-var SKILL_GAIN_CONCEDE = 13;    // +13% comeback hype when conceding a point (was 25 — ≈×0.52)
+var SKILL_GAIN_TOUCH = 6;       // balance patch 2026-12-31: +6% per own touch (was 8; Beta 1.0.17 P1-7) — target ~17–20 skill uses / 7-pt match
+var SKILL_GAIN_SPIKE = 11;      // balance patch 2026-12-31: +11% per spike (was 14)
+var SKILL_GAIN_CROSS = 4;       // balance patch 2026-12-31: +4% per rally net crossing, both players (was 5; Beta 1.0.17 P1-7)
+var SKILL_GAIN_CONCEDE = 10;    // balance patch 2026-12-31: +10% comeback hype when conceding a point (was 13)
 // Beta 1.0.1 — ONE-TAP ultimate design: every SKILL is fired by ONE tap at MAX!.
 //   • attack kinds (thunder/meteor/shadow/vortex) strike IMMEDIATELY if the ball is in reach, otherwise they
 //     auto-jump/prepare and the next contact is GUARANTEED to be that jelly's skill shot (never a plain bump);
@@ -1567,7 +1567,7 @@ var SKILLS = {
   lemong: { kind: 'thunder', dur: SKILL_ARM_DUR, spanMix: 1.30, spdMix: 1.34, floor: 1150 },
   berry:  { kind: 'meteor',  dur: SKILL_ARM_DUR, spanMix: 0.62, spdMix: 1.18, floor: 1080 },
   soda:   { kind: 'shield',  dur: 2.2, radiusMul: 1.55 },
-  peach:  { kind: 'dome',    dur: 2.4, jumpMul: 1.20, radiusMul: 1.16 },
+  peach:  { kind: 'dome',    dur: 2.1, jumpMul: 1.20, radiusMul: 1.10 },   // balance patch 2026-12-31: dur 2.4→2.1, radiusMul 1.16→1.10 (jumpMul 1.20 kept)
   matcha: { kind: 'shadow',  dur: SKILL_ARM_DUR, spanMix: 1.06, spdMix: 1.12, floor: 980, minVxMix: 0.70 },
   grape:  { kind: 'vortex',  dur: SKILL_ARM_DUR, spanMix: 0.52, spdMix: 1.10, dropGrav: 2400, floor: 1000 }
 };
@@ -1596,12 +1596,12 @@ function charMods(id) {
   //   berry 38% → move ×0.95, blockR 0 (jump penalty kept) · soda 47% → spike ×0.95 + hitBonus 4 (quick 40% → 51%)
   //   matcha 62% → jump ×1.11
   var m = {
-    spdMul: rid === 'soda' ? 1.16 : (rid === 'berry' ? 0.95 : (rid === 'grape' ? 0.96 : 1.00)),      // soda ×1.16, berry ×0.95 (was 0.90), grape ×0.96 calibration
+    spdMul: rid === 'soda' ? 1.16 : (rid === 'berry' ? 0.95 : (rid === 'grape' ? 0.96 : (rid === 'lemong' ? 1.03 : 1.00))),      // soda ×1.16, berry ×0.95 (was 0.90), grape ×0.96 calibration, lemong ×1.03 (balance patch 2026-12-31: 1.00 → 1.03)
     jumpMul: rid === 'matcha' ? 1.11 : (rid === 'peach' ? 0.98 : (rid === 'berry' ? 0.92 : 1.00)),   // matcha +11% (was 1.15), peach 0.98 (was 0.92), berry 0.92
     spikeMul: rid === 'berry' ? 1.16 : (rid === 'soda' ? 0.95 : (s.pwr === 3 ? 0.91 : 1.00)),        // berry ×1.16; soda ×0.95 (was 0.91); matcha 0.91
     blockR: rid === 'matcha' ? 6 : (rid === 'berry' ? 0 : ((s.jmp - 4) * 3)),                           // matcha +6; berry 0 (was -3); peach -3
-    hitBonus: rid === 'peach' ? 8 : (rid === 'soda' ? 4 : (rid === 'berry' ? 2 : (rid === 'grape' ? 3 : 0))),   // Beta 1.0.19: Berry +2px / Grape +3px — the two sub-45% kits' missing reach, 1,080-match calibrated            // peach Wide Save +8px (calibrated; brief 5 → 28% quick, 8 → 53%) · soda +4px calibration (40% → 51%)
-    digBonus: rid === 'peach' ? 8 : 0,                                    // peach Wide Save +8px dive reach (calibrated with hitBonus 8)
+    hitBonus: rid === 'peach' ? 6 : (rid === 'soda' ? 4 : (rid === 'berry' ? 2 : (rid === 'grape' ? 3 : (rid === 'lemong' ? 3 : 0)))),   // Beta 1.0.19: Berry +2px / Grape +3px · balance patch 2026-12-31: peach Wide Save 8→6px, lemong +3px (was 0) · soda +4px
+    digBonus: rid === 'peach' ? 6 : 0,                                    // balance patch 2026-12-31: peach Wide Save dive reach 8→6px (with hitBonus 6)
     bufferMul: rid === 'peach' ? 0.20 / SPIKE_BUF : 1,                    // peach: forgiving spike buffer 0.20s (was 0.26)
     steep: rid === 'grape' ? 0.70 : 1,                                   // grape Drop Spin: 30% shorter landing span (aimSpeed is NO LONGER penalised — full 940 speed)
     spin: rid === 'grape' ? 1 : 0,                                       // grape Drop Spin: extra ball spin on a spike
@@ -1859,7 +1859,7 @@ var I18N = {
     helpC4T: '고유 스킬 · 3속성 상성 · 3터치', helpC4S: '캐릭터마다 필살기가 다르고, 속성 상성과 3터치 규칙이 승부를 가려요.',
     helpC4P0: '⚡ 게이지 MAX! → 스킬 한 번', helpC4P1: '🔄 파워 > 수비 > 테크 > 파워', helpC4P2: '✋ 3터치까지',
     helpC4R0T: '스킬 쓰는 법', helpC4R0D: '공을 주고받으면 게이지가 차요. MAX!에서 스킬 버튼 한 번만 누르면 발동!',
-    helpC4R1T: '3속성 상성', helpC4R1D: '유리하면 스킬 게이지 +12% · 위력 +10%! (파워>수비>테크>파워)',
+    helpC4R1T: '3속성 상성', helpC4R1D: '유리하면 스킬 게이지 +25% · 위력 +20%! (파워>수비>테크>파워)',
     helpC4R2T: '3터치 규칙', helpC4R2D: '자기 진영에서 최대 3번 터치! 4번째는 4터치! 실점이에요.',
     helpC4R3T: '점수', helpC4R3D: '공이 상대 코트에 닿으면 1점! 목표 점수 도달 + 2점차면 승리!',
     helpC5T: '1:1 초대코드 대전 · 친구와 하는 법', helpC5S: '떨어져 있어도 4자리 초대코드로 친구와 1:1 대전! 같은 폰이면 2P 친구 대전도 OK!',
@@ -1882,14 +1882,14 @@ var I18N = {
     sendDeepT: '앞(▶) + 띄우기 → 길게 넘기기', sendDeepB: '상대 네트 쪽 방향(<b>▶</b>) + 띄우기 → 상대 뒷줄 <b>76~88%</b>로 낮고 탄력 있게 쭉! (상대가 뒤에 있을 때 노려요 · 슬라이딩 세이브 가능)',
     sendBackT: '뒤(◀) + 띄우기 → 살짝 뒤로 띄우기', sendBackB: '우리 코트 쪽 방향(<b>◀</b>) + 띄우기 → 네트를 넘지 않고 <b>우리 코트 위로 높게, 살짝 뒤로</b>! 점프 스파이크 각 잡기 딱 좋아요!',
     sendNote: '※ 네트 앞이 아니면 방향과 상관없이 우리 코트 위로 높게 띄워요(앞뒤로 살짝 치우침, 네트는 절대 안 넘음). 길게가 각이 어려우면 짧게로 바뀌지 않고 <b>가장 깊게 닿는 안전한 착지점</b>으로 가요!',
-    helpR1_1t: '스킬 게이지', helpR1_1d: '터치 <b>+8%</b> · 스파이크 <b>+14%</b> · 네트 통과 <b>+5%</b> · 실점 <b>+13%</b>로 충전!',
+    helpR1_1t: '스킬 게이지', helpR1_1d: '터치 <b>+6%</b> · 스파이크 <b>+11%</b> · 네트 통과 <b>+4%</b> · 실점 <b>+10%</b>로 충전!',
     helpR1_2t: '3터치 규칙', helpR1_2d: '자기 진영에서 최대 <b>3번</b> 터치! 4번째는 <b>4터치!</b> 실점이에요.',
     helpR1_3t: '캐릭터 스킬 미리보기', helpR1_3d: '캐릭터 선택 카드의 <b>[스킬 보기]</b>로 6젤리의 필살기를 미리 볼 수 있어요!',
     helpR1_4t: '스파이크 각도, 언제 써요?', helpR1_4d: '상대가 <b>뒤에 있으면 → 앞(짧게)</b>로 네트 바로 뒤에 뚝! 상대가 <b>앞에 붙으면 → 뒤(깊게)</b>로 뒷줄 구석에 쭉! 애매하면 <b>방향 없이(가운데)</b>가 안전해요. 네트 앞 띄우기도 같은 방향 감각 — <b>중립=짧게 · 앞=길게 · 뒤=뒤로 띄우기</b>!',
     // Beta 1.0.18 — Rules tab rows
     helpR2_1t: '점수', helpR2_1d: '공이 상대 코트 땅에 닿으면 <b>1점</b>! 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
     helpR2_2t: '서브', helpR2_2d: '토스된 공을 쳐서 서브! 실패 = <b>폴트</b>(한 번 더), 두 번째 실패 = <b>더블 폴트</b>(상대 1점 + 서브권).',
-    helpR2_3t: '상성', helpR2_3d: '<b>파워 &gt; 수비 &gt; 테크 &gt; 파워</b>. 유리하면 스킬 게이지 <b>+12%</b> · 위력 <b>+10%</b>!',
+    helpR2_3t: '상성', helpR2_3d: '<b>파워 &gt; 수비 &gt; 테크 &gt; 파워</b>. 유리하면 스킬 게이지 <b>+25%</b> · 위력 <b>+20%</b>!',
     helpR2_4t: '랠리 가속', helpR2_4d: '랠리 <b>5 / 10 / 15회</b>마다 공이 빨라져요! 10회부터는 조금씩 더 가속!',
     helpR2_5t: '블라인드 픽', helpR2_5d: '2P에선 시작 전까지 상대 선택이 숨겨져요.',
     ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', ctrlSend: '넘기기', callSend: '넘기기!', ctrlDeep: '길게!', ctrlShort: '짧게', ctrlLong: '길게', callShort: '짧게!', callDeep: '길게!', callSpikeShort: '짧게!', callSpikeDeep: '깊게!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!', touchWarnSub: '다음 터치가 마지막!',
@@ -1939,7 +1939,7 @@ var I18N = {
     blindReveal: '짠! 공개!', blindPick0: 'P1 선택 중', blindPick1: 'P2 선택 중',
     blindHint: 'P1 선택 → P2 선택 → 짠! 공개! (서로의 선택은 숨겨져요)',
     onOppThinking: '❓ 상대 선택 중…', onOppLocked: '🔒 선택 완료!', onRevealWait: '상대 선택 공개 중…',
-    advBadge: '상성 우위!', advSub: '스킬 게이지 +12% · 위력 +10%',
+    advBadge: '상성 우위!', advSub: '스킬 게이지 +25% · 위력 +20%',
     skillReady: '스킬 준비 완료!', skillPct: '{n}%',
     // v3.2.3 — readability patch: rules-modal "스킬 쓰는 법" 2-line guide + SKILL pad cue + live skill preview
     skillHowTitle: '⚡ 스킬 쓰는 법',
@@ -2052,7 +2052,7 @@ var I18N = {
     helpC4T: 'Skills · 3-Type Matchup · 3 Touches', helpC4S: 'Every jelly has its own ultimate — matchups and the 3-touch rule decide the rally.',
     helpC4P0: '⚡ Gauge MAX! → tap SKILL once', helpC4P1: '🔄 Power > Guard > Tech > Power', helpC4P2: '✋ Up to 3 touches',
     helpC4R0T: 'How to use skills', helpC4R0D: 'Rally to charge the gauge. At MAX!, tap SKILL once to unleash!',
-    helpC4R1T: '3-type matchup', helpC4R1D: 'Advantage: skill charge +12% · power +10%! (Power>Guard>Tech>Power)',
+    helpC4R1T: '3-type matchup', helpC4R1D: 'Advantage: skill charge +25% · power +20%! (Power>Guard>Tech>Power)',
     helpC4R2T: '3-touch rule', helpC4R2D: 'Up to 3 touches on your side — a 4th is a 4 TOUCHES! fault.',
     helpC4R3T: 'Scoring', helpC4R3D: 'Ball on the opponent court = 1 point! Reach the target with a 2-point lead to win!',
     helpC5T: '1v1 Invite-Code Battle · With Friends', helpC5S: 'Play 1v1 remotely with a 4-digit code! On one phone, pick 2P Friends too!',
@@ -2073,13 +2073,13 @@ var I18N = {
     sendDeepT: 'Front (▶) + TOSS → LONG', sendDeepB: 'Direction <b>toward the net (▶)</b> + TOSS → low, springy pass deep to <b>76–88%</b>! (great when the opponent is deep · saveable by slide)',
     sendBackT: 'Back (◀) + TOSS → BACK-TOSS', sendBackB: 'Direction <b>toward your own court (◀)</b> + TOSS → stays on <b>your side</b>, pops high and slightly back — perfect setup for a jump spike!',
     sendNote: '※ Away from the net, TOSS always pops high over your own court (gentle nudge with a direction, never crosses the net). A tough LONG angle never becomes a short drop — it keeps the <b>deepest safe landing</b> instead!',
-    helpR1_1t: 'Skill Gauge', helpR1_1d: 'Touch <b>+8%</b> · spike <b>+14%</b> · net crossing <b>+5%</b> · concede <b>+13%</b> to charge!',
+    helpR1_1t: 'Skill Gauge', helpR1_1d: 'Touch <b>+6%</b> · spike <b>+11%</b> · net crossing <b>+4%</b> · concede <b>+10%</b> to charge!',
     helpR1_2t: '3-Touch Rule', helpR1_2d: 'Up to <b>3 touches</b> on your side — a 4th is a <b>4 TOUCHES!</b> fault.',
     helpR1_3t: 'Skill Preview', helpR1_3d: 'Tap <b>[PREVIEW]</b> on a character card to watch each jelly\'s ultimate!',
     helpR1_4t: 'Spike angle — when to use', helpR1_4d: 'Opponent <b>deep → front (SHORT)</b>, cut it down right behind the net! Opponent <b>at the net → back (DEEP)</b>, drive it to the back corner! Unsure → <b>no direction (center)</b> is safe. The net-front TOSS uses the same direction sense — <b>neutral = SHORT · front = LONG · back = BACK-TOSS</b>!',
     helpR2_1t: 'Scoring', helpR2_1d: 'Ball on the opponent\'s sand = <b>1 point</b>! First to the target with a <b>2-point lead</b> wins!',
     helpR2_2t: 'Serve', helpR2_2d: 'Hit the tossed ball to serve! Miss = <b>fault</b> (one more); miss twice = <b>double fault</b> (opponent +1 point & serve).',
-    helpR2_3t: 'Matchup', helpR2_3d: '<b>Power &gt; Guard &gt; Tech &gt; Power</b>. Advantage gives <b>+12%</b> skill charge and <b>+10%</b> power!',
+    helpR2_3t: 'Matchup', helpR2_3d: '<b>Power &gt; Guard &gt; Tech &gt; Power</b>. Advantage gives <b>+25%</b> skill charge and <b>+20%</b> power!',
     helpR2_4t: 'Rally Rush', helpR2_4d: 'The rally speeds up at <b>5 / 10 / 15</b> — and keeps building gently from 10!',
     helpR2_5t: 'Blind Pick', helpR2_5d: 'In 2P, the opponent\'s pick stays hidden until the start.',
     ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', ctrlSend: 'SEND', callSend: 'SEND!', ctrlDeep: 'DEEP!', ctrlShort: 'SHORT', ctrlLong: 'LONG', callShort: 'DROP!', callDeep: 'DEEP!', callSpikeShort: 'SHORT!', callSpikeDeep: 'DEEP!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!', touchWarnSub: 'Next touch is the LAST!',
@@ -2129,7 +2129,7 @@ var I18N = {
     blindReveal: 'TA-DA! REVEAL!', blindPick0: 'Picking P1', blindPick1: 'Picking P2',
     blindHint: 'P1 pick → P2 pick → ta-da reveal! (picks stay hidden from each other)',
     onOppThinking: '❓ Opponent picking…', onOppLocked: '🔒 Locked in!', onRevealWait: 'Revealing picks…',
-    advBadge: 'ADV!', advSub: 'Skill charge +12% · power +10%',
+    advBadge: 'ADV!', advSub: 'Skill charge +25% · power +20%',
     skillReady: 'SKILL READY!', skillPct: '{n}%',
     // v3.2.3 — readability patch: rules-modal "How to Use Skills" 2-line guide + SKILL pad cue + live skill preview
     skillHowTitle: '⚡ How to Use Skills',
@@ -6512,7 +6512,7 @@ function drawSkillPreviewCourt(ctx, c, id, R, loopT) {
     }
     calloutT = 0.98;
   } else if (kind === 'dome') {
-    // Beta 1.0.18: Peach Rewind Guard (2.4s, jump +20%). The dome is the PINK CLOCK RING — any touched ball is
+    // Beta 1.0.18: Peach Rewind Guard (balance patch 2026-12-31: 2.1s, jump +20%). The dome is the PINK CLOCK RING — any touched ball is
     // cushioned into a soft high lob into the opponent court (live cushionLob / highLobReturn).
     attExpr = t > 0.45 && t < 2.2 ? 'happy' : 'normal';
     var dgr = 64 * easeOutCubic(seg(0.40, 0.62));
@@ -7565,7 +7565,7 @@ function applyChars() {
     var R = rosterOf(i === 0 ? G.p1Char : G.p2Char);
     P[i].char = R.id; P[i].name = R.ko; P[i].col = R.col; P[i].flame = R.flame; P[i].body = R.body; P[i].mods = charMods(R.id);
   }
-  // v3.2: RPS archetype edge (+1 = this side is advantaged → +12% gauge gain, +10% skill power/duration)
+  // v3.2: RPS archetype edge (+1 = this side is advantaged → +25% gauge gain, +20% skill power/duration; balance patch 2026-12-31)
   var edge = matchupEdge(G.p1Char, G.p2Char);
   P[0].archEdge = edge; P[1].archEdge = -edge;
 }
@@ -8698,8 +8698,8 @@ function spawnFlame(x, y, fl) {
 function clearFx() { G.parts.length = 0; G.afterimages.length = 0; }
 
 /* ---------------- v3.2 ACTIVE ULTIMATE SKILLS ---------------- */
-// Charge the skill gauge (0→100).  Base gains: touch +20 / spike +28 / rally crossing +15 /
-// conceding a point +25 (comeback hype).  An advantaged matchup gains +12% faster.
+// Charge the skill gauge (0→100).  Base gains: touch +6 / spike +11 / rally crossing +4 /
+// conceding a point +10 (comeback hype).  An advantaged matchup gains +25% faster (balance patch 2026-12-31).
 function addSkillCharge(p, base) {
   // Beta 1.0.17: attract-window matches also charge their gauge so the hard-AI title demo can fire silent,
   // visual-only ultimates (no skready sfx / tooltip on the title screen).
@@ -9596,7 +9596,7 @@ function scorePoint(scorer, kind) {
   }
   var w = P[scorer], l = P[1 - scorer];
   w.cheerT = 1.9; l.dizzyT = 1.9; w.spikeT = 0; w.diveT = 0; w.recoverT = 0; l.diveT = 0; l.recoverT = 0;
-  // v3.2 comeback hype: conceding a point charges the loser's skill gauge (+25%)
+  // v3.2 comeback hype: conceding a point charges the loser's skill gauge (balance patch 2026-12-31: +10%)
   if (!G.attract) addSkillCharge(l, SKILL_GAIN_CONCEDE);
   G.shake = Math.max(G.shake, G.lastPointKind === 'doubleFault' ? 10 : 7); G.shakeT = 0.26; G.netWobble = 0;
 }
@@ -10636,7 +10636,7 @@ function collidePlayersBall() {
     // so a ball at the body (p.x) slipped through unless the slide was positioned perfectly.
     var hiMul = 1;
     if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'shield') hiMul = skillDef(p.sk).radiusMul * (p.skPow || 1);
-    else if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'dome') hiMul = (skillDef(p.sk).radiusMul || 1.16) * (p.skPow || 1);
+    else if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'dome') hiMul = (skillDef(p.sk).radiusMul || 1.10) * (p.skPow || 1);
     if (p.diveT > 0) {
       var diveBR = (HITR + RECEIVE_R_BONUS + mods.hitBonus) * cs * hiMul + BR;
       var diveBDx = b.x - p.x, diveBDy = b.y - (p.y - 24);
@@ -10663,7 +10663,7 @@ function collidePlayersBall() {
     // Beta 1.0.1: the bubble is even wider (+55%) and the Rewind Guard dome adds +16% reach to catch
     // the ball it was "about to miss" and rewind it into a soft chance ball.
     if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'shield') hr *= skillDef(p.sk).radiusMul * (p.skPow || 1);
-    else if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'dome') hr *= (skillDef(p.sk).radiusMul || 1.16) * (p.skPow || 1);
+    else if (p.sk && p.skT > 0 && skillDef(p.sk).kind === 'dome') hr *= (skillDef(p.sk).radiusMul || 1.10) * (p.skPow || 1);
     var dx = b.x - hx, dy = b.y - hy, rr = hr + BR;
     if (dx * dx + dy * dy <= rr * rr) { doHit(p); return; }
   }
@@ -10903,12 +10903,24 @@ function skillShotSpan(p, out, skShot, skDef, mods) {
   var aim = clamp((ball.x - p.x) * out / 34, -1, 1);
   var baseSpan = clamp(half * 0.5 + 105 * aim, 96, half - 44);
   var span;
+  // balance patch 2026-12-31: Thunder Smash now uses the SAME 3-way direction control as the other attack ultimates.
+  //   armSpike: spikeAim +1 = holding toward the net · 0 = no direction · −1 = holding away from the net.
+  //     +1 (앞/짧게) → half × 0.30            near-tape drop band (same 26–38% short band as a plain spike)
+  //      0 (중립)    → half × 0.56 × spanMix  (= 0.728 half — the standard attack-ultimate neutral span)
+  //     −1 (뒤/깊게) → half − 70              the old fixed far-corner target (was the only thunder landing before)
+  //   A full-speed thunder rocket (floor 1150) is tape-limited, so "short" lands as close to the net as the tape
+  //   legally allows; solveSkillShot still enforces the in-court wall pad (BR+36) on every shot.
+  if (skShot === 'thunder') {
+    if (p.spikeAim > 0) span = half * 0.30;
+    else if (p.spikeAim < 0) span = half - 70;
+    else span = half * 0.56 * (skDef.spanMix || 1);
+    return span;
+  }
   if (p.spikeAim > 0) span = baseSpan * 0.62;
   else if (p.spikeAim < 0) span = baseSpan * 1.24;
   else span = half * 0.56;
   span = clamp(span * mods.steep, 82, half - 30);
-  if (skShot === 'thunder') span = half - 70;                      // far-corner flat rocket (stops short of the board)
-  else span = clamp(span * (skDef.spanMix || 1), 74, half - 30);
+  span = clamp(span * (skDef.spanMix || 1), 74, half - 30);
   return span;
 }
 function landInOpponentCourt(gx, cx, out, margin) {
@@ -11005,7 +11017,7 @@ function powerSpike(p, out) {
     var sol = solveSkillShot(b.x, b.y, out, vxAbs, span, eg, skDef.minVxMix);
     if (!sol) return false;
     vx = sol.vx; vy = sol.vy;
-    var skAimUsed = (skShot === 'thunder') ? 0 : (p.spikeAim | 0);   // 썬더는 half−70 고정 (aim 무시) — 나머지 공격 스킬은 각도 조절 반영
+    var skAimUsed = p.spikeAim | 0;   // balance patch 2026-12-31: 썬더도 다른 공격 스킬처럼 각도 조절(짧게/중립/깊게) 반영
     p.lastSpike = { aim: skAimUsed, frac: out > 0 ? (sol.groundX - cx) / cx : (cx - sol.groundX) / cx, skill: true };
     if (skAimUsed !== 0) spawnSpikeAimCallout(p, skAimUsed);
     b.vx = vx; b.vy = vy;
