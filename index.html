@@ -278,9 +278,11 @@
   .sendOpt{flex:1;min-width:0;border-radius:11px;padding:5px 9px 6px;background:rgba(9,30,54,.62);border:2px solid rgba(255,255,255,.16);}
   .sendOpt.short{border-color:#8ff0c0;}
   .sendOpt.deep{border-color:#ffd27a;}
+  .sendOpt.back{border-color:#8fe3ff;}
   .sendOptTitle{font-family:var(--f-pix);font-size:15px;font-weight:700;line-height:1.15;margin-bottom:2px;}
   .sendOpt.short .sendOptTitle{color:#9cf5c8;}
   .sendOpt.deep .sendOptTitle{color:#ffd27a;}
+  .sendOpt.back .sendOptTitle{color:#9fe8ff;}
   .sendOptBody{font-family:var(--f-read);font-size:13px;line-height:1.28;color:#f4fbff;}
   .sendOptBody b{color:#ffe066;}
   .sendNote{font-family:var(--f-read);font-size:12px;color:#cfeaff;margin-top:4px;text-align:center;line-height:1.2;}
@@ -469,7 +471,90 @@
   .panel.tutDonePanel{width:560px;max-width:94%;}
   .panel.tutDonePanel h2{font-size:24px;line-height:1.25;}
   .tutBtn{background:linear-gradient(180deg,#c8f3ff 0%,#5cc8f2 100%);color:var(--ink);box-shadow:0 3px 0 #1f6c96;}
+
+  /* ================= Beta 1.0.0 UI v2 — STUDIO 314 splash intro ================= */
+  #splash{position:absolute;left:0;top:0;right:0;bottom:0;z-index:9999;background:#05060b;
+    display:flex;align-items:center;justify-content:center;pointer-events:auto;overflow:hidden;opacity:1;}
+  #splash.go{animation:splashSeq 1.7s ease-in-out forwards;}
+  #splash.hidden{display:none !important;}
+  .splashInner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;will-change:transform,opacity;}
+  #splash.go .splashInner{animation:splashPop 1.7s cubic-bezier(.25,.7,.25,1) forwards;}
+  .splashPi{display:block;width:78px;height:75px;color:#ffffff;margin:0 auto;}
+  .splashPi svg{display:block;width:100%;height:100%;}
+  .splashName{margin-top:16px;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans CJK KR","Liberation Sans","Helvetica Neue",Arial,"FreeSans",sans-serif;
+    font-weight:600;font-size:28px;line-height:1;letter-spacing:.44em;padding-left:.44em;color:#ffffff;white-space:nowrap;text-align:center;}
+  .splashSub{margin-top:12px;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans CJK KR","Liberation Sans","Helvetica Neue",Arial,"FreeSans",sans-serif;
+    font-weight:400;font-size:13px;line-height:1;letter-spacing:.36em;padding-left:.36em;color:rgba(206,216,232,.72);white-space:nowrap;text-align:center;}
+  @keyframes splashSeq{0%{opacity:0}26%{opacity:1}70%{opacity:1}100%{opacity:0}}
+  @keyframes splashPop{0%{transform:scale(.965)}26%{transform:scale(1)}70%{transform:scale(1)}100%{transform:scale(1.025)}}
+  @media (min-width:900px){
+    .splashPi{width:104px;height:100px;}
+    .splashName{margin-top:20px;font-size:38px;}
+    .splashSub{margin-top:15px;font-size:16px;}
+  }
+
+  /* ================= Beta 1.0.0 UI v2 — clean 5-element main screen ================= */
+  #title{background:none;}
+  .mainLogo{position:absolute;left:50%;top:6px;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap;}
+  .mainLogo .logo-en{font-size:13px;letter-spacing:6px;margin-bottom:2px;color:#fff3c4;text-shadow:2px 2px 0 var(--ink);}
+  .mainLogo .logo-ko{font-size:58px;letter-spacing:2px;}
+  .heroCard{position:absolute;left:18px;top:51%;transform:translateY(-50%);width:152px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    background:rgba(10,34,62,.70);border:4px solid var(--ink);border-radius:20px;padding:8px 8px 7px;
+    box-shadow:0 5px 0 rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.10);transition:transform .07s, box-shadow .07s;}
+  .heroCard:active{transform:translateY(-48%);box-shadow:0 2px 0 rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.10);}
+  .heroCardImg{display:block;width:124px;height:124px;object-fit:contain;pointer-events:none;
+    filter:drop-shadow(0 5px 0 rgba(0,0,0,.28));}
+  .heroCardImg.noart{visibility:hidden;}
+  .heroCardLabel{font-family:var(--f-pix);font-size:19px;line-height:1;color:#ffe066;text-shadow:2px 2px 0 var(--ink);letter-spacing:1px;}
+  .mainCenter{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .mainBtn{font-family:var(--f-pix);font-weight:700;border:4px solid var(--ink);border-radius:16px;color:var(--ink);
+    transition:transform .06s, box-shadow .06s;white-space:nowrap;letter-spacing:1px;}
+  #btnTutT{min-width:226px;min-height:48px;font-size:21px;background:linear-gradient(180deg,#9be8ff 0%,#3aa9e6 100%);
+    box-shadow:0 5px 0 #1a6e9c, 0 6px 14px rgba(0,0,0,.28);}
+  #btnTutT:active{transform:translateY(3px);box-shadow:0 2px 0 #1a6e9c;}
+  #btnPlay{min-width:290px;min-height:82px;font-size:40px;background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);
+    box-shadow:0 7px 0 #9a5a12, 0 10px 20px rgba(0,0,0,.34), 0 0 22px rgba(255,214,90,.35);}
+  #btnPlay:active{transform:translateY(4px);box-shadow:0 3px 0 #9a5a12;}
+  .cornerBtn{position:absolute;font-family:var(--f-pix);font-weight:700;font-size:19px;line-height:1;color:#f3fbff;
+    background:rgba(10,34,62,.60);border:3px solid var(--ink);border-radius:14px;min-height:46px;padding:0 16px;white-space:nowrap;
+    text-shadow:1.5px 1.5px 0 var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.30), inset 0 0 0 1.5px rgba(255,255,255,.12);transition:transform .06s, box-shadow .06s;}
+  .cornerBtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.30);}
+  #btnSettings{right:16px;top:52px;}
+  #btnHelpT{right:16px;bottom:36px;}
+
+  /* ================= Beta 1.0.0 UI v2 — PLAY / SETTINGS modals ================= */
+  #playModal{z-index:5;}
+  #setModal{z-index:6;}
+  .mmPanel{width:560px;max-width:94%;padding:9px 18px 14px;}
+  .mmHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;}
+  .mmHead h2{margin:0;font-size:24px;}
+  .mmClose{font-size:16px;min-height:34px;padding:0 12px;border-radius:10px;}
+  .playModes{display:flex;gap:8px;justify-content:center;margin:2px 0 8px;}
+  .pmBtn{flex:1;min-height:52px;border-radius:13px;border:3px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;
+    font-family:var(--f-pix);font-weight:700;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.30);white-space:nowrap;transition:transform .06s, background .12s;}
+  .pmBtn.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 4px 0 #9a5a12, 0 0 14px rgba(255,210,90,.45);}
+  .pmBtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.30);}
+  .playOpts{display:flex;flex-direction:column;gap:7px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 10px;margin-bottom:8px;}
+  .playOpts .optLabel{width:96px;font-size:16px;}
+  .playOpts .seg button{min-height:42px;font-size:18px;}
+  .playVersus{font-family:var(--f-pix);font-size:15px;line-height:1.2;color:#ffe066;text-shadow:1px 1px 0 var(--ink);margin:0 0 8px;}
+  #btnStart{min-height:58px;font-size:28px;padding:0 42px;}
+  .setPanel{width:640px;max-width:96%;padding:9px 18px 14px;}
+  .setGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;text-align:left;}
+  .setItem{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.13);border-radius:12px;padding:5px 9px;min-height:50px;}
+  .setItem.wide{grid-column:1 / -1;}
+  .setLbl{font-family:var(--f-pix);font-size:16px;line-height:1.1;color:#bfe9ff;text-shadow:1px 1px 0 rgba(0,0,0,.45);white-space:nowrap;}
+  .setItem .seg{flex:1;justify-content:flex-end;gap:6px;}
+  .setItem .seg button{min-height:38px;font-size:15px;}
+  .setItem .chip{min-height:40px;font-size:16px;}
+  .setItem .nickPill{min-height:36px;}
+  /* online lobby — 목표 점수 (7/11/15) row */
+  .onPtsRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto 2px;padding:3px 10px;border-radius:12px;
+    background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);width:fit-content;max-width:100%;}
+  .onPtsRow .seg{flex:0 0 auto;}
+  .onPtsRow .seg button{min-height:36px;font-size:15px;padding:0 10px;}
 </style>
+
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
 <body>
@@ -499,28 +584,47 @@
       </div>
 
       <!-- ===== TITLE ===== -->
+      <!-- Beta 1.0.0 UI v2: clean 5-element main screen — 로고 · 캐릭터 카드 · 튜토리얼/플레이 · 설정 · 조작법 -->
       <div id="title" class="screen">
-        <div class="titleWrap">
-          <div class="logo">
-            <div class="logo-en" id="logoEn">JELLY SPIKE</div>
-            <h1 class="logo-ko" id="logoKo"><span class="c1">젤리</span> <span class="c2">스파이크</span></h1>
-            <div class="logo-sub" id="logoSub">☀ 여름 바다 배구 대전 ☀</div>
+        <div class="mainLogo">
+          <div class="logo-en" id="logoEn">JELLY SPIKE</div>
+          <h1 class="logo-ko" id="logoKo"><span class="c1">젤리</span> <span class="c2">스파이크</span></h1>
+        </div>
+        <!-- ① 왼쪽: 캐릭터 카드 — 현재 P1 주인공(기본 레몽)의 인게임 스프라이트. 일러스트 교체는 JS의 HERO_CARD_ART_URL 1개(또는 assets/hero-card.png)만 바꾸면 된다 -->
+        <button id="btnChars" class="heroCard" aria-label="캐릭터 선택">
+          <img id="heroCardImg" class="heroCardImg" alt="" draggable="false">
+          <span class="heroCardLabel" id="heroCardLabel">캐릭터</span>
+        </button>
+        <!-- ② 가운데: 튜토리얼 위 / 플레이 아래(가장 크게) -->
+        <div class="mainCenter">
+          <button id="btnTutT" class="mainBtn">⚡ 튜토리얼</button>
+          <button id="btnPlay" class="mainBtn" aria-haspopup="dialog" aria-controls="playModal">▶ 플레이</button>
+        </div>
+        <!-- ③ 오른쪽 위: 설정 · 오른쪽 아래: 조작법 · 우하단 Beta 1.0.0(verTag) -->
+        <button id="btnSettings" class="cornerBtn" aria-haspopup="dialog" aria-controls="setModal">⚙ 설정</button>
+        <button id="btnHelpT" class="cornerBtn">? 조작법</button>
+        <div class="verTag" id="verTag">Beta 1.0.0</div>
+        <!-- legacy title chrome kept in the DOM (hidden) so existing I18N / hooks / tests keep syncing -->
+        <div class="hidden" id="titleLegacy">
+          <div class="logo-sub" id="logoSub">☀ 여름 바다 배구 대전 ☀</div>
+          <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
+          <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
+        </div>
+      </div>
+
+      <!-- ===== Beta 1.0.0 UI v2 — PLAY modal: AI(난이도+목표 점수) · 2P 친구 대전 · 초대코드 대전 + 시작! ===== -->
+      <div id="playModal" class="overlay hidden" role="dialog" aria-label="플레이">
+        <div class="panel playPanel mmPanel">
+          <div class="mmHead">
+            <h2 id="playTitle">플레이</h2>
+            <button id="playClose" class="chip mmClose" aria-label="닫기">✕</button>
           </div>
-          <!-- Beta 1.0.15: slim inline nickname pill (editable, non-blocking, saved in js314_nick_v1) -->
-          <div class="nickRow" id="nickRow">
-            <label class="nickPill empty" id="nickPillTitle" for="nickInputTitle">
-              <span class="nickTag" id="nickTag">🏷 닉네임</span>
-              <input id="nickInputTitle" class="nickInput" type="text" maxlength="16" placeholder="8자까지" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="닉네임 (최대 8자)">
-              <span class="nickPen" aria-hidden="true">✎</span>
-            </label>
+          <div class="playModes" role="group">
+            <button id="m-1p" class="pmBtn on" data-v="1p">1P vs AI</button>
+            <button id="m-2p" class="pmBtn" data-v="2p">2P 친구 대전</button>
+            <button id="btnOnline" class="pmBtn onlineBtn">🌐 초대코드 대전</button>
           </div>
-          <div class="optCard">
-            <div class="optRow"><span class="optLabel" id="lblMode">모드</span>
-              <div class="seg" id="segMode">
-                <button id="m-1p" data-v="1p" class="on">1P vs AI</button>
-                <button id="m-2p" data-v="2p">2P 친구 대전</button>
-              </div>
-            </div>
+          <div class="playOpts">
             <div class="optRow" id="rowAi"><span class="optLabel" id="lblAi">AI 난이도</span>
               <div class="seg" id="segAi">
                 <button id="ai-easy" data-v="easy">쉬움</button>
@@ -528,7 +632,7 @@
                 <button id="ai-hard" data-v="hard">고수</button>
               </div>
             </div>
-            <div class="optRow"><span class="optLabel" id="lblPts">목표 점수</span>
+            <div class="optRow" id="rowPts"><span class="optLabel" id="lblPts">목표 점수</span>
               <div class="seg" id="segPts">
                 <button id="pt-7" data-v="7">7점</button>
                 <button id="pt-11" data-v="11">11점</button>
@@ -536,24 +640,37 @@
               </div>
             </div>
           </div>
-          <div class="charRow">
-            <span class="charNow" id="charNow">P1 레몽  vs  P2 소다</span>
-            <button id="btnChars" class="chip charBtn">🧬 캐릭터 선택</button>
-            <button id="btnOnline" class="chip onlineBtn">🌐 초대코드 대전</button>
-          </div>
-          <div class="titleActions">
-            <button id="btnStart" class="btn-arcade big">▶ 시작!</button>
-            <button id="btnTutT" class="chip tutBtn">⚡ 튜토리얼</button>
-            <button id="btnMuteT" class="chip">🔊 소리</button>
-            <button id="btnRotT" class="chip">가로</button>
-            <button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한</span><span class="lg" id="lgEn">EN</span></button>
-            <button id="btnCtrlT" class="chip">⚙ 조작 설정</button>
-            <button id="btnHelpT" class="chip">? 조작법</button>
-          </div>
-          <div id="bgmPill" class="bgmPill">🎵 화면을 누르면 BGM이 재생돼요</div>
-          <div class="titleFoot"><span id="tBestL">최고 연승</span> <b id="tBest">0</b><span id="tFootTail"> · 한 대의 폰을 사이에 두고 양쪽 엄지로 2인 플레이!</span></div>
+          <div class="playVersus" id="charNow">P1 레몽  vs  P2 소다</div>
+          <button id="btnStart" class="btn-arcade big">▶ 시작!</button>
         </div>
-        <div class="verTag" id="verTag">Beta 1.0.0</div>
+      </div>
+
+      <!-- ===== Beta 1.0.0 UI v2 — SETTINGS modal: 소리 · 가로/세로 · 한/영 · 조작 설정 · 그래픽 품질 · 닉네임 ===== -->
+      <div id="setModal" class="overlay hidden" role="dialog" aria-label="설정">
+        <div class="panel setPanel mmPanel">
+          <div class="mmHead">
+            <h2 id="setTitle">설정</h2>
+            <button id="setClose" class="chip mmClose" aria-label="닫기">✕</button>
+          </div>
+          <div class="setGrid">
+            <div class="setItem"><span class="setLbl" id="setSoundLbl">소리</span><button id="btnMuteT" class="chip">🔊 소리</button></div>
+            <div class="setItem"><span class="setLbl" id="setScreenLbl">화면</span><button id="btnRotT" class="chip">가로</button></div>
+            <div class="setItem"><span class="setLbl" id="setLangLbl">언어</span><button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한</span><span class="lg" id="lgEn">EN</span></button></div>
+            <div class="setItem"><span class="setLbl" id="setCtrlLbl">조작</span><button id="btnCtrlT" class="chip">⚙ 조작 설정</button></div>
+            <div class="setItem wide"><span class="setLbl" id="ctrlQualLabel">그래픽 품질</span>
+              <div class="seg" id="segQual">
+                <button id="ctrlQual-auto" class="ctrlOpt" data-v="auto">자동 (DPR 2)</button>
+                <button id="ctrlQual-perf" class="ctrlOpt" data-v="perf">고성능 (DPR 1.5)</button>
+              </div>
+            </div>
+            <div class="setItem wide"><span class="nickTag" id="nickTag">🏷 닉네임</span>
+              <label class="nickPill empty" id="nickPillTitle" for="nickInputTitle">
+                <input id="nickInputTitle" class="nickInput" type="text" maxlength="16" placeholder="8자까지" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="닉네임 (최대 8자)">
+                <span class="nickPen" aria-hidden="true">✎</span>
+              </label>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- ===== HELP (Beta 1.0.18: clean 3-tab rules modal) ===== -->
@@ -584,6 +701,10 @@
                   <div class="sendOpt deep">
                     <div class="sendOptTitle" id="sendDeepT"></div>
                     <div class="sendOptBody" id="sendDeepB"></div>
+                  </div>
+                  <div class="sendOpt back">
+                    <div class="sendOptTitle" id="sendBackT"></div>
+                    <div class="sendOptBody" id="sendBackB"></div>
                   </div>
                 </div>
                 <div class="sendNote" id="sendNote"></div>
@@ -681,6 +802,14 @@
                 </div>
               </div>
             </div>
+            <div class="onPtsRow" id="onPtsRow">
+              <span class="setLbl" id="onPtsLbl">목표 점수</span>
+              <div class="seg" id="onSegPts">
+                <button id="onPt-7" data-v="7">7점</button>
+                <button id="onPt-11" data-v="11">11점</button>
+                <button id="onPt-15" data-v="15" class="on">15점</button>
+              </div>
+            </div>
             <div id="onErr" class="onStatus"></div>
           </div>
 
@@ -755,13 +884,7 @@
             <button id="ctrlMove-split" class="ctrlOpt" data-v="split">◀▶ 2분할</button>
           </div>
         </div>
-        <div class="ctrlSec">
-          <div class="ctrlLabel" id="ctrlQualLabel">그래픽 품질</div>
-          <div class="ctrlSeg">
-            <button id="ctrlQual-auto" class="ctrlOpt" data-v="auto">자동 (DPR 2)</button>
-            <button id="ctrlQual-perf" class="ctrlOpt" data-v="perf">고성능 (DPR 1.5)</button>
-          </div>
-        </div>
+        <!-- 그래픽 품질(자동 DPR 2 / 고성능 DPR 1.5)은 설정 모달(#setModal)로 이동 -->
         <div class="ctrlSec">
           <div class="ctrlLabelRow">
             <span class="ctrlLabel" id="ctrlShapeLabel">버튼 모양</span>
@@ -839,6 +962,22 @@
     <!-- ===== Beta 1.0.9 PC keyboard hint bar (shown only when the touch pads are OFF on a non-touch device) ===== -->
     <div id="keyBar" class="hidden" aria-label="키보드 조작 안내"></div>
   </div>
+  <!-- ===== STUDIO 314 splash intro — screen-space (never rotated/scaled with the stage) → always optically centered ===== -->
+  <div id="splash" aria-hidden="true">
+    <div class="splashInner">
+      <div class="splashPi" aria-hidden="true">
+        <svg viewBox="0 0 100 96" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 24 H88"/>
+            <path d="M36 24 C35 42 34 58 30 70 C29 75 27 78 23 78"/>
+            <path d="M65 24 V64 C65 75 70 78 76 78 C80 78 83 77 86 74"/>
+          </g>
+        </svg>
+      </div>
+      <div class="splashName">STUDIO 314</div>
+      <div class="splashSub">piegame</div>
+    </div>
+  </div>
 </div>
 <audio id="bgm" src="assets/bgm-beach.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
 <script>
@@ -902,6 +1041,12 @@ var SPIKE_ZONE_X = 170;       // spike telegraph: horizontal window around the p
 var SPIKE_ZONE_LO = 259;      // Beta 1.0.20: 292 × 0.8867 — telegraph: ball may be this high above the sand
 var SPIKE_IN_TOP = 211;       // Beta 1.0.20: 238 × 0.8867 — in-range zone: highest ball this far above the sand
 var SPIKE_IN_BOT = 53;        // Beta 1.0.20: 60 × 0.8867 — in-range zone: lowest ball this far above the sand
+/* ---------------- Beta 1.0.0: 스파이크 각도 조절 체감 강화 (사용자 확정 — 공정 거리 유지!) ---------------- */
+// landing spot as a fraction of the opponent's half (0% = net tape, 100% = back wall):
+//   no direction (neutral) → center 55% (52–58%) · front/toward net → short & steep 26–38% · back/our court → deep corner 80–92%
+var SPIKE_AIM_NEUTRAL_FRAC = 0.55;
+var SPIKE_AIM_SHORT_LO = 0.26, SPIKE_AIM_SHORT_HI = 0.38;   // matcha keeps a 30–38% sub-band so it never sticks into the net sand
+var SPIKE_AIM_DEEP_LO = 0.80, SPIKE_AIM_DEEP_HI = 0.92;
 
 /* ---------------- v1.0.1 3-TOUCH RULE (same-side re-touch) + TOSS (띄우기) ---------------- */
 var TOUCH_MAX = 3;              // max consecutive touches per side (a 4th touch is an over-touch fault)
@@ -934,8 +1079,9 @@ var SEND_LONG_MIN_T = 0.78;     //       길게도 최소 0.78s 체공 → 상�
 var SEND_BUF = 0.30;            // Beta 1.0.0 FINAL ③: SEND (넘기기) 의도 버퍼(s) — 달리는 중 네트 앞에서 누른 SEND 를 기억해
                                 //   두고, 이 시간 안에 공이 사거리(약간의 드리프트 여유 포함)에 들어오면 쏜다 (TOSS_BUF 와 같은 개념)
 var SEND_BUF_GRACE = 28;        // px — SEND 버퍼가 살아 있는 동안 사거리(TOSS_R 62)에 더해 주는 드리프트 허용량 (달리는 관성 보정)
-var SEND_HOLD_T = 0.18;         // hold-charge threshold: quick release (< 0.18s) = 짧게 / DROP · hold ≥ 0.18s = 길게 / DEEP
-var SEND_FLASH_T = 0.36;        // brief gold "길게!" flash on the bowl/character right after the hold-charge completes
+/* Beta 1.0.0 3-way TOSS (사용자 확정): NO hold-charge. At the net front the TOSS press fires IMMEDIATELY:
+   · neutral (no direction) → SHORT send (24–32%) · toward the net → LONG send (76–88%) · back (our court) → high BACK-TOSS (never crosses) */
+var SEND_FLASH_T = 0.36;        // brief gold flash on the bowl/character right after a LONG (deep) send fires
 var TOSS_AWAY_VX = 10;          // Beta 1.0.12 safety: when a 띄우기 ball sits closer than the net barrier − 10px, nudge it gently AWAY
                                 //             from the net (never toward it); otherwise clamp b.vx = 0 so it can never cross on 띄우기
 /* ---------------- Beta 1.0.8: sliding DIG pops the ball HIGH inside our own court ---------------- */
@@ -1023,7 +1169,7 @@ function ballGravMul(r) { return rallyGravMul(r) * (earlyRallyOn(r) ? EARLY_GRAV
 
 /* ---------------- Beta 1.0.8/1.0.9: touch pad overlay + 15-second tutorial ---------------- */
 var TUT_KEY = 'js314_tut_done_v1';   // "tutorial finished or skipped" flag (written ONLY on finish/skip, never at boot)
-var TUT_STEPS = 7;              // Beta 1.0.18: Move & Receive → TOSS → Jump+SPIKE → DROP (short) → DEEP (long) → Dive dig → SKILL
+var TUT_STEPS = 10;             // Beta 1.0.0: Move&Receive → TOSS → Jump+SpiKE(center) → angle SHORT → angle DEEP → net SHORT → net LONG → net BACK-TOSS → Dive dig → SKILL
 var TUT_DONE_DELAY = 0.95;      // green-check celebration before the next step (s)
 var TUT_RETRY_DELAY = 0.62;     // short pause before the ball is re-fed after a miss (s)
 // Beta 1.0.9: the Beta 1.0.8 dedicated bottom pad bar is GONE — the court is 100% fullscreen again and the
@@ -1143,12 +1289,24 @@ function holdTowardNet(p) {
 function isSendOverNet(p) {
   return isNearNetZone(p) && holdTowardNet(p);
 }
+// Beta 1.0.0 3-way TOSS: the net-front "send zone" is the same distance rule as isSendOverNet — only the direction condition is gone.
+// Inside this zone the TOSS press picks one of three shots from the direction held at press time:
+//   neutral (0) → SHORT send (24–32%) · toward the net (+1) → LONG send (76–88%) · back toward our court (−1) → high BACK-TOSS (plain 띄우기)
+function isSendZone(p) { return isNearNetZone(p); }
 // World-space horizontal direction from the held left/right inputs (−1 / 0 / +1). No p.vx read: a raw sprint is never carried.
 function tossMoveDir(p) {
   if (!p) return 0;
   if (p.holdR && !p.holdL) return 1;
   if (p.holdL && !p.holdR) return -1;
   return 0;
+}
+// Held direction from the player's OWN court view: +1 = toward the opponent's net (front) · −1 = toward our own back wall (back) · 0 = neutral.
+// Works identically for P1 (left) and P2 (right, mirrored); the online guest's holds are already swapped to world space in gatherInputs().
+function tossNetAim(p) {
+  if (!p) return 0;
+  var d = tossMoveDir(p);
+  if (d === 0) return 0;
+  return p.idx === 0 ? d : -d;
 }
 
 /* ---------------- original 6-jelly roster (v2.0) ---------------- */
@@ -1158,6 +1316,7 @@ var FLAME_GOLD = { a: '255,211,77', b: '255,122,30', c: '255,87,34' };
 var ROSTER = [
   {
     id: 'lemong', ko: '레몽', en: 'Lemong', tagKo: '밸런스 에이스', tagEn: 'Balanced Ace',
+    traitKo: '자신감 넘치는 에이스! 짜릿한 썬더 스매시로 승부 보는 열정파.', traitEn: 'Confident ace who lives for thrilling Thunder Smash finishers.',
     arch: 'power',
     skillKo: '썬더 스매시', skillEn: 'Thunder Smash', skillCallKo: '🍋 썬더 스매시!', skillCallEn: '🍋 THUNDER SMASH!',
     skillDescKo: '다음 스파이크가 번개를 두른 초고속 로켓샷 — 상대 코너를 찌르는 강타!', skillDescEn: 'Your next spike becomes a blazing lightning rocket to the far corner!',
@@ -1170,6 +1329,7 @@ var ROSTER = [
   },
   {
     id: 'soda', ko: '소다', en: 'Soda', tagKo: '스피드스터', tagEn: 'Speedster',
+    traitKo: '느긋하고 쿨한 파도 서퍼. 누구보다 먼저 달려가 철벽처럼 지켜낸다!', traitEn: 'Chill, cool wave surfer who races anywhere to lock down defense.',
     arch: 'guard',
     skillKo: '아쿠아 실드', skillEn: 'Aqua Shield', skillCallKo: '💧 아쿠아 실드!', skillCallEn: '💧 AQUA SHIELD!',
     skillDescKo: '2.2초 물 방벽 — 받기 범위 +55%, 강타는 높은 로브로 받아넘김!', skillDescEn: '2.2s water barrier: +55% reach — strong spikes return as a high lob!',
@@ -1182,6 +1342,7 @@ var ROSTER = [
   },
   {
     id: 'berry', ko: '베리', en: 'Berry', tagKo: '파워 히터', tagEn: 'Power Hitter',
+    traitKo: '에너지 폭발 분위기 메이커! 불타는 메테오 스파이크로 판을 뒤집는다.', traitEn: 'Hype sparkplug who flips rallies upside down with Meteor Spike.',
     arch: 'power',
     skillKo: '메테오 스파이크', skillEn: 'Meteor Spike', skillCallKo: '🍓 메테오 스파이크!', skillCallEn: '🍓 METEOR SPIKE!',
     skillDescKo: '홍염을 두른 가파른 강타! 이걸 세이브하면 수비수가 뒤로 밀려나요!', skillDescEn: 'A crimson-ringed steep smash — saving it knocks the defender back!',
@@ -1194,6 +1355,7 @@ var ROSTER = [
   },
   {
     id: 'matcha', ko: '말차', en: 'Matcha', tagKo: '하늘 점퍼', tagEn: 'Sky Jumper',
+    traitKo: '차분하고 계산적인 완벽주의자. 빈틈을 콕 찌르는 공중 플레이가 특기!', traitEn: 'Calm, calculating tactician specializing in crisp aerial cuts.',
     arch: 'tech',
     skillKo: '스카이 섀도우', skillEn: 'Sky Shadow', skillCallKo: '🍵 스카이 섀도우!', skillCallEn: '🍵 SKY SHADOW!',
     skillDescKo: '하늘 높이 뛰어올라 초고속으로 깎아치는 내리꽂기 스파이크!', skillDescEn: 'Leap high and cut a blazing-fast steep smash onto the sand!',
@@ -1206,6 +1368,7 @@ var ROSTER = [
   },
   {
     id: 'grape', ko: '포도', en: 'Grape', tagKo: '스핀 트릭스터', tagEn: 'Spin Trickster',
+    traitKo: '장난꾸러기 트릭스터! 휘어지는 커브 마구로 상대를 어지럽힌다.', traitEn: 'Playful trickster who bends rallies with dizzying Curve Pitches.',
     arch: 'tech',
     skillKo: '커브 마구', skillEn: 'Curve Pitch', skillCallKo: '🍇 커브 마구!', skillCallEn: '🍇 CURVE PITCH!',
     skillDescKo: '스핀을 두른 마구 — 네트를 넘는 순간 속도가 줄며 네트 바로 뒤에서 급강하!', skillDescEn: 'A spinning curve ball — slows over the tape and drops sharply right past the net!',
@@ -1218,6 +1381,7 @@ var ROSTER = [
   },
   {
     id: 'peach', ko: '피치', en: 'Peach', tagKo: '철벽 디펜더', tagEn: 'Iron Defender',
+    traitKo: '다정하고 끈질긴 수호천사. 위기 순간 시간을 되감아 팀을 구한다!', traitEn: 'Warm, relentless guardian who rewinds danger to save the point.',
     arch: 'guard',
     skillKo: '리와인드 가드', skillEn: 'Rewind Guard', skillCallKo: '🍑 리와인드 가드!', skillCallEn: '🍑 REWIND GUARD!',
     skillDescKo: '2.4초 되감기 시계 돔 — 닿는 공을 부드러운 높은 로브로 되감고 점프력 +20%!', skillDescEn: '2.4s rewind clock dome: turns any touched ball into a soft high lob, jump +20%!',
@@ -1250,6 +1414,8 @@ function charSkillShort(id) { var r = rosterOf(id); return curLang() === 'en' ? 
 //   말차 스카이 섀도우(초고속 내리꽂기)→섀도우 · 포도 커브 마구(네트 앞 급낙하)→드롭 · 피치 리와인드 가드(철벽)→철벽
 //   (Beta 1.0.17 P1-5: 말차의 자동 점프 잔존 카피 제거 — Beta 1.0.8 이후 자동 점프는 없다)
 function charSkillTag(id) { var r = rosterOf(id); return curLang() === 'en' ? r.skillTagEn : r.skillTagKo; }
+// Beta 1.0.0 UI v2: 성격·개성 한 줄 소개 (character select card trait strip).
+function charTrait(id) { var r = rosterOf(id); return curLang() === 'en' ? r.traitEn : r.traitKo; }
 // v3.2.3: 1-line effect description (used under the live skill-preview mini-court).
 function charSkillDesc(id) { var r = rosterOf(id); return curLang() === 'en' ? r.skillDescEn : r.skillDescKo; }
 // v3.2.3: split the single-line card copy ("⚡ 썬더 스매시 · 코너 번개 로켓") into title + effect lines.
@@ -1455,6 +1621,10 @@ var I18N = {
     lblAi: 'AI 난이도', aiEasy: '쉬움', aiNormal: '보통', aiHard: '고수',
     lblPts: '목표 점수', ptsN: '{n}점',
     btnStart: '▶ 시작!', btnHelpT: '? 조작법', helpClose: '알겠어!',
+    // Beta 1.0.0 UI v2 — clean main screen · play / settings modals · hero card
+    heroCardLabel: '캐릭터', btnPlay: '▶ 플레이', btnSettings: '⚙ 설정',
+    playTitle: '플레이', setTitle: '설정',
+    setSoundLbl: '소리', setScreenLbl: '화면', setLangLbl: '언어', setCtrlLbl: '조작',
     soundOn: '🔊 소리', soundOff: '🔇 소리 끔',
     rotWide: '가로', rotTall: '세로',
     bgmTap: '🎵 화면을 누르면 BGM이 재생돼요', bgmPlaying: '🎵 BGM 재생 중', bgmMuted: '🔇 소리 꺼짐 — 눌러서 켜기',
@@ -1469,26 +1639,29 @@ var I18N = {
     helpTab0: '🎮 조작법', helpTab1: '🏐 네트·스킬', helpTab2: '📜 규칙',
     helpP1: 'P1 (왼쪽)', helpP1Body: '<span class="rowLbl">터치</span>조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br><span class="rowLbl">키보드</span><span class="kbd">A</span><span class="kbd">D</span> 이동 · <span class="kbd">W</span> 점프 · <span class="kbd">S</span> 띄우기 · <span class="kbd">F</span>/<span class="kbd">Space</span> 스파이크 · <span class="kbd">E</span>/<span class="kbd">Shift</span> 스킬',
     helpP2: 'P2 (오른쪽)', helpP2Body: '<span class="rowLbl">터치</span>조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br><span class="rowLbl">키보드</span><span class="kbd">←</span><span class="kbd">→</span> 이동 · <span class="kbd">↑</span> 점프 · <span class="kbd">↓</span> 띄우기 · <span class="kbd">Enter</span> 스파이크 · <span class="kbd">/</span> <span class="kbd">.</span> 스킬',
-    // Beta 1.0.18 — clean tabbed rules modal (Controls tab rows)
+    // Beta 1.0.18 — clean tabbed rules modal (Controls tab rows) · Beta 1.0.0: detailed spike angle + 3-way toss guide
     helpR0_1t: '이동 & 리시브', helpR0_1d: '몸에 닿으면 <b>자동 리시브</b>! 조이스틱(PC: <span class="kbd">A</span><span class="kbd">D</span>)으로 공에 다가가요. 1P에선 <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span>도 OK!',
-    helpR0_2t: '띄우기 (TOSS)', helpR0_2d: '공을 내 코트 위로 <b>높게</b> 띄워요! (<span class="kbd">S</span>/<span class="kbd">↓</span>/띄우기 버튼) → 점프 스파이크로 마무리!',
-    helpR0_3t: '스파이크 (공중 전용)', helpR0_3d: '공중에서 스파이크! <b>땅에서는 스파이크 버튼/키가 나가지 않아요</b>. 사거리면 버튼이 <b>지금!</b>으로 변해요. 방향으로 각도 조절 — <b>앞=짧게 · 뒤=깊게</b>.',
+    helpR0_2t: '띄우기 (TOSS)', helpR0_2d: '공을 내 코트 위로 <b>높게</b> 띄워요! (<span class="kbd">S</span>/<span class="kbd">↓</span>/띄우기 버튼) → 점프 스파이크로 마무리! <b>네트 앞</b>에서는 방향으로 <b>짧게 / 길게 / 뒤로 띄우기</b> 3가지가 골라져요(→ 🏐 네트·스킬 탭)!',
+    helpR0_3t: '스파이크 (공중 전용 · 각도 조절)', helpR0_3d: '공중에서 스파이크! <b>땅에서는 스파이크 버튼/키가 나가지 않아요</b>. 사거리면 버튼이 <b>지금!</b>으로 변해요. <b>방향으로 각도 조절</b>: 방향 없음 = <b>상대 코트 가운데(52~58%)</b> · 앞(네트 쪽) = <b>짧고 가파르게 뚝!(26~38%)</b> · 뒤(우리 쪽) = <b>상대 뒷줄 코너로 길게 쭉!(80~92%)</b>',
     helpR0_4t: '점프 두 번 = 슬라이딩', helpR0_4d: '지상에서 점프를 빠르게 <b>두 번</b>(<span class="kbd">0.28초 안</span> · 터치 점프 2번 / PC <span class="kbd">W</span>·<span class="kbd">↑</span> 2번) → 낮게 <b>슬라이딩</b>! 방향을 누른 채면 그쪽으로, 안 누르면 공 착지점 쪽으로 미끄러져 먼 공을 살려요!',
-    // Beta 1.0.18 — Net & Skills tab: net-front SEND (short / long) + skill guide + 3-touch
-    sendHead: '🏐 네트 앞 <b>넘기기</b> — 네트 쪽 방향(▶)을 누른 채 <b>띄우기</b>! 톡=짧게 · 꾹=길게',
-    sendShortT: '톡! 짧게! (급드롭)', sendShortB: '<b>0.18초 미만</b> 톡 → 네트 너머 <b>24~32%</b>로 낮고 빠르게 툭! (슬라이딩으로 살릴 수 있는 공정 거리)',
-    sendDeepT: '꾹! 길게! (깊은 패스)', sendDeepB: '<b>0.18초 이상</b> 꾹 → 상대 뒷줄 <b>76~88%</b>로 낮고 탄력 있게 쭉! (슬라이딩 세이브 가능)',
-    sendNote: '※ 길게를 눌렀는데 각이 어려우면 짧게로 바뀌지 않고 <b>가장 깊게 닿는 안전한 착지점</b>으로 가요. 스파이크보다 낮고 느린 패스!',
+    helpR0_5t: '네트 앞 3방향 띄우기 (즉시 발사!)', helpR0_5d: '네트 앞에서 띄우기는 <b>누르는 순간 바로 발사!</b> · <b>방향 없음 + 띄우기 = 짧게 넘기기(24~32%)</b> · <b>앞(▶) + 띄우기 = 길게 넘기기(76~88%)</b> · <b>뒤(◀) + 띄우기 = 살짝 뒤로 띄우기(네트 안 넘고 우리 코트 위로 높게 → 점프 스파이크 각!)**',
+    // Beta 1.0.18 — Net & Skills tab: net-front 3-way TOSS (short / long / back) + angle tips + skill guide + 3-touch
+    sendHead: '🏐 네트 앞 <b>3방향 띄우기</b> — <b>누르는 순간 즉시 발사!</b> 방향키로 3가지가 골라져요',
+    sendShortT: '중립 + 띄우기 → 짧게 넘기기', sendShortB: '<b>방향 없이</b> 띄우기 → 네트 너머 <b>24~32%</b>로 낮고 빠르게 쏙! (상대가 앞에 있을 때 콕! · 슬라이딩으로 살릴 수 있는 공정 거리)',
+    sendDeepT: '앞(▶) + 띄우기 → 길게 넘기기', sendDeepB: '상대 네트 쪽 방향(<b>▶</b>) + 띄우기 → 상대 뒷줄 <b>76~88%</b>로 낮고 탄력 있게 쭉! (상대가 뒤에 있을 때 노려요 · 슬라이딩 세이브 가능)',
+    sendBackT: '뒤(◀) + 띄우기 → 살짝 뒤로 띄우기', sendBackB: '우리 코트 쪽 방향(<b>◀</b>) + 띄우기 → 네트를 넘지 않고 <b>우리 코트 위로 높게, 살짝 뒤로</b>! 점프 스파이크 각 잡기 딱 좋아요!',
+    sendNote: '※ 네트 앞이 아니면 방향과 상관없이 우리 코트 위로 높게 띄워요(앞뒤로 살짝 치우침, 네트는 절대 안 넘음). 길게가 각이 어려우면 짧게로 바뀌지 않고 <b>가장 깊게 닿는 안전한 착지점</b>으로 가요!',
     helpR1_1t: '스킬 게이지', helpR1_1d: '터치 <b>+8%</b> · 스파이크 <b>+14%</b> · 네트 통과 <b>+5%</b> · 실점 <b>+13%</b>로 충전!',
     helpR1_2t: '3터치 규칙', helpR1_2d: '자기 진영에서 최대 <b>3번</b> 터치! 4번째는 <b>4터치!</b> 실점이에요.',
     helpR1_3t: '캐릭터 스킬 미리보기', helpR1_3d: '캐릭터 선택 카드의 <b>[스킬 보기]</b>로 6젤리의 필살기를 미리 볼 수 있어요!',
+    helpR1_4t: '스파이크 각도, 언제 써요?', helpR1_4d: '상대가 <b>뒤에 있으면 → 앞(짧게)</b>로 네트 바로 뒤에 뚝! 상대가 <b>앞에 붙으면 → 뒤(깊게)</b>로 뒷줄 구석에 쭉! 애매하면 <b>방향 없이(가운데)</b>가 안전해요. 네트 앞 띄우기도 같은 방향 감각 — <b>중립=짧게 · 앞=길게 · 뒤=뒤로 띄우기</b>!',
     // Beta 1.0.18 — Rules tab rows
     helpR2_1t: '점수', helpR2_1d: '공이 상대 코트 땅에 닿으면 <b>1점</b>! 목표 점수에 먼저 도달하고 <b>2점차</b>면 승리!',
     helpR2_2t: '서브', helpR2_2d: '토스된 공을 쳐서 서브! 실패 = <b>폴트</b>(한 번 더), 두 번째 실패 = <b>더블 폴트</b>(상대 1점 + 서브권).',
     helpR2_3t: '상성', helpR2_3d: '<b>파워 &gt; 수비 &gt; 테크 &gt; 파워</b>. 유리하면 스킬 게이지 <b>+12%</b> · 위력 <b>+10%</b>!',
     helpR2_4t: '랠리 가속', helpR2_4d: '랠리 <b>5 / 10 / 15회</b>마다 공이 빨라져요! 10회부터는 조금씩 더 가속!',
     helpR2_5t: '블라인드 픽', helpR2_5d: '2P에선 시작 전까지 상대 선택이 숨겨져요.',
-    ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', ctrlSend: '넘기기', callSend: '넘기기!', ctrlDeep: '길게!', callShort: '짧게!', callDeep: '길게!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!', touchWarnSub: '다음 터치가 마지막!',
+    ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', ctrlSend: '넘기기', callSend: '넘기기!', ctrlDeep: '길게!', ctrlShort: '짧게', ctrlLong: '길게', callShort: '짧게!', callDeep: '길게!', callSpikeShort: '짧게!', callSpikeDeep: '깊게!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!', touchWarnSub: '다음 터치가 마지막!',
     skillTip: '한 번만 누르면 즉시 발동!',
     btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택',
     charCurrently: '지금: ', charPick0: 'P1 선택 중', charPick1: 'P2 선택 중',
@@ -1572,17 +1745,23 @@ var I18N = {
     tutBadge: '⚡ 기초 튜토리얼',
     tut1Title: '1. 이동 & 리시브', tut1Hint: '조이스틱 (PC: A · D)으로 공에 다가가! 몸에 닿으면 자동 리시브!',
     tut2Title: '2. 띄우기 (TOSS)', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가!',
-    tut3Title: '3. 점프 스파이크', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)! 스파이크 버튼은 공중 전용! 방향으로 각도 조절(앞=짧게·뒤=깊게)',
-    tut4Title: '4. 넘기기 · 짧게! (급드롭)', tut4Hint: '네트 앞! ▶ 누른 채 띄우기 톡!(0.18초 미만) → 24~32%로 낮고 빠르게!',
-    tut5Title: '5. 넘기기 · 길게! (깊은 패스)', tut5Hint: '네트 앞! ▶ 누른 채 띄우기 꾹!(0.18초 이상) → 76~88%로 낮고 탄력 있게!',
-    tut6Title: '6. 점프 두 번 → 슬라이딩', tut6Hint: '공 쪽 방향(◀)을 누른 채 <b>점프를 빠르게 두 번</b>(PC: W 두 번)! → 슬라이딩으로 먼 공 살리기!',
-    tut7Title: '7. 스킬 (MAX!)', tut7Hint: '게이지 MAX! — 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
+    tut3Title: '3. 점프 스파이크 (가운데)', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)! 방향 없이 치면 상대 코트 가운데(52~58%)로!',
+    tut4Title: '4. 스파이크 각도 · 짧게! (앞+스파이크)', tut4Hint: '공중에서 ▶(네트 쪽)를 누른 채 스파이크(PC: F)! → 네트 바로 뒤 26~38%로 짧고 가파르게 뚝! (상대가 뒤에 있을 때!)',
+    tut5Title: '5. 스파이크 각도 · 깊게! (뒤+스파이크)', tut5Hint: '공중에서 ◀(우리 쪽)을 누른 채 스파이크(PC: F)! → 상대 뒷줄 구석 80~92%로 길고 깊게 쭉! (상대가 앞에 붙었을 때!)',
+    tut6Title: '6. 네트 앞 띄우기 · 짧게! (중립+띄우기)', tut6Hint: '네트 앞에서 방향 없이 띄우기(PC: S)! → 누르는 즉시 네트 너머 24~32%로 짧게 넘어가!',
+    tut7Title: '7. 네트 앞 넘기기 · 길게! (앞+띄우기)', tut7Hint: '네트 앞에서 ▶(네트 쪽)를 누른 채 띄우기! → 누르는 즉시 상대 뒷줄 76~88%로 길게 넘어가!',
+    tut8Title: '8. 네트 앞 뒤로 띄우기 (뒤+띄우기)', tut8Hint: '네트 앞에서 ◀(우리 쪽)을 누른 채 띄우기! → 네트를 넘지 않고 우리 코트 위로 살짝 뒤로 높게! 점프 스파이크 각 잡기!',
+    tut9Title: '9. 점프 두 번 → 슬라이딩', tut9Hint: '공 쪽 방향(◀)을 누른 채 <b>점프를 빠르게 두 번</b>(PC: W 두 번)! → 슬라이딩으로 먼 공 살리기!',
+    tut10Title: '10. 스킬 (MAX!)', tut10Hint: '게이지 MAX! — 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
     tutSuccess: '좋아! 성공!', tutRetry2: '괜찮아, 한 번 더!', tutRetry3: '아쉽다! 다시 한 번!',
-    tutRetryNet: '네트 쪽 방향(▶)을 누른 채 띄우기! 방향 없으면 그냥 띄우기!',
-    tutRetryTapShort: '톡! 0.18초 미만으로 누르면 24~32% 짧게!',
-    tutRetryHoldDeep: '꾹! 0.18초 이상 누르면 76~88% 길게!',
+    tutRetryShort: '방향 없이 띄우기! → 24~32% 짧게 넘어가!',
+    tutRetryLong: '▶(네트 쪽) 누른 채 띄우기! → 76~88% 길게!',
+    tutRetryBack: '◀(우리 쪽) 누른 채 띄우기! → 네트 안 넘고 우리 코트로 뒤로!',
+    tutRetrySpikeCenter: '방향 없이! 상대 코트 가운데로 스파이크!',
+    tutRetrySpikeShort: '▶(앞) 누른 채 스파이크! → 짧게!(26~38%)',
+    tutRetrySpikeDeep: '◀(뒤) 누른 채 스파이크! → 깊게!(80~92%)',
     tutRetryDive: '점프를 빠르게 두 번(PC: W·W) → 슬라이딩! 방향(◀)도 함께!',
-    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동·리시브 → 띄우기 → 점프 스파이크 → 짧게 → 길게 → 슬라이딩(점프 두 번) → 스킬 · 7단계 완료!',
+    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동·리시브 → 띄우기 → 스파이크(가운데) → 짧게 → 깊게 → 짧게 넘기기 → 길게 넘기기 → 뒤로 띄우기 → 슬라이딩(점프 두 번) → 스킬 · 10단계 완료!',
     tutPlay: '▶ 바로 경기 시작', tutHome: '타이틀'
   },
   en: {
@@ -1594,6 +1773,10 @@ var I18N = {
     lblAi: 'AI Difficulty', aiEasy: 'Easy', aiNormal: 'Normal', aiHard: 'Hard',
     lblPts: 'Target Score', ptsN: '{n} pts',
     btnStart: '▶ PLAY', btnHelpT: '? Controls', helpClose: 'Got it!',
+    // Beta 1.0.0 UI v2 — clean main screen · play / settings modals · hero card
+    heroCardLabel: 'Characters', btnPlay: '▶ PLAY', btnSettings: '⚙ Settings',
+    playTitle: 'PLAY', setTitle: 'Settings',
+    setSoundLbl: 'Sound', setScreenLbl: 'Screen', setLangLbl: 'Language', setCtrlLbl: 'Controls',
     soundOn: '🔊 Sound', soundOff: '🔇 Muted',
     rotWide: 'Wide', rotTall: 'Tall',
     bgmTap: '🎵 Tap to start BGM', bgmPlaying: '🎵 BGM Playing', bgmMuted: '🔇 Muted — tap to turn on',
@@ -1609,22 +1792,25 @@ var I18N = {
     helpP1: 'P1 (Left)', helpP1Body: '<span class="rowLbl">Touch</span>JOYSTICK · JUMP · TOSS · SPIKE · SKILL<br><span class="rowLbl">Keyboard</span><span class="kbd">A</span><span class="kbd">D</span> move · <span class="kbd">W</span> jump · <span class="kbd">S</span> toss · <span class="kbd">F</span>/<span class="kbd">Space</span> spike · <span class="kbd">E</span>/<span class="kbd">Shift</span> skill',
     helpP2: 'P2 (Right)', helpP2Body: '<span class="rowLbl">Touch</span>JOYSTICK · JUMP · TOSS · SPIKE · SKILL<br><span class="rowLbl">Keyboard</span><span class="kbd">←</span><span class="kbd">→</span> move · <span class="kbd">↑</span> jump · <span class="kbd">↓</span> toss · <span class="kbd">Enter</span> spike · <span class="kbd">/</span> <span class="kbd">.</span> skill',
     helpR0_1t: 'Move & Receive', helpR0_1d: 'Body contact = <b>auto receive</b>! Move with the JOYSTICK (PC: <span class="kbd">A</span><span class="kbd">D</span>) to meet the ball. In 1P, <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span> work too!',
-    helpR0_2t: 'Toss (TOSS)', helpR0_2d: 'Pop the ball <b>high</b> over your own court! (<span class="kbd">S</span>/<span class="kbd">↓</span>/TOSS pad) → finish with a jump spike!',
-    helpR0_3t: 'Spike (air-only)', helpR0_3d: 'SPIKE in mid-air! <b>The SPIKE button/key does nothing on the ground</b>. In range the button flips to <b>HIT!</b> Hold a direction to aim — <b>toward net = steep · away = deep</b>.',
+    helpR0_2t: 'Toss (TOSS)', helpR0_2d: 'Pop the ball <b>high</b> over your own court! (<span class="kbd">S</span>/<span class="kbd">↓</span>/TOSS pad) → finish with a jump spike! <b>At the net front</b> the direction picks one of 3 shots: <b>SHORT / LONG / BACK-TOSS</b> (see the 🏐 Net & Skills tab)!',
+    helpR0_3t: 'Spike (air-only · angle control)', helpR0_3d: 'SPIKE in mid-air! <b>The SPIKE button/key does nothing on the ground</b>. In range the button flips to <b>HIT!</b>. <b>Aim with direction</b>: no direction = <b>opponent center (52–58%)</b> · front (toward net) = <b>short steep cut right behind the net (26–38%)</b> · back (your court) = <b>deep corner drive (80–92%)</b>!',
     helpR0_4t: 'Double-tap JUMP = SLIDE', helpR0_4d: 'On the ground, tap <b>JUMP twice quickly</b> (<span class="kbd">within 0.28s</span> · touch JUMP x2 / PC <span class="kbd">W</span>·<span class="kbd">↑</span> x2) → low <b>slide</b>! Hold a direction to slide that way, or no direction to slide toward the ball landing spot and save the far ball!',
-    sendHead: '🏐 Net-front <b>SEND</b> — hold toward the net (▶) and press <b>TOSS</b>! Tap = SHORT · Hold = LONG',
-    sendShortT: 'Tap: SHORT! (DROP)', sendShortB: '<b>Under 0.18s</b> tap → low, fast drop <b>24–32%</b> past the net! (fair range for a slide save)',
-    sendDeepT: 'Hold: LONG! (DEEP)', sendDeepB: '<b>0.18s or more</b> hold → low, springy pass deep to <b>76–88%</b>! (saveable by slide)',
-    sendNote: '※ A tough angle never turns LONG into a short drop — it keeps the <b>deepest safe landing</b> instead. Lower and slower than a spike!',
+    helpR0_5t: 'Net-front 3-way TOSS (instant!)', helpR0_5d: 'At the net front, TOSS fires <b>the moment you press it!</b> · <b>no direction + TOSS = SHORT send (24–32%)</b> · <b>front (▶) + TOSS = LONG send (76–88%)</b> · <b>back (◀) + TOSS = high BACK-TOSS on your own court (never crosses the net → perfect jump-spike setup!)</b>',
+    sendHead: '🏐 Net-front <b>3-way TOSS</b> — it fires <b>the instant you press!</b> Direction picks the shot',
+    sendShortT: 'Neutral + TOSS → SHORT', sendShortB: '<b>No direction</b> + TOSS → low, fast drop <b>24–32%</b> past the net! (great when the opponent is up front · fair range for a slide save)',
+    sendDeepT: 'Front (▶) + TOSS → LONG', sendDeepB: 'Direction <b>toward the net (▶)</b> + TOSS → low, springy pass deep to <b>76–88%</b>! (great when the opponent is deep · saveable by slide)',
+    sendBackT: 'Back (◀) + TOSS → BACK-TOSS', sendBackB: 'Direction <b>toward your own court (◀)</b> + TOSS → stays on <b>your side</b>, pops high and slightly back — perfect setup for a jump spike!',
+    sendNote: '※ Away from the net, TOSS always pops high over your own court (gentle nudge with a direction, never crosses the net). A tough LONG angle never becomes a short drop — it keeps the <b>deepest safe landing</b> instead!',
     helpR1_1t: 'Skill Gauge', helpR1_1d: 'Touch <b>+8%</b> · spike <b>+14%</b> · net crossing <b>+5%</b> · concede <b>+13%</b> to charge!',
     helpR1_2t: '3-Touch Rule', helpR1_2d: 'Up to <b>3 touches</b> on your side — a 4th is a <b>4 TOUCHES!</b> fault.',
     helpR1_3t: 'Skill Preview', helpR1_3d: 'Tap <b>[PREVIEW]</b> on a character card to watch each jelly\'s ultimate!',
+    helpR1_4t: 'Spike angle — when to use', helpR1_4d: 'Opponent <b>deep → front (SHORT)</b>, cut it down right behind the net! Opponent <b>at the net → back (DEEP)</b>, drive it to the back corner! Unsure → <b>no direction (center)</b> is safe. The net-front TOSS uses the same direction sense — <b>neutral = SHORT · front = LONG · back = BACK-TOSS</b>!',
     helpR2_1t: 'Scoring', helpR2_1d: 'Ball on the opponent\'s sand = <b>1 point</b>! First to the target with a <b>2-point lead</b> wins!',
     helpR2_2t: 'Serve', helpR2_2d: 'Hit the tossed ball to serve! Miss = <b>fault</b> (one more); miss twice = <b>double fault</b> (opponent +1 point & serve).',
     helpR2_3t: 'Matchup', helpR2_3d: '<b>Power &gt; Guard &gt; Tech &gt; Power</b>. Advantage gives <b>+12%</b> skill charge and <b>+10%</b> power!',
     helpR2_4t: 'Rally Rush', helpR2_4d: 'The rally speeds up at <b>5 / 10 / 15</b> — and keeps building gently from 10!',
     helpR2_5t: 'Blind Pick', helpR2_5d: 'In 2P, the opponent\'s pick stays hidden until the start.',
-    ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', ctrlSend: 'SEND', callSend: 'SEND!', ctrlDeep: 'DEEP!', callShort: 'DROP!', callDeep: 'DEEP!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!', touchWarnSub: 'Next touch is the LAST!',
+    ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', ctrlSend: 'SEND', callSend: 'SEND!', ctrlDeep: 'DEEP!', ctrlShort: 'SHORT', ctrlLong: 'LONG', callShort: 'DROP!', callDeep: 'DEEP!', callSpikeShort: 'SHORT!', callSpikeDeep: 'DEEP!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!', touchWarnSub: 'Next touch is the LAST!',
     skillTip: 'Tap once to unleash!',
     btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY',
     charCurrently: 'Now: ', charPick0: 'Picking P1', charPick1: 'Picking P2',
@@ -1708,17 +1894,23 @@ var I18N = {
     tutBadge: '⚡ BASIC TUTORIAL',
     tut1Title: '1. Move & Receive', tut1Hint: 'Move with the JOYSTICK (PC: A · D) to meet the ball — body contact = auto receive!',
     tut2Title: '2. Toss (TOSS)', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high!',
-    tut3Title: '3. Jump + SPIKE', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)! SPIKE is air-only! Hold a direction to aim (toward net = steep, away = deep)!',
-    tut4Title: '4. SEND · SHORT! (DROP)', tut4Hint: 'At the net: hold ▶ + quick TOSS tap (< 0.18s) → low, fast drop to 24–32%!',
-    tut5Title: '5. SEND · LONG! (DEEP)', tut5Hint: 'At the net: hold ▶ + hold TOSS (≥ 0.18s) → low, springy pass to 76–88%!',
-    tut6Title: '6. Double-tap JUMP → SLIDE', tut6Hint: 'Hold toward the ball (◀) and tap JUMP twice quickly (PC: W twice)! → slide to save the far ball!',
-    tut7Title: '7. Skill (MAX!)', tut7Hint: 'Gauge is MAX! — tap SKILL (PC: E) to fire your ultimate!',
+    tut3Title: '3. Jump + SPIKE (center)', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)! With no direction it flies to the opponent center (52–58%)!',
+    tut4Title: '4. Spike angle · SHORT! (front+SPIKE)', tut4Hint: 'In mid-air hold ▶ (toward the net) + SPIKE (PC: F)! → short, steep cut right behind the net 26–38%! (use it when the opponent is deep!)',
+    tut5Title: '5. Spike angle · DEEP! (back+SPIKE)', tut5Hint: 'In mid-air hold ◀ (toward your court) + SPIKE (PC: F)! → long drive to the back corner 80–92%! (use it when the opponent is at the net!)',
+    tut6Title: '6. Net-front SHORT send (neutral+TOSS)', tut6Hint: 'At the net, press TOSS (PC: S) with NO direction! → it fires instantly 24–32% past the net!',
+    tut7Title: '7. Net-front LONG send (front+TOSS)', tut7Hint: 'At the net, hold ▶ (toward the net) + TOSS! → it fires instantly deep 76–88%!',
+    tut8Title: '8. Net-front BACK-TOSS (back+TOSS)', tut8Hint: 'At the net, hold ◀ (your court) + TOSS! → never crosses the net: pops high and slightly back on your own court! Great setup for a jump spike!',
+    tut9Title: '9. Double-tap JUMP → SLIDE', tut9Hint: 'Hold toward the ball (◀) and tap JUMP twice quickly (PC: W twice)! → slide to save the far ball!',
+    tut10Title: '10. Skill (MAX!)', tut10Hint: 'Gauge is MAX! — tap SKILL (PC: E) to fire your ultimate!',
     tutSuccess: 'Nice! Success!', tutRetry2: 'No worries, try again!', tutRetry3: 'Almost! One more try!',
-    tutRetryNet: 'Hold toward the net (▶) while pressing TOSS! With no direction it is a plain TOSS!',
-    tutRetryTapShort: 'Quick tap! (< 0.18s) for a 24–32% SHORT drop!',
-    tutRetryHoldDeep: 'Hold it! (≥ 0.18s) for a 76–88% LONG pass!',
+    tutRetryShort: 'No direction + TOSS! → 24–32% SHORT send!',
+    tutRetryLong: 'Hold ▶ (toward the net) + TOSS! → 76–88% LONG send!',
+    tutRetryBack: 'Hold ◀ (your court) + TOSS! → back-toss on your own court, never cross the net!',
+    tutRetrySpikeCenter: 'No direction! Spike to the opponent center!',
+    tutRetrySpikeShort: 'Hold ▶ (front) + SPIKE! → SHORT! (26–38%)',
+    tutRetrySpikeDeep: 'Hold ◀ (back) + SPIKE! → DEEP! (80–92%)',
     tutRetryDive: 'Tap JUMP twice quickly (PC: W·W) → SLIDE! Hold ◀ too!',
-    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Jump Spike → Drop → Deep → Slide (double-tap Jump) → Skill — all 7 steps cleared!',
+    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Spike (center) → Short → Deep → Short send → Long send → Back-toss → Slide (double-tap Jump) → Skill — all 10 steps cleared!',
     tutPlay: '▶ Play now', tutHome: 'Title'
   }
 };
@@ -2353,50 +2545,54 @@ function selectLayout(vw) {
   vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
   var cx = vw / 2;
   var cxI = Math.round(cx);              // v3.2.1: integer-aligned rects → crisp 1px borders
-  var panelW = Math.min(300, Math.floor(vw * 0.36)), panelH = 62, panelY = 52, gap = 16;
+  // Beta 1.0.0 UI v2: compact 56px slot panels + 175px cards make room for the new 2-line 성격·개성 trait strip on every card
+  var panelW = Math.min(300, Math.floor(vw * 0.36)), panelH = 56, panelY = 42, gap = 16;
   var panels = [
     { x: cxI - gap / 2 - panelW, y: panelY, w: panelW, h: panelH, slot: 0 },
     { x: cxI + gap / 2, y: panelY, w: panelW, h: panelH, slot: 1 }
   ];
   var gridW = Math.min(Math.floor(vw) - 28, 880), gx = Math.round(cxI - gridW / 2);   // v3.2.3: wider 880 grid → room for the larger skill text + [스킬 보기] button
-  var cardGap = 12, cardW = Math.floor((gridW - cardGap * 2) / 3), cardH = 162, gridY = 120;
+  var cardGap = 12, cardW = Math.floor((gridW - cardGap * 2) / 3), cardH = 175, gridY = 104, rowGap = 8;
   var cards = [];
   for (var i = 0; i < ROSTER.length; i++) {
     var col = i % 3, row = Math.floor(i / 3);
-    cards.push({ id: ROSTER[i].id, x: gx + col * (cardW + cardGap), y: gridY + row * (cardH + 10), w: cardW, h: cardH });
+    cards.push({ id: ROSTER[i].id, x: gx + col * (cardW + cardGap), y: gridY + row * (cardH + rowGap), w: cardW, h: cardH });
   }
-  var btnY = gridY + cardH * 2 + 10 + 12;
-  var btnH = 52, btnW = Math.min(240, Math.floor((gridW - 24) / 2));
+  var btnY = gridY + cardH * 2 + rowGap + 10;
+  var btnH = 48, btnW = Math.min(240, Math.floor((gridW - 24) / 2));
   var back = { x: cxI - 12 - btnW, y: btnY, w: btnW, h: btnH };
   var go = { x: cxI + 12, y: btnY, w: btnW, h: btnH };
   // v3.2: blind-pick toggle (top-right) + RPS legend (top-left); v3.2.1: legend box sized for the cycle arrow
-  var blind = { x: Math.floor(vw) - 10 - 160, y: 6, w: 160, h: 34 };
-  var legend = { x: 10, y: 8, w: 250, h: 30 };
-  return { cx: cx, cxI: cxI, panels: panels, cards: cards, back: back, go: go, btnY: btnY, btnH: btnH, hintY: btnY + btnH + 14, cardW: cardW, cardH: cardH, blind: blind, legend: legend };
+  var blind = { x: Math.floor(vw) - 10 - 160, y: 4, w: 160, h: 32 };
+  var legend = { x: 10, y: 5, w: 250, h: 28 };
+  return { cx: cx, cxI: cxI, panels: panels, cards: cards, back: back, go: go, btnY: btnY, btnH: btnH, hintY: btnY + btnH + 12, cardW: cardW, cardH: cardH, rowGap: rowGap, blind: blind, legend: legend };
 }
 // v2.1: where the passive badge pill sits inside a character card (pure, testable).
 // v3.2.3: stays at y+58 — the 15px stat rows below free room for the bigger two-line skill block at the foot.
 function selectPassiveRect(card) {
-  return { x: card.x + 82, y: card.y + 58, w: card.w - 82 - 12, h: 18 };
+  return { x: card.x + 82, y: card.y + 52, w: card.w - 82 - 12, h: 18 };
 }
-// v3.2.3: tighter 15px stat rows (was 17) to free room for the bigger skill description.
 function selectStatRowY(card, i) {
-  return card.y + 85 + i * 15;
+  return card.y + 108 + i * 13;
+}
+// Beta 1.0.0 UI v2: 성격·개성 한 줄 소개(KO/EN) — 2-line trait strip between the passive pill and the stat rows.
+function selectTraitRect(card) {
+  return { x: card.x + 8, y: card.y + 73, w: card.w - 16, h: 26 };
 }
 // v3.2.3: the bigger, higher-contrast two-line skill block at the foot of every card
 // (title + effect + the [스킬 보기] preview button docked on its right).
 function selectSkillRect(card) {
-  return { x: card.x + 8, y: card.y + 122, w: card.w - 16, h: 36 };
+  return { x: card.x + 8, y: card.y + 141, w: card.w - 16, h: 30 };
 }
 // v3.2.3: [스킬 보기] / [PREVIEW] button docked inside the skill block (drawn size).
 function selectSkillBtnRect(card) {
-  return { x: card.x + card.w - 8 - 72, y: card.y + 124, w: 72, h: 32 };
+  return { x: card.x + card.w - 8 - 72, y: card.y + 141, w: 72, h: 30 };
 }
 // v3.2.3: generous invisible tap target around the [스킬 보기] button (easy thumb hit on a
 // 390px-tall landscape phone) — clamped inside the card so it never leaks into a neighbour.
 function selectSkillHitRect(card) {
   var b = selectSkillBtnRect(card);
-  return { x: Math.max(card.x + 4, b.x - 10), y: b.y - 6, w: b.w + 14, h: b.h + 10 };
+  return { x: Math.max(card.x + 4, b.x - 10), y: b.y - 5, w: b.w + 14, h: b.h + 8 };
 }
 function selectHitTest(vx, vy, lay) {
   lay = lay || selectLayout(G.vw);
@@ -2930,7 +3126,7 @@ function drawKstTag(ctx) {
   ctx.font = 'bold 13px Galmuri11, sans-serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   var tw = ctx.measureText(txt).width || (txt.length * 8);
-  var w = tw + 20, h = 24, x = 10, y = 10;
+  var w = tw + 20, h = 24, x = Math.round(G.vw - 10 - w), y = 10;   // Beta 1.0.0 UI v2: mini 밤/낮 KST chip in the top-right corner
   ctx.globalAlpha = 0.9;
   ctx.fillStyle = 'rgba(8,26,48,0.66)'; roundRect(ctx, x, y, w, h, 12); ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.26)'; roundRect(ctx, x, y, w, h, 12); ctx.stroke();
@@ -4595,42 +4791,51 @@ function drawJumpPad(ctx, c, t, pressed, fades, serveScene) {
 
 // 띄우기 / 넘기기 — upward-cradling rounded bowl / curved shield-cup. All 3 states live on its contour:
 //   ready = thin dashed contour + 0.28 glass · buffered = bright cyan drain arc · pressed = yellow fill
-// Beta 1.0.12: INSIDE the net-front zone + holding toward the net the SAME bowl becomes 넘기기 / SEND —
-//   warm amber/coral accent (ring + contour + label) and a small upward-over-net arc arrow (↷) cue.
+// Beta 1.0.0 3-way immediate TOSS (hold-charge ring GONE): inside the net-front zone the bowl reads its shot from the held direction —
+//   neutral → 짧게 (mint, SHORT 24–32%) · toward the net → 길게 (amber + over-net arc, LONG 76–88%) · back → 띄우기 (high BACK-TOSS on our court)
 function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
   var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
   var INK = '#2d1b45';
   var sh = c.shape || 'bowl';                    // Beta 1.0.13: per-button shape (⭕ 원형 ↔ ✨ 특성형)
-  var SEND_COL = '#ffb347';                      // warm amber/coral accent for 넘기기
-  var sendMode = !!(tossP && !fades && G.phase === 'rally' && isSendOverNet(tossP));
-  var charging = !!(tossP && !fades && tossP.sendCharging);
-  var chargeF = charging ? clamp((tossP.sendHoldT || 0) / SEND_HOLD_T, 0, 1) : 0;
-  var chargedFlash = !!(tossP && !fades && !charging && (tossP.sendFlashT || 0) > 0);
+  var SEND_COL = '#ffb347';                      // warm amber accent for LONG 넘기기 (앞 + 띄우기)
+  var SHORT_COL = '#8ff0c0';                     // mint accent for SHORT 넘기기 (중립 + 띄우기)
+  var inZone = !!(tossP && !fades && G.phase === 'rally' && isSendZone(tossP));
+  var netAim = inZone ? tossNetAim(tossP) : 0;
+  var longMode = inZone && netAim > 0;           // front + TOSS → LONG send (76–88%)
+  var shortMode = inZone && netAim === 0;        // neutral + TOSS → SHORT send (24–32%)
+  var sendMode = longMode || shortMode;          // over-the-net send
+  var chargedFlash = !!(tossP && !fades && (tossP.sendFlashT || 0) > 0);
   var deepBuf = !!(tossP && !fades && tossP.tossBuf > 0 && tossP.sendBufDeep);
-  var deepArmed = !!(tossP && !fades && (tossP.sendDeep || deepBuf));
-  var deepReady = !!(charging && (tossP.sendHoldT || 0) >= SEND_HOLD_T) || chargedFlash || deepBuf || deepArmed;   // Beta 1.0.20: stays lit while DEEP is armed
-  if (charging) pressed = false;                 // while charging 넘기기 the bowl stays amber + shows the charge ring (not the solid pressed fill)
-  var accent = sendMode ? SEND_COL : col;
+  var deepReady = longMode || chargedFlash || deepBuf;   // gold highlight (LONG armed / just fired)
+  var accent = longMode ? SEND_COL : (shortMode ? SHORT_COL : col);
   var r = c.r * (pressed ? 1.08 : 1);
   var tossCd = (tossP && !fades && tossP.tossInputCd > 0) ? tossP.tossInputCd : 0;
   var tossLocked = tossCd > 0;
   var tossDeny = (tossP && !fades && tossP.tossDenyT > 0) ? tossP.tossDenyT : 0;
   var tossOn = !!(tossP && !fades && !tossLocked && G.tossTele && G.tossTele[c.side]);
   var tossBufT = (tossP && !fades && tossP.tossBuf > 0) ? tossP.tossBuf : 0;
-  var glassA = ((pressed || charging) ? 1 : padIdleAlpha(serveScene, fades)) * ((tossLocked && !pressed) ? 0.58 : 1);
+  var glassA = (pressed ? 1 : padIdleAlpha(serveScene, fades)) * ((tossLocked && !pressed) ? 0.58 : 1);
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.globalAlpha = glassA;
   // bowl drop shadow + translucent glass body
   shapePath(ctx, sh, c.x, c.y + 5, r);
   ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
-  // Beta 1.0.12 넘기기 highlight: crisp warm amber outer ring + soft warm core while the net-front send is armed
-  if (sendMode && !pressed) {
+  // Beta 1.0.0 3-way net-front highlight: the ring colour tells the shot before you press (mint SHORT · amber LONG · cyan BACK-TOSS)
+  if (inZone && !pressed) {
     shapePath(ctx, sh, c.x, c.y, r + 5);
-    ctx.fillStyle = 'rgba(255,164,72,0.16)'; ctx.fill();
-    ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,179,71,0.90)'; ctx.stroke();
+    if (longMode) {
+      ctx.fillStyle = 'rgba(255,164,72,0.16)'; ctx.fill();
+      ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,179,71,0.90)'; ctx.stroke();
+    } else if (shortMode) {
+      ctx.fillStyle = 'rgba(143,240,192,0.14)'; ctx.fill();
+      ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(143,240,192,0.90)'; ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(150,230,255,0.10)'; ctx.fill();
+      ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(150,230,255,0.80)'; ctx.stroke();
+    }
   }
-  // Beta 1.0.20 꾹! 길게 번쩍: pulsing gold halo + orbiting sparks around the bowl once DEEP is armed / just fired
+  // Beta 1.0.0: pulsing gold halo + orbiting sparks while LONG (DEEP) is armed / just fired
   if (deepReady && !fades) {
     var _dp = 0.5 + 0.5 * Math.sin(t * 18);
     var _ga = ctx.globalAlpha;
@@ -4650,16 +4855,16 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
     ctx.save();
     ctx.globalAlpha = 0.50 + 0.28 * tp;
     shapePath(ctx, sh, c.x, c.y, r + 3);
-    ctx.lineWidth = 2.4; ctx.setLineDash(DASH_READY); ctx.strokeStyle = sendMode ? 'rgba(255,179,71,0.92)' : 'rgba(150,230,255,0.88)'; ctx.stroke();
+    ctx.lineWidth = 2.4; ctx.setLineDash(DASH_READY); ctx.strokeStyle = longMode ? 'rgba(255,179,71,0.92)' : (shortMode ? 'rgba(143,240,192,0.92)' : 'rgba(150,230,255,0.88)'); ctx.stroke();
     ctx.setLineDash(DASH_EMPTY);
     ctx.restore();
   }
   if (pressed) {
     shapePath(ctx, sh, c.x, c.y, r + 7);
-    ctx.fillStyle = sendMode ? 'rgba(255,170,80,0.40)' : (c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'); ctx.fill();
+    ctx.fillStyle = longMode ? 'rgba(255,170,80,0.40)' : (shortMode ? 'rgba(143,240,192,0.36)' : (c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)')); ctx.fill();
   }
   shapePath(ctx, sh, c.x, c.y, r);
-  ctx.fillStyle = pressed ? (sendMode ? SEND_COL : col) : (sendMode ? 'rgba(46,26,16,0.86)' : 'rgba(14,34,62,0.86)');
+  ctx.fillStyle = pressed ? (longMode ? SEND_COL : (shortMode ? SHORT_COL : col)) : (longMode ? 'rgba(46,26,16,0.86)' : (shortMode ? 'rgba(14,46,34,0.86)' : 'rgba(14,34,62,0.86)'));
   ctx.fill();
   ctx.lineWidth = pressed ? 6 : 5; ctx.strokeStyle = INK; ctx.stroke();
   shapePath(ctx, sh, c.x, c.y, r - 5);
@@ -4687,15 +4892,8 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
     strokeUnitContour(ctx, sh, c.x, c.y, r + 4, clamp(tossBufT / TOSS_BUF, 0, 1), 4, 'rgba(140,235,255,0.95)');
     ctx.globalAlpha = gaBuf;
   }
-  // Beta 1.0.12 hold-charge ring: fills toward 0.18s (soft mint → peach) → bright gold flash when 길게 (deep) is reached
-  if (charging) {
-    var gaCh = ctx.globalAlpha;
-    ctx.globalAlpha = 1;
-    strokeUnitContour(ctx, sh, c.x, c.y, r + 8, 1, 2.4, 'rgba(255,255,255,0.22)');
-    var chCol = deepReady ? 'rgba(255,217,74,0.98)' : (chargeF < 0.55 ? 'rgba(182,244,216,0.96)' : 'rgba(255,208,150,0.97)');
-    strokeUnitContour(ctx, sh, c.x, c.y, r + 8, Math.max(0.03, chargeF), 5, chCol);
-    ctx.globalAlpha = gaCh;
-  } else if (chargedFlash || deepBuf) {
+  // Beta 1.0.0: brief gold ring flash right after a LONG send fires (the old charge ring is gone)
+  if (chargedFlash || deepBuf) {
     var gaFl = ctx.globalAlpha;
     ctx.globalAlpha = 1;
     var fl = deepBuf ? 1 : clamp((tossP.sendFlashT || 0) / SEND_FLASH_T, 0, 1);
@@ -4706,15 +4904,15 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
   // glyphs — a step brighter than the glass body
   ctx.globalAlpha = (pressed ? 1 : padLabelAlpha(serveScene, fades)) * ((tossLocked && !pressed) ? 0.7 : 1);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  var labelCol = pressed ? INK : (deepReady ? '#ffe066' : (sendMode ? '#ffe9c4' : '#ffffff'));
+  var labelCol = pressed ? INK : (deepReady ? '#ffe066' : (longMode ? '#ffe9c4' : (shortMode ? '#d6ffee' : '#ffffff')));
   var subCol = pressed ? INK : 'rgba(255,255,255,0.92)';
   var tx = c.x;
   if (sendMode) {
-    // Beta 1.0.12 small upward-over-net arc arrow cue (↷ toward the opponent half) instead of the pop chevrons
+    // small upward-over-net arc arrow cue (↷ toward the opponent half) instead of the pop chevrons
     var dirS = c.side === 0 ? 1 : -1;
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(2.8, r * 0.095); ctx.strokeStyle = pressed ? INK : (deepReady ? '#ffe066' : '#ffd9a0');
+    ctx.lineWidth = Math.max(2.8, r * 0.095); ctx.strokeStyle = pressed ? INK : (deepReady ? '#ffe066' : (shortMode ? '#b9f7d6' : '#ffd9a0'));
     ctx.beginPath();
     ctx.moveTo(c.x - dirS * r * 0.30, c.y + r * 0.06);
     ctx.quadraticCurveTo(c.x + dirS * r * 0.04, c.y - r * 0.40, c.x + dirS * r * 0.34, c.y - r * 0.14);
@@ -4725,7 +4923,7 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
     ctx.stroke();
     ctx.restore();
   } else {
-    // compact double up-chevron icon (pop it up!)
+    // compact double up-chevron icon (pop it up! — also the BACK-TOSS at the net front)
     ctx.beginPath();
     ctx.moveTo(tx - r * 0.20, c.y - r * 0.16); ctx.lineTo(tx, c.y - r * 0.30); ctx.lineTo(tx + r * 0.20, c.y - r * 0.16);
     ctx.moveTo(tx - r * 0.20, c.y + r * 0.02); ctx.lineTo(tx, c.y - r * 0.12); ctx.lineTo(tx + r * 0.20, c.y + r * 0.02);
@@ -4734,7 +4932,7 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
     ctx.stroke();
     ctx.lineCap = 'butt';
   }
-  var tlb = tr(sendMode ? (deepReady ? 'ctrlDeep' : 'ctrlSend') : (chargedFlash ? 'ctrlDeep' : 'ctrlToss'));
+  var tlb = tr(longMode ? 'ctrlLong' : (shortMode ? 'ctrlShort' : (chargedFlash ? 'ctrlDeep' : 'ctrlToss')));
   setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.45 : 1.72), 15);   // Beta 1.0.0: stays inside the 8481 diamond circle
   ctx.lineJoin = 'round';
   ctx.lineWidth = 2.0; ctx.strokeStyle = INK;
@@ -5241,27 +5439,27 @@ function drawSelectPanel(ctx, pan, t) {
   }
   if (masked) {
     // v3.2 blind pick: hidden opponent — no face, no colour, no archetype
-    ctx.beginPath(); ctx.arc(x + 40, y + h / 2 + 2, 23, 0, TAU);
+    ctx.beginPath(); ctx.arc(x + 38, y + h / 2 + 1, 21, 0, TAU);
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(190,225,255,0.55)'; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = 'bold 26px Galmuri11, sans-serif'; ctx.fillStyle = '#cfe6ff';
-    ctx.fillText(locked ? '🔒' : '?', x + 40, y + h / 2 + 2);
+    ctx.font = 'bold 24px Galmuri11, sans-serif'; ctx.fillStyle = '#cfe6ff';
+    ctx.fillText(locked ? '🔒' : '?', x + 38, y + h / 2 + 1);
   } else {
-    drawJellyFace(ctx, x + 40, y + h / 2 + 2, 23, R, t, active ? 'happy' : 'normal', slot + 1);
+    drawJellyFace(ctx, x + 38, y + h / 2 + 1, 21, R, t, active ? 'happy' : 'normal', slot + 1);
   }
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = 'bold 15px Galmuri11, sans-serif';
   ctx.fillStyle = col;
   var slotTxt = slot === 0 ? tr('charSlotP1') : (G.mode === '1p' ? tr('charSlotP2Ai') : tr('charSlotP2'));
-  ctx.fillText(slotTxt + (active ? '  ◀ ' + (slot === 0 ? tr('charPick0') : tr('charPick1')) : ''), x + 74, y + 17);
-  ctx.font = 'bold 21px Galmuri11, sans-serif';
+  ctx.fillText(slotTxt + (active ? '  ◀ ' + (slot === 0 ? tr('charPick0') : tr('charPick1')) : ''), x + 70, y + 15);
+  ctx.font = 'bold 20px Galmuri11, sans-serif';
   ctx.fillStyle = '#ffffff';
   var nm = masked ? (locked ? tr('blindLocked') : tr('blindHidden')) : charName(id);
-  ctx.fillText(nm, x + 74, y + 41);
+  ctx.fillText(nm, x + 70, y + 36);
   if (!masked) {
     var nw = ctx.measureText(nm).width || (nm.length * 14);
-    drawArchBadge(ctx, Math.min(x + 74 + nw + 8, x + w - 12 - 64), y + 31, 64, 20, id);
+    drawArchBadge(ctx, Math.min(x + 70 + nw + 8, x + w - 12 - 64), y + 26, 64, 20, id);
     if (blindActive() && G.blindStage === 2) {
       var edge = matchupEdge(G.p1Char, G.p2Char);
       var adv = (slot === 0 && edge === 1) || (slot === 1 && edge === -1);
@@ -5271,14 +5469,14 @@ function drawSelectPanel(ctx, pan, t) {
         ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
         setFitFont(ctx, atxt, 92, 12);
         ctx.fillStyle = '#ffe066';
-        ctx.fillText(atxt, x + w - 12, y + 17);
+        ctx.fillText(atxt, x + w - 12, y + 15);
       }
     }
   }
   ctx.textAlign = 'right';
   ctx.font = 'bold 12px Galmuri11, sans-serif';
   ctx.fillStyle = active ? '#fff3b0' : '#d7efff';
-  ctx.fillText(active ? tr('charTapPick') : tr('charTapSwitch'), x + w - 12, y + h - 13);
+  ctx.fillText(active ? tr('charTapPick') : tr('charTapSwitch'), x + w - 12, y + h - 9);
   ctx.restore();
 }
 function drawStatBar(ctx, x, y, w, frac, col) {
@@ -5314,6 +5512,50 @@ function fitTextSize(ctx, text, maxW, base, minSz) {
     w = ctx.measureText(text).width || 0;
   }
   return sz;
+}
+// Beta 1.0.0 UI v2: greedy word-wrap with integer font shrink for the 2-line trait strip
+// (returns { size, lines } — never more than maxLines lines: any overflow is folded into the last line).
+function wrapTextLines(ctx, text, maxW, base, minSz, maxLines) {
+  maxLines = maxLines || 2;
+  var sz = base, lines = [], words = String(text).split(' '), i, cur, cand, w;
+  for (;;) {
+    ctx.font = 'bold ' + sz + 'px Galmuri11, sans-serif';
+    lines = []; cur = '';
+    for (i = 0; i < words.length; i++) {
+      cand = cur ? (cur + ' ' + words[i]) : words[i];
+      w = ctx.measureText(cand).width || 0;
+      if (cur && w > maxW) { lines.push(cur); cur = words[i]; }
+      else cur = cand;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length <= maxLines || sz <= (minSz || 9)) break;
+    sz -= 1;
+  }
+  if (lines.length > maxLines) {
+    var head = lines.slice(0, maxLines - 1);
+    head.push(lines.slice(maxLines - 1).join(' '));
+    lines = head;
+  }
+  return { size: sz, lines: lines };
+}
+// Beta 1.0.0 UI v2: personality / trait one-liner strip on every character card (KO/EN, 2 lines, accent bar).
+function drawTraitBlock(ctx, card, R) {
+  var trt = selectTraitRect(card);
+  var tx0 = Math.round(trt.x), ty0 = Math.round(trt.y), tw0 = Math.round(trt.w), th0 = Math.round(trt.h);
+  var lay = wrapTextLines(ctx, charTrait(R.id), tw0 - 22, 11, 9, 2);
+  ctx.save();
+  ctx.fillStyle = 'rgba(3,13,28,0.60)';
+  roundRect(ctx, tx0, ty0, tw0, th0, 9); ctx.fill();
+  ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+  roundRect(ctx, tx0 + 0.7, ty0 + 0.7, tw0 - 1.4, th0 - 1.4, 8.4); ctx.stroke();
+  ctx.fillStyle = R.col.accent || '#ffe066';
+  roundRect(ctx, tx0 + 4, ty0 + 5, 3, th0 - 10, 1.5); ctx.fill();
+  ctx.font = 'bold ' + lay.size + 'px Galmuri11, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#eaf7ff';
+  var ly = lay.lines.length > 1 ? ty0 + 8 : ty0 + Math.round(th0 / 2) + 1;
+  for (var i = 0; i < lay.lines.length; i++) ctx.fillText(lay.lines[i], tx0 + 12, ly + i * 12);
+  ctx.restore();
 }
 // v3.2.3: [스킬 보기] / [PREVIEW] button pill — taps open the live animated skill demo (never picks the card)
 function drawSkillPreviewBtn(ctx, b, R, pressed, t) {
@@ -5357,19 +5599,21 @@ function drawSkillCardBlock(ctx, card, R, t) {
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   // line 1: skill title — larger, bright gold/yellow
   var fs1 = fitTextSize(ctx, lines.title, tw, curLang() === 'en' ? 14 : 15, 10);
+  if (fs1 > 14) fs1 = 14;   // Beta 1.0.0 UI v2: 30px strip → crisp 14px title line
   ctx.font = 'bold ' + fs1 + 'px Galmuri11, sans-serif';
   ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(3,13,28,0.9)';
-  ctx.strokeText(lines.title, tx, sk.y + 11);
+  ctx.strokeText(lines.title, tx, sk.y + 9);
   ctx.fillStyle = '#ffe066';
-  ctx.fillText(lines.title, tx, sk.y + 11);
+  ctx.fillText(lines.title, tx, sk.y + 9);
   // line 2: what it does — larger, pure white
   if (lines.effect) {
     var fs2 = fitTextSize(ctx, lines.effect, tw, curLang() === 'en' ? 13 : 14, 9);
+    if (fs2 > 12) fs2 = 12;
     ctx.font = 'bold ' + fs2 + 'px Galmuri11, sans-serif';
     ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(3,13,28,0.9)';
-    ctx.strokeText(lines.effect, tx, sk.y + 27);
+    ctx.strokeText(lines.effect, tx, sk.y + 22);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(lines.effect, tx, sk.y + 27);
+    ctx.fillText(lines.effect, tx, sk.y + 22);
   }
   var pressed = G.prevBtnPress && G.prevBtnPress.id === R.id;
   drawSkillPreviewBtn(ctx, btn, R, pressed, t);
@@ -5388,17 +5632,17 @@ function drawSelectCard(ctx, card, R, t) {
   roundRect(ctx, x + 2, y + 2, w - 4, h - 4, 12); ctx.stroke();
   if (isP1 && isP2) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#7ad9f7'; roundRect(ctx, x + 6, y + 6, w - 12, h - 12, 9); ctx.stroke(); }
   // mini portrait (canvas) — v3.2.3: nudged up 4px to make room for the taller skill block
-  drawJellyFace(ctx, x + 42, y + 44, 27, R, t, 'normal', card.index !== undefined ? card.index : 1);
+  drawJellyFace(ctx, x + 42, y + 43, 26, R, t, 'normal', card.index !== undefined ? card.index : 1);
   // v3.2 crisp archetype badge pinned to the card's top-left corner (🔥 파워 / 💧 수비 / ⚡ 테크)
   drawArchBadge(ctx, x + 9, y + 7, 58, 18, R.id);
   // name + tagline
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = 'bold ' + (curLang() === 'en' ? 19 : 23) + 'px Galmuri11, sans-serif';
   ctx.fillStyle = '#fff6dc';
-  ctx.fillText(charName(R.id), x + 80, y + 20);
+  ctx.fillText(charName(R.id), x + 80, y + 18);
   ctx.font = 'bold 13px Galmuri11, sans-serif';
   ctx.fillStyle = 'rgba(' + R.flame.a + ',1)';
-  ctx.fillText(charTag(R.id), x + 80, y + 42);
+  ctx.fillText(charTag(R.id), x + 80, y + 38);
   // v2.1 unique passive badge pill (signature accent colour, fits inside the card)
   var pf = selectPassiveRect(card);
   drawPassivePill(ctx, pf.x, pf.y, pf.w, pf.h, charPassive(R.id), R.col.accent);
@@ -5415,15 +5659,17 @@ function drawSelectCard(ctx, card, R, t) {
   for (var i = 0; i < 3; i++) {
     var ry = Math.round(selectStatRowY(card, i));
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.font = 'bold 13px Galmuri11, sans-serif';
+    ctx.font = 'bold 12px Galmuri11, sans-serif';
     ctx.fillStyle = '#f6fcff';
     ctx.fillText(rows[i].label, x + 12, ry);
     drawStatBar(ctx, bx0, ry - 5, bx1 - bx0, rows[i].v / 5, rows[i].col);
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    ctx.font = 'bold 15px Galmuri11, sans-serif';
+    ctx.font = 'bold 14px Galmuri11, sans-serif';
     ctx.fillStyle = rows[i].col;
     ctx.fillText(String(rows[i].v), x + w - 10, ry);
   }
+  // Beta 1.0.0 UI v2: 성격·개성 한 줄 소개 strip
+  drawTraitBlock(ctx, card, R);
   // v3.2.3 bigger, clearer two-line skill description + [스킬 보기] live-preview button
   drawSkillCardBlock(ctx, card, R, t);
   ctx.restore();
@@ -6073,7 +6319,7 @@ function drawSkillAuras(ctx, t) {
     if (!p) continue;
     var cx = p.x, cy = p.y - 26;
     var pulse = 0.5 + 0.5 * Math.sin(t * 9 + i * 1.3);
-    // Beta 1.0.20: visible gold "길게!" flash on the jelly when the 0.18s hold-charge completes / fires (and while armed)
+    // Beta 1.0.0: visible gold flash on the jelly right after a LONG (deep) net-front send fires
     var _sndA = (p.sendFlashT > 0) ? clamp(p.sendFlashT / SEND_FLASH_T, 0, 1) : (p.sendDeep ? 0.85 : 0);
     if (_sndA > 0.03) {
       var _sp = 0.5 + 0.5 * Math.sin(t * 20);
@@ -6669,6 +6915,8 @@ var G = {
   skFlashCol: '#ffe066', cutin: null,                            // Beta 1.0.1: colored skill flash + top cut-in banner
   blindPref: '', blindStage: 2, blindRevealT: 0,                  // v3.2: local 2P blind pick ('' auto, '1' on, '0' off)
   skillPrev: null, skillPrevStart: 0,                            // v3.2.3: [스킬 보기] live preview modal (char id + open time)
+  // Beta 1.0.0 UI v2 — STUDIO 314 splash intro (boot 1회) + 우웅~ sound state · main-screen modal ('play' | 'set' | null)
+  splashOn: true, splashT: 0, splashSfxPlayed: false, splashSfxPending: false, splashGrace: 0, modal: null,
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
   // Beta 1.0.8/1.0.9: 15-second hands-on tutorial + fullscreen translucent touch pad overlay state
   tut: null,                        // tutorial state (null when not in the tutorial)
@@ -6691,11 +6939,11 @@ function makePlayer(idx) {
     tossInputCd: 0, tossDenyT: 0, tossMashN: 0, tossPressAt: -9,
     // Beta 1.0.10 띄우기 input buffer: seconds left on an early press that only missed the TOSS_R distance
     tossBuf: 0,
-    // Beta 1.0.12 net-front 넘기기 hold-charge: charging (button held in send mode) → holdT counts to SEND_HOLD_T (0.18s)
-    //   sendDeep = this press resolves as 길게 (deep) · sendBufDeep = depth remembered with the 0.22s tossBuf
-    //   sendFlashT = brief gold "길게!" flash after the charge completes
-    sendCharging: false, sendHoldT: 0, sendDeep: false, sendBufDeep: false, sendFlashT: 0, sendIntent: 0,
-    sendBufT: 0, sendHeldNet: false,   // Beta 1.0.0 FINAL ③: SEND_BUF 창 · 온라인 게스트가 SEND hold-charge 중임을 호스트에 알리는 플래그
+    // Beta 1.0.0 3-way TOSS (no hold-charge): sendIntent = press-time SEND decided (neutral SHORT / front LONG) · sendDeep = LONG
+    //   sendDir = press-time direction (−1 back / 0 neutral / +1 front) · sendBufDeep = depth remembered with the 0.30s tossBuf
+    //   sendFlashT = brief gold flash after a LONG send fires
+    sendDeep: false, sendBufDeep: false, sendFlashT: 0, sendIntent: 0, sendDir: 0,   // Beta 1.0.0 3-way TOSS: press-time shot + depth
+    sendBufT: 0,   // Beta 1.0.0 3-way TOSS: SEND_BUF — a buffered net-front press fires the same shot within 0.30s
     // Beta 1.0.12b 띄우기 intent: 0.35s window refreshed on EVERY toss press / while the bowl is held → contact = 띄우기
     tossIntentT: 0, tossHeldNet: false,
     hitFlash: 0, sq: 0, walkPhase: 0, blink: 0, blinkT: 2, cheerT: 0, dizzyT: 0, sweatT: 0,
@@ -7589,74 +7837,39 @@ function pressControl(side, id) {
     // 0.50s lock arrives one RTT + a frame late). Every guest press becomes a packet — the host is the only judge of cd/buffer.
     var guestPress = !!(G.net && G.net.role === 'guest' && G.net.inMatch);
     if (!guestPress && p.tossInputCd > 0) { p.tossDenyT = 0.18; return; }
-    p.sendDeep = false; p.sendBufDeep = false;
-    // Beta 1.0.0: the SEND (넘기기) decision is captured at PRESS time and rides the packet as `si`.
-    p.sendIntent = isSendOverNet(p) ? 1 : 0;
-    if (p.sendIntent) {
-      // Beta 1.0.12 넘기기 hold-charge: press down only STARTS the 0.18s timer (release < 0.18s = 짧게, hold = 길게)
-      p.sendCharging = true; p.sendHoldT = 0; p.sendFlashT = 0;
-      p.sendBufT = SEND_BUF;   // Beta 1.0.0 FINAL ③: SEND_BUF — 달리는 중 눌러도 0.30s 안에 사거리면 SEND 로 발사 (의도 기억)
-      return;
+    p.sendDeep = false; p.sendBufDeep = false; p.sendIntent = 0; p.sendDir = 0;
+    // Beta 1.0.0 3-way immediate TOSS (no hold-charge): at the net front the direction held AT PRESS TIME decides the shot,
+    // and the press fires on the very next physics step (tossEdge) — no waiting, no charge ring, no foot-freeze.
+    //   neutral → SHORT send (24–32%) · toward the net → LONG send (76–88%) · back → plain high 띄우기 (BACK-TOSS)
+    if (isSendZone(p)) {
+      var nd = tossNetAim(p);
+      p.sendDir = nd;
+      if (nd >= 0) {
+        p.sendIntent = 1;
+        p.sendDeep = (nd > 0);
+        p.sendBufT = SEND_BUF;   // buffered SEND: if the ball is not in reach yet, fire the same depth within 0.30s
+      }
     }
-    // everywhere else 띄우기 fires IMMEDIATELY on press down (zero delay)
-    p.sendCharging = false; p.sendHoldT = 0;
     p.tossEdge = true;
   }
   else if (id === 'skill') p.skillEdge = true;
 }
 function clearInputs() { touchPtr.clear(); keysDown.clear(); joyResetAll(); }
 
-/* ---------------- Beta 1.0.12: 넘기기 hold-charge (0.18s) — press down starts it, release/threshold resolves it ---------------- */
-// Release of the bowl button (pointerup / keyup): a quick tap (< 0.18s) = 짧게 (short drop), ≥ 0.18s = 길게 (deep clear).
-// If the 0.18s threshold already fired (sendCharging false) the release is simply ignored.
-function tossRelease(side) {
-  var p = P[side];
-  if (!p || !p.sendCharging) return;
-  var deep = p.sendHoldT >= SEND_HOLD_T;
-  p.sendCharging = false; p.sendHoldT = 0;
-  p.sendDeep = deep;
-  if (deep) p.sendFlashT = SEND_FLASH_T;
-  p.tossEdge = true;              // resolves on the next physics step through the normal toss path
-  return deep;
-}
-// Per-step hold-charge tick (host physics + guest prediction + frame time for the online guest).
-// Reaching SEND_HOLD_T (0.18s) fires the DEEP clear right away (even before the finger lifts).
-function tickSendCharge(p, dt) {
-  if (!p) return;
-  if (p.sendFlashT > 0) { p.sendFlashT -= dt; if (p.sendFlashT < 0) p.sendFlashT = 0; }
-  if (!p.sendCharging) return;
-  p.sendHoldT += dt;
-  if (p.sendHoldT >= SEND_HOLD_T) {
-    p.sendCharging = false; p.sendHoldT = 0;
-    p.sendDeep = true; p.sendFlashT = SEND_FLASH_T; p.tossEdge = true;
-    // Beta 1.0.20: unmistakable gold "꾹! 길게" pop on the jelly itself (the bowl also flashes on its own draw pass)
-    if (typeof addPart === 'function') {
-      addPart({ type: 'ring', x: p.x, y: p.y - 30, vx: 0, vy: 0, life: 0.30, max: 0.30, size: 14, grow: 52, color: 'rgba(255,217,74,0.96)' });
-      for (var fxi = 0; fxi < 8; fxi++) {
-        var fa = -PI / 2 + (fxi - 3.5) * 0.32, fs = rnd(90, 210);
-        addPart({ type: 'spark', x: p.x, y: p.y - 34, vx: Math.cos(fa) * fs, vy: Math.sin(fa) * fs, life: rnd(0.24, 0.42), max: 0.42, size: 3.6, color: fxi % 2 ? '#ffe066' : '#ffc46b', drag: 2.2 });
-      }
-    }
-  }
-}
+// Beta 1.0.0 3-way TOSS: the old hold-charge logic is GONE.
+// A net-front TOSS press is evaluated exactly once, immediately (pressControl → tossEdge → tryToss).
 function cancelSendCharge(p) {
   if (!p) return;
-  p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0;
-  p.sendIntent = 0; p.sendBufT = 0;   // Beta 1.0.0 FINAL ③: OS gesture / notification cancel clears the buffered SEND intent too
+  p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0;
+  p.sendIntent = 0; p.sendBufT = 0; p.sendDir = 0;
 }
 // Beta 1.0.12b: is the bowl button / toss key physically held right now? (local touch pad / PC key; online host uses the
-// held flag relayed from the guest's input packet; an active 넘기기 hold-charge also counts as held)
+// held flag relayed from the guest's input packet)
 function isTossHeld(p) {
   if (!p) return false;
-  if (p.sendCharging) return true;
   if (p.tossHeldNet) return true;
   if (G.net && G.net.role === 'host' && G.net.inMatch && p.idx === 1) return false;
   return controlPressed(p.idx, 'toss');
-}
-// Beta 1.0.0 FINAL ③: the online guest is in the local 넘기기 hold-charge (packet `os`) — the host must WAIT for the guest's
-// resolved SEND edge (o=1) instead of auto-firing from the held bowl flag (that double-evaluated one SEND press).
-function isGuestSendCharging(p) {
-  return !!(p && p.sendHeldNet && G.net && G.net.role === 'host' && G.net.inMatch && p.idx === 1);
 }
 
 function clientToVirtual(cx, cy) {
@@ -7734,9 +7947,8 @@ function onPointerUp(e) {
     touchPtr.delete(e.pointerId);
     if (t && t.id === 'move') joyRelease(t.side, e.pointerId);   // Beta 1.0.11: knob eases back to centre
     if (t && t.id === 'toss') {
-      // Beta 1.0.0: an OS gesture / notification cancels the hold instead of firing a surprise toss on release
+      // Beta 1.0.0: TOSS fires on PRESS (3-way immediate) — the release does nothing; an OS gesture cancel still clears state
       if (e && e.type === 'pointercancel') cancelSendCharge(P[t.side]);
-      else tossRelease(t.side);               // Beta 1.0.12: release resolves 짧게 / 길게
     }
     if (e.preventDefault) e.preventDefault();
     netGuestFlushInput();
@@ -7763,6 +7975,8 @@ function onKeyDown(e) {
   if (G.hudOpen && code === 'Escape') { if (e.preventDefault) e.preventDefault(); closeHudMenu(); return; }
   // Beta 1.0.13: the ⚙ 조작 설정 drawer owns the keyboard while open — Esc closes it, game keys are swallowed
   if (G.ctrlOpen) { if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); if (G.ctrlEdit) closeCtrlEdit(); else closeCtrlDrawer(); } return; }
+  // Beta 1.0.0 UI v2: an open PLAY / SETTINGS modal owns the keyboard — Esc closes it, other keys are swallowed
+  if (G.modal) { if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); closeTitleModals(); sfx('ui'); } return; }
   unlockAudio();
   if (code === 'KeyM') { toggleMute(); return; }
   if (G.screen === 'select') {
@@ -7794,9 +8008,7 @@ function onKeyDown(e) {
 }
 function onKeyUp(e) {
   keysDown.delete(e.code);
-  // Beta 1.0.12: releasing the PC toss key (P1 S / P2 ↓) resolves the same 0.18s 넘기기 hold-charge as the touch pad
-  var a = keyAction(e.code);
-  if (a && a.id === 'toss') tossRelease(a.side);
+  // Beta 1.0.0 3-way immediate TOSS: releasing the toss key no longer resolves a hold-charge — the press already fired.
   netGuestFlushInput();
   requestPadPaint();
 }
@@ -8021,7 +8233,7 @@ function finishImmediateSkillContact(p, touchNo) {
   registerSideTouch(p, touchNo);
   spawnTouchBadge(p.idx, touchNo);
   addSkillCharge(p, SKILL_GAIN_SPIKE);
-  if (G.tut && p.idx === 0 && G.tut.step === 3 && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
+  if (G.tut && p.idx === 0 && G.tut.step === 10 && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
 }
 function fireSkill(idx) {
   var p = P[idx];
@@ -8039,7 +8251,7 @@ function fireSkill(idx) {
   }
   p.sg = 0; p.sk = p.char; p.skT = d.dur * pm; p.skPow = pm; p.skTipT = 0;
   skillAnnounce(p);
-  if (G.tut && idx === 0 && G.tut.step === 7) tutMarkSuccess();   // Beta 1.0.18: SKILL is step 7
+  if (G.tut && idx === 0 && G.tut.step === 10) tutMarkSuccess();   // Beta 1.0.0: SKILL is step 10
   if (skillIsGuard(d.kind)) {
     // Soda Aqua Shield / Peach Rewind Guard — the giant bubble / pink clock ring unfolds on the tap itself
     spawnGuardOpenFx(p, d);
@@ -8242,8 +8454,8 @@ function startServe(serverIdx) {
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
     p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
-    p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false;
-    p.sendBufT = 0; p.sendIntent = 0; p.sendHeldNet = false;
+    p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false;
+    p.sendBufT = 0; p.sendIntent = 0;
     p.aiPred = null; p.aiPredT = 0; p.aiWait = 0; p.aiHitSeq = -1; p.aiSeen = false; p.aiSpiked = false;
     p.holdL = false; p.holdR = false;
     p.knockT = 0; p.knockDir = 0;
@@ -8271,7 +8483,7 @@ function resetMatch() {
   G.target = G.pts; G.hitstop = 0; G.flash = 0; G.shake = 0; G.shakeT = 0; G.netWobble = 0;
   G.skFlash = 0; G.reveal = null; G.matchupFlashT = 0; G.cutin = null; G.skFlashCol = '#ffe066';
   G.callouts.length = 0; G.calloutCd[0] = 0; G.calloutCd[1] = 0;
-  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; P[i].skTipT = 0; P[i].skTipShown = false; P[i].skillFlash = 0; P[i].tossBuf = 0; P[i].sendCharging = false; P[i].sendHoldT = 0; P[i].sendDeep = false; P[i].sendBufDeep = false; P[i].sendFlashT = 0; P[i].tossIntentT = 0; P[i].tossHeldNet = false; }
+  for (var i = 0; i < 2; i++) { P[i].sg = 0; P[i].sk = null; P[i].skT = 0; P[i].skPow = 1; P[i].skillEdge = false; P[i].knockT = 0; P[i].knockDir = 0; P[i].skTipT = 0; P[i].skTipShown = false; P[i].skillFlash = 0; P[i].tossBuf = 0; P[i].sendDeep = false; P[i].sendBufDeep = false; P[i].sendFlashT = 0; P[i].tossIntentT = 0; P[i].tossHeldNet = false; }
   ball.skShot = ''; ball.skDropped = false;
   G.skillPrev = null; G.skillPrevStart = 0;   // v3.2.3: close any open [스킬 보기] preview
   clearFx(); clearInputs();
@@ -8284,6 +8496,7 @@ function startMatch(opts) {
   restoreBgmAfterVictory();   // Beta 1.0.15: rematch / 새 경기 → beach BGM returns smoothly after the victory fanfare
   resetCtrlDrawer();          // Beta 1.0.13: never leave the ⚙ 조작 설정 drawer / pause flag behind
   resetHudMenu();             // Beta 1.0.14: a new match always starts with the ≡ menu collapsed
+  closeTitleModals();         // Beta 1.0.0 UI v2: PLAY modal closes when a match starts
   G.attract = false; G.screen = 'playing'; G.paused = false;
   G.tut = null;
   if (el.title) el.title.classList.add('hidden');
@@ -8304,6 +8517,7 @@ function goTitle() {
   restoreBgmAfterVictory();   // Beta 1.0.15: title → beach BGM returns after the victory fanfare
   resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when returning to the title
   resetHudMenu();             // Beta 1.0.14: collapse the ≡ menu on the title screen
+  closeTitleModals();         // Beta 1.0.0 UI v2: back on the clean main screen (no leftover modal)
   G.attract = true; G.screen = 'title'; G.paused = false;
   G.tut = null;
   if (el.title) el.title.classList.remove('hidden');
@@ -8329,9 +8543,9 @@ function tutActive() { return !!(G.tut && !G.tut.complete); }
 // Slow-mo gravity for the auto-fed tutorial balls (returns to 1.0 the instant a step succeeds or outside the tutorial)
 function tutGravScale() {
   if (!G.tut || G.tut.complete || G.tut.successT > 0) return 1;
-  // Beta 1.0.18 7-step tutorial: every hovering drill ball (1 receive · 2 TOSS · 4 DROP · 5 DEEP · 6 dive · 7 SKILL) sits still,
-  // only step 3 keeps a slow hanging gravity so the jump → SPIKE timing feels real.
-  if (G.tut.step === 3) return 0.32;   // slow hanging ball for jump → spike
+  // Beta 1.0.0 10-step tutorial: steps 3·4·5 (jump spike + angle drills) keep a slow hanging ball so the jump → SPIKE timing
+  // feels real; every other drill ball (1 receive · 2 TOSS · 6/7/8 net-front TOSS · 9 dive · 10 SKILL) sits still.
+  if (G.tut.step === 3 || G.tut.step === 4 || G.tut.step === 5) return 0.32;
   return 0;
 }
 function tutFeedBall(step) {
@@ -8345,17 +8559,21 @@ function tutFeedBall(step) {
   } else if (step === 2) {
     // a soft ball drifting into the TOSS reach and hovering there (never drops, never scores)
     b.x = clamp(p.x + 24, 60, leftLimit); b.y = GROUNDY - 80; b.vx = 0; b.vy = 0;
-  } else if (step === 3) {
-    // a slow hanging ball high above the player — jump and spike it over
+  } else if (step === 3 || step === 4 || step === 5) {
+    // 3 center · 4 SHORT (front) · 5 DEEP (back): a slow hanging ball high above the (pinned) player — jump and spike it
     b.x = clamp(p.x + 6, 60, leftLimit); b.y = GROUNDY - 259; b.vx = 0; b.vy = 0;
-  } else if (step === 4 || step === 5) {
-    // net-front SEND drill: a ball hovering in TOSS reach right beside the net (cx−66 → both DROP 27% and DEEP 78% arcs are physically valid)
+  } else if (step === 6 || step === 7) {
+    // 6 SHORT (neutral) · 7 LONG (front): net-front drill — a ball hovering in TOSS reach right beside the net
+    // (cx−66 → both the 24–32% drop and the 76–88% deep arc are physically valid)
     b.x = cx - 66; b.y = GROUNDY - 78; b.vx = 0; b.vy = 0;
-  } else if (step === 6) {
+  } else if (step === 8) {
+    // 8 BACK-TOSS (back): a little further from the net (cx−110) so the gentle backward nudge has room on OUR court
+    b.x = cx - 110; b.y = GROUNDY - 78; b.vx = 0; b.vy = 0;
+  } else if (step === 9) {
     // sliding drill: a ball hovering low and 150px to the player's left — hold toward it and double-tap JUMP to slide-save
     b.x = (G.tut && G.tut.anchorX) ? G.tut.anchorX : clamp(p.x - 150, 60, leftLimit); b.y = GROUNDY - 42; b.vx = 0; b.vy = 0;
   } else {
-    // step 7 (SKILL): a floating ball beside the player while the gauge is MAX! — press SKILL and the ultimate fires it
+    // step 10 (SKILL): a floating ball beside the player while the gauge is MAX! — press SKILL and the ultimate fires it
     b.x = clamp(p.x + 26, 60, leftLimit); b.y = GROUNDY - 236; b.vx = 0; b.vy = 0;
   }
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
@@ -8364,17 +8582,17 @@ function tutFeedBall(step) {
 function setupTutStep(step) {
   var t = G.tut; if (!t) return;
   step = clamp(step | 0, 1, TUT_STEPS);
-  t.step = step; t.t = 0; t.successT = 0; t.retryT = 0; t.retryKey = ''; t.moved = 0; t.attemptT = 0; t.resetting = 0; t.spiked = false;
+  t.step = step; t.t = 0; t.successT = 0; t.retryT = 0; t.retryKey = ''; t.moved = 0; t.attemptT = 0; t.resetting = 0; t.spiked = false; t.pinX = null;
   var p = P[0], q = P[1], cx = G.vw / 2, leftLimit = cx - 70;
   // the partner jelly just stands still far away (no AI, no collision, no score)
   q.x = G.vw * 0.84; q.y = GROUNDY; q.vx = 0; q.vy = 0; q.onGround = true; q.sg = 0; q.sk = null; q.skT = 0;
-  q.holdL = false; q.holdR = false; q.jumpEdge = false; q.spikeEdge = false; q.tossEdge = false; q.diveT = 0; q.spikeT = 0; q.recoverT = 0; q.spikeBuf = 0; q.tossBuf = 0; q.sendCharging = false; q.sendHoldT = 0; q.sendDeep = false; q.sendBufDeep = false; q.sendFlashT = 0; q.tossIntentT = 0;
+  q.holdL = false; q.holdR = false; q.jumpEdge = false; q.spikeEdge = false; q.tossEdge = false; q.diveT = 0; q.spikeT = 0; q.recoverT = 0; q.spikeBuf = 0; q.tossBuf = 0; q.sendDeep = false; q.sendBufDeep = false; q.sendFlashT = 0; q.tossIntentT = 0;
   p.holdL = false; p.holdR = false; p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
   p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
-  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.sendBufT = 0; p.sendIntent = 0; p.sendHeldNet = false;
+  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.sendBufT = 0; p.sendIntent = 0; p.sendDir = 0; p.lastSpike = null; p.lastTossKind = '';
   p.knockT = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0; G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0; G.lastPointKind = 'normal';
-  // Beta 1.0.18: every step is a live rally (ball hover handled by tickTutorial); no serve state, no scoring
+  // every step is a live rally (ball hover handled by tickTutorial); no serve state, no scoring
   G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
   if (step === 1) {
     // 1. move & auto-receive: a soft ball hovers to the right — move into it (or just move 46px)
@@ -8386,32 +8604,43 @@ function setupTutStep(step) {
     // 2. TOSS: ball hovers in TOSS reach far from the net (pure vertical 띄우기)
     p.sg = 0; p.sk = null; p.skT = 0;
     tutFeedBall(2);
-  } else if (step === 3) {
-    // 3. jump + SPIKE: slow hanging ball high above the player
-    p.sg = 0; p.sk = null; p.skT = 0;
-    tutFeedBall(3);
-  } else if (step === 4 || step === 5) {
-    // 4. 네트 앞 톡! 짧게 (DROP)  ·  5. 네트 앞 꾹! 길게 (DEEP) — stand inside NET_PASS_ZONE (cx−86), hold toward net + TOSS
+  } else if (step === 3 || step === 4 || step === 5) {
+    // 3 center · 4 SHORT (hold ▶ + SPIKE) · 5 DEEP (hold ◀ + SPIKE): the player position is pinned so holding a direction never
+    // runs them out from under the hanging drill ball — the whole point is the angle!
+    p.x = G.vw * 0.30; p.sg = 0; p.sk = null; p.skT = 0;
+    t.pinX = p.x;
+    t.anchorX = clamp(p.x + 6, 60, leftLimit);
+    tutFeedBall(step);
+  } else if (step === 6 || step === 7) {
+    // 6 SHORT (neutral + TOSS) · 7 LONG (hold ▶ + TOSS) — stand inside NET_PASS_ZONE (cx−86); pinned so the direction never walks out of the zone
     p.x = cx - 86; p.sg = 0; p.sk = null; p.skT = 0;
+    t.pinX = p.x;
     t.anchorX = cx - 66;
     tutFeedBall(step);
-  } else if (step === 6) {
-    // 6. slide save: ball hovers low 150px to the left; hold ◀ + double-tap JUMP to slide-save
+  } else if (step === 8) {
+    // 8 BACK-TOSS (hold ◀ + TOSS) — stand inside the net zone (cx−84); pinned; ball hovers at cx−110 so the backward nudge has room
+    p.x = cx - 84; p.sg = 0; p.sk = null; p.skT = 0;
+    t.pinX = p.x;
+    t.anchorX = cx - 110;
+    tutFeedBall(8);
+  } else if (step === 9) {
+    // 9. slide save: ball hovers low 150px to the left; hold ◀ + double-tap JUMP to slide-save
     p.x = G.vw * 0.36; p.sg = 0; p.sk = null; p.skT = 0;
     t.anchorX = clamp(p.x - 150, 60, leftLimit);
-    tutFeedBall(6);
+    tutFeedBall(9);
   } else {
-    // 7. SKILL: gauge pre-filled to MAX!, floating ball beside the player
+    // 10. SKILL: gauge pre-filled to MAX!, floating ball beside the player
     p.sg = SKILL_MAX; p.sk = null; p.skT = 0; p.skTipT = 0; p.skTipShown = true;
-    tutFeedBall(7);
+    tutFeedBall(10);
   }
   t.prevX = p.x;
 }
 function startTutorial(from) {
   unlockAudio();
   resetHudMenu();             // Beta 1.0.14: tutorial hides the HUD → start with the ≡ menu collapsed
+  closeTitleModals();         // Beta 1.0.0 UI v2
   G.attract = false; G.screen = 'playing'; G.paused = false;
-  G.tut = { step: 1, t: 0, successT: 0, retryT: 0, retryKey: '', moved: 0, attemptT: 0, resetting: 0, spiked: false, prevX: 0, startX: 0, anchorX: 0, complete: false, from: from || 'title' };
+  G.tut = { step: 1, t: 0, successT: 0, retryT: 0, retryKey: '', moved: 0, attemptT: 0, resetting: 0, spiked: false, prevX: 0, startX: 0, anchorX: 0, pinX: null, complete: false, from: from || 'title' };
   if (el.title) el.title.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   if (el.pause) el.pause.classList.add('hidden');
@@ -8430,7 +8659,7 @@ function startTutorial(from) {
   for (var i = 0; i < 2; i++) {
     var pp = P[i];
     pp.y = GROUNDY; pp.vx = 0; pp.vy = 0; pp.onGround = true; pp.sq = 0; pp.hitFlash = 0;
-    pp.sg = 0; pp.sk = null; pp.skT = 0; pp.skPow = 1; pp.knockT = 0; pp.cheerT = 0; pp.dizzyT = 0; pp.skTipT = 0; pp.skTipShown = false; pp.skillFlash = 0; pp.tossBuf = 0; pp.sendCharging = false; pp.sendHoldT = 0; pp.sendDeep = false; pp.sendBufDeep = false; pp.sendFlashT = 0; pp.tossIntentT = 0;
+    pp.sg = 0; pp.sk = null; pp.skT = 0; pp.skPow = 1; pp.knockT = 0; pp.cheerT = 0; pp.dizzyT = 0; pp.skTipT = 0; pp.skTipShown = false; pp.skillFlash = 0; pp.tossBuf = 0; pp.sendDeep = false; pp.sendBufDeep = false; pp.sendFlashT = 0; pp.tossIntentT = 0; pp.lastSpike = null; pp.lastTossKind = '';
   }
   applyLayout();            // screen is now 'playing' → the dedicated pad bar (when ON) takes its share before we place things
   P[0].x = G.vw * 0.30; P[0].y = GROUNDY;
@@ -8475,6 +8704,8 @@ function tickTutorial(dt) {
     return;
   }
   var p = P[0], b = ball, cx = G.vw / 2, leftLimit = cx - 70;
+  // steps 3–8 pin the player's x: the drill is the held direction + button, never a chase across the court
+  if (t.pinX !== null && t.pinX !== undefined && t.step >= 3 && t.step <= 8) { p.x = t.pinX; }
   if (t.resetting > 0) {
     t.resetting -= dt;
     if (t.resetting <= 0) { t.resetting = 0; tutFeedBall(t.step); }
@@ -8494,29 +8725,35 @@ function tickTutorial(dt) {
     b.vx = clamp((hx2 - b.x) * 3.2, -140, 140);
     b.vy = clamp((hy2 - b.y) * 3.2, -110, 110);
     if (Math.abs(b.x - p.x) > 240 || b.y > GROUNDY + 20) tutFeedBall(2);
-  } else if (t.step === 3) {
+  } else if (t.step === 3 || t.step === 4 || t.step === 5) {
+    // 3/4/5 jump-spike + angle drills: the hanging ball keeps drifting over the pinned player until it is spiked
     t.attemptT += dt;
-    // the first half second the hanging ball gently drifts over the player so a wobbly walk-in never strands it
-    if (!t.spiked && t.attemptT < 0.5) b.x += (clamp(p.x + 6, 60, leftLimit) - b.x) * Math.min(1, dt * 10);
-  } else if (t.step === 4 || t.step === 5) {
-    // 4/5. net-front SEND drill: the ball hovers at a fixed spot right beside the net (cx−66) until TOSS resolves it
+    if (!t.spiked) b.x += (clamp(p.x + 6, 60, leftLimit) - b.x) * Math.min(1, dt * 10);
+  } else if (t.step === 6 || t.step === 7) {
+    // 6/7. net-front SHORT / LONG drill: the ball hovers at a fixed spot right beside the net (cx−66) until TOSS resolves it
     var hxN = cx - 66, hyN = GROUNDY - 78 + Math.sin(t.t * 2.6) * 2.5;
     b.vx = clamp((hxN - b.x) * 3.2, -160, 160);
     b.vy = clamp((hyN - b.y) * 3.2, -120, 120);
     if (Math.abs(b.x - hxN) > 220 || b.y > GROUNDY + 20) tutFeedBall(t.step);
-  } else if (t.step === 6) {
-    // 6. diving dig: the ball hovers low at the saved anchor 150px to the left — dive into it
-    var hx6 = (t.anchorX || clamp(p.x - 150, 60, leftLimit)), hy6 = GROUNDY - 42 + Math.sin(t.t * 2.6) * 2.5;
-    b.vx = clamp((hx6 - b.x) * 3.2, -180, 180);
-    b.vy = clamp((hy6 - b.y) * 3.2, -140, 140);
-    if (Math.abs(b.x - hx6) > 220 || b.y > GROUNDY + 20) tutFeedBall(6);
-  } else if (t.step === 7) {
+  } else if (t.step === 8) {
+    // 8. net-front BACK-TOSS drill: the ball hovers at cx−110 until the backward TOSS pops it back over our court
+    var hx8 = cx - 110, hy8 = GROUNDY - 78 + Math.sin(t.t * 2.6) * 2.5;
+    b.vx = clamp((hx8 - b.x) * 3.2, -160, 160);
+    b.vy = clamp((hy8 - b.y) * 3.2, -120, 120);
+    if (Math.abs(b.x - hx8) > 220 || b.y > GROUNDY + 20) tutFeedBall(8);
+  } else if (t.step === 9) {
+    // 9. diving dig: the ball hovers low at the saved anchor 150px to the left — dive into it
+    var hx9 = (t.anchorX || clamp(p.x - 150, 60, leftLimit)), hy9 = GROUNDY - 42 + Math.sin(t.t * 2.6) * 2.5;
+    b.vx = clamp((hx9 - b.x) * 3.2, -180, 180);
+    b.vy = clamp((hy9 - b.y) * 3.2, -140, 140);
+    if (Math.abs(b.x - hx9) > 220 || b.y > GROUNDY + 20) tutFeedBall(9);
+  } else if (t.step === 10) {
     // MAX! gauge is held full while the ball floats beside the player until SKILL is pressed
     if (p.sg < SKILL_MAX && !p.sk) p.sg = SKILL_MAX;
-    var hx7 = clamp(p.x + 26, 60, leftLimit), hy7 = GROUNDY - 236 + Math.sin(t.t * 2.4) * 4;
-    b.vx = clamp((hx7 - b.x) * 3.0, -140, 140);
-    b.vy = clamp((hy7 - b.y) * 3.0, -110, 110);
-    if (Math.abs(b.x - p.x) > 240) tutFeedBall(7);
+    var hx10 = clamp(p.x + 26, 60, leftLimit), hy10 = GROUNDY - 236 + Math.sin(t.t * 2.4) * 4;
+    b.vx = clamp((hx10 - b.x) * 3.0, -140, 140);
+    b.vy = clamp((hy10 - b.y) * 3.0, -110, 110);
+    if (Math.abs(b.x - p.x) > 240) tutFeedBall(10);
   }
 }
 function tutComplete() {
@@ -8724,15 +8961,12 @@ function updatePlayer(p, dt) {
   if (p.jumpDblT > 0) { p.jumpDblT -= dt; if (p.jumpDblT <= 0) { p.jumpDblT = 0; p.jumpDblArmed = false; } }
   if (p.jumpQueued > 0) { p.jumpQueued--; p.jumpEdge = true; }
   if (p.tossDenyT > 0) { p.tossDenyT -= dt; if (p.tossDenyT < 0) p.tossDenyT = 0; }
-  if (p.sendBufT > 0) { p.sendBufT -= dt; if (p.sendBufT < 0) p.sendBufT = 0; }
-  // Beta 1.0.12: 넘기기 hold-charge ticks every step — reaching 0.18s fires the DEEP clear right away (p.tossEdge)
-  if (canPlay) tickSendCharge(p, dt);
-  else { p.sendCharging = false; p.sendHoldT = 0; }
+  if (p.sendBufT > 0) { p.sendBufT -= dt; if (p.sendBufT <= 0) { p.sendBufT = 0; p.sendIntent = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendDir = 0; } }   // Beta 1.0.0: expired SEND window drops its press-time shot
+  // Beta 1.0.0: brief gold flash timer after a LONG (deep) send fires
+  if (p.sendFlashT > 0) { p.sendFlashT -= dt; if (p.sendFlashT < 0) p.sendFlashT = 0; }
   // Beta 1.0.12b: 띄우기 intent window — ticks down, and stays topped up while the bowl button/key is physically held in a rally
   if (p.tossIntentT > 0) { p.tossIntentT -= dt; if (p.tossIntentT < 0) p.tossIntentT = 0; }
-  // Beta 1.0.0 FINAL ③: while the online guest is mid 넘기기 hold-charge (sendHeldNet), the host does NOT keep the
-  // raw held-flag intent alive — the resolved release edge (o=1) is the single SEND evaluation (no double fire).
-  if (G.phase === 'rally' && canPlay && isTossHeld(p) && !isGuestSendCharging(p)) p.tossIntentT = TOSS_INTENT_T;
+  if (G.phase === 'rally' && canPlay && isTossHeld(p)) p.tossIntentT = TOSS_INTENT_T;
   if (canPlay) {
     if (p.recoverT <= 0 && p.diveT <= 0) {
       if (p.holdL) dir -= 1;
@@ -8816,13 +9050,13 @@ function updatePlayer(p, dt) {
   }
   // Beta 1.0.0 FINAL ③: SEND_BUF — a buffered SEND intent fires the moment the ball is in reach (with SEND_BUF_GRACE
   // drift allowance from tossReason) inside the 0.30s window; it uses the same tryToss path (짧게/길게 depth remembered).
-  if (p.sendBufT > 0 && p.sendIntent && canPlay && G.phase === 'rally' && !p.sendCharging && p.recoverT <= 0 && p.diveT <= 0 &&
+  if (p.sendBufT > 0 && p.sendIntent && canPlay && G.phase === 'rally' && p.recoverT <= 0 && p.diveT <= 0 &&
       p.tossInputCd <= 0 && (G.sideTouches[p.idx] | 0) < TOUCH_MAX) {
     var bufR = tossReason(p);
     if (bufR === '') {
       if (tryToss(p)) { p.sendBufT = 0; }
     } else if (bufR !== 'range') {
-      p.sendBufT = 0;   // a real lock (hitCd / lock / cd) ended the SEND chance — stop bracing / waiting
+      p.sendBufT = 0;   // a real lock (hitCd / lock / cd) ended the SEND chance — stop waiting
     }
   }
 
@@ -8844,10 +9078,7 @@ function updatePlayer(p, dt) {
     p.vx = canPlay ? dir * spd : 0;
     // v3.2 Berry Meteor knockback: a defender shoved away from the net briefly loses control
     if (p.knockT > 0) p.vx = p.knockDir * 330;
-    // Beta 1.0.12: bracing during the 0.18s 넘기기 hold-charge — the jelly plants its feet while holding toward the net,
-    // so the charge never runs the player out of the ball's TOSS reach before release / threshold.
-    // Beta 1.0.0 FINAL ③: also brace while a buffered SEND (SEND_BUF, ≤0.30s) is waiting for the ball to be in reach.
-    if (p.sendCharging || (p.sendBufT > 0 && p.sendIntent)) p.vx = 0;
+    // Beta 1.0.0: the old hold-charge foot-freeze (p.vx = 0 while charging / bracing a SEND) is GONE — TOSS fires on press.
   }
 
   // horizontal move + bounds
@@ -9227,6 +9458,17 @@ function spawnTossCallout(x, y, kind) {
   G.callouts.push(c);
   return c;
 }
+// Beta 1.0.0: tiny clean "짧게! / 깊게!" (SHORT! / DEEP!) cue when an aimed spike / attack skill fires (no heavy VFX)
+function spawnSpikeAimCallout(p, aim) {
+  if (G.attract || !aim) return null;
+  if (!G.callouts) G.callouts = [];
+  while (G.callouts.length >= CALLOUT_MAX) G.callouts.shift();
+  var isEn = curLang() === 'en';
+  var c = { idx: -1, aim: aim, text: tr(aim > 0 ? 'callSpikeShort' : 'callSpikeDeep'), col: aim > 0 ? '#9cf5c8' : '#ffd27a',
+    x: clamp(ball.x, 70, G.vw - 70), y: clamp(ball.y - 36, 82, 374), t: 0, dur: 0.58, size: isEn ? 17 : 19 };
+  G.callouts.push(c);
+  return c;
+}
 // Beta 1.0.20 넘기기 FX — 짧게(DROP): mint quick paint-splash (small ring + fast downward droplets)
 //                            길게(DEEP): warm amber springy pass (two rings + sparks along the full deep arc)
 function spawnSendFx(x, y, out, vx, vy, g, deep) {
@@ -9242,7 +9484,7 @@ function spawnSendFx(x, y, out, vx, vy, g, deep) {
       addPart({ type: 'spark', x: x + vx * tt, y: y + vy * tt + 0.5 * g * tt * tt, vx: rnd(-12, 12) + out * 34, vy: rnd(-22, 8), life: 0.40, max: 0.40, size: 3.0, color: k % 2 ? '#ffe3b0' : '#ffb347', drag: 1.1 });
     }
   } else {
-    // 톡! 급드롭: compact mint splash that DROPS quickly over the net (no tall lob ring)
+    // SHORT drop: compact mint splash that DROPS quickly over the net (no tall lob ring)
     addPart({ type: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.24, max: 0.24, size: 9, grow: 42, color: 'rgba(190,246,220,0.95)' });
     for (var j = 0; j < 8; j++) {
       var aj = -PI / 2 + (j - 3.5) * 0.26 + out * 0.35, sj = rnd(70, 175);
@@ -9271,22 +9513,33 @@ function overTouchFault(p) {
   scorePoint(1 - p.idx, 'overTouch');
   return true;
 }
-// The bowl pad press (Beta 1.0.12 FINAL RULE):
-//   • INSIDE the net-front zone (≤ NET_PASS_ZONE from the net centre) AND holding TOWARD the net → 넘기기 = sendOverNet()
-//     (a deep, high over-the-net clear into the opponent's backcourt)
+// Beta 1.0.0 3-way TOSS choice (pure, unit-testable): what does THIS toss press resolve to?
+//   0 = plain high 띄우기 (our own court, gentle nudge) · 1 = SHORT send (neutral at the net front, 24–32%)
+//   2 = LONG send (held toward the net at the net front, 76–88%)
+// The press-time capture (p.sendIntent + p.sendDeep / sendBufDeep — local press, AI, online guest packet `si`/`od`) always wins;
+// otherwise the CURRENT direction at the net front decides (a buffered press that arrived inside the zone).
+function tossSendChoice(p) {
+  if (!p) return 0;
+  var wantDeep = !!(p.sendDeep || p.sendBufDeep);
+  if (p.sendIntent) return wantDeep ? 2 : 1;
+  if (isSendZone(p)) {
+    var nd = tossNetAim(p);
+    if (nd > 0) return 2;
+    if (nd === 0) return 1;
+  }
+  return 0;
+}
+// The bowl pad press (Beta 1.0.0 3-way immediate rule, 사용자 확정):
+//   • INSIDE the net-front zone (isSendZone) → fires the moment the button goes down:
+//       neutral → SHORT send (24–32%) · toward the net → LONG send (76–88%) · back toward our court → plain high 띄우기 (BACK-TOSS)
 //   • everywhere else → 띄우기: a PURE VERTICAL pop; holding forward adds only a subtle +TOSS_DIR_VX nudge toward the
 //     net (hard-clamped at the net-safe line, never crossing), holding backward a subtle −TOSS_DIR_VX nudge toward
 //     our own wall (hard-clamped inside the back wall), and standing still / neutral is exactly b.vx = 0.
 // Both count as ONE normal touch (1/3 · 2/3 · 3/3 → 4th = 4터치! fault).
 function tryToss(p) {
   if (!canTossNow(p)) return false;
-  var wantDeep = !!(p.sendDeep || p.sendBufDeep);
-  // Beta 1.0.0 (다환경 검증): the guest's SEND intent decided at PRESS time (packet `si`) wins over the host re-judging the
-  // hold state at arrival — releasing / changing direction during the network flight can no longer flip 넘기기 ↔ 띄우기.
-  // Beta 1.0.0 FINAL ③: the SEND intent captured at PRESS time (p.sendIntent / guest packet `si`) decides SEND vs 띄우기 for
-  // every player — the host's own P1 too (before, only the guest's `si` was honored, so a host SEND missed while running).
-  var wantSend = isSendOverNet(p) || !!p.sendIntent;
-  if (wantSend) { var okSend = sendOverNet(p, wantDeep); if (okSend) G.serveReturnPending = false; return okSend; }   // Beta 1.0.13: first serve return played as a 띄우기/넘기기
+  var choice = tossSendChoice(p);
+  if (choice) { var okSend = sendOverNet(p, choice === 2); if (okSend) G.serveReturnPending = false; return okSend; }   // Beta 1.0.13: first serve return played as a 띄우기/넘기기
   var touchNo = (G.sideTouches[p.idx] | 0) + 1;
   if (touchNo > TOUCH_MAX) { overTouchFault(p); return false; }
   return applyTossPop(p, touchNo);
@@ -9313,6 +9566,9 @@ function applyTossPop(p, touchNo) {
   var netBarrier = out > 0 ? (cx - NETHALF - BR) : (cx + NETHALF + BR);    // ball centre may never pass this line (net box + BR)
   var pastSafe = out > 0 ? (b.x > safeX) : (b.x < safeX);                 // ball already past the net-safe line (toward the net)
   var mdir = tossMoveDir(p);                  // world −1 / 0 / +1 from the held direction (p.vx is never read)
+  var wasNet = isSendZone(p), wasBack = (mdir !== 0 && mdir !== out);   // Beta 1.0.0: net-front BACK-TOSS = zone + held toward our own court
+  p.lastTossKind = wasBack ? 'back' : (mdir === out ? 'front' : 'neutral');
+  p.lastTossNet = wasNet;
   var vx = 0;
   if (pastSafe) {
     // Beta 1.0.12 HARD GUARANTEE: a 띄우기 ball already past the net-safe line NEVER moves toward the net.
@@ -9343,7 +9599,7 @@ function applyTossPop(p, touchNo) {
   b.tossLock = true; b.tossLockSide = p.idx; b.lastHitIdx = p.idx; b.trappedIdx = -1;
   p.tossInputCd = TOSS_INPUT_CD;      // Beta 1.0.5: 0.50s hard TOSS lock — mash presses are dropped, never queued
   p.tossBuf = 0;                      // Beta 1.0.10: a successful TOSS consumes any pending buffer (1 contact = 1 touch)
-  p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0; p.sendIntent = 0; p.sendBufT = 0;   // Beta 1.0.12: a 띄우기 resolved → charge state cleared
+  p.sendDeep = false; p.sendBufDeep = false; p.sendIntent = 0; p.sendBufT = 0; p.sendDir = 0;   // Beta 1.0.0: a 띄우기 resolved → press state cleared
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
   registerSideTouch(p, touchNo);   // Beta 1.0.16: my touch wipes the opponent's counter / badge / stale 3/3 callout at once
@@ -9356,7 +9612,11 @@ function applyTossPop(p, touchNo) {
   if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'toss', i: p.idx, x: c.x, y: c.y });
   if (G.tut && p.idx === 0) {
     if (G.tut.step === 2) tutMarkSuccess();
-    else if (G.tut.step === 4 || G.tut.step === 5) tutMarkRetry('tutRetryNet');   // Beta 1.0.18: a plain TOSS is not a net-front SEND — remind + re-feed
+    else if (G.tut.step === 6) tutMarkRetry('tutRetryShort');   // 6 = net-front neutral SHORT send (a plain toss missed it)
+    else if (G.tut.step === 7) tutMarkRetry('tutRetryLong');    // 7 = net-front front LONG send
+    else if (G.tut.step === 8) {                                // 8 = net-front BACK-TOSS (back + TOSS, stays on our court)
+      if (wasBack && wasNet) tutMarkSuccess(); else tutMarkRetry('tutRetryBack');
+    }
   }
   return true;
 }
@@ -9484,8 +9744,9 @@ function sendOverNet(p, deep) {
   b.tossLock = true; b.tossLockSide = p.idx;
   p.tossInputCd = TOSS_INPUT_CD;
   p.tossBuf = 0;
-  p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0; p.sendIntent = 0; p.sendBufT = 0;
+  p.sendDeep = false; p.sendBufDeep = false; p.sendIntent = 0; p.sendBufT = 0; p.sendDir = 0;
   p.sendFlashT = deep ? SEND_FLASH_T : 0;
+  p.lastTossKind = deep ? 'front' : 'neutral'; p.lastTossNet = true;
   p.sendLast = { deep: deep, frac: cand.landFrac, T: cand.T, apexY: cand.apexY, vx: cand.vx, vy: cand.vy, clearance: cand.clearance };
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
@@ -9499,8 +9760,9 @@ function sendOverNet(p, deep) {
   if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'toss', i: p.idx, x: c.x, y: c.y, snd: deep ? 2 : 1 });
   if (G.tut && p.idx === 0) {
     if (G.tut.step === 2) tutMarkSuccess();
-    else if (G.tut.step === 4) { if (!deep) tutMarkSuccess(); else tutMarkRetry('tutRetryTapShort'); }   // step 4 = 톡! 짧게 (DROP)
-    else if (G.tut.step === 5) { if (deep) tutMarkSuccess(); else tutMarkRetry('tutRetryHoldDeep'); }  // step 5 = 꾹! 길게 (DEEP)
+    else if (G.tut.step === 6) { if (!deep) tutMarkSuccess(); else tutMarkRetry('tutRetryShort'); }   // 6 = neutral + TOSS → SHORT (24~32%)
+    else if (G.tut.step === 7) { if (deep) tutMarkSuccess(); else tutMarkRetry('tutRetryLong'); }    // 7 = front + TOSS → LONG (76~88%)
+    else if (G.tut.step === 8) tutMarkRetry('tutRetryBack');                                         // 8 = back + TOSS → BACK-TOSS (plain toss, not a send)
   }
   return true;
 }
@@ -9533,11 +9795,9 @@ function collidePlayersBall() {
     // from any 띄우기 tap (even mash-dropped ones) or a held bowl button turns this contact into tryToss / 넘기기 the
     // moment the ball comes into TOSS reach — BEFORE the body-contact circle can route it into normalHit (the
     // "띄우기가 앞으로 넘어감" bug). Priority: an airborne power spike or an active attack / guard skill clears the buffer.
-    // Beta 1.0.0 FINAL ③: while the online guest is mid 넘기기 hold-charge (packet `os`), wait for the resolved SEND edge
-    // (o=1) — the raw held flag must not auto-fire a second evaluation of the same press.
-    var tossIntentOn = (p.tossBuf > 0 || p.tossIntentT > 0 || (isTossHeld(p) && !isGuestSendCharging(p)));
-    // (a 넘기기 hold-charge waits for its release / 0.18s threshold — do not auto-toss while p.sendCharging)
-    if (tossIntentOn && !p.sendCharging && G.phase === 'rally' && !G.paused && p.recoverT <= 0 && p.diveT <= 0 && p.tossInputCd <= 0) {
+    // Beta 1.0.0 3-way TOSS: the press already fired / buffered on the same physics step (no hold-charge to wait for).
+    var tossIntentOn = (p.tossBuf > 0 || p.tossIntentT > 0 || isTossHeld(p));
+    if (tossIntentOn && G.phase === 'rally' && !G.paused && p.recoverT <= 0 && p.diveT <= 0 && p.tossInputCd <= 0) {
       var bufSkKind = (p.sk && p.skT > 0) ? skillDef(p.sk).kind : '';
       var bufAirSpike = (p.spikeT > 0 && !p.onGround);
       if (bufAirSpike || bufSkKind === 'dome' || bufSkKind === 'shield' || skillIsAttack(bufSkKind)) p.tossBuf = 0;
@@ -9598,27 +9858,7 @@ function doHit(p) {
   // doHit the serve turns into a rally (G.phase) and the serve-return guard is cleared, so a callout evaluated at the end of the
   // function saw "sky jump active" and printed the passive text on the SERVE.  Captured here it stays off for both.
   var skyJumpDisp = skyJumpActive(p);
-  // Beta 1.0.12 CONTACT FALLBACK: the ball reached the body while the 넘기기 button is still held (charging < 0.18s)
-  // → resolve the send RIGHT NOW (짧게 if < 0.18s, 길게 if ≥ 0.18s) so the held press is never dropped and normalHit
-  // can never steal the ball. A power spike / active attack / guard skill still wins.
-  if (p.sendCharging) {
-    var chDeep = p.sendHoldT >= SEND_HOLD_T;
-    if (serveTouch || G.phase !== 'rally' || G.paused || p.recoverT > 0 || p.diveT > 0 || p.tossInputCd > 0 || (G.sideTouches[p.idx] | 0) >= TOUCH_MAX) {
-      p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false;
-    } else {
-      var cSkKind = (p.sk && p.skT > 0) ? skillDef(p.sk).kind : '';
-      var cAirSpike = (p.spikeT > 0 && !p.onGround);
-      if (cAirSpike || cSkKind === 'dome' || cSkKind === 'shield' || skillIsAttack(cSkKind)) {
-        p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false;
-      } else {
-        p.sendCharging = false; p.sendHoldT = 0;
-        p.sendDeep = chDeep;
-        if (chDeep) p.sendFlashT = SEND_FLASH_T;
-        if (tryToss(p)) return;
-        p.sendDeep = false;
-      }
-    }
-  }
+  // Beta 1.0.0: the old hold-charge contact fallback is GONE — a net-front TOSS press now fires on the press step itself.
   // Beta 1.0.10 TOSS INPUT BUFFER + Beta 1.0.12b 띄우기 INTENT: a buffered early press, the 0.35s toss intent from
   // ANY 띄우기 tap (even mash-dropped ones) or a held bowl button turns this body contact into tryToss / 넘기기 instead
   // of normalHit (which would knock the ball forward over the net). An airborne power spike or an active attack / guard
@@ -9712,10 +9952,23 @@ function doHit(p) {
   p.hitFlash = 0.16;
   G.hitSeq++;
   G.lastHitter = p.idx;
-  // Beta 1.0.8 tutorial step 3: a successful airborne spike over the slow hanging ball clears the step
-  if (G.tut && p.idx === 0 && G.tut.step === 3 && kind === 'spike' && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
-  // Beta 1.0.0 FINAL tutorial step 6 (점프 두 번 = 슬라이딩): a real slide dig clears the step; a plain bump reminds + re-feeds
-  if (G.tut && p.idx === 0 && G.tut.step === 6) {
+  // Beta 1.0.0 tutorial steps 3·4·5 (jump-spike center / angle SHORT / angle DEEP): an airborne spike whose recorded aim + landing
+  // fraction match the step clears it; a wrong angle reminds + re-feeds the same hanging ball
+  if (G.tut && p.idx === 0 && (G.tut.step === 3 || G.tut.step === 4 || G.tut.step === 5) && kind === 'spike' && !G.tut.spiked) {
+    var spi = p.lastSpike || { aim: 0, frac: 0 };
+    if (G.tut.step === 3) {
+      if (spi.aim === 0 && spi.frac >= 0.49 && spi.frac <= 0.61) { G.tut.spiked = true; tutMarkSuccess(); }
+      else tutMarkRetry('tutRetrySpikeCenter');
+    } else if (G.tut.step === 4) {
+      if (spi.aim > 0 && spi.frac >= 0.25 && spi.frac <= 0.39) { G.tut.spiked = true; tutMarkSuccess(); }
+      else tutMarkRetry('tutRetrySpikeShort');
+    } else {
+      if (spi.aim < 0 && spi.frac >= 0.79 && spi.frac <= 0.93) { G.tut.spiked = true; tutMarkSuccess(); }
+      else tutMarkRetry('tutRetrySpikeDeep');
+    }
+  }
+  // Beta 1.0.0 tutorial step 9 (점프 두 번 = 슬라이딩): a real slide dig clears the step; a plain bump reminds + re-feeds
+  if (G.tut && p.idx === 0 && G.tut.step === 9) {
     if (kind === 'dig') tutMarkSuccess();
     else if (kind !== 'spike' && kind !== 'cushion') tutMarkRetry('tutRetryDive');
   }
@@ -9916,6 +10169,9 @@ function powerSpike(p, out) {
     var sol = solveSkillShot(b.x, b.y, out, vxAbs, span, eg, skDef.minVxMix);
     if (!sol) return false;
     vx = sol.vx; vy = sol.vy;
+    var skAimUsed = (skShot === 'thunder') ? 0 : (p.spikeAim | 0);   // 썬더는 half−70 고정 (aim 무시) — 나머지 공격 스킬은 각도 조절 반영
+    p.lastSpike = { aim: skAimUsed, frac: out > 0 ? (sol.groundX - cx) / cx : (cx - sol.groundX) / cx, skill: true };
+    if (skAimUsed !== 0) spawnSpikeAimCallout(p, skAimUsed);
     b.vx = vx; b.vy = vy;
     b.fiery = 1.1; b.flame = fl;
     b.spin = mods.spin ? out * (mods.spinRate || 26) : 0;
@@ -9938,49 +10194,86 @@ function powerSpike(p, out) {
     if (p.char === 'berry' || p.char === 'grape' || p.char === 'lemong') passiveCallout(p, b.x, b.y - 42);
     return true;
   }
-  // ---- normal (non-ultimate) power spike — unchanged v3.2 physics ----
+  // ---- normal (non-ultimate) power spike — Beta 1.0.0: angle bands widened (fair, saveable) ----
   var aim = clamp((b.x - p.x) * out / 34, -1, 1);
   var baseSpan = clamp(half * 0.5 + 105 * aim, 96, half - 44);
   var spanN;
-  // Aiming (v2.0): no direction held = clean forward diagonal to mid court;
-  // holding toward the net = steeper / shorter; holding away from the net = deeper.
-  // Beta 1.0.19 (matcha): holding toward the net used to plant the ball almost vertically right behind the tape — the
-  // steep short cut is eased a little so the smash stays a readable diagonal.
-  if (p.spikeAim > 0) spanN = baseSpan * (p.char === 'matcha' ? 0.82 : 0.62);
-  else if (p.spikeAim < 0) spanN = baseSpan * 1.24;
-  else spanN = half * 0.56;
-  // a steep cut dips harder with a slightly slower horizontal ball; grape always cuts sharper
+  // Beta 1.0.0 스파이크 각도 조절 체감 강화 (사용자 확정):
+  //   방향 없음(중립) → 상대 코트 가운데 55% (52~58%)
+  //   앞(네트 쪽) → 짧고 가파른 컷 26~38% (말차 30~38% — 네트 바로 밑 수직 낙하/땅 박힘 방지 유지, 포도는 밴드 안 짧은 쪽)
+  //   뒤(우리 쪽) → 깊은 코너샷 80~92% (코트 아웃 없음 · 슬라이딩/이동으로 충분히 받을 수 있는 거리)
+  var bq = clamp((baseSpan / half - 0.32) / 0.36, 0, 1);   // contact geometry 0..1 (ball ahead of the player → bigger)
+  if (p.spikeAim > 0) {
+    if (p.char === 'matcha') spanN = half * (SPIKE_AIM_SHORT_LO + 0.04 + (SPIKE_AIM_SHORT_HI - SPIKE_AIM_SHORT_LO - 0.04) * bq);
+    else if (p.char === 'grape') spanN = half * (SPIKE_AIM_SHORT_LO + (SPIKE_AIM_SHORT_HI - SPIKE_AIM_SHORT_LO) * 0.55 * bq);
+    else spanN = half * (SPIKE_AIM_SHORT_LO + (SPIKE_AIM_SHORT_HI - SPIKE_AIM_SHORT_LO) * bq);
+  } else if (p.spikeAim < 0) {
+    spanN = half * (SPIKE_AIM_DEEP_LO + (SPIKE_AIM_DEEP_HI - SPIKE_AIM_DEEP_LO) * bq);
+  } else spanN = half * SPIKE_AIM_NEUTRAL_FRAC;
+  // a steep cut dips harder with a slightly slower horizontal ball
   var aimSpeed = (p.spikeAim > 0 ? 0.74 : 1);   // Beta 1.0.17: no mods.steep speed penalty (full 940 for Grape)
-  // Beta 1.0.19 (matcha): a minimum landing distance from the tape — a matcha spike may never die right at the net.
-  spanN = clamp(spanN * mods.steep, p.char === 'matcha' ? half * 0.30 : 82, half - 30);
+  // hard clamp: never inside 82px of the tape, never past the back-wall pad (half − 26)
+  spanN = clamp(spanN, 82, half - 26);
   var target = cx + out * spanN;
   var dist = Math.abs(target - b.x);
   // Beta 1.0.17: removed dead serve branch (a serve touch is always normalHit since Beta 1.0.13) + removed the
   // mods.steep speed penalty from aimSpeed — Grape now spikes at full speed (steep still shortens the landing span).
   var baseVx = 940 * mods.spikeMul * aimSpeed * spd;
-  var T = clamp(dist / Math.max(120, baseVx), 0.22, 0.62);
-  vx = out * baseVx; vy = (landY - b.y - 0.5 * eg * T * T) / T;
-  // 1) straight blazing spike — arcs just over the tape if the ball sits low
-  vmax = netVyLimit(b.x, b.y, out, baseVx, 8, eg);
-  if (vy > vmax) vy = vmax;
-  vy = clamp(vy, -550 * spd, 426 * spd);   // Beta 1.0.20: 620/480 × 0.8867
-  pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
-  var good = pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24);
-  // 2) awkward (low / too close to the net) contact → lift a higher arc to the open spot
+  var vyLo = -550 * spd, vyHi = 426 * spd;   // Beta 1.0.20: 620/480 × 0.8867
+  var Tfast = Math.max(0.16, dist / Math.max(120, baseVx));
+  var solved = false, Ttry = Tfast, tvx, tvy, tApex, tFrac;
+  // accepted landing band (fraction of the opponent half) for this aim — slightly looser than the target so the straight
+  // blazing spike is kept whenever it lands inside the band
+  var bandLo = p.spikeAim > 0 ? (p.char === 'matcha' ? 0.29 : 0.25) : (p.spikeAim < 0 ? 0.79 : 0.50);
+  var bandHi = p.spikeAim > 0 ? 0.39 : (p.spikeAim < 0 ? 0.93 : 0.60);
+  // Beta 1.0.0: pick the FASTEST arc whose landing really sits in the aim band while clearing the tape and ceiling.
+  //   T = Tfast reproduces the old straight blazing spike (vy clamped at the tape limit as before); a tape-blocked or far
+  //   contact lengthens T slightly (still a crisp, fast ball) — the landing always respects the 26–38 / 50–60 / 80–93% bands.
+  for (var ti = 0; ti < 50 && Ttry <= 1.35; ti++) {
+    tvx = (target - b.x) / Ttry;
+    if (tvx * out >= 120) {
+      tvy = (landY - b.y - 0.5 * eg * Ttry * Ttry) / Ttry;
+      vmax = netVyLimit(b.x, b.y, out, Math.abs(tvx), 4, eg);
+      if (tvy > vmax) tvy = vmax;
+      if (tvy >= vyLo && tvy <= vyHi) {
+        tApex = tvy < 0 ? b.y - (tvy * tvy) / (2 * eg) : b.y;
+        if (tApex >= 34) {
+          pr = predictBall({ x: b.x, y: b.y, vx: tvx, vy: tvy }, G.vw, netTopY(), 4, out, eg);
+          if (pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24)) {
+            tFrac = out > 0 ? (pr.groundX - cx) / cx : (cx - pr.groundX) / cx;
+            if (tFrac >= bandLo && tFrac <= bandHi && !pr.wallHit) { vx = tvx; vy = tvy; solved = true; break; }
+          }
+        }
+      }
+    }
+    Ttry = ti < 20 ? Ttry * 1.03 : Ttry + 0.025;
+  }
+  var good = solved;
+  // fallback (band target impossible from this contact — e.g. a ball scraped right at the net): the old safe-arc search
   if (!good) {
-    good = false;
-    for (k = 0; k < 30; k++) {
-      T += 0.05;
-      vx = (target - b.x) / T;
-      vy = (landY - b.y - 0.5 * eg * T * T) / T;
-      vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8, eg);
-      if (vy > vmax) continue;
-      pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
-      if (pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24)) { good = true; break; }
-      if (T >= 1.5) break;
+    var T = clamp(dist / Math.max(120, baseVx), 0.22, 0.62);
+    vx = out * baseVx; vy = (landY - b.y - 0.5 * eg * T * T) / T;
+    vmax = netVyLimit(b.x, b.y, out, baseVx, 8, eg);
+    if (vy > vmax) vy = vmax;
+    vy = clamp(vy, vyLo, vyHi);
+    pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
+    good = pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24);
+    if (!good) {
+      for (k = 0; k < 30; k++) {
+        T += 0.05;
+        vx = (target - b.x) / T;
+        vy = (landY - b.y - 0.5 * eg * T * T) / T;
+        vmax = netVyLimit(b.x, b.y, out, Math.abs(vx), 8, eg);
+        if (vy > vmax) continue;
+        pr = predictBall({ x: b.x, y: b.y, vx: vx, vy: vy }, G.vw, netTopY(), 4, out, eg);
+        if (pr.groundT !== null && (out > 0 ? pr.groundX > cx + 24 : pr.groundX < cx - 24)) { good = true; break; }
+        if (T >= 1.5) break;
+      }
     }
   }
   if (!good) return false;   // caller falls back to a normal bump
+  var landFracN = out > 0 ? (pr.groundX - cx) / cx : (cx - pr.groundX) / cx;
+  p.lastSpike = { aim: p.spikeAim | 0, frac: landFracN, skill: false };
   b.vx = vx; b.vy = vy;
   b.fiery = 1.1;
   b.flame = fl;
@@ -9992,6 +10285,7 @@ function powerSpike(p, out) {
   sfx('pow');
   p.spikeT = 0; p.spikeBuf = 0; p.sq = -0.22;
   for (var i = 0; i < 8; i++) spawnFlame(b.x, b.y, fl);
+  if (p.spikeAim !== 0) spawnSpikeAimCallout(p, p.spikeAim);   // Beta 1.0.0: tiny clean "짧게! / 깊게!" cue when the angle control is used
   // v2.1: Berry / Grape / Lemong fire their passive callout on a successful power spike
   if (p.char === 'berry' || p.char === 'grape' || p.char === 'lemong') passiveCallout(p, b.x, b.y - 42);
   return true;
@@ -10243,10 +10537,21 @@ function updateAI(p, dt, cfgOverride) {
   // TOSS setup: zero touches and a LOW ball dropping into the TOSS reach → pop it up so the next touch
   // can be a jump-spike combo (a high ball instead goes straight to the jump-spike).
   if (active && G.phase === 'rally' && myTouch === 0 && p.onGround && !p.jumpEdge && p.recoverT <= 0 && p.diveT <= 0 && p.aiWait <= 0 && p.aiTossWill && b.vy > 0 && b.y > GROUNDY - 85 && canTossNow(p)) {   // Beta 1.0.20: 96 × 0.8867   // Beta 1.0.17: attract hard-AI also uses TOSS → jump-spike combos
-    // Beta 1.0.12: the AI plants its feet for the TOSS — a neutral 띄우기 (b.vx = 0), never a directional nudge / net-front send
+    // Beta 1.0.0 3-way TOSS: inside the net-front zone a neutral TOSS is a SHORT send — the AI picks the depth on purpose:
+    // opponent deep → SHORT drop (24–32%) · opponent at the net → LONG deep pass (76–88%). Outside the zone it is the usual
+    // neutral 띄우기 combo starter.
     p.holdL = false; p.holdR = false;
-    p.tossEdge = true;
-    if (cfg.comboFinish) { p.aiComboT = 1.6; p.aiWillSpike = true; p.aiCanJump = true; p.aiHotOk = true; }   // Beta 1.0.19: never let our own toss die
+    if (isSendZone(p)) {
+      var aiOppT = P[1 - p.idx];
+      var aiOppDepthT = aiOppT ? Math.abs(aiOppT.x - cx) / half : 0.4;
+      p.sendIntent = 1; p.sendDeep = aiOppDepthT <= 0.52;   // opponent deep → short drop; opponent up front → long deep pass
+      p.sendBufT = Math.max(p.sendBufT || 0, SEND_BUF);
+      p.tossEdge = true;
+    } else {
+      p.sendIntent = 0; p.sendDeep = false;
+      p.tossEdge = true;
+      if (cfg.comboFinish) { p.aiComboT = 1.6; p.aiWillSpike = true; p.aiCanJump = true; p.aiHotOk = true; }   // Beta 1.0.19: never let our own toss die
+    }
   }
 }
 
@@ -10333,7 +10638,7 @@ function stepSim(dt) {
   G.spikeTele[1] = spikeTelegraph(P[1]);
   // Beta 1.0.8: during the guided tutorial only the step's own control glows — the hover/TOSS/SKILL steps
   // (Beta 1.0.18: 2 TOSS · 4 DROP · 5 DEEP · 7 SKILL) never flash 지금! on the SPIKE button.
-  if (G.tut && (G.tut.step === 2 || G.tut.step === 4 || G.tut.step === 5 || G.tut.step === 7)) { G.spikeTele[0] = { on: false, level: 0 }; G.spikeTele[1] = { on: false, level: 0 }; }
+  if (G.tut && (G.tut.step === 2 || G.tut.step === 6 || G.tut.step === 7 || G.tut.step === 8 || G.tut.step === 10)) { G.spikeTele[0] = { on: false, level: 0 }; G.spikeTele[1] = { on: false, level: 0 }; }
   // v1.0.1: TOSS pad glow when the ball is on my side inside the TOSS reach (and a 4th touch isn't coming)
   G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0]));
   G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1]));
@@ -10347,6 +10652,7 @@ var acc = 0, lastTs = 0;
 
 function update(rdt) {
   G.uiTime += rdt;
+  tickSplash(rdt);                   // Beta 1.0.0 UI v2: STUDIO 314 splash lifetime (+ first-gesture 우웅~ retry)
   tickJoystick(rdt);                 // Beta 1.0.11: joystick knob follow / snap-back easing
   updateBgmDuck(rdt);
   netGlobalTick(rdt);                // v3.0: toast lifetime + online lobby timers (frame-driven)
@@ -10581,7 +10887,7 @@ function netBlank() {
     snapOff: undefined,                 // Beta 1.0.0: min-delay offset (arrival − host capture ht) of the jitter-smooth capture timeline
     snapSeq: 0, lastSeq: 0, rttMs: -1, pingT: 0,
     inMatch: false, down: false, leaving: false, oppLeftEnd: false, pauseBy: null, applyingPause: false,
-    gin: { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0, os: 0, od: 0, si: 0, oh: 0 },      // last guest input packet (host side; o = TOSS edge · os = SEND hold-charge)
+    gin: { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0, od: 0, si: 0, sdir: 0, oh: 0 },      // last guest input packet (host side; o = TOSS edge · sdir = press-time direction)
     // v3.2 blind pick: opponent picks are NEVER sent before the host's start handshake
     myLock: false, oppLocked: false, oppPick: null, pendingStart: false,
     // Beta 1.0.15: per-side nicknames (index 0 = host/P1, 1 = guest/P2) exchanged in hello/hi + messages + snapshots
@@ -11451,7 +11757,7 @@ function onlineGuestApplyMatch(m) {
     p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.hitFlash = 0; p.diveT = 0; p.recoverT = 0; p.spikeT = 0; p.spikeBuf = 0;
     p.sq = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY; p._tx = undefined; p._ty = undefined;
     p._hvx = 0; p._predJumpAt = undefined; p._predJumpSeq = undefined; p._snapAt = undefined; p._pvy = 0;
-    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false; p.sendBufT = 0; p.sendIntent = 0; p.sendHeldNet = false;
+    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false; p.tossBuf = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false; p.sendBufT = 0; p.sendIntent = 0;
     p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0; p._predJumpDblT = 0; p._predJumpArmed = false;
     p.sg = 0; p.sk = null; p.skT = 0; p.skPow = 1; p.skillEdge = false; p.knockT = 0; p.knockDir = 0; p.skTipT = 0; p.skTipShown = false;
   }
@@ -11513,8 +11819,14 @@ function applyGuestInput() {
   P[1].tossHeldNet = !!g.oh;   // Beta 1.0.12b: guest's held bowl button keeps P2's 띄우기 intent alive on the host
   if (g.j) { P[1].jumpQueued = Math.min(4, (P[1].jumpQueued | 0) + (g.j | 0)); g.j = 0; }   // Beta 1.0.0 FINAL: 점프 탭을 하나씩 물리 스텝에서 jumpEdge 로 풀어 더블탭 유실 방지
   if (g.s) { P[1].spikeEdge = true; g.s = 0; }
-  if (g.o) { P[1].sendDeep = !!g.od; P[1].sendIntent = g.si ? 1 : 0; if (g.si) P[1].sendBufT = Math.max(P[1].sendBufT || 0, SEND_BUF); P[1].tossEdge = true; g.o = 0; }    // v1.0.1 guest TOSS press; Beta 1.0.12 g.od = 길게(deep) / 짧게; Beta 1.0.0 g.si = guest SEND intent
-  P[1].sendHeldNet = !!g.os;   // Beta 1.0.0 FINAL ③: guest hold-charge — host waits for o=1 instead of auto-firing from oh
+  if (g.o) {   // guest TOSS press: 3-way press-time shot (od = deep 1 / short 0 · si = SEND intent · sdir = −1 back / 0 neutral / +1 front)
+    var gSdir = (typeof g.sdir === 'number') ? (g.sdir | 0) : (g.si ? 1 : 0);
+    P[1].sendDir = gSdir;
+    P[1].sendIntent = (typeof g.si === 'number') ? (g.si ? 1 : 0) : (gSdir >= 0 ? 1 : 0);
+    P[1].sendDeep = (typeof g.od === 'number') ? !!g.od : (gSdir > 0);
+    if (P[1].sendIntent) P[1].sendBufT = Math.max(P[1].sendBufT || 0, SEND_BUF);
+    P[1].tossEdge = true; g.o = 0;
+  }
   if (g.u) { P[1].skillEdge = true; g.u = 0; }   // v3.2 guest SKILL press → host fires P2's ultimate
 }
 function netPackPlayerSnap(p) {
@@ -11901,34 +12213,31 @@ function netGuestSendInput(rdt) {
   var p = P[1];
   var l = p.holdL ? 1 : 0, r = p.holdR ? 1 : 0;
   var j = p.jumpEdge ? 1 : 0, s = p.spikeEdge ? 1 : 0, u = p.skillEdge ? 1 : 0, o = p.tossEdge ? 1 : 0;
-  // Beta 1.0.12: the guest resolves its own 넘기기 hold-charge locally (짧게 tap / 길게 hold) → od tells the host which
-  // depth the resolved toss edge is (1 = deep 길게, 0 = short 짧게 / plain 띄우기). Existing fields are untouched.
+  // Beta 1.0.0 3-way TOSS: a net-front press fires IMMEDIATELY (no hold-charge to resolve) — the packet carries the press-time
+  // depth (od) + SEND intent (si) AND the direction held at press (sdir: −1 back / 0 neutral / +1 front, own-court view).
   var od = (o && p.sendDeep) ? 1 : 0;
-  // Beta 1.0.0: the guest's SEND intent captured at PRESS time (host uses it instead of re-judging the hold at arrival)
   var si = o ? (p.sendIntent ? 1 : 0) : 0;
+  var sdir = o ? tossNetAim(p) : 0;
   // Beta 1.0.12b: is the guest physically holding the bowl button/key? (lets the host keep the 0.35s 띄우기 intent alive)
-  var oh = (controlPressed(1, 'toss') || p.sendCharging) ? 1 : 0;
-  // Beta 1.0.0 FINAL ③: guest is in the local 넘기기 hold-charge → host waits for the resolved o=1 edge (no double evaluation)
-  var os = p.sendCharging ? 1 : 0;
-  if (p.sendCharging) p.sendBufT = Math.max(p.sendBufT || 0, SEND_BUF);   // guest-side SEND_BUF stays armed while charging
+  var oh = controlPressed(1, 'toss') ? 1 : 0;
   if (j) p.jumpEdge = false;
   if (s) p.spikeEdge = false;
   if (u) p.skillEdge = false;
   if (o) { p.tossEdge = false; p.sendBufT = SEND_BUF; }
   var dir = r - l;
   var aim = -dir * p.side;           // +1 = toward the net, -1 = away, 0 = neutral diagonal
-  var key = '' + l + r + j + s + u + o + oh + si + os;
+  var key = '' + l + r + j + s + u + o + oh + si;
   net.inT += rdt;
   // Beta 1.0.0: +2ms slack on the heartbeat boundary (float rounding made the 30Hz heartbeat an effective 24Hz on PC)
-  if (j || s || u || o || os !== (net.lastOs | 0) || key !== net.lastInKey || net.inT >= ONLINE_IN_DT - 0.002) {
-    net.inT = 0; net.lastInKey = key; net.lastOs = os;
+  if (j || s || u || o || key !== net.lastInKey || net.inT >= ONLINE_IN_DT - 0.002) {
+    net.inT = 0; net.lastInKey = key;
     // Beta 1.0.0: every input packet carries a sequence number n; the host echoes the last processed n as snapshot `ia`,
     // and the guest stores the predicted jelly state at send time so that ack can be compared apples-to-apples.
     net.inSeq = (net.inSeq | 0) + 1;
     if (!net.inHist) net.inHist = [];
     net.inHist.push({ n: net.inSeq, x: p.x, y: p.y });
     if (net.inHist.length > ONLINE_GUEST_IN_HIST) net.inHist.shift();
-    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, od: od, oh: oh, os: os, aim: aim, si: si, n: net.inSeq });
+    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, od: od, oh: oh, aim: aim, si: si, sdir: sdir, n: net.inSeq });
   }
 }
 // Beta 1.0.0 (다환경 검증): immediate input flush — press/release/direction change goes out in the SAME event instead of
@@ -11996,10 +12305,9 @@ function updateGuest(rdt) {
   net.clkLocal += rdt;
   gatherInputs();
   netPredictGuest(rdt);          // Beta 1.0.7: guest P2 responds instantly to local input (host = authority)
-  // Beta 1.0.12: guest's own 넘기기 hold-charge ticks with frame time (0.18s → lengthens to 길게 / deep edge)
-  if (G.screen === 'playing' && G.phase === 'rally') tickSendCharge(P[1], rdt);
-  else { P[1].sendCharging = false; P[1].sendHoldT = 0; }
+  // Beta 1.0.0 3-way TOSS: the guest's press already fired locally with its captured intent/depth (host remote 3-way TOSS for P2)
   if (P[1].sendBufT > 0) { P[1].sendBufT -= rdt; if (P[1].sendBufT < 0) P[1].sendBufT = 0; }
+  if (P[1].sendFlashT > 0) { P[1].sendFlashT -= rdt; if (P[1].sendFlashT < 0) P[1].sendFlashT = 0; }
   netGuestSendInput(rdt);
   netPingTick(rdt);
   var now = net.clkLocal;
@@ -12307,9 +12615,8 @@ function handleNetData(m) {
       net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
       if (m.j) net.gin.j = Math.min(4, (net.gin.j | 0) + 1);   // Beta 1.0.0 FINAL: 탭 횟수 누적 (같은 프레임에 몰려 도착해도 더블탭 유지)
       if (m.s) net.gin.s = 1;
-      if (m.o) { net.gin.o = 1; net.gin.od = m.od ? 1 : 0; net.gin.si = m.si ? 1 : 0; }
+      if (m.o) { net.gin.o = 1; net.gin.od = m.od ? 1 : 0; net.gin.si = m.si ? 1 : 0; net.gin.sdir = (m.sdir > 0 ? 1 : (m.sdir < 0 ? -1 : 0)); }
       net.gin.oh = m.oh ? 1 : 0;
-      net.gin.os = m.os ? 1 : 0;   // Beta 1.0.0 FINAL ③: guest 넘기기 hold-charge flag
       if (m.u) net.gin.u = 1;
       net.gin.aim = m.aim > 0 ? 1 : (m.aim < 0 ? -1 : 0);
       break;
@@ -12465,7 +12772,11 @@ function onlineCodeKeyEvent(ev) {
 
 /* ---------------- DOM bindings for the online lobby ---------------- */
 function initOnlineUI() {
-  bindButton('btnOnline', function () { openOnline(); });
+  bindButton('btnOnline', function () { closeTitleModals(); openOnline(); });
+  // Beta 1.0.0 UI v2: 초대코드 대전 목표 점수 (7/11/15) — lobby row shares G.pts with the PLAY modal
+  bindButton('onPt-7', function () { setPts(7); });
+  bindButton('onPt-11', function () { setPts(11); });
+  bindButton('onPt-15', function () { setPts(15); });
   bindButton('onClose', function () { onlineCancel(); });
   bindButton('btnHost', function () { onlineCreateRoom(); });
   bindButton('btnJoin', function () { onlineJoinRoom(onlineCodeValue()); });
@@ -12533,7 +12844,7 @@ function grabEls() {
     'btnStart', 'btnMuteT', 'btnRotT', 'btnHelpT', 'btnLangT', 'lgKo', 'lgEn', 'logoEn', 'logoKo', 'logoSub', 'lblMode', 'lblAi', 'lblPts',
     'tBest', 'tBestL', 'tFootTail', 'bgmPill', 'verTag', 'help', 'helpTitle', 'helpGrid', 'btnHelpClose',
     'helpTab0', 'helpTab1', 'helpTab2', 'helpPane0', 'helpPane1', 'helpPane2', 'helpRows0', 'helpRows1', 'helpRows2',
-    'sendHead', 'sendShortT', 'sendShortB', 'sendDeepT', 'sendDeepB', 'sendNote',
+    'sendHead', 'sendShortT', 'sendShortB', 'sendDeepT', 'sendDeepB', 'sendBackT', 'sendBackB', 'sendNote',
     'skillHow', 'skillHowTitle', 'skillHowList', 'pause', 'pauseTitle', 'pauseScore', 'btnResume', 'btnQuit',
     'matchEnd', 'meEmoji', 'meTitle', 'meScore', 'meSub', 'btnRematch', 'btnHome', 'bgm', 'btnChars', 'charNow',
     'meStage', 'meChips', 'meChipRally', 'meChipSkill', 'meChipAce', 'meChipLose', 'btnEndChars',
@@ -12550,7 +12861,10 @@ function grabEls() {
     'onPick-lemong', 'onPick-soda', 'onPick-berry', 'onPick-matcha', 'onPick-grape', 'onPick-peach',
     // Beta 1.0.8/1.0.9: top HUD 패드 ON/OFF toggle + 15-second tutorial chrome + PC keyboard hint bar
     'btnPadH', 'btnTutT', 'btnTutSkip', 'tutDone', 'tutDoneTitle', 'tutDoneSub', 'btnTutPlay', 'btnTutHome',
-    'keyBar'];
+    'keyBar',
+    // Beta 1.0.0 UI v2: splash intro + clean main screen (play/settings modals · hero card · online lobby points)
+    'splash', 'playModal', 'playClose', 'btnPlay', 'btnSettings', 'setModal', 'setClose', 'heroCardImg', 'heroCardLabel',
+    'playTitle', 'setTitle', 'setSoundLbl', 'setScreenLbl', 'setLangLbl', 'setCtrlLbl', 'onPtsRow', 'onPtsLbl', 'onPt-7', 'onPt-11', 'onPt-15'];
   for (var i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
   el.canvas = el.game;
 }
@@ -12569,8 +12883,9 @@ function helpP2Text() {
   return curLang() === 'en' ? n + ' (Right · P2)' : n + ' (오른쪽 · P2)';
 }
 function updateCharUI() {
-  setText('btnChars', tr('btnChars'));
   setText('charNow', charMatchupText());
+  // (Beta 1.0.0 UI v2: #btnChars is now the hero card <img + label> — its label is painted by paintHeroCard())
+  if (typeof paintHeroCard === 'function') paintHeroCard();   // Beta 1.0.0 UI v2: left hero card follows P1's pick
   if (el.helpGrid) {
     el.helpGrid.innerHTML = '<div><b class="p1">' + helpP1Text() + '</b>' + tr('helpP1Body') + '</div>' +
       '<div><b class="p2">' + helpP2Text() + '</b>' + tr('helpP2Body') + '</div>';
@@ -12579,14 +12894,14 @@ function updateCharUI() {
 /* ============================================================
    Beta 1.0.18 — clean 3-tab rules modal (HELP):
      tab 0 조작법 / Controls   : dynamic P1·P2 control cards + 4 short control rows
-     tab 1 네트·스킬 / Net & Skills : net-front 넘기기 (톡! 짧게 <0.18s / 꾹! 길게 ≥0.18s) + ⚡ skill guide + gauge / 3-touch / preview
+     tab 1 네트·스킬 / Net & Skills : net-front 3-way 띄우기 (중립=짧게 · 앞=길게 · 뒤=뒤로 띄우기) + 스파이크 각도 팁 + ⚡ skill guide + gauge / 3-touch / preview
      tab 2 규칙 / Rules        : scoring · serve · matchup · rally rush · blind pick
    Each row is one short line (title + description). All copy lives in I18N ko/en — paintHelp() repaints instantly on 한|EN.
    ============================================================ */
 var HELP_TAB_COUNT = 3;
 var HELP_ROWS = [
-  [['🏃', 'helpR0_1t', 'helpR0_1d'], ['🥣', 'helpR0_2t', 'helpR0_2d'], ['⚡', 'helpR0_3t', 'helpR0_3d'], ['🛝', 'helpR0_4t', 'helpR0_4d']],
-  [['⚡', 'helpR1_1t', 'helpR1_1d'], ['🖐', 'helpR1_2t', 'helpR1_2d'], ['🎬', 'helpR1_3t', 'helpR1_3d']],
+  [['🏃', 'helpR0_1t', 'helpR0_1d'], ['🥣', 'helpR0_2t', 'helpR0_2d'], ['⚡', 'helpR0_3t', 'helpR0_3d'], ['🏐', 'helpR0_5t', 'helpR0_5d'], ['🛝', 'helpR0_4t', 'helpR0_4d']],
+  [['⚡', 'helpR1_1t', 'helpR1_1d'], ['🖐', 'helpR1_2t', 'helpR1_2d'], ['🎯', 'helpR1_4t', 'helpR1_4d'], ['🎬', 'helpR1_3t', 'helpR1_3d']],
   [['🏆', 'helpR2_1t', 'helpR2_1d'], ['🎯', 'helpR2_2t', 'helpR2_2d'], ['🔥', 'helpR2_3t', 'helpR2_3d'], ['🚀', 'helpR2_4t', 'helpR2_4d'], ['🙈', 'helpR2_5t', 'helpR2_5d']]
 ];
 function helpRowHTML(icon, title, desc) {
@@ -12613,6 +12928,8 @@ function paintHelp() {
   if (el.sendShortB) el.sendShortB.innerHTML = tr('sendShortB');
   if (el.sendDeepT) el.sendDeepT.textContent = tr('sendDeepT');
   if (el.sendDeepB) el.sendDeepB.innerHTML = tr('sendDeepB');
+  if (el.sendBackT) el.sendBackT.textContent = tr('sendBackT');
+  if (el.sendBackB) el.sendBackB.innerHTML = tr('sendBackB');
   if (el.sendNote) el.sendNote.innerHTML = tr('sendNote');
   if (el.skillHowTitle) el.skillHowTitle.innerHTML = tr('skillHowTitle');
   if (el.skillHowList) {
@@ -12726,6 +13043,7 @@ function handleSelectTap(vx, vy) {
 function openSelect() {
   resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when opening character select
   resetHudMenu();             // Beta 1.0.14: collapse the ≡ menu when opening character select
+  closeTitleModals();         // Beta 1.0.0 UI v2
   G.screen = 'select'; G.attract = true; G.paused = false; G.pickSlot = 0;
   G.blindRevealT = 0;
   G.skillPrev = null; G.skillPrevStart = 0;
@@ -13020,11 +13338,13 @@ function updateTitleUI() {
   on('ai-easy', G.ai === 'easy'); on('ai-normal', G.ai === 'normal'); on('ai-hard', G.ai === 'hard');
   on('pt-7', G.pts === 7); on('pt-11', G.pts === 11); on('pt-15', G.pts === 15);
   if (el.rowAi) el.rowAi.classList.toggle('off', G.mode !== '1p');
+  on('onPt-7', G.pts === 7); on('onPt-11', G.pts === 11); on('onPt-15', G.pts === 15);   // Beta 1.0.0 UI v2: online lobby 목표 점수 row
   if (el.tBest) el.tBest.textContent = String(G.bestWin || 0);
   updateMuteUI();
   updateLandUI();
   updatePadHudUI();
   updateCharUI();
+  paintHeroCard();
 }
 // Repaint every visible string (DOM + <title>) for the active language.  Canvas text
 // follows automatically because the renderer reads tr()/trf() each frame.
@@ -13043,6 +13363,17 @@ function applyLang() {
   setText('pt-7', trf('ptsN', { n: 7 })); setText('pt-11', trf('ptsN', { n: 11 })); setText('pt-15', trf('ptsN', { n: 15 }));
   setText('btnStart', tr('btnStart'));
   setText('btnHelpT', tr('btnHelpT'));
+  // Beta 1.0.0 UI v2 — clean main screen · PLAY / SETTINGS modals · online lobby 목표 점수
+  setText('btnPlay', tr('btnPlay'));
+  setText('btnSettings', tr('btnSettings'));
+  setText('playTitle', tr('playTitle'));
+  setText('setTitle', tr('setTitle'));
+  setText('setSoundLbl', tr('setSoundLbl'));
+  setText('setScreenLbl', tr('setScreenLbl'));
+  setText('setLangLbl', tr('setLangLbl'));
+  setText('setCtrlLbl', tr('setCtrlLbl'));
+  setText('onPtsLbl', tr('lblPts'));
+  setText('onPt-7', trf('ptsN', { n: 7 })); setText('onPt-11', trf('ptsN', { n: 11 })); setText('onPt-15', trf('ptsN', { n: 15 }));
   // Beta 1.0.14: ≡ menu popover row labels follow the language
   setText('btnCtrlH', tr('ctrlTitle'));
   setText('btnHelp', tr('btnHelpT'));
@@ -13401,6 +13732,7 @@ function showHelp(v) {
   el.help.classList.toggle('hidden', !v);
   if (v) {
     resetHudMenu();           // Beta 1.0.14: the ≡ menu collapses when the rules panel opens
+    closeTitleModals();       // Beta 1.0.0 UI v2: rules overlay opens from the clean main screen
     setHelpTab(0, false);     // Beta 1.0.18: always open on the first tab (조작법 / Controls)
     if (G.screen === 'playing' && !G.paused) {
       helpPausedGame = true; G.paused = true; clearInputs();
@@ -13579,9 +13911,187 @@ function showTutDoneUI() {
   if (el.btnTutSkip && el.btnTutSkip.classList) el.btnTutSkip.classList.add('hidden');
   if (el.tutDone.classList) el.tutDone.classList.remove('hidden');
 }
+/* ============================================================
+   Beta 1.0.0 UI v2 — STUDIO 314 splash intro + 우웅~ synth hum
+   ------------------------------------------------------------
+   · Screen-space DOM overlay (#splash, never rotated/scaled with the stage) → the π + STUDIO 314 + piegame
+     block sits at x=50% / y=50% on every viewport (mobile portrait / landscape / PC).
+   · Plays ONCE per page load (boot only — goTitle / rematch never re-show it).
+   · Any tap / click / key skips it instantly (document capture gesture → onUserGesture → splashSkip).
+   · 우웅~: warm low swell (D2 62→73.42Hz) blooming into a D-major chord (D3·A3·D4·F#4·A4) through a
+     low-pass that opens and closes — 1.05s, peak ≤ 0.447 pre-master (≈ -7 dBFS, never clips), follows 소리 mute.
+   ============================================================ */
+var SPLASH_TOTAL = 1.7;            // s — fade-in 0.44 · hold 0.75 · fade-out 0.51 (matches the CSS 1.7s keyframes)
+var SPLASH_DUR = 1.05;             // 우웅~ length (s) — inside the requested 0.9–1.2s window
+var SPLASH_SFX = {
+  dur: SPLASH_DUR,
+  peak: 0.17,                      // loudest voice (D2 sub) — total 0.447 pre-master
+  voices: [
+    { type: 'sine',     f0: 62.00,  f1: 73.42,  delay: 0.00, dur: 1.05, vol: 0.170 },   // 묵직한 저음: D2 sub swell 62→73.42Hz
+    { type: 'sawtooth', f0: 146.83, f1: 146.83, delay: 0.05, dur: 0.98, vol: 0.055 },   // D3 warm saw body
+    { type: 'triangle', f0: 220.00, f1: 220.00, delay: 0.10, dur: 0.92, vol: 0.075 },   // A3
+    { type: 'sine',     f0: 293.66, f1: 293.66, delay: 0.15, dur: 0.86, vol: 0.065 },   // D4
+    { type: 'sine',     f0: 369.99, f1: 369.99, delay: 0.20, dur: 0.80, vol: 0.050 },   // F#4 (warm major colour)
+    { type: 'sine',     f0: 440.00, f1: 440.00, delay: 0.25, dur: 0.76, vol: 0.032 }    // A4 shimmer
+  ]
+};
+function splashSchedule() {
+  if (!audio.ready || !audio.ctx || G.muted || G.splashSfxPlayed) return false;
+  try {
+    var ac = audio.ctx, t0 = ac.currentTime, S = SPLASH_SFX, i;
+    // warm low-pass: opens with the swell (340 → 1800Hz) then closes softly to 520Hz (PS1/Switch-style hum)
+    var lp = null;
+    if (ac.createBiquadFilter) {
+      try {
+        lp = ac.createBiquadFilter(); lp.type = 'lowpass';
+        if (lp.Q) lp.Q.value = 0.7;
+        lp.frequency.setValueAtTime(340, t0);
+        lp.frequency.exponentialRampToValueAtTime(1800, t0 + 0.30);
+        lp.frequency.exponentialRampToValueAtTime(520, t0 + S.dur);
+        lp.connect(audio.master);
+      } catch (e1) { lp = null; }
+    }
+    var dest = lp || audio.master;
+    for (i = 0; i < S.voices.length; i++) {
+      var v = S.voices[i];
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = v.type;
+      var tv = t0 + v.delay;
+      o.frequency.setValueAtTime(Math.max(20, v.f0), tv);
+      if (v.f1 !== v.f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, v.f1), tv + v.dur * 0.85);
+      g.gain.setValueAtTime(0.0001, tv);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v.vol), tv + 0.16);                // soft 0.16s swell (no click)
+      g.gain.setValueAtTime(Math.max(0.0002, v.vol * 0.92), tv + v.dur * 0.52);              // gentle sustain
+      g.gain.exponentialRampToValueAtTime(0.0006, tv + v.dur);                               // long warm release
+      o.connect(g); g.connect(dest);
+      o.start(tv); o.stop(tv + v.dur + 0.05);
+    }
+    G.splashSfxPlayed = true; G.splashSfxPending = false;
+    return true;
+  } catch (e) { return false; }
+}
+// Try to play 우웅~ now; if the browser has not allowed audio yet (suspended / no gesture), arm a retry on resume().
+function playSplashSfx() {
+  if (G.muted || G.splashSfxPlayed) return false;
+  initAudio();
+  var ac = audio.ctx;
+  if (!audio.ready || !ac) return false;
+  if (ac.state === 'suspended') {
+    G.splashSfxPending = true;
+    try {
+      var pr = ac.resume && ac.resume();
+      if (pr && pr.then) pr.then(function () {
+        if (G.splashSfxPending && !G.splashSfxPlayed && !G.muted) splashSchedule();
+      });
+    } catch (e) {}
+    return false;
+  }
+  return splashSchedule();
+}
+function finishSplash(skipped) {
+  if (!G.splashOn) return false;
+  G.splashOn = false; G.splashT = 0;
+  G.splashGrace = skipped ? 0.6 : 0;      // brief BGM grace after a skip tap so 우웅~ rings out cleanly
+  if (el.splash && el.splash.classList) el.splash.classList.add('hidden');
+  return true;
+}
+function splashSkip() {
+  if (!G.splashOn) return false;
+  if (!G.splashSfxPlayed && !G.muted) playSplashSfx();
+  finishSplash(true);
+  return true;
+}
+function tickSplash(rdt) {
+  if (G.splashGrace > 0) { G.splashGrace -= rdt; if (G.splashGrace < 0) G.splashGrace = 0; }
+  if (!G.splashOn) return;
+  G.splashT += rdt;
+  if (!G.splashSfxPlayed && !G.splashSfxPending && !G.muted && G.splashT >= 0.06) playSplashSfx();
+  if (G.splashT >= SPLASH_TOTAL) finishSplash(false);
+}
+
+/* ============================================================
+   Beta 1.0.0 UI v2 — main-screen PLAY / SETTINGS modals + hero card
+   ============================================================ */
+// ★ 일러스트레이터 교체 슬롯 — 이 문자열 하나만 바꾸면 메인 화면 캐릭터 카드 그림이 통째로 바뀐다.
+//   예: HERO_CARD_ART_URL = 'assets/hero-card.png';  (빈 문자열 = 현재 P1 젤리의 인게임 스프라이트를 자동 렌더)
+var HERO_CARD_ART_URL = '';
+var heroCardCache = {};
+function drawHeroSpriteDataUrl(charId) {
+  // draws the REAL in-game full-body jelly (drawPlayer) into a transparent square canvas → PNG data URL
+  try {
+    if (typeof document === 'undefined' || !document.createElement) return '';
+    var cv = document.createElement('canvas');
+    if (!cv || typeof cv.getContext !== 'function' || typeof cv.toDataURL !== 'function') return '';
+    var R = rosterOf(charId), S = 176;
+    cv.width = S; cv.height = S;
+    var c = cv.getContext('2d');
+    if (!c) return '';
+    var sc = S / 112;
+    c.save();
+    c.translate(S * 0.5, S * 0.82);
+    c.scale(sc, sc);
+    var fake = {
+      idx: 0, x: 0, y: 0, char: R.id, col: R.col, flame: R.flame, body: R.body, mods: charMods(R.id),
+      sq: 0, onGround: true, diveT: 0, diveDir: 1, recoverT: 0, vx: 0, walkPhase: 0, blink: 0, blinkT: 1,
+      cheerT: 0, dizzyT: 0, sweatT: 0, spikeT: 0, hitFlash: 0
+    };
+    drawPlayer(c, fake, 0.62);
+    c.restore();
+    return cv.toDataURL('image/png');
+  } catch (e) { return ''; }
+}
+function heroCardSource(charId) {
+  if (HERO_CARD_ART_URL) return HERO_CARD_ART_URL;
+  if (heroCardCache[charId]) return heroCardCache[charId];
+  var url = drawHeroSpriteDataUrl(charId);
+  if (url) heroCardCache[charId] = url;
+  return url || '';
+}
+function setHeroCardArt(url) {
+  HERO_CARD_ART_URL = url ? String(url) : '';
+  paintHeroCard();
+  return HERO_CARD_ART_URL;
+}
+function paintHeroCard() {
+  if (!el.heroCardImg) return;
+  var id = G.p1Char, want = heroCardSource(id);
+  if (want && el.heroCardImg.src !== want) el.heroCardImg.src = want;
+  if (el.heroCardImg.classList) el.heroCardImg.classList.toggle('noart', !want);
+  if (el.heroCardImg.setAttribute) { try { el.heroCardImg.setAttribute('alt', charName(id)); } catch (e) {} }
+  setText('heroCardLabel', tr('heroCardLabel'));
+}
+function playModalOpen() { return !!(el.playModal && el.playModal.classList && !el.playModal.classList.contains('hidden')); }
+function setModalOpen() { return !!(el.setModal && el.setModal.classList && !el.setModal.classList.contains('hidden')); }
+function closeTitleModals() {
+  var was = G.modal;
+  if (el.playModal && el.playModal.classList) el.playModal.classList.add('hidden');
+  if (el.setModal && el.setModal.classList && el.setModal.classList) el.setModal.classList.add('hidden');
+  G.modal = null;
+  return was;
+}
+function openPlayModal() {
+  if (G.screen !== 'title') return false;
+  closeTitleModals();
+  if (el.playModal) el.playModal.classList.remove('hidden');
+  G.modal = 'play';
+  updateTitleUI();
+  sfx('ui');
+  return true;
+}
+function openSetModal() {
+  if (G.screen !== 'title') return false;
+  closeTitleModals();
+  if (el.setModal) el.setModal.classList.remove('hidden');
+  G.modal = 'set';
+  paintCtrlUI(); paintNickUI(); updateTitleUI();
+  sfx('ui');
+  return true;
+}
+
 /* ---------------- boot ---------------- */
 function initJelly() {
   grabEls();
+  if (el.splash && el.splash.classList) el.splash.classList.add('go');   // Beta 1.0.0 UI v2: start the 1.7s splash fade aligned with G.splashT
   var m = store.get(KEYS.mode, '1p');
   G.mode = (m === '2p') ? '2p' : '1p';
   var a = store.get(KEYS.ai, 'normal');
@@ -13668,6 +14178,13 @@ function initJelly() {
   }
 
   bindButton('btnStart', function () { onStartPress(); });
+  // Beta 1.0.0 UI v2 — main-screen PLAY / SETTINGS modals
+  bindButton('btnPlay', function () { openPlayModal(); });
+  bindButton('playClose', function () { closeTitleModals(); sfx('ui'); });
+  bindButton('btnSettings', function () { openSetModal(); });
+  bindButton('setClose', function () { closeTitleModals(); sfx('ui'); });
+  if (el.playModal && el.playModal.addEventListener) el.playModal.addEventListener('click', function (ev) { if (ev && ev.target === el.playModal) { closeTitleModals(); sfx('ui'); } });
+  if (el.setModal && el.setModal.addEventListener) el.setModal.addEventListener('click', function (ev) { if (ev && ev.target === el.setModal) { closeTitleModals(); sfx('ui'); } });
   bindButton('btnTutT', function () { startTutorial('title'); });
   bindButton('btnTutSkip', function () { skipTutorial(); });
   bindButton('btnTutPlay', function () { tutDonePlay(); });
@@ -13675,7 +14192,7 @@ function initJelly() {
   bindButton('btnHudMore', function () { toggleHudMenu(); });   // Beta 1.0.14: ≡ collapsible HUD menu (all viewports)
   bindButton('btnPadH', function () { togglePad(); });          // toggles stay open so several rows can be flipped in a row
   bindButton('btnCtrlH', function () { openCtrlDrawer(); });    // opens the ⚙ drawer → collapses the ≡ menu (inside openCtrlDrawer)
-  bindButton('btnCtrlT', function () { openCtrlDrawer(); });
+  bindButton('btnCtrlT', function () { closeTitleModals(); openCtrlDrawer(); });
   bindButton('btnCtrlClose', function () { closeCtrlDrawer(); });
   bindButton('btnCtrlReset', function () { resetCtrlOpts(); applyCtrlOptionChange(); });
   // Beta 1.0.0: ✋ 버튼 위치 직접 편집 (button position editor)
@@ -13768,12 +14285,25 @@ function initJelly() {
   if (el.toast) el.toast.classList.add('hidden');
   if (el.tutDone) el.tutDone.classList.add('hidden');
   if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
+  if (el.playModal) el.playModal.classList.add('hidden');   // Beta 1.0.0 UI v2: main-screen modals start closed
+  if (el.setModal) el.setModal.classList.add('hidden');
   resetMatch();     // attract mode: both mascots rally behind the title (no score)
   requestAnimationFrame(frame);
 }
 
 /* ---------------- audio unlock (first gesture anywhere) ---------------- */
-function onUserGesture() { unlockAudio(); }
+function onUserGesture() {
+  // Beta 1.0.0 UI v2: during the splash (or the brief skip-grace) the first gesture unlocks the AudioContext for the
+  // 우웅~ hum, skips the splash, and leaves BGM to the next tap (so the intro hum rings out cleanly).
+  if (G.splashOn) {
+    initAudio(); audioCtxResume();
+    if (!G.splashSfxPlayed && !G.muted) playSplashSfx();
+    splashSkip();
+    return;
+  }
+  if (G.splashGrace > 0) { initAudio(); audioCtxResume(); return; }
+  unlockAudio();
+}
 
 /* ---------------- debug / test hook ---------------- */
 window.__jv = {
@@ -13975,15 +14505,18 @@ window.__jv = {
   NET_PASS_ZONE: NET_PASS_ZONE, TOSS_DIR_VX: TOSS_DIR_VX, TOSS_BACK_SAFE: TOSS_BACK_SAFE, TOSS_AWAY_VX: TOSS_AWAY_VX,
   SEND_FRAC: SEND_FRAC, SEND_DEEP_LO: SEND_DEEP_LO, SEND_DEEP_HI: SEND_DEEP_HI,
   SEND_SHORT_FRAC: SEND_SHORT_FRAC, SEND_SHORT_LO: SEND_SHORT_LO, SEND_SHORT_HI: SEND_SHORT_HI,
-  SEND_HOLD_T: SEND_HOLD_T, SEND_FLASH_T: SEND_FLASH_T, SEND_BUF: SEND_BUF, SEND_BUF_GRACE: SEND_BUF_GRACE, isGuestSendCharging: isGuestSendCharging,
+  SEND_FLASH_T: SEND_FLASH_T, SEND_BUF: SEND_BUF, SEND_BUF_GRACE: SEND_BUF_GRACE,
   JUMP_DBL_T: JUMP_DBL_T, JUMP_DBL_MAX_H: JUMP_DBL_MAX_H, diveAimDir: diveAimDir,
   SEND_CLEAR: SEND_CLEAR, SEND_CLEAR_MIN: SEND_CLEAR_MIN, SEND_APEX_MIN: SEND_APEX_MIN, SEND_VX_MIN: SEND_VX_MIN,
   SEND_SHORT_MIN_T: SEND_SHORT_MIN_T, SEND_LONG_MIN_T: SEND_LONG_MIN_T, planSendArc: planSendArc, sendArcCandidate: sendArcCandidate,
-  isNearNetZone: isNearNetZone, holdTowardNet: holdTowardNet, isSendOverNet: isSendOverNet, tossMoveDir: tossMoveDir,
-  sendOverNet: sendOverNet, spawnSendFx: spawnSendFx, tossPadMode: function (p) { return isSendOverNet(p) ? 'send' : 'toss'; },
-  // Beta 1.0.12b additions: 0.18s 넘기기 hold-charge (짧게/길게) + 0.35s 띄우기 intent (mashing never falls back to normalHit)
-  TOSS_INTENT_T: TOSS_INTENT_T, isTossHeld: isTossHeld, tossRelease: tossRelease, tickSendCharge: tickSendCharge,
-  cancelSendCharge: cancelSendCharge,
+  isNearNetZone: isNearNetZone, holdTowardNet: holdTowardNet, isSendOverNet: isSendOverNet, isSendZone: isSendZone, tossNetAim: tossNetAim, tossMoveDir: tossMoveDir,
+  sendOverNet: sendOverNet, spawnSendFx: spawnSendFx, tossPadMode: function (p) { return isSendZone(p) ? (tossNetAim(p) > 0 ? 'long' : (tossNetAim(p) < 0 ? 'back' : 'short')) : 'toss'; },
+  // Beta 1.0.0 3-way immediate TOSS: press-time shot choice (0 toss · 1 short · 2 long) + tiny spike-angle callout
+  tossSendChoice: tossSendChoice, spawnSpikeAimCallout: spawnSpikeAimCallout,
+  SPIKE_AIM_NEUTRAL_FRAC: SPIKE_AIM_NEUTRAL_FRAC, SPIKE_AIM_SHORT_LO: SPIKE_AIM_SHORT_LO, SPIKE_AIM_SHORT_HI: SPIKE_AIM_SHORT_HI,
+  SPIKE_AIM_DEEP_LO: SPIKE_AIM_DEEP_LO, SPIKE_AIM_DEEP_HI: SPIKE_AIM_DEEP_HI,
+  // Beta 1.0.0: 3-way immediate net-front TOSS + 0.35s 띄우기 intent (mashing never falls back to normalHit)
+  TOSS_INTENT_T: TOSS_INTENT_T, isTossHeld: isTossHeld, cancelSendCharge: cancelSendCharge,
   // Beta 1.0.14 additions: collapsible ≡ HUD menu + top HUD geometry (single source of truth for the bounding-box tests)
   scoreboardWidth: scoreboardWidth, scoreboardBox: scoreboardBox, hudMetrics: hudMetrics,
   HUD_EDGE: HUD_EDGE, HUD_TOP: HUD_TOP, HUD_BTN: HUD_BTN, HUD_BTN_PADON: HUD_BTN_PADON, HUD_POP_GAP: HUD_POP_GAP,
@@ -14009,7 +14542,14 @@ window.__jv = {
   HARD_AI_CLIMAX_MIN: HARD_AI_CLIMAX_MIN, hardAiClimaxVariance: hardAiClimaxVariance,
   BOUNCE_HIT_CD_FLOOR: BOUNCE_HIT_CD_FLOOR, simulateSendArc: simulateSendArc, applyTossPop: applyTossPop,
   SPIN_DROP_K: SPIN_DROP_K, SPIN_CURVE_K: SPIN_CURVE_K, finishImmediateSkillContact: finishImmediateSkillContact,
-  netKeepEndedResult: netKeepEndedResult
+  netKeepEndedResult: netKeepEndedResult,
+  // Beta 1.0.0 UI v2 — STUDIO 314 splash · 5-element main screen · PLAY/SETTINGS modals · hero card · 6 trait lines
+  SPLASH_TOTAL: SPLASH_TOTAL, SPLASH_SFX: SPLASH_SFX, SPLASH_DUR: SPLASH_DUR,
+  splashSkip: splashSkip, finishSplash: finishSplash, tickSplash: tickSplash, playSplashSfx: playSplashSfx,
+  openPlayModal: openPlayModal, openSetModal: openSetModal, closeTitleModals: closeTitleModals,
+  playModalOpen: playModalOpen, setModalOpen: setModalOpen,
+  HERO_CARD_ART_URL: HERO_CARD_ART_URL, heroCardSource: heroCardSource, setHeroCardArt: setHeroCardArt, paintHeroCard: paintHeroCard, drawHeroSpriteDataUrl: drawHeroSpriteDataUrl,
+  charTrait: charTrait, selectTraitRect: selectTraitRect, wrapTextLines: wrapTextLines, drawTraitBlock: drawTraitBlock
 };
 
 initJelly();
