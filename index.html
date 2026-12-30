@@ -214,6 +214,43 @@
   .helpPane{display:none;text-align:left;}
   .helpPane.on{display:block;}
   .helpPanel .btn-arcade{min-height:40px;font-size:19px;padding:0 26px;border-radius:12px;box-shadow:0 4px 0 #9a5a12;}
+  /* ================= Beta 1.0.21 — HELP big-card deck slider (◀ / ▶ · dots · n/N · swipe · ←/→) ================= */
+  .panel.helpPanel{width:820px;max-width:96%;padding:8px 14px 10px;}
+  .helpDeck{position:relative;height:378px;margin:2px 52px 0;}
+  .helpCards{position:absolute;left:0;top:0;right:0;bottom:0;}
+  .helpCard{display:none;position:absolute;left:0;top:0;right:0;bottom:0;flex-direction:column;gap:6px;text-align:left;overflow:hidden;
+    background:linear-gradient(160deg,rgba(22,58,98,.98) 0%,rgba(8,28,54,.98) 100%);border:3px solid rgba(255,255,255,.16);border-radius:20px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.05), 0 8px 20px rgba(0,0,0,.30);padding:12px 18px;}
+  .helpCard.on{display:flex;}
+  .hcTop{display:flex;align-items:center;gap:14px;min-height:56px;}
+  .hcIcon{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;
+    background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.25), rgba(255,255,255,.05));border:3px solid var(--hc,#ffd94a);box-shadow:0 0 16px var(--hc,#ffd94a);}
+  .hcHead{min-width:0;flex:1;}
+  .hcTitle{font-family:var(--f-pix);font-size:25px;font-weight:700;line-height:1.15;color:#fff6dc;text-shadow:2px 2px 0 var(--ink);white-space:nowrap;overflow:hidden;}
+  .hcSub{font-family:var(--f-read);font-size:13.5px;line-height:1.3;color:#bfe9ff;margin-top:3px;}
+  .hcPills{display:flex;flex-wrap:wrap;gap:6px;}
+  .hcPill{font-family:var(--f-pix);font-size:13px;line-height:1;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.10);
+    border:2px solid rgba(255,255,255,.24);color:#eaf7ff;white-space:nowrap;}
+  .hcPill.gold{background:linear-gradient(180deg,#ffe680,#ffb433);color:#2d1b45;border-color:#2d1b45;}
+  .hcRows{display:flex;flex-direction:column;gap:6px;margin-top:1px;}
+  .hcRow{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:5px 10px;min-height:44px;}
+  .hcRowIco{flex:0 0 26px;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;background:rgba(13,27,42,.5);border:2px solid rgba(255,255,255,.16);}
+  .hcRowTxt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;}
+  .hcRowTxt b{font-family:var(--f-pix);font-size:14px;line-height:1.2;color:#ffe066;}
+  .hcRowTxt span{font-family:var(--f-read);font-size:12.5px;line-height:1.3;color:#f0f8ff;}
+  .helpCard .helpGrid{margin-bottom:0;}
+  .helpCard .helpGrid>div{padding:3px 10px 4px;font-size:12px;line-height:1.25;}
+  .helpArrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:76px;border-radius:14px;border:3px solid var(--ink);
+    background:rgba(255,255,255,.16);color:#fff;font-family:var(--f-pix);font-size:20px;line-height:1;box-shadow:0 4px 0 rgba(0,0,0,.30);z-index:3;
+    display:flex;align-items:center;justify-content:center;transition:transform .06s, opacity .12s;}
+  .helpArrow.prev{left:-50px;} .helpArrow.next{right:-50px;}
+  .helpArrow.off{opacity:.28;}
+  .helpArrow:active{transform:translateY(-50%) translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.30);}
+  .helpFoot{display:flex;align-items:center;justify-content:center;gap:12px;height:26px;margin-top:4px;}
+  .helpDots{display:flex;align-items:center;gap:7px;}
+  .helpDot{width:14px;height:14px;min-height:0;border-radius:50%;padding:0;background:rgba(255,255,255,.24);border:2px solid rgba(255,255,255,.4);transition:transform .1s, background .12s;}
+  .helpDot.on{background:#ffd94a;border-color:#2d1b45;box-shadow:0 0 10px rgba(255,217,74,.85);transform:scale(1.2);}
+  .helpCount{font-family:var(--f-pix);font-size:13px;color:#bfe9ff;letter-spacing:1px;}
   .meEmoji{font-size:42px;line-height:1.05;}
   .meTitle{font-family:var(--f-pix);font-size:38px;font-weight:700;color:#ffe066;text-shadow:3px 3px 0 var(--ink);letter-spacing:1px;}
   .meTitle.p2{color:#8fe3ff;}
@@ -484,6 +521,11 @@
   #splash{position:absolute;left:0;top:0;right:0;bottom:0;z-index:9999;background:#000;
     display:flex;align-items:center;justify-content:center;pointer-events:auto;overflow:hidden;opacity:1;transform-origin:0 0;}
   #splash.hidden{display:none !important;}
+  /* Final splash UX: opaque black + subtle "화면을 터치해서 시작 / TAP TO START" while autoplay is blocked */
+  #splash.wait .splashInner{opacity:0;}
+  .splashTap{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:var(--f-read);font-weight:600;font-size:21px;letter-spacing:.22em;padding-left:.22em;color:#eaf6ff;opacity:0;pointer-events:none;transition:opacity .16s;}
+  #splash.wait .splashTap{opacity:.92;animation:splashTapPulse 1.7s ease-in-out infinite;}
+  @keyframes splashTapPulse{0%,100%{opacity:.5}50%{opacity:.98}}
   .splashInner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;will-change:transform,opacity;}
   .splashPi{display:block;width:78px;height:75px;color:#ffffff;margin:0 auto;opacity:0;transform-origin:50% 50%;}
   .splashPi svg{display:block;width:100%;height:100%;}
@@ -669,7 +711,10 @@
             <button id="setClose" class="chip mmClose" aria-label="닫기">✕</button>
           </div>
           <div class="setGrid">
-            <div class="setItem"><span class="setLbl" id="setSoundLbl">소리</span><button id="btnMuteT" class="chip">🔊 소리</button></div>
+            <div class="setItem"><span class="setLbl" id="setBgmLbl">🎵 배경음악 (BGM)</span><button id="btnBgmT" class="chip">🎵 BGM ON</button></div>
+            <div class="setItem"><span class="setLbl" id="setSfxLbl">🔊 효과음 (SFX)</span><button id="btnSfxT" class="chip">🔊 SFX ON</button></div>
+            <!-- legacy single-mute button kept hidden for compatibility (visible controls are BGM · SFX) -->
+            <div class="setItem hidden" id="rowLegacySound" aria-hidden="true"><span class="setLbl" id="setSoundLbl">소리</span><button id="btnMuteT" class="chip">🔊 소리</button></div>
             <!-- Beta 1.0.0: 화면(가로/세로) 행은 설정 화면에서 숨김 — 세로 기기 자동 가로 회전이 기본값. ID는 호환용으로 유지(비표시). -->
             <div class="setItem hidden" id="rowScreen" aria-hidden="true"><span class="setLbl" id="setScreenLbl">화면</span><button id="btnRotT" class="chip">가로</button></div>
             <div class="setItem"><span class="setLbl" id="setLangLbl">언어</span><button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한</span><span class="lg" id="lgEn">EN</span></button></div>
@@ -690,56 +735,59 @@
         </div>
       </div>
 
-      <!-- ===== HELP (Beta 1.0.18: clean 3-tab rules modal) ===== -->
+      <!-- ===== HELP (Beta 1.0.21: big-card deck slider — ◀ / ▶ arrows · dots · n/N · swipe · ←/→ keys) ===== -->
       <div id="help" class="overlay hidden">
         <div class="panel helpPanel">
           <h2 id="helpTitle">조작법 &amp; 규칙</h2>
-          <div class="helpTabs" role="tablist">
-            <button id="helpTab0" class="helpTab on" role="tab">🎮 조작법</button>
-            <button id="helpTab1" class="helpTab" role="tab">🏐 네트·스킬</button>
-            <button id="helpTab2" class="helpTab" role="tab">📜 규칙</button>
+          <div class="helpDeck" id="helpDeck">
+            <button id="helpPrev" class="helpArrow prev" aria-label="이전 카드">◀</button>
+            <div class="helpCards" id="helpCards">
+              <div class="helpCard on" id="helpCard0">
+                <div class="hcTop"><div class="hcIcon" id="hcIcon0">🃏</div><div class="hcHead"><div class="hcTitle" id="helpC0T"></div><div class="hcSub" id="helpC0S"></div></div></div>
+                <div class="hcPills" id="helpC0Pills"></div>
+                <div class="helpGrid" id="helpGrid"></div>
+                <div class="hcRows" id="helpC0Rows"></div>
+              </div>
+              <div class="helpCard" id="helpCard1">
+                <div class="hcTop"><div class="hcIcon" id="hcIcon1">🃏</div><div class="hcHead"><div class="hcTitle" id="helpC1T"></div><div class="hcSub" id="helpC1S"></div></div></div>
+                <div class="hcPills" id="helpC1Pills"></div>
+                <div class="hcRows" id="helpC1Rows"></div>
+              </div>
+              <div class="helpCard" id="helpCard2">
+                <div class="hcTop"><div class="hcIcon" id="hcIcon2">🃏</div><div class="hcHead"><div class="hcTitle" id="helpC2T"></div><div class="hcSub" id="helpC2S"></div></div></div>
+                <div class="hcPills" id="helpC2Pills"></div>
+                <div class="hcRows" id="helpC2Rows"></div>
+              </div>
+              <div class="helpCard" id="helpCard3">
+                <div class="hcTop"><div class="hcIcon" id="hcIcon3">🃏</div><div class="hcHead"><div class="hcTitle" id="helpC3T"></div><div class="hcSub" id="helpC3S"></div></div></div>
+                <div class="hcPills" id="helpC3Pills"></div>
+                <div class="hcRows" id="helpC3Rows"></div>
+              </div>
+              <div class="helpCard" id="helpCard4">
+                <div class="hcTop"><div class="hcIcon" id="hcIcon4">🃏</div><div class="hcHead"><div class="hcTitle" id="helpC4T"></div><div class="hcSub" id="helpC4S"></div></div></div>
+                <div class="hcPills" id="helpC4Pills"></div>
+                <div class="hcRows" id="helpC4Rows"></div>
+              </div>
+              <div class="helpCard" id="helpCard5">
+                <div class="hcTop"><div class="hcIcon" id="hcIcon5">🃏</div><div class="hcHead"><div class="hcTitle" id="helpC5T"></div><div class="hcSub" id="helpC5S"></div></div></div>
+                <div class="hcPills" id="helpC5Pills"></div>
+                <div class="hcRows" id="helpC5Rows"></div>
+              </div>
+            </div>
+            <button id="helpNext" class="helpArrow next" aria-label="다음 카드">▶</button>
           </div>
-          <div class="helpPanes">
-            <div class="helpPane on" id="helpPane0">
-              <div class="helpGrid" id="helpGrid">
-                <div><b class="p1">P1 (왼쪽)</b>터치: 조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: A D · W · S · F / Space · E / Shift</div>
-                <div><b class="p2">P2 (오른쪽)</b>터치: 조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br>키보드: ← → · ↑ · ↓ · Enter · / .</div>
-              </div>
-              <div class="helpRows" id="helpRows0"></div>
+          <div class="helpFoot">
+            <div class="helpDots" id="helpDots">
+              <button id="helpDot0" class="helpDot on" aria-label="1"></button>
+              <button id="helpDot1" class="helpDot" aria-label="2"></button>
+              <button id="helpDot2" class="helpDot" aria-label="3"></button>
+              <button id="helpDot3" class="helpDot" aria-label="4"></button>
+              <button id="helpDot4" class="helpDot" aria-label="5"></button>
+              <button id="helpDot5" class="helpDot" aria-label="6"></button>
             </div>
-            <div class="helpPane" id="helpPane1">
-              <div class="sendCard" id="sendCard">
-                <div class="sendHead" id="sendHead"></div>
-                <div class="sendSplit">
-                  <div class="sendOpt short">
-                    <div class="sendOptTitle" id="sendShortT"></div>
-                    <div class="sendOptBody" id="sendShortB"></div>
-                  </div>
-                  <div class="sendOpt deep">
-                    <div class="sendOptTitle" id="sendDeepT"></div>
-                    <div class="sendOptBody" id="sendDeepB"></div>
-                  </div>
-                  <div class="sendOpt back">
-                    <div class="sendOptTitle" id="sendBackT"></div>
-                    <div class="sendOptBody" id="sendBackB"></div>
-                  </div>
-                </div>
-                <div class="sendNote" id="sendNote"></div>
-              </div>
-              <div class="skillHow" id="skillHow">
-                <div class="skillHowTitle" id="skillHowTitle">⚡ 스킬 쓰는 법</div>
-                <ol class="skillHowList" id="skillHowList">
-                  <li>공을 주고받으면 스킬 게이지가 찹니다.</li>
-                  <li>게이지 <b>MAX!</b> → <b>스킬 버튼 한 번만</b> 누르면 필살기 즉시 발동!</li>
-                </ol>
-              </div>
-              <div class="helpRows" id="helpRows1"></div>
-            </div>
-            <div class="helpPane" id="helpPane2">
-              <div class="helpRows" id="helpRows2"></div>
-            </div>
+            <span class="helpCount" id="helpCount">1 / 6</span>
           </div>
-          <button id="btnHelpClose" class="btn-arcade" style="margin-top:8px">알겠어!</button>
+          <button id="btnHelpClose" class="btn-arcade" style="margin-top:4px">알겠어!</button>
         </div>
       </div>
 
@@ -994,6 +1042,7 @@
       <div class="splashName">STUDIO 314</div>
       <div class="splashSub">piegame</div>
     </div>
+    <div class="splashTap" id="splashTap">화면을 터치해서 시작</div>
   </div>
 </div>
 <audio id="bgm" src="assets/bgm-beach.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
@@ -1048,6 +1097,10 @@ var SERVE_HOVER_H = 78;       // pre-serve hover height above the server's feet 
 var SERVE_TOSS_H = 82;        // serve toss release height above the server's feet (92 × 0.8867)
 var SERVE_TOSS_VY = 399;      // serve toss pop velocity (450 × 0.8867) — same ~1.1s serve timing, peak 212 → 190
 var SERVE_TOSS_VX = 14;       // tiny sideways drift (unchanged)
+/* ---------------- 3-way TOSS-UP SERVE (Beta 1.0.21) ---------------- */
+var SERVE_TOSS_AI_MIN = 0.4, SERVE_TOSS_AI_MAX = 0.9;   // AI server auto-toss delay after serve-ready (s)
+var SERVE_TOSS_HUMAN_TIMEOUT = 6.0;   // online human server: idle auto-toss safety (s)
+var SERVE_SPIKE_BUF = 0.32;           // SPIKE press window during the serve toss → 강서브 (ground) / 플로터 (air)
 var POINT_DUR = 1.55;         // celebration length (scaled time; was 1.8 → −0.25s dead time)
 var TARGETS = [7, 11, 15];
 
@@ -1552,7 +1605,7 @@ function charMods(id) {
 }
 
 /* ---------------- storage (per key) ---------------- */
-var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', land: 'jv_landscape', lang: 'jv_lang', p1: 'jv_p1', p2: 'jv_p2', blind: 'jv_blind', pad: 'jv_pad' };
+var KEYS = { mode: 'jv_mode', ai: 'jv_ai', best: 'jv_bestWin', mute: 'jv_muted', bgm: 'jv_bgm', sfx: 'jv_sfx', land: 'jv_landscape', lang: 'jv_lang', p1: 'jv_p1', p2: 'jv_p2', blind: 'jv_blind', pad: 'jv_pad' };
 var store = {
   get: function (k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
   set: function (k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) { /* storage unavailable */ } }
@@ -1758,6 +1811,7 @@ var I18N = {
     heroCardLabel: '캐릭터', btnPlay: '▶ 플레이', btnSettings: '⚙ 설정',
     playTitle: '플레이', setTitle: '설정',
     setSoundLbl: '소리', setScreenLbl: '화면', setLangLbl: '언어', setCtrlLbl: '조작',
+    setBgmLbl: '🎵 배경음악 (BGM)', setSfxLbl: '🔊 효과음 (SFX)', bgmOnBtn: '🎵 BGM ON', bgmOffBtn: '🎵 BGM OFF', sfxOnBtn: '🔊 SFX ON', sfxOffBtn: '🔇 SFX OFF', splashTap: '화면을 터치해서 시작',
     soundOn: '🔊 소리', soundOff: '🔇 소리 끔',
     rotWide: '가로', rotTall: '세로',
     bgmTap: '🎵 화면을 누르면 BGM이 재생돼요', bgmPlaying: '🎵 BGM 재생 중', bgmMuted: '🔇 소리 꺼짐 — 눌러서 켜기',
@@ -1770,6 +1824,39 @@ var I18N = {
     nickCtrlHint: '최대 8자', onSlotNick: '🏷 {nick}',
     nickBlocked: '사용할 수 없는 닉네임이에요.', nickBadChars: '한글·영문·숫자만 쓸 수 있어요.', onNickSafe: '상대',
     helpTitle: '조작법 & 규칙',
+    // Beta 1.0.21 — HELP big-card deck (6 cards)
+    helpC0T: '이동 · 점프 · 슬라이딩', helpC0S: '몸으로 공을 받고 점프·슬라이딩으로 코트를 지켜요!',
+    helpC0P0: '🕹️ 조이스틱 이동', helpC0P1: '⤴ 점프', helpC0P2: '🛝 점프 두 번 = 슬라이딩',
+    helpC0R0T: '이동 & 리시브', helpC0R0D: '몸에 닿으면 자동 리시브! 조이스틱(PC A·D)으로 공에 다가가요.',
+    helpC0R1T: '점프', helpC0R1D: '점프(W·↑)로 높은 공을 잡아요. 1P에선 ←→↑도 OK!',
+    helpC0R2T: '점프 두 번 = 슬라이딩', helpC0R2D: '0.28초 안에 점프 두 번! 방향을 누르면 그쪽으로 미끄러져요.',
+    helpC1T: '네트 앞 3방향 띄우기', helpC1S: '네트 앞에서 띄우기는 누르는 순간 바로 발사! 방향이 3가지를 골라요.',
+    helpC1P0: '⏺ 중립 = 짧게 24~32%', helpC1P1: '▶ 앞 = 길게 76~88%', helpC1P2: '◀ 뒤 = 뒤로 띄우기',
+    helpC1R0T: '중립 + 띄우기 → 짧게', helpC1R0D: '방향 없이 띄우기 → 네트 너머 24~32%로 낮고 빠르게 쏙!',
+    helpC1R1T: '앞 + 띄우기 → 길게', helpC1R1D: '앞(네트 쪽) + 띄우기 → 상대 뒷줄 76~88%로 길게 쭉!',
+    helpC1R2T: '뒤 + 띄우기 → 뒤로 띄우기', helpC1R2D: '네트 안 넘고 우리 코트 위로 높게! 점프 스파이크 각을 잡아요.',
+    helpC2T: '공중 스파이크 각도 조절', helpC2S: '공중에서만 스파이크! 방향으로 착지 지점을 골라요. 사거리면 버튼이 지금!으로 변해요.',
+    helpC2P0: '▶ 앞 = 28~35%', helpC2P1: '⏺ 중립 = 52~56%', helpC2P2: '◀ 뒤 = 83~88%',
+    helpC2R0T: '상대가 뒤에 있으면 → 앞', helpC2R0D: '▶ 앞 + 스파이크 → 28~35%로 짧고 가파르게 뚝!',
+    helpC2R1T: '상대가 앞에 있으면 → 뒤', helpC2R1D: '◀ 뒤 + 스파이크 → 83~88% 뒷줄 구석으로 길게 쭉!',
+    helpC2R2T: '애매하면 중립', helpC2R2D: '방향 없이 스파이크 → 상대 코트 가운데 52~56%로 안전하게!',
+    helpC3T: '토스-업 3종 서브', helpC3S: '서브는 내가 띄우기로 토스! 떨어지는 공을 제자리에서 치면 일반 서브, 스파이크를 누르면 강서브!',
+    helpC3P0: '🎾 일반 서브', helpC3P1: '🔥 강서브', helpC3P2: '🌀 점프 플로터', helpC3P3: '😵 힘 빠진 미스',
+    helpC3R0T: '서브 시작 — 띄우기로 토스!', helpC3R0D: '서브 대기 중 좌우 이동 잠금! 띄우기(S·↓)를 눌러 공을 띄워요.',
+    helpC3R1T: '제자리 일반 서브', helpC3R1D: '스파이크 없이 그냥 치면 항상 안전하게 네트를 넘어가요 (미스 0!)',
+    helpC3R2T: '제자리 + 스파이크 = 강서브', helpC3R2D: '빠르고 묵직하게 꽂히는 직선 강타!',
+    helpC3R3T: '점프 + 스파이크 = 플로터!', helpC3R3D: '살짝 흔들리며 뚝 떨어지는 변화구! 점프만 하고 스파이크를 안 누르면 힘 빠진 미스!',
+    helpC4T: '고유 스킬 · 3속성 상성 · 3터치', helpC4S: '캐릭터마다 필살기가 다르고, 속성 상성과 3터치 규칙이 승부를 가려요.',
+    helpC4P0: '⚡ 게이지 MAX! → 스킬 한 번', helpC4P1: '🔄 파워 > 수비 > 테크 > 파워', helpC4P2: '✋ 3터치까지',
+    helpC4R0T: '스킬 쓰는 법', helpC4R0D: '공을 주고받으면 게이지가 차요. MAX!에서 스킬 버튼 한 번만 누르면 발동!',
+    helpC4R1T: '3속성 상성', helpC4R1D: '유리하면 스킬 게이지 +12% · 위력 +10%! (파워>수비>테크>파워)',
+    helpC4R2T: '3터치 규칙', helpC4R2D: '자기 진영에서 최대 3번 터치! 4번째는 4터치! 실점이에요.',
+    helpC4R3T: '점수', helpC4R3D: '공이 상대 코트에 닿으면 1점! 목표 점수 도달 + 2점차면 승리!',
+    helpC5T: '1:1 초대코드 대전 · 친구와 하는 법', helpC5S: '떨어져 있어도 4자리 초대코드로 친구와 1:1 대전! 같은 폰이면 2P 친구 대전도 OK!',
+    helpC5P0: '🏠 방 만들기', helpC5P1: '✏️ 코드 입장', helpC5P2: '👥 2P 친구 대전',
+    helpC5R0T: '방 만들기', helpC5R0D: '플레이 → 🌐 초대코드 대전 → 방 만들기! 생긴 4자리 코드를 친구에게 보내요.',
+    helpC5R1T: '친구가 코드 입장', helpC5R1D: '친구는 코드 입장 → 4자리 입력 → 호스트가 ▶ 시작!',
+    helpC5R2T: '같은 폰 2P · 블라인드 픽', helpC5R2D: '한 폰을 사이에 두고 양쪽 엄지로! 블라인드 픽은 시작 전까지 서로 선택이 숨겨져요.',
     helpTab0: '🎮 조작법', helpTab1: '🏐 네트·스킬', helpTab2: '📜 규칙',
     helpP1: 'P1 (왼쪽)', helpP1Body: '<span class="rowLbl">터치</span>조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br><span class="rowLbl">키보드</span><span class="kbd">A</span><span class="kbd">D</span> 이동 · <span class="kbd">W</span> 점프 · <span class="kbd">S</span> 띄우기 · <span class="kbd">F</span>/<span class="kbd">Space</span> 스파이크 · <span class="kbd">E</span>/<span class="kbd">Shift</span> 스킬',
     helpP2: 'P2 (오른쪽)', helpP2Body: '<span class="rowLbl">터치</span>조이스틱 · 점프 · 띄우기 · 스파이크 · 스킬<br><span class="rowLbl">키보드</span><span class="kbd">←</span><span class="kbd">→</span> 이동 · <span class="kbd">↑</span> 점프 · <span class="kbd">↓</span> 띄우기 · <span class="kbd">Enter</span> 스파이크 · <span class="kbd">/</span> <span class="kbd">.</span> 스킬',
@@ -1797,12 +1884,12 @@ var I18N = {
     helpR2_5t: '블라인드 픽', helpR2_5d: '2P에선 시작 전까지 상대 선택이 숨겨져요.',
     ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', ctrlSend: '넘기기', callSend: '넘기기!', ctrlDeep: '길게!', ctrlShort: '짧게', ctrlLong: '길게', callShort: '짧게!', callDeep: '길게!', callSpikeShort: '짧게!', callSpikeDeep: '깊게!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!', touchWarnSub: '다음 터치가 마지막!',
     skillTip: '한 번만 누르면 즉시 발동!',
-    btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택',
+    btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택', charPickBtn: '이 캐릭터 선택!',
     charCurrently: '지금: ', charPick0: 'P1 선택 중', charPick1: 'P2 선택 중',
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
     charTapSwitch: '눌러서 바꾸기', charTapPick: '카드를 눌러 선택',
     charBack: '◀ 돌아가기', charGo: '▶ 이 캐릭터로 시작!',
-    charHint: '카드를 눌러 P1 · P2 캐릭터를 고르세요 (같은 캐릭터끼리도 대전 가능!)',
+    charHint: '◀ ▶ 로 캐릭터를 넘겨보고 [이 캐릭터 선택!]을 눌러 고르세요! (같은 캐릭터끼리도 대전 가능!)',
     charVs: 'vs', statSpd: '속도', statJmp: '점프', statPwr: '파워',
     pauseTitle: '일시정지', btnResume: '계속하기', btnQuit: '메인으로',
     btnRematch: '▶ 다시 하기', btnHome: '타이틀',
@@ -1818,6 +1905,7 @@ var I18N = {
     sbTarget: '{n}점 경기',
     deuce: '듀스! {n}점 · 2점차 승부', matchPoint: '{name} 매치 포인트!',
     bannerPoint: '{name} 득점!', bannerServe: '{name} 서브!', bannerReserve: '다시 서브!', bannerTossHint: '공을 쳐서 서브!',
+    serveTossHint: '띄우기 눌러서 서브!', serveCallNormal: '일반 서브!', serveCallPower: '강서브!', serveCallFloater: '플로터!', serveCallWeak: '힘 빠졌어요!',
     bannerFault: '폴트! 한 번 더', bannerFaultSub: '같은 선수가 다시 서브!', bannerDoubleFault: '더블 폴트!', sbFault: '2차 서브',
     // v3.0 online invite-code battle
     btnOnline: '🌐 초대코드 대전', onTitle: '🌐 초대코드 대전',
@@ -1883,7 +1971,7 @@ var I18N = {
     btnTutT: '⚡ 튜토리얼', tutSkip: '건너뛰기 ▶', tutSkipAria: '튜토리얼 건너뛰기',
     tutBadge: '⚡ 기초 튜토리얼',
     tut1Title: '1. 이동 & 리시브', tut1Hint: '조이스틱 (PC: A · D)으로 공에 다가가! 몸에 닿으면 자동 리시브!',
-    tut2Title: '2. 띄우기 (TOSS)', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가!',
+    tut2Title: '2. 띄우기 (TOSS)', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가! 서브도 띄우기로 토스 → 제자리 강서브 / 점프 플로터!',
     tut3Title: '3. 점프 스파이크 (가운데)', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)! 방향 없이 치면 상대 코트 가운데(52~58%)로!',
     tut4Title: '4. 스파이크 각도 · 짧게! (앞+스파이크)', tut4Hint: '공중에서 ▶(네트 쪽)를 누른 채 스파이크(PC: F)! → 네트 바로 뒤 26~38%로 짧고 가파르게 뚝! (상대가 뒤에 있을 때!)',
     tut5Title: '5. 스파이크 각도 · 깊게! (뒤+스파이크)', tut5Hint: '공중에서 ◀(우리 쪽)을 누른 채 스파이크(PC: F)! → 상대 뒷줄 구석 80~92%로 길고 깊게 쭉! (상대가 앞에 붙었을 때!)',
@@ -1916,6 +2004,7 @@ var I18N = {
     heroCardLabel: 'Characters', btnPlay: '▶ PLAY', btnSettings: '⚙ Settings',
     playTitle: 'PLAY', setTitle: 'Settings',
     setSoundLbl: 'Sound', setScreenLbl: 'Screen', setLangLbl: 'Language', setCtrlLbl: 'Controls',
+    setBgmLbl: '🎵 Music (BGM)', setSfxLbl: '🔊 Sound FX (SFX)', bgmOnBtn: '🎵 BGM ON', bgmOffBtn: '🎵 BGM OFF', sfxOnBtn: '🔊 SFX ON', sfxOffBtn: '🔇 SFX OFF', splashTap: 'TAP TO START',
     soundOn: '🔊 Sound', soundOff: '🔇 Muted',
     rotWide: 'Wide', rotTall: 'Tall',
     bgmTap: '🎵 Tap to start BGM', bgmPlaying: '🎵 BGM Playing', bgmMuted: '🔇 Muted — tap to turn on',
@@ -1928,6 +2017,39 @@ var I18N = {
     nickCtrlHint: 'Max 8', onSlotNick: '🏷 {nick}',
     nickBlocked: "That nickname isn't allowed.", nickBadChars: 'Letters, numbers, and Korean only.', onNickSafe: 'Opponent',
     helpTitle: 'Controls & Rules',
+    // Beta 1.0.21 — HELP big-card deck (6 cards)
+    helpC0T: 'Move · Jump · Slide', helpC0S: 'Receive with your body — jump and slide to cover the court!',
+    helpC0P0: '🕹️ Move', helpC0P1: '⤴ Jump', helpC0P2: '🛝 Double-tap JUMP = SLIDE',
+    helpC0R0T: 'Move & Receive', helpC0R0D: 'Body contact = auto receive! Move with the JOYSTICK (PC A·D) to meet the ball.',
+    helpC0R1T: 'Jump', helpC0R1D: 'Jump (W·↑) to reach high balls. In 1P, ←→↑ work too!',
+    helpC0R2T: 'Double-tap JUMP = SLIDE', helpC0R2D: 'Tap JUMP twice within 0.28s! Hold a direction to slide that way.',
+    helpC1T: 'Net-Front 3-Way Toss', helpC1S: 'At the net front, TOSS fires the instant you press! Direction picks one of 3 shots.',
+    helpC1P0: '⏺ Neutral = SHORT 24–32%', helpC1P1: '▶ Front = LONG 76–88%', helpC1P2: '◀ Back = BACK-TOSS',
+    helpC1R0T: 'Neutral + TOSS → SHORT', helpC1R0D: 'No direction + TOSS → low, fast drop 24–32% past the net!',
+    helpC1R1T: 'Front + TOSS → LONG', helpC1R1D: 'Front (toward net) + TOSS → deep 76–88% long drive!',
+    helpC1R2T: 'Back + TOSS → BACK-TOSS', helpC1R2D: 'Never crosses the net — pops high on your own court! Jump-spike setup.',
+    helpC2T: 'Air Spike Angle Control', helpC2S: 'SPIKE works in mid-air only! Direction picks the landing spot. In range the button flips to HIT!',
+    helpC2P0: '▶ Front = 28–35%', helpC2P1: '⏺ Neutral = 52–56%', helpC2P2: '◀ Back = 83–88%',
+    helpC2R0T: 'Opponent deep → FRONT', helpC2R0D: '▶ Front + SPIKE → short, steep cut at 28–35%!',
+    helpC2R1T: 'Opponent at the net → BACK', helpC2R1D: '◀ Back + SPIKE → deep corner drive at 83–88%!',
+    helpC2R2T: 'Unsure? Stay neutral', helpC2R2D: 'No direction + SPIKE → safe center landing 52–56%!',
+    helpC3T: 'Toss-Up 3-Way Serve', helpC3S: 'You toss it yourself with TOSS! Hit it on the ground for a normal serve, or press SPIKE for a power serve!',
+    helpC3P0: '🎾 Normal Serve', helpC3P1: '🔥 POWER SERVE', helpC3P2: '🌀 Jump Floater', helpC3P3: '😵 Weak Miss',
+    helpC3R0T: 'Serve start — TOSS up!', helpC3R0D: 'You cannot move left/right while waiting. Press TOSS (S·↓) to pop the ball up.',
+    helpC3R1T: 'Grounded normal serve', helpC3R1D: 'No SPIKE — always a safe serve over the net (zero misses!).',
+    helpC3R2T: 'Grounded + SPIKE = POWER SERVE', helpC3R2D: 'A fast, heavy straight drive!',
+    helpC3R3T: 'Jump + SPIKE = FLOATER!', helpC3R3D: 'Gently wobbles then drops sharply! Jumping without SPIKE = a weak miss!',
+    helpC4T: 'Skills · 3-Type Matchup · 3 Touches', helpC4S: 'Every jelly has its own ultimate — matchups and the 3-touch rule decide the rally.',
+    helpC4P0: '⚡ Gauge MAX! → tap SKILL once', helpC4P1: '🔄 Power > Guard > Tech > Power', helpC4P2: '✋ Up to 3 touches',
+    helpC4R0T: 'How to use skills', helpC4R0D: 'Rally to charge the gauge. At MAX!, tap SKILL once to unleash!',
+    helpC4R1T: '3-type matchup', helpC4R1D: 'Advantage: skill charge +12% · power +10%! (Power>Guard>Tech>Power)',
+    helpC4R2T: '3-touch rule', helpC4R2D: 'Up to 3 touches on your side — a 4th is a 4 TOUCHES! fault.',
+    helpC4R3T: 'Scoring', helpC4R3D: 'Ball on the opponent court = 1 point! Reach the target with a 2-point lead to win!',
+    helpC5T: '1v1 Invite-Code Battle · With Friends', helpC5S: 'Play 1v1 remotely with a 4-digit code! On one phone, pick 2P Friends too!',
+    helpC5P0: '🏠 Create Room', helpC5P1: '✏️ Join by Code', helpC5P2: '👥 2P Friends',
+    helpC5R0T: 'Create Room', helpC5R0D: 'PLAY → 🌐 Online → Create Room! Send the 4-digit code to your friend.',
+    helpC5R1T: 'Friend joins', helpC5R1D: 'Friend taps Join by Code → enters the 4 digits → host taps ▶ START!',
+    helpC5R2T: 'Same-phone 2P · Blind Pick', helpC5R2D: 'Share one phone with thumbs on each side! Blind Pick hides picks until the reveal.',
     helpTab0: '🎮 Controls', helpTab1: '🏐 Net & Skills', helpTab2: '📜 Rules',
     helpP1: 'P1 (Left)', helpP1Body: '<span class="rowLbl">Touch</span>JOYSTICK · JUMP · TOSS · SPIKE · SKILL<br><span class="rowLbl">Keyboard</span><span class="kbd">A</span><span class="kbd">D</span> move · <span class="kbd">W</span> jump · <span class="kbd">S</span> toss · <span class="kbd">F</span>/<span class="kbd">Space</span> spike · <span class="kbd">E</span>/<span class="kbd">Shift</span> skill',
     helpP2: 'P2 (Right)', helpP2Body: '<span class="rowLbl">Touch</span>JOYSTICK · JUMP · TOSS · SPIKE · SKILL<br><span class="rowLbl">Keyboard</span><span class="kbd">←</span><span class="kbd">→</span> move · <span class="kbd">↑</span> jump · <span class="kbd">↓</span> toss · <span class="kbd">Enter</span> spike · <span class="kbd">/</span> <span class="kbd">.</span> skill',
@@ -1952,12 +2074,12 @@ var I18N = {
     helpR2_5t: 'Blind Pick', helpR2_5d: 'In 2P, the opponent\'s pick stays hidden until the start.',
     ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', ctrlSend: 'SEND', callSend: 'SEND!', ctrlDeep: 'DEEP!', ctrlShort: 'SHORT', ctrlLong: 'LONG', callShort: 'DROP!', callDeep: 'DEEP!', callSpikeShort: 'SHORT!', callSpikeDeep: 'DEEP!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!', touchWarnSub: 'Next touch is the LAST!',
     skillTip: 'Tap once to unleash!',
-    btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY',
+    btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY', charPickBtn: 'SELECT JELLY!',
     charCurrently: 'Now: ', charPick0: 'Picking P1', charPick1: 'Picking P2',
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
     charTapSwitch: 'Tap to switch', charTapPick: 'Tap a card to pick',
     charBack: '◀ Back', charGo: '▶ PLAY!',
-    charHint: 'Tap a card to pick for P1 · P2 (mirror matches are allowed!)',
+    charHint: 'Browse with ◀ ▶, then tap [SELECT JELLY!] to pick for P1 · P2 (mirror matches are allowed!)',
     charVs: 'vs', statSpd: 'SPD', statJmp: 'JMP', statPwr: 'PWR',
     pauseTitle: 'Paused', btnResume: 'Resume', btnQuit: 'Title',
     btnRematch: '▶ Rematch', btnHome: 'Title',
@@ -1973,6 +2095,7 @@ var I18N = {
     sbTarget: '{n}-pt match',
     deuce: 'DEUCE! {n} pts · win by 2', matchPoint: '{name} MATCH PT!',
     bannerPoint: '{name} POINT!', bannerServe: '{name} SERVE!', bannerReserve: 'RE-SERVE!', bannerTossHint: 'Hit the ball to serve!',
+    serveTossHint: 'Tap Toss to serve!', serveCallNormal: 'Nice serve!', serveCallPower: 'POWER SERVE!', serveCallFloater: 'FLOATER!', serveCallWeak: 'Weak!',
     bannerFault: 'FAULT! 2nd Serve', bannerFaultSub: 'Same server serves again!', bannerDoubleFault: 'DOUBLE FAULT!', sbFault: '2nd SERVE',
     // v3.0 online invite-code battle
     btnOnline: '🌐 Online', onTitle: '🌐 Online Match',
@@ -2038,7 +2161,7 @@ var I18N = {
     btnTutT: '⚡ Tutorial', tutSkip: 'Skip ▶', tutSkipAria: 'Skip tutorial',
     tutBadge: '⚡ BASIC TUTORIAL',
     tut1Title: '1. Move & Receive', tut1Hint: 'Move with the JOYSTICK (PC: A · D) to meet the ball — body contact = auto receive!',
-    tut2Title: '2. Toss (TOSS)', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high!',
+    tut2Title: '2. Toss (TOSS)', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high! On serve: TOSS first → grounded POWER SERVE / jump FLOATER!',
     tut3Title: '3. Jump + SPIKE (center)', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)! With no direction it flies to the opponent center (52–58%)!',
     tut4Title: '4. Spike angle · SHORT! (front+SPIKE)', tut4Hint: 'In mid-air hold ▶ (toward the net) + SPIKE (PC: F)! → short, steep cut right behind the net 26–38%! (use it when the opponent is deep!)',
     tut5Title: '5. Spike angle · DEEP! (back+SPIKE)', tut5Hint: 'In mid-air hold ◀ (toward your court) + SPIKE (PC: F)! → long drive to the back corner 80–92%! (use it when the opponent is at the net!)',
@@ -2684,67 +2807,142 @@ function controlAt(vx, vy, list, sideOnly) {
   return null;
 }
 
-/* ---------------- character select layout (pure, unit-testable) ---------------- */
+/* ---------------- character select layout (pure, unit-testable) ----------------
+   Beta 1.0.21 — big-card carousel: ONE big character card in the middle with ◀ / ▶ arrows, a 6-face quick-jump
+   icon bar underneath (1 tap = jump straight to that jelly) and the P1/P2 slot panels / blind toggle / back / go
+   flow kept 100% intact. */
 function inRect(x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+var SEL_PANEL_Y = 34, SEL_PANEL_H = 52;
+var SEL_CARD_Y = 90, SEL_CARD_H = 264;
+var SELECT_BTN_Y = 226, SELECT_BTN_H = 32, SELECT_BTN_GAP = 8;
+var SEL_SLIDE_DUR = 0.24;        // smooth left/right slide transition (s)
 function selectLayout(vw) {
   vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
+  var W = Math.round(vw);
   var cx = vw / 2;
-  var cxI = Math.round(cx);              // v3.2.1: integer-aligned rects → crisp 1px borders
-  // Beta 1.0.0 UI v2: compact 56px slot panels + 175px cards make room for the new 2-line 성격·개성 trait strip on every card
-  var panelW = Math.min(300, Math.floor(vw * 0.36)), panelH = 56, panelY = 42, gap = 16;
+  var cxI = Math.round(cx);              // integer-aligned rects → crisp 1px borders
+  var panelW = Math.min(300, Math.floor(vw * 0.36)), panelH = SEL_PANEL_H, panelY = SEL_PANEL_Y, gap = 16;
   var panels = [
     { x: cxI - gap / 2 - panelW, y: panelY, w: panelW, h: panelH, slot: 0 },
     { x: cxI + gap / 2, y: panelY, w: panelW, h: panelH, slot: 1 }
   ];
-  var gridW = Math.min(Math.floor(vw) - 28, 880), gx = Math.round(cxI - gridW / 2);   // v3.2.3: wider 880 grid → room for the larger skill text + [스킬 보기] button
-  var cardGap = 12, cardW = Math.floor((gridW - cardGap * 2) / 3), cardH = 175, gridY = 104, rowGap = 8;
+  var arrowW = 46, arrowH = 76;
+  var cardW = Math.min(W - 2 * (arrowW + 20), 620);
+  var cardH = SEL_CARD_H;
+  var cardX = Math.round(cxI - cardW / 2), cardY = SEL_CARD_Y;
+  var card = { x: cardX, y: cardY, w: cardW, h: cardH };
+  // cards[0..5] kept as per-jelly descriptors sharing the active card rect (legacy loops stay valid)
   var cards = [];
-  for (var i = 0; i < ROSTER.length; i++) {
-    var col = i % 3, row = Math.floor(i / 3);
-    cards.push({ id: ROSTER[i].id, x: gx + col * (cardW + cardGap), y: gridY + row * (cardH + rowGap), w: cardW, h: cardH });
+  for (var i = 0; i < ROSTER.length; i++) cards.push({ id: ROSTER[i].id, index: i, x: cardX, y: cardY, w: cardW, h: cardH });
+  var arrY = Math.round(cardY + cardH / 2 - arrowH / 2);
+  var prev = { x: Math.max(8, cardX - arrowW - 10), y: arrY, w: arrowW, h: arrowH };
+  var next = { x: Math.min(W - 8 - arrowW, cardX + cardW + 10), y: arrY, w: arrowW, h: arrowH };
+  // bottom 6-face quick-jump bar
+  var fR = 21, fStep = Math.min(88, Math.floor((W - 48) / 6));
+  var fTotal = fStep * 6, fx0 = Math.round(cxI - fTotal / 2 + fStep / 2), fy = 390;
+  var faces = [];
+  for (i = 0; i < ROSTER.length; i++) {
+    var fcx = fx0 + i * fStep;
+    faces.push({ id: ROSTER[i].id, index: i, cx: fcx, cy: fy, r: fR,
+      x: fcx - fR - 6, y: fy - fR - 6, w: (fR + 6) * 2, h: (fR + 12) * 2 });
   }
-  var btnY = gridY + cardH * 2 + rowGap + 10;
-  var btnH = 48, btnW = Math.min(240, Math.floor((gridW - 24) / 2));
-  var back = { x: cxI - 12 - btnW, y: btnY, w: btnW, h: btnH };
-  var go = { x: cxI + 12, y: btnY, w: btnW, h: btnH };
-  // v3.2: blind-pick toggle (top-right) + RPS legend (top-left); v3.2.1: legend box sized for the cycle arrow
-  var blind = { x: Math.floor(vw) - 10 - 160, y: 4, w: 160, h: 32 };
-  var legend = { x: 10, y: 5, w: 250, h: 28 };
-  return { cx: cx, cxI: cxI, panels: panels, cards: cards, back: back, go: go, btnY: btnY, btnH: btnH, hintY: btnY + btnH + 12, cardW: cardW, cardH: cardH, rowGap: rowGap, blind: blind, legend: legend };
+  var faceBar = { x: Math.round(cxI - fTotal / 2 - 10), y: fy - fR - 13, w: fTotal + 20, h: fR * 2 + 34 };
+  // bottom buttons: ◀ 돌아가기 · ▶ 이 캐릭터로 시작!
+  var btnY = 438, btnH = 44, btnW = Math.min(230, Math.floor((W - 60) / 2));
+  var back = { x: cxI - 10 - btnW, y: btnY, w: btnW, h: btnH };
+  var go = { x: cxI + 10, y: btnY, w: btnW, h: btnH };
+  var blind = { x: W - 10 - 152, y: 2, w: 152, h: 28 };
+  var legend = { x: 10, y: 4, w: 250, h: 26 };
+  var hintY = 497;
+  return { cx: cx, cxI: cxI, panels: panels, cards: cards, card: card, prev: prev, next: next, faces: faces, faceBar: faceBar,
+    back: back, go: go, btnY: btnY, btnH: btnH, hintY: hintY, cardW: cardW, cardH: cardH, blind: blind, legend: legend };
 }
-// Beta 1.0.0 polish (8515): clean character card — arch badge · portrait · name · tagline · 3 stat rows ·
-// two identical bottom buttons [설명 보기] + [▶ 스킬 보기]. The old passive pill / 2-line trait strip / skill copy
-// lived inside the card and made it cluttered; they now live in the [설명 보기] detail modal / skill preview modal.
+// Card internals — left: big arch-coloured porthole with the living in-game jelly sprite; right: info + stat bars + buttons
+function selectCardArtRect(card) {
+  var r = Math.min(88, Math.round(card.h * 0.325));
+  return { cx: card.x + 110, cy: card.y + Math.round(card.h * 0.50), r: r };
+}
+function selectCardColX(card) { return card.x + 214; }
+function selectCardColW(card) { return card.w - 214 - 16; }
+function selectPassiveRect(card) {
+  var colX = selectCardColX(card), colW = selectCardColW(card);
+  return { x: colX, y: card.y + 92, w: Math.min(colW, 320), h: 26 };
+}
+function selectTraitRect(card) {
+  var colX = selectCardColX(card), colW = selectCardColW(card);
+  return { x: colX, y: card.y + 124, w: colW, h: 36 };
+}
 function selectStatRowY(card, i) {
-  return card.y + 76 + i * 15;
+  return card.y + 170 + i * 18;
 }
-var SELECT_BTN_Y = 128, SELECT_BTN_H = 34, SELECT_BTN_GAP = 8, SELECT_BTN_PAD = 8;
-function selectBtnW(card) { return Math.floor((card.w - SELECT_BTN_PAD * 2 - SELECT_BTN_GAP) / 2); }
-// the whole bottom button strip (compatibility alias for the old "skill block" rect)
-function selectSkillRect(card) { return { x: card.x + SELECT_BTN_PAD, y: card.y + SELECT_BTN_Y, w: card.w - SELECT_BTN_PAD * 2, h: SELECT_BTN_H }; }
-function selectDetailBtnRect(card) { return { x: card.x + SELECT_BTN_PAD, y: card.y + SELECT_BTN_Y, w: selectBtnW(card), h: SELECT_BTN_H }; }
-function selectSkillBtnRect(card) { return { x: card.x + SELECT_BTN_PAD + selectBtnW(card) + SELECT_BTN_GAP, y: card.y + SELECT_BTN_Y, w: selectBtnW(card), h: SELECT_BTN_H }; }
-// generous invisible tap targets, clamped inside the card and never overlapping each other
-function selectDetailHitRect(card) {
-  var b = selectDetailBtnRect(card);
-  return { x: card.x + 4, y: b.y - 5, w: (b.x + b.w + 2) - (card.x + 4), h: b.h + 8 };
-}
-function selectSkillHitRect(card) {
-  var b = selectSkillBtnRect(card);
-  return { x: b.x - 3, y: b.y - 5, w: (card.x + card.w - 4) - (b.x - 3), h: b.h + 8 };
+function selectBtnW(card) { return Math.floor((selectCardColW(card) - SELECT_BTN_GAP) / 2); }
+// [▶ 스킬 보기] / [PREVIEW] — cyan pill (opens the live looping skill demo)
+function selectSkillBtnRect(card) { return { x: selectCardColX(card), y: card.y + SELECT_BTN_Y, w: selectBtnW(card), h: SELECT_BTN_H }; }
+// [이 캐릭터 선택!] / [SELECT JELLY!] — gold pill (commits the browsed jelly to the active slot)
+function selectPickBtnRect(card) { return { x: selectCardColX(card) + selectBtnW(card) + SELECT_BTN_GAP, y: card.y + SELECT_BTN_Y, w: selectBtnW(card), h: SELECT_BTN_H }; }
+// legacy aliases (the old [설명 보기] slot now holds the pick button; trait text is drawn right on the card)
+function selectSkillRect(card) { return selectSkillBtnRect(card); }
+function selectDetailBtnRect(card) { return selectPickBtnRect(card); }
+function selectSkillHitRect(card) { var b = selectSkillBtnRect(card); return { x: b.x - 3, y: b.y - 5, w: b.w + 6, h: b.h + 8 }; }
+function selectPickHitRect(card) { var b = selectPickBtnRect(card); return { x: b.x - 3, y: b.y - 5, w: b.w + 6, h: b.h + 8 }; }
+function selectDetailHitRect(card) { return selectPickHitRect(card); }
+function selectBrowseIndex(id) {
+  for (var i = 0; i < ROSTER.length; i++) if (ROSTER[i].id === id) return i;
+  return -1;
 }
 function selectHitTest(vx, vy, lay) {
   lay = lay || selectLayout(G.vw);
-  var i;
-  // the two bottom buttons win over the card underneath them (never commit a character pick / never skip blind pick)
-  for (i = 0; i < lay.cards.length; i++) if (inRect(vx, vy, selectDetailHitRect(lay.cards[i]))) return { type: 'detail', id: lay.cards[i].id, index: i };
-  for (i = 0; i < lay.cards.length; i++) if (inRect(vx, vy, selectSkillHitRect(lay.cards[i]))) return { type: 'preview', id: lay.cards[i].id, index: i };
-  for (i = 0; i < lay.cards.length; i++) if (inRect(vx, vy, lay.cards[i])) return { type: 'card', id: lay.cards[i].id, index: i };
+  var i, card = lay.card;
+  var cur = clamp((G.selBrowse | 0), 0, ROSTER.length - 1);
+  var curId = ROSTER[cur].id;
+  // card buttons win over the card body
+  if (inRect(vx, vy, selectSkillHitRect(card))) return { type: 'preview', id: curId, index: cur };
+  if (inRect(vx, vy, selectPickHitRect(card))) return { type: 'pick', id: curId, index: cur };
+  if (inRect(vx, vy, lay.prev)) return { type: 'prev', index: Math.max(0, cur - 1) };
+  if (inRect(vx, vy, lay.next)) return { type: 'next', index: Math.min(ROSTER.length - 1, cur + 1) };
+  for (i = 0; i < lay.faces.length; i++) if (inRect(vx, vy, lay.faces[i])) return { type: 'face', id: lay.faces[i].id, index: i };
   for (i = 0; i < lay.panels.length; i++) if (inRect(vx, vy, lay.panels[i])) return { type: 'panel', slot: lay.panels[i].slot };
   if (lay.blind && inRect(vx, vy, lay.blind)) return { type: 'blind' };
   if (inRect(vx, vy, lay.go)) return { type: 'go' };
   if (inRect(vx, vy, lay.back)) return { type: 'back' };
+  if (inRect(vx, vy, card)) return { type: 'card', id: curId, index: cur };
   return null;
+}
+/* ---------------- character carousel state helpers ---------------- */
+function selectBrowseTo(i, silent) {
+  i = Math.max(0, Math.min(ROSTER.length - 1, i | 0));
+  if ((G.selBrowse | 0) === i) return i;
+  G.selPrevBrowse = G.selBrowse | 0;
+  G.selBrowse = i;
+  G.selSlideT0 = G.uiTime || 0;
+  if (!silent) sfx('ui');
+  return i;
+}
+function selectBrowseStep(d) { return selectBrowseTo((G.selBrowse | 0) + (d < 0 ? -1 : 1)); }
+function selectJumpToSlotChar(slot) {
+  var id = slot === 0 ? G.p1Char : G.p2Char;
+  var idx = selectBrowseIndex(id);
+  if (idx >= 0 && idx !== (G.selBrowse | 0)) { G.selPrevBrowse = G.selBrowse | 0; G.selBrowse = idx; G.selSlideT0 = G.uiTime || 0; }
+}
+// [이 캐릭터 선택!] — commits the browsed jelly to the active slot (blind pick keeps its P1 → P2 → reveal sequence)
+function selectPickCurrent() {
+  var id = ROSTER[clamp((G.selBrowse | 0), 0, ROSTER.length - 1)].id;
+  if (!ROSTER_BY_ID[id]) return false;
+  if (blindActive()) {
+    var slot = G.blindStage < 2 ? G.blindStage : G.pickSlot;
+    setCharacter(slot, id);
+    if (G.blindStage === 0) {
+      G.blindStage = 1; G.pickSlot = 1; sfx('ui');
+      var ni = selectBrowseIndex(G.p2Char);   // P2's turn: start browsing at P2's current jelly
+      if (ni >= 0) { G.selPrevBrowse = G.selBrowse | 0; G.selBrowse = ni; G.selSlideT0 = G.uiTime || 0; }
+    } else if (G.blindStage === 1) {
+      G.blindStage = 2; G.blindRevealT = 1.1; G.pickSlot = 0; sfx('start');
+    } else { sfx('ui'); }
+    return true;
+  }
+  setCharacter(G.pickSlot, id);
+  sfx('ui');
+  return true;
 }
 /* ---------------- Beta 1.0.0 [설명 보기] character detail modal layout (pure, unit-testable) ---------------- */
 function charDetailLayout(vw) {
@@ -2813,6 +3011,7 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
   // Grape ultimate / drop-spin spike (Grape shot to a 99% win rate in the 1,080-match sim).
   var predDrop = !!(ball.skShot === 'vortex' && ball.skDropped), predDropGrav = ball.skDropGrav || 2400;
   var predSpin = (!ball.skShot && ball.spin) ? ball.spin : 0;
+  var predFloat = !!(ball.floatServe > 0), predFloatDrop = !!(ball.floatServe > 0 && ball.floatDropped);
   // standing body centre sits 26px above the feet: the ball reaches full horizontal reach there
   var strikeY = GROUNDY - 30;
   function mine(x) { return side < 0 ? x < cx : x > cx; }
@@ -2838,6 +3037,8 @@ function predictBall(ball, vw, netTop, maxT, side, grav) {
         blocked = true;
       } else if (ball.skShot === 'vortex' && !predDrop) {
         predDrop = true; b.vy = Math.max(b.vy, 90); b.vx *= 0.42;
+      } else if (predFloat && !predFloatDrop) {
+        predFloatDrop = true; b.vy = Math.max(b.vy, 235); b.vx *= 0.55;
       }
     }
     // net box
@@ -4317,9 +4518,12 @@ function drawBanners(ctx, t) {
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'ready') {
     var sv = P[G.server];
     var nm = playerName(G.server, { ai: G.mode === '1p' ? 'paren' : undefined });
-    var bx = clamp(sv.x, 110, G.vw - 110);
+    var bx = clamp(sv.x, 150, G.vw - 150);
     var bounce = Math.abs(Math.sin(t * 9)) * 5;
-    drawArcadeText(ctx, trf('bannerServe', { name: nm }), bx, sv.y - 150 - bounce, 24, G.server === 0 ? '#ffd94a' : '#8fe3ff', 1);
+    drawArcadeText(ctx, trf('bannerServe', { name: nm }), bx, sv.y - 170 - bounce, 24, G.server === 0 ? '#ffd94a' : '#8fe3ff', 1);
+    // 3-way TOSS-UP serve hint right below the server banner (above the net tape): "띄우기 눌러서 서브!" / "Tap Toss to serve!"
+    var hintP = 0.72 + 0.28 * Math.sin(t * 6.5);
+    drawArcadeText(ctx, tr('serveTossHint'), cx, sv.y - 134 - bounce * 0.45, curLang() === 'en' ? 19 : 22, '#fff3b0', hintP, G.vw - 24);
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'fault') {
     var fp = clamp(G.stateT / 0.18, 0, 1);
     var fsc = lerp(0.62, 1, easeOutBack(fp));
@@ -4330,7 +4534,7 @@ function drawBanners(ctx, t) {
     ctx.restore();
     drawArcadeText(ctx, tr('bannerFaultSub'), cx, 256, 22, '#ffffff', clamp(G.stateT * 5, 0, 1));
   } else if (G.screen === 'playing' && G.phase === 'serve' && G.servePhase === 'toss' && G.stateT > 1.9) {
-    drawArcadeText(ctx, tr('bannerTossHint'), cx, 196, 24, '#ffffff', 0.6 + 0.4 * Math.sin(t * 10));
+    drawArcadeText(ctx, tr('serveTossHint'), cx, 196, 24, '#ffffff', 0.6 + 0.4 * Math.sin(t * 10));
   }
 }
 
@@ -5597,27 +5801,27 @@ function drawSelectPanel(ctx, pan, t) {
   }
   if (masked) {
     // v3.2 blind pick: hidden opponent — no face, no colour, no archetype
-    ctx.beginPath(); ctx.arc(x + 38, y + h / 2 + 1, 21, 0, TAU);
+    ctx.beginPath(); ctx.arc(x + 36, y + h / 2 + 1, 20, 0, TAU);
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(190,225,255,0.55)'; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 24px Galmuri11, sans-serif'; ctx.fillStyle = '#cfe6ff';
-    ctx.fillText(locked ? '🔒' : '?', x + 38, y + h / 2 + 1);
+    ctx.fillText(locked ? '🔒' : '?', x + 36, y + h / 2 + 1);
   } else {
-    drawJellyFace(ctx, x + 38, y + h / 2 + 1, 21, R, t, active ? 'happy' : 'normal', slot + 1);
+    drawJellyFace(ctx, x + 36, y + h / 2 + 1, 20, R, t, active ? 'happy' : 'normal', slot + 1);
   }
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 15px Galmuri11, sans-serif';
+  ctx.font = 'bold 14px Galmuri11, sans-serif';
   ctx.fillStyle = col;
   var slotTxt = slot === 0 ? tr('charSlotP1') : (G.mode === '1p' ? tr('charSlotP2Ai') : tr('charSlotP2'));
-  ctx.fillText(slotTxt + (active ? '  ◀ ' + (slot === 0 ? tr('charPick0') : tr('charPick1')) : ''), x + 70, y + 15);
-  ctx.font = 'bold 20px Galmuri11, sans-serif';
+  ctx.fillText(slotTxt + (active ? '  ◀ ' + (slot === 0 ? tr('charPick0') : tr('charPick1')) : ''), x + 68, y + 14);
+  ctx.font = 'bold 19px Galmuri11, sans-serif';
   ctx.fillStyle = '#ffffff';
   var nm = masked ? (locked ? tr('blindLocked') : tr('blindHidden')) : charName(id);
-  ctx.fillText(nm, x + 70, y + 36);
+  ctx.fillText(nm, x + 68, y + 33);
   if (!masked) {
     var nw = ctx.measureText(nm).width || (nm.length * 14);
-    drawArchBadge(ctx, Math.min(x + 70 + nw + 8, x + w - 12 - 64), y + 26, 64, 20, id);
+    drawArchBadge(ctx, Math.min(x + 68 + nw + 8, x + w - 12 - 64), y + 23, 64, 20, id);
     if (blindActive() && G.blindStage === 2) {
       var edge = matchupEdge(G.p1Char, G.p2Char);
       var adv = (slot === 0 && edge === 1) || (slot === 1 && edge === -1);
@@ -5634,7 +5838,7 @@ function drawSelectPanel(ctx, pan, t) {
   ctx.textAlign = 'right';
   ctx.font = 'bold 12px Galmuri11, sans-serif';
   ctx.fillStyle = active ? '#fff3b0' : '#d7efff';
-  ctx.fillText(active ? tr('charTapPick') : tr('charTapSwitch'), x + w - 12, y + h - 9);
+  ctx.fillText(active ? tr('charTapPick') : tr('charTapSwitch'), x + w - 12, y + h - 8);
   ctx.restore();
 }
 function drawStatBar(ctx, x, y, w, frac, col) {
@@ -5744,55 +5948,206 @@ function drawDetailBtn(ctx, b, R, t) {
   ctx.fillText(lbl, tx + tw / 2, y + h / 2 + 1);
   ctx.restore();
 }
-function drawSelectCard(ctx, card, R, t) {
+/* ================= Beta 1.0.21 — big character carousel card ================= */
+// ★ 일러스트레이터 교체 슬롯 (캐릭터별 1장): 예: setCharCardArt('lemong', 'assets/char-lemong.png')
+//   빈 문자열이면 아래의 살아 움직이는 인게임 젤리 스프라이트가 그려진다.
+var CHAR_CARD_ART_URL = { lemong: '', soda: '', berry: '', matcha: '', grape: '', peach: '' };
+var charCardArtImg = {};
+function setCharCardArt(id, url) {
+  if (!ROSTER_BY_ID[id]) return false;
+  CHAR_CARD_ART_URL[id] = url || '';
+  if (url && typeof Image !== 'undefined') {
+    var im = new Image();
+    im.onload = function () { charCardArtImg[id] = im; };
+    im.src = url;
+  } else { charCardArtImg[id] = null; }
+  return true;
+}
+// Living card sprite: the REAL in-game jelly (drawPlayer) breathing + blinking inside the big frame.
+function selectCardSprite(id, t, idx) {
+  var R = rosterOf(id);
+  var cyc = ((t * 0.85) + idx * 0.43) % 3.1;       // blink roughly every 3.1s
+  return {
+    idx: idx, side: idx === 0 ? -1 : 1, char: R.id, col: R.col, flame: R.flame, body: R.body, mods: charMods(R.id),
+    x: 0, y: 0, vx: 0, vy: 0, onGround: true,
+    diveT: 0, recoverDir: 0, diveDir: 1, recoverT: 0, spikeT: 0, sweatT: 0, cheerT: 0, dizzyT: 0, hitFlash: 0,
+    sq: Math.sin(t * 2.4 + idx * 0.9) * 0.055, walkPhase: 0,
+    blink: cyc < 0.11 ? 1 : 0, blinkT: 2
+  };
+}
+// [이 캐릭터 선택!] / [SELECT JELLY!] gold button with a bright inviting pulse
+function drawPickBtn(ctx, b, R, t) {
+  var x = Math.round(b.x), y = Math.round(b.y), w = Math.round(b.w), h = Math.round(b.h);
+  var pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
+  ctx.save();
+  ctx.fillStyle = '#0d1b2a'; roundRect(ctx, x - 2.5, y - 2.5, w + 5, h + 5, 11); ctx.fill();
+  var g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#fff3a0'); g.addColorStop(1, '#ffb02e');
+  ctx.fillStyle = g; roundRect(ctx, x, y, w, h, 9); ctx.fill();
+  ctx.lineWidth = 2 + 1.2 * pulse; ctx.strokeStyle = 'rgba(255,255,255,' + (0.40 + 0.40 * pulse).toFixed(3) + ')';
+  roundRect(ctx, x + 2, y + 2, w - 4, h - 4, 7); ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#0d1b2a'; roundRect(ctx, x + 1.25, y + 1.25, w - 2.5, h - 2.5, 8); ctx.stroke();
+  // crisp diamond check glyph (vector, no font fallback)
+  var ix = x + 13, iy = y + h / 2;
+  ctx.beginPath(); ctx.moveTo(ix, iy - 6); ctx.lineTo(ix + 6, iy); ctx.lineTo(ix, iy + 6); ctx.lineTo(ix - 6, iy); ctx.closePath();
+  ctx.fillStyle = '#0d1b2a'; ctx.fill();
+  var lbl = tr('charPickBtn');
+  var tx = x + 22, tw = w - 27;
+  var fs = fitTextSize(ctx, lbl, tw, 13, 9);
+  ctx.font = 'bold ' + fs + 'px Galmuri11, "Press Start 2P", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0d1b2a';
+  ctx.fillText(lbl, tx + tw / 2, y + h / 2 + 1);
+  ctx.restore();
+}
+function drawSelectCard(ctx, card, R, t, idx, dx) {
   var x = Math.round(card.x), y = Math.round(card.y), w = Math.round(card.w), h = Math.round(card.h);
+  var A = charArchInfo(R.id);
   var p1Masked = selectSlotMasked(0), p2Masked = selectSlotMasked(1);
   var isP1 = G.p1Char === R.id && !p1Masked, isP2 = G.p2Char === R.id && !p2Masked;
-  var any = isP1 || isP2;
+  var pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + idx);
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.30)'; roundRect(ctx, x + 3, y + 5, w, h, 14); ctx.fill();
-  ctx.fillStyle = any ? 'rgba(22,60,100,0.98)' : 'rgba(11,38,68,0.94)'; roundRect(ctx, x, y, w, h, 14); ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = any ? (isP1 ? '#ffd94a' : '#7ad9f7') : 'rgba(255,255,255,0.28)';
-  roundRect(ctx, x + 2, y + 2, w - 4, h - 4, 12); ctx.stroke();
-  if (isP1 && isP2) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#7ad9f7'; roundRect(ctx, x + 6, y + 6, w - 12, h - 12, 9); ctx.stroke(); }
-  // mini portrait (canvas)
-  drawJellyFace(ctx, x + 42, y + 43, 26, R, t, 'normal', card.index !== undefined ? card.index : 1);
-  // crisp archetype badge pinned to the card's top-left corner (🔥 파워 / 💧 수비 / ⚡ 테크)
-  drawArchBadge(ctx, x + 9, y + 7, 58, 18, R.id);
-  // name + tagline (the only text besides the 3 stat labels)
+  ctx.translate(dx || 0, 0);
+  // soft drop shadow + navy glass body
+  ctx.fillStyle = 'rgba(0,0,0,0.36)'; roundRect(ctx, x + 4, y + 7, w, h, 22); ctx.fill();
+  var bg = ctx.createLinearGradient(0, y, 0, y + h);
+  bg.addColorStop(0, 'rgba(24,62,104,0.985)'); bg.addColorStop(0.55, 'rgba(12,40,74,0.985)'); bg.addColorStop(1, 'rgba(8,28,54,0.985)');
+  ctx.fillStyle = bg; roundRect(ctx, x, y, w, h, 20); ctx.fill();
+  // arch-coloured glow border (파워 = orange · 수비 = blue · 테크 = gold)
+  ctx.save();
+  ctx.lineWidth = 11; ctx.globalAlpha = 0.18 + 0.14 * pulse; ctx.strokeStyle = A.color;
+  roundRect(ctx, x - 4, y - 4, w + 8, h + 8, 24); ctx.stroke();
+  ctx.restore();
+  ctx.lineWidth = 4; ctx.strokeStyle = A.color; roundRect(ctx, x + 2, y + 2, w - 4, h - 4, 18); ctx.stroke();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.30)'; roundRect(ctx, x + 8, y + 8, w - 16, h - 16, 14); ctx.stroke();
+  // ---- left: big circular art frame ----
+  var ar = selectCardArtRect(card);
+  var rg = ctx.createRadialGradient(ar.cx, ar.cy - ar.r * 0.28, ar.r * 0.15, ar.cx, ar.cy, ar.r * 1.06);
+  rg.addColorStop(0, hexToRgba(A.color, 0.46)); rg.addColorStop(0.68, 'rgba(8,24,46,0.94)'); rg.addColorStop(1, 'rgba(6,18,36,0.99)');
+  ctx.beginPath(); ctx.arc(ar.cx, ar.cy, ar.r, 0, TAU); ctx.fillStyle = rg; ctx.fill();
+  ctx.lineWidth = 9; ctx.strokeStyle = hexToRgba(A.color, 0.22 + 0.12 * pulse);
+  ctx.beginPath(); ctx.arc(ar.cx, ar.cy, ar.r + 4, 0, TAU); ctx.stroke();
+  ctx.lineWidth = 4; ctx.strokeStyle = A.color; ctx.beginPath(); ctx.arc(ar.cx, ar.cy, ar.r, 0, TAU); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(ar.cx, ar.cy, ar.r - 5, 0, TAU); ctx.stroke();
+  // small grass/star platform inside the frame
+  ctx.beginPath(); ctx.ellipse(ar.cx, ar.cy + ar.r * 0.60, ar.r * 0.60, ar.r * 0.14, 0, 0, TAU);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  // illustrator slot → single illustration, otherwise the living in-game sprite (breathing + blinking)
+  var img = charCardArtImg[R.id];
+  var useArt = !!(CHAR_CARD_ART_URL[R.id] && img && img.complete !== false && (img.naturalWidth === undefined || img.naturalWidth > 0));
+  if (useArt) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(ar.cx, ar.cy, ar.r - 6, 0, TAU); ctx.clip();
+    var sz = (ar.r - 6) * 2;
+    ctx.drawImage(img, ar.cx - sz / 2, ar.cy - sz / 2, sz, sz);
+    ctx.restore();
+  } else {
+    var sp = selectCardSprite(R.id, t, idx);
+    var br = Math.sin(t * 2.4 + idx * 0.9);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(ar.cx, ar.cy, ar.r - 3, 0, TAU); ctx.clip();
+    ctx.translate(ar.cx, ar.cy + ar.r * 0.60);
+    var sc = (ar.r / 88) * 2.2;
+    ctx.scale(sc * (1 + 0.035 * br), sc * (1 - 0.035 * br));   // breath in & out
+    drawPlayer(ctx, sp, t);
+    ctx.restore();
+  }
+  // twinkling arch-colour sparkles around the frame
+  for (var si = 0; si < 3; si++) {
+    var sa = t * 1.4 + si * TAU / 3 + idx;
+    var tw = 3.6 + 1.6 * Math.abs(Math.sin(t * 4 + si * 1.7));
+    drawStar(ctx, ar.cx + Math.cos(sa) * (ar.r + 9), ar.cy + Math.sin(sa) * (ar.r + 9), tw, tw * 0.45, 4, A.colBg, null);
+  }
+  // ---- right column: badge · name · tagline · passive pill · trait · 3 stat bars · 2 buttons ----
+  var colX = selectCardColX(card), colW = selectCardColW(card);
+  drawArchBadge(ctx, colX + 6, y + 10, 84, 22, R.id);
+  // P1 / P2 assignment pills (never for a masked blind pick)
+  if (isP2) drawSelectPill(ctx, x + w - 46, y + 8, 36, 20, tr('charSlotP2'), '#7ad9f7');
+  if (isP1) drawSelectPill(ctx, x + w - (isP2 ? 88 : 46), y + 8, 36, 20, tr('charSlotP1'), '#ffd94a');
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold ' + (curLang() === 'en' ? 19 : 23) + 'px Galmuri11, sans-serif';
+  ctx.font = 'bold ' + (curLang() === 'en' ? 25 : 29) + 'px Galmuri11, "Press Start 2P", sans-serif';
   ctx.fillStyle = '#fff6dc';
-  ctx.fillText(charName(R.id), x + 80, y + 19);
-  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  ctx.fillText(charName(R.id), colX, y + 55);
+  ctx.font = 'bold 14px Galmuri11, sans-serif';
   ctx.fillStyle = 'rgba(' + R.flame.a + ',1)';
-  ctx.fillText(charTag(R.id), x + 80, y + 41);
-  // selection pills
-  if (isP2) drawSelectPill(ctx, x + w - 40, y + 8, 30, 18, tr('charSlotP2'), '#7ad9f7');
-  if (isP1) drawSelectPill(ctx, x + w - (isP2 ? 76 : 40), y + 8, 30, 18, tr('charSlotP1'), '#ffd94a');
+  ctx.fillText(charTag(R.id), colX, y + 79);
+  // passive pill
+  var prc = selectPassiveRect(card);
+  drawPassivePill(ctx, prc.x, prc.y, prc.w, prc.h, charPassive(R.id), '#ffe066', 12);
+  // personality / trait — 2 wrapped lines right on the card
+  var trr = selectTraitRect(card);
+  var wrapped = wrapTextLines(ctx, charTrait(R.id), trr.w, 12, 9, 2);
+  ctx.font = 'bold ' + wrapped.size + 'px Galmuri11, sans-serif';
+  ctx.fillStyle = '#eaf6ff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  for (var li = 0; li < wrapped.lines.length; li++) ctx.fillText(wrapped.lines[li], trr.x, trr.y + 8 + li * 16);
   // 3 stat bars
   var rows = [
     { v: R.stats.spd, label: tr('statSpd'), col: '#7ad9f7' },
     { v: R.stats.jmp, label: tr('statJmp'), col: '#8fe06a' },
     { v: R.stats.pwr, label: tr('statPwr'), col: '#ff8a5a' }
   ];
-  var bx0 = x + 54, bx1 = x + w - 40;
+  var barX = colX + 40, barW = colW - 40 - 22;
   for (var i = 0; i < 3; i++) {
     var ry = Math.round(selectStatRowY(card, i));
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 12px Galmuri11, sans-serif';
     ctx.fillStyle = '#f6fcff';
-    ctx.fillText(rows[i].label, x + 12, ry);
-    drawStatBar(ctx, bx0, ry - 5, bx1 - bx0, rows[i].v / 5, rows[i].col);
+    ctx.fillText(rows[i].label, colX, ry);
+    drawStatBar(ctx, barX, ry - 5, barW, rows[i].v / 5, rows[i].col);
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 14px Galmuri11, sans-serif';
     ctx.fillStyle = rows[i].col;
-    ctx.fillText(String(rows[i].v), x + w - 10, ry);
+    ctx.fillText(String(rows[i].v), colX + colW, ry);
   }
-  // bottom row: [설명 보기] + [▶ 스킬 보기] — identical size, side by side
-  drawDetailBtn(ctx, selectDetailBtnRect(card), R, t);
+  // buttons: [▶ 스킬 보기] + [이 캐릭터 선택!]
   drawSkillPreviewBtn(ctx, selectSkillBtnRect(card), R, G.prevBtnPress && G.prevBtnPress.id === R.id, t);
+  drawPickBtn(ctx, selectPickBtnRect(card), R, t);
+  ctx.restore();
+}
+// ◀ / ▶ big arrow buttons flanking the card (gold when active, dim at the ends)
+function drawSelectArrow(ctx, b, glyph, enabled, t) {
+  var x = Math.round(b.x), y = Math.round(b.y), w = Math.round(b.w), h = Math.round(b.h);
+  var pulse = enabled ? 0.5 + 0.5 * Math.sin(t * 5) : 0;
+  ctx.save();
+  if (!enabled) ctx.globalAlpha = 0.30;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(ctx, x + 2, y + 4, w, h, 16); ctx.fill();
+  var g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, 'rgba(30,80,128,0.97)'); g.addColorStop(1, 'rgba(12,40,74,0.97)');
+  ctx.fillStyle = g; roundRect(ctx, x, y, w, h, 16); ctx.fill();
+  if (enabled) { ctx.save(); ctx.globalAlpha = 0.25 + 0.25 * pulse; ctx.lineWidth = 7; ctx.strokeStyle = '#ffd94a'; roundRect(ctx, x - 1, y - 1, w + 2, h + 2, 17); ctx.stroke(); ctx.restore(); }
+  ctx.lineWidth = 3.5; ctx.strokeStyle = enabled ? '#ffd94a' : 'rgba(255,255,255,0.45)'; roundRect(ctx, x + 1.75, y + 1.75, w - 3.5, h - 3.5, 14); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 22px Galmuri11, "Press Start 2P", sans-serif';
+  ctx.fillStyle = enabled ? '#fff6c8' : 'rgba(255,255,255,0.55)';
+  ctx.fillText(glyph, x + w / 2, y + h / 2 + 1);
+  ctx.restore();
+}
+// bottom 6-face quick-jump icon bar: 레몽 · 소다 · 베리 · 말차 · 포도 · 피치 — 1 tap jumps straight to that jelly
+function drawSelectFaceBar(ctx, lay, t, cur) {
+  var fb = lay.faceBar, i;
+  ctx.save();
+  ctx.fillStyle = 'rgba(6,22,44,0.66)'; roundRect(ctx, fb.x, fb.y, fb.w, fb.h, 28); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; roundRect(ctx, fb.x + 1, fb.y + 1, fb.w - 2, fb.h - 2, 27); ctx.stroke();
+  for (i = 0; i < lay.faces.length; i++) {
+    var f = lay.faces[i], R = ROSTER[i], A = charArchInfo(R.id);
+    var on = i === cur;
+    var r = f.r * (on ? 1.12 : 1);
+    var lift = on ? -2 : 0;
+    if (on) {
+      ctx.beginPath(); ctx.arc(f.cx, f.cy + lift, r + 5, 0, TAU);
+      ctx.fillStyle = hexToRgba('#ffd94a', 0.24 + 0.14 * (0.5 + 0.5 * Math.sin(t * 6))); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(f.cx, f.cy + lift, r, 0, TAU); ctx.fillStyle = on ? 'rgba(30,74,118,0.98)' : 'rgba(14,42,74,0.94)'; ctx.fill();
+    ctx.lineWidth = on ? 4 : 2.5; ctx.strokeStyle = on ? '#ffd94a' : A.color;
+    ctx.beginPath(); ctx.arc(f.cx, f.cy + lift, r, 0, TAU); ctx.stroke();
+    drawJellyFace(ctx, f.cx, f.cy + lift, r - 3, R, t, on ? 'happy' : 'normal', i + 1);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold ' + (curLang() === 'en' ? 10 : 11) + 'px Galmuri11, sans-serif';
+    ctx.fillStyle = on ? '#fff6c8' : 'rgba(220,240,255,0.82)';
+    ctx.fillText(charName(R.id), f.cx, f.cy + r + 12);
+    var isP1 = G.p1Char === R.id && !selectSlotMasked(0), isP2 = G.p2Char === R.id && !selectSlotMasked(1);
+    if (isP1) drawSelectPill(ctx, f.cx - r - 14, f.cy - r - 10 + lift, 30, 17, tr('charSlotP1'), '#ffd94a');
+    if (isP2) drawSelectPill(ctx, f.cx + r - 16, f.cy - r - 10 + lift, 30, 17, tr('charSlotP2'), '#7ad9f7');
+  }
   ctx.restore();
 }
 function drawSelectButton(ctx, b, label, primary) {
@@ -5811,22 +6166,41 @@ function drawSelectButton(ctx, b, label, primary) {
 }
 function drawCharacterSelect(ctx, t) {
   var lay = selectLayout(G.vw), cx = lay.cx, i;
-  // v3.2.1: keep small Korean card text razor sharp — zero shadowBlur halo behind glyphs
+  var cur = clamp((G.selBrowse | 0), 0, ROSTER.length - 1);
   ctx.save();
   ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-  // dim veil over the attract rally
-  ctx.fillStyle = 'rgba(6,22,44,0.80)'; ctx.fillRect(0, 0, G.vw, VH);
-  drawArcadeText(ctx, tr('charTitle'), cx, 27, curLang() === 'en' ? 28 : 32, '#ffe066', 1);
+  ctx.fillStyle = 'rgba(6,22,44,0.82)'; ctx.fillRect(0, 0, G.vw, VH);
+  drawArcadeText(ctx, tr('charTitle'), cx, 20, curLang() === 'en' ? 23 : 27, '#ffe066', 1);
   drawArchLegend(ctx, lay.legend);
   if (G.mode === '2p') drawBlindToggle(ctx, lay.blind);
   for (i = 0; i < lay.panels.length; i++) drawSelectPanel(ctx, lay.panels[i], t);
-  for (i = 0; i < ROSTER.length; i++) drawSelectCard(ctx, lay.cards[i], ROSTER[i], t);
+  // ◀ / ▶ arrows
+  drawSelectArrow(ctx, lay.prev, '◀', cur > 0, t);
+  drawSelectArrow(ctx, lay.next, '▶', cur < ROSTER.length - 1, t);
+  // big card + smooth left/right slide transition
+  var prevIdx = (typeof G.selPrevBrowse === 'number' && G.selPrevBrowse >= 0) ? G.selPrevBrowse : -1;
+  var el = ((G.uiTime || 0) - (G.selSlideT0 || 0)) / SEL_SLIDE_DUR;
+  if (prevIdx >= 0 && prevIdx !== cur && el < 1) {
+    var p = easeOutCubic(clamp(el, 0, 1));
+    var dirn = cur > prevIdx ? 1 : -1;
+    var dist = lay.cardW + 60;
+    ctx.save(); ctx.globalAlpha = 1 - 0.55 * p;
+    drawSelectCard(ctx, lay.card, ROSTER[prevIdx], t, prevIdx, -dirn * dist * p);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.45 + 0.55 * p;
+    drawSelectCard(ctx, lay.card, ROSTER[cur], t, cur, dirn * dist * (1 - p));
+    ctx.restore();
+  } else {
+    drawSelectCard(ctx, lay.card, ROSTER[cur], t, cur, 0);
+  }
+  // 6-face quick-jump icon bar
+  drawSelectFaceBar(ctx, lay, t, cur);
   drawSelectButton(ctx, lay.back, tr('charBack'), false);
   drawSelectButton(ctx, lay.go, tr('charGo'), true);
   // hint line (switches to the blind-pick sequence copy)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   var hint = blindActive() ? tr('blindHint') : tr('charHint');
-  setFitFont(ctx, hint, G.vw - 24, 13);
+  setFitFont(ctx, hint, G.vw - 24, 12);
   ctx.fillStyle = 'rgba(235,248,255,0.88)';
   ctx.fillText(hint, cx, lay.hintY);
   // v3.2 blind pick "짠! 공개!" burst when the 2nd pick locks in
@@ -5835,7 +6209,7 @@ function drawCharacterSelect(ctx, t) {
     var sc = lerp(1.25, 1, 1 - k) * 1;
     var a = clamp(G.blindRevealT / 0.35, 0, 1);
     ctx.save();
-    ctx.translate(cx, 246);
+    ctx.translate(cx, 214);
     ctx.scale(sc, sc);
     drawArcadeText(ctx, tr('blindReveal'), 0, 0, curLang() === 'en' ? 46 : 56, '#ffe066', a);
     ctx.restore();
@@ -5845,7 +6219,7 @@ function drawCharacterSelect(ctx, t) {
         var winner = e > 0 ? G.p1Char : G.p2Char;
         var atxt = charArchInfo(winner).emoji + ' ' + tr('advBadge');
         var aw = 132;
-        drawPassivePill(ctx, Math.round(cx - aw / 2), 278, aw, 24, atxt, '#ffe066');
+        drawPassivePill(ctx, Math.round(cx - aw / 2), 246, aw, 24, atxt, '#ffe066');
       }
     }
   }
@@ -5853,10 +6227,6 @@ function drawCharacterSelect(ctx, t) {
   else if (G.skillPrev) drawSkillPreview(ctx, t);    // v3.2.3 live looping skill demo modal
   ctx.restore();
 }
-/* ============================================================
-   Beta 1.0.0 polish (8515) — [설명 보기] / [Details] character detail modal
-   Big face · name · 속성(arch) · 별명(tagline) · 패시브 효과 · 성격/개성 2줄 · 궁극기 이름 + 설명
-   ============================================================ */
 function openCharDetail(id) {
   if (!ROSTER_BY_ID[id]) return false;
   if (G.skillPrev) { G.skillPrev = null; G.skillPrevStart = 0; }
@@ -7094,13 +7464,16 @@ var G = {
   ctrlEditSel: 'jump',    // selected control in the editor: 'move' | 'jump' | 'skill' | 'toss' | 'spike'
   ctrlEditDrag: null,     // active drag { pointerId, id, offX, offY }
   hudOpen: false,         // Beta 1.0.14: collapsible ≡ HUD popover open (never pauses the match)
-  helpTab: 0,             // Beta 1.0.18: active tab of the clean rules modal (0 조작법 · 1 네트·스킬 · 2 규칙)
+  helpTab: 0,             // legacy alias of helpCard (0..5 big-card deck)
+  helpCard: 0,            // Beta 1.0.21: active card of the HELP deck (0..5)
+  selBrowse: 0, selPrevBrowse: -1, selSlideT0: 0, selPtr: null,   // Beta 1.0.21: character carousel browse index · slide-from · slide start · swipe pointer
   serveFaults: 0,         // 0 = first serve, 1 = on 2nd serve after a fault
   lastPointKind: 'normal',// normal | doubleFault (drives the point banner)
   readyT: READY_T,
+  serveTossT: 0, serveAutoAt: 0.55, serveTossQueued: false, serveKind: '',   // 3-way TOSS-UP serve: ready timer · AI toss delay · queued press · last serve type
   attract: true, paused: false,
   mode: '1p', ai: 'normal', pts: 15, target: 15,
-  muted: false, landPref: true, hiddenScreen: false, lang: 'ko',
+  bgmOn: true, sfxOn: true, landPref: true, hiddenScreen: false, lang: 'ko',
   p1Char: DEFAULT_P1, p2Char: DEFAULT_P2, pickSlot: 0,
   spikeTele: [{ on: false, level: 0 }, { on: false, level: 0 }],
   score: [0, 0], scorePop: [0, 0], server: 0, lastScorer: 0, winner: -1,
@@ -7125,6 +7498,7 @@ var G = {
   charDetail: null,                                              // Beta 1.0.0: [설명 보기] character detail modal (char id)
   // Beta 1.0.0 UI v2 — STUDIO 314 splash intro (boot 1회) + 우웅~ sound state · main-screen modal ('play' | 'set' | null)
   splashOn: true, splashT: 0, splashSfxPlayed: false, splashSfxPending: false, splashSfxTried: false, splashSfxPlaying: false, splashSfxRingOut: false, splashGrace: 0, modal: null,
+  splashWait: false, splashStarted: false, splashEndT: 2.15, splashTapAt: 0,   // final splash UX: TAP TO START wait + logo timeline
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
   // Beta 1.0.8/1.0.9: 15-second hands-on tutorial + fullscreen translucent touch pad overlay state
   tut: null,                        // tutorial state (null when not in the tutorial)
@@ -7133,6 +7507,12 @@ var G = {
   keyBarSig: '',                    // last applied PC keyboard hint bar signature (show/hide + mode + lang)
   lay: null, s: 1, vw: 960, dpr: 1, cw: 0, ch: 0, winW: 0, winH: 0
 };
+// Legacy compatibility: G.muted = "every sound off" (both BGM and SFX). Reading/writing it still works.
+Object.defineProperty(G, 'muted', {
+  get: function () { return !G.bgmOn && !G.sfxOn; },
+  set: function (v) { if (v) { G.bgmOn = false; G.sfxOn = false; } else { G.bgmOn = true; G.sfxOn = true; } },
+  enumerable: true, configurable: true
+});
 
 function makePlayer(idx) {
   var cid = idx === 0 ? G.p1Char : G.p2Char;
@@ -7144,6 +7524,7 @@ function makePlayer(idx) {
     diveEdge: false, jumpDblT: 0, jumpDblArmed: false, jumpTapFresh: false, jumpQueued: 0,   // Beta 1.0.0 FINAL: 점프 더블탭=슬라이딩 · diveEdge(AI/더블탭 전용)
     jumpBuf: 0, coyote: 0, spikeT: 0, spikeBuf: 0, spikeAim: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
     spikePreBuf: 0, spikePre: false, spikePreAim: 0, spikeWinT: 0,   // Beta 1.0.0: jump+SPIKE pre-input (ground press) + air grace window
+    serveSpikeBuf: 0,   // 3-way TOSS-UP serve: SPIKE press window during the toss (POWER SERVE / JUMP FLOATER)
     // Beta 1.0.5 TOSS anti-mash lock: 0.50s hard input cooldown (set by TOSS or any body touch) + mash guard
     tossInputCd: 0, tossDenyT: 0, tossMashN: 0, tossPressAt: -9,
     // Beta 1.0.10 띄우기 input buffer: seconds left on an early press that only missed the TOSS_R distance
@@ -7178,7 +7559,8 @@ function applyChars() {
   var edge = matchupEdge(G.p1Char, G.p2Char);
   P[0].archEdge = edge; P[1].archEdge = -edge;
 }
-var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, retouchCd: 0, tossLock: false, tossLockSide: -1, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false, lastHitIdx: -1, trappedIdx: -1 };
+var ball = { x: 0, y: 0, vx: 0, vy: 0, r: BR, rot: 0, spin: 0, ownerSide: 0, hitCd: 0, retouchCd: 0, tossLock: false, tossLockSide: -1, fiery: 0, trail: [], netTouch: 0, hold: true, flame: null, skShot: '', skDropped: false, lastHitIdx: -1, trappedIdx: -1,
+  floatServe: 0, floatT: 0, floatBaseVx: 0, floatDropped: false, serveType: '' };   // 3-way TOSS-UP serve: jump-floater wobble + serve outcome tag
 G.ball = ball;
 
 /* ---------------- audio ---------------- */
@@ -7272,13 +7654,13 @@ function unlockAudio() {
   bgm.unlocked = true;
   startBgm();
 }
-function bgmBlocked() { return !!(G.muted || G.hiddenScreen || G.bgmPausedForVictory); }
+function bgmBlocked() { return !!( !G.bgmOn || G.hiddenScreen || G.bgmPausedForVictory ); }
 function bgmDuckScale() { return bgmDuck.active ? bgmDuck.scale : 1; }
 // Push the current BGM level (BGM_VOL / BGM_GAIN scaled by the duck amount) to both sources.
 function applyBgmDuck() {
   var sc = bgmDuckScale();
-  try { if (el && el.bgm && !G.muted) el.bgm.volume = BGM_VOL * sc; } catch (e) {}
-  try { if (audio.bgmGain && audio.bgmGain.gain && !G.muted) audio.bgmGain.gain.value = BGM_GAIN * sc; } catch (e) {}
+  try { if (el && el.bgm && G.bgmOn) el.bgm.volume = BGM_VOL * sc; } catch (e) {}
+  try { if (audio.bgmGain && audio.bgmGain.gain && G.bgmOn) audio.bgmGain.gain.value = BGM_GAIN * sc; } catch (e) {}
 }
 // Briefly duck the BGM so the scoring buzzer cuts straight through the music.
 function duckBgm(level, dur) {
@@ -7321,7 +7703,7 @@ function startBgm() {
     return;
   }
   try {
-    a.muted = false;
+    a.muted = !G.bgmOn;
     var vTarget = BGM_VOL * bgmDuckScale();
     if (a.volume !== vTarget) a.volume = vTarget;
   } catch (e) {}
@@ -7448,7 +7830,7 @@ function restoreBgmAfterVictory() {
   return true;
 }
 function tone(type, f0, f1, dur, vol, delay) {
-  if (!audio.ready || G.muted) return;
+  if (!audio.ready || !G.sfxOn) return;
   try {
     var ac = audio.ctx, t0 = ac.currentTime + (delay || 0);
     var o = ac.createOscillator(), g = ac.createGain();
@@ -7468,7 +7850,7 @@ function tone(type, f0, f1, dur, vol, delay) {
 // exponential release over the last 120ms.  Every voice peaks well below full scale, so
 // stacking the detuned voices stays punchy without clipping.
 function buzzVoice(type, f0, f1, dur, vol, delay) {
-  if (!audio.ready || G.muted) return null;
+  if (!audio.ready || !G.sfxOn) return null;
   try {
     var ac = audio.ctx, t0 = ac.currentTime + (delay || 0);
     var o = ac.createOscillator(), g = ac.createGain();
@@ -7487,7 +7869,7 @@ function buzzVoice(type, f0, f1, dur, vol, delay) {
   } catch (e) { return null; }
 }
 function noiseBurst(dur, vol, delay, f0, f1, hp) {
-  if (!audio.ready || G.muted) return;
+  if (!audio.ready || !G.sfxOn) return;
   try {
     var ac = audio.ctx, t0 = ac.currentTime + (delay || 0);
     var src = ac.createBufferSource(); src.buffer = audio.noise;
@@ -7514,7 +7896,7 @@ var VICTORY_CHORD_A = [220.00, 277.18, 329.63, 440.00, 554.37];              // 
 var VICTORY_CHORD_DF = [146.83, 220.00, 293.66, 369.99, 440.00, 587.33];     // D major I (final, add D5)
 var VICTORY_BELL_NOTES = [1174.66, 1479.98, 1760.00, 2349.32];               // D-F#-A-D high shine arpeggio
 function fanfareVoice(ac, dest, type, f0, f1, dur, vol, delay, atk, sustainFrac) {
-  if (!audio.ready || G.muted) return null;
+  if (!audio.ready || !G.sfxOn) return null;
   try {
     var t0 = ac.currentTime + (delay || 0);
     var o = ac.createOscillator(), g = ac.createGain();
@@ -7534,7 +7916,7 @@ function fanfareVoice(ac, dest, type, f0, f1, dur, vol, delay, atk, sustainFrac)
   } catch (e) { return null; }
 }
 function victoryCymbal(ac, dest, delay, dur, vol) {
-  if (!audio.ready || G.muted) return;
+  if (!audio.ready || !G.sfxOn) return;
   try {
     var t0 = ac.currentTime + (delay || 0);
     var src = ac.createBufferSource(); src.buffer = audio.noise; if ('loop' in src) src.loop = true;
@@ -7552,7 +7934,7 @@ function victoryCymbal(ac, dest, delay, dur, vol) {
 // Beta 1.0.17 audio fix: crisp high-pass stick / snare transients. Low timpani bodies (90–110Hz) nearly vanish on a
 // phone speaker; these high-band cracks keep the roll, march snare and downbeat punchy on-device.
 function victoryCrack(ac, dest, delay, dur, vol) {
-  if (!audio.ready || G.muted) return;
+  if (!audio.ready || !G.sfxOn) return;
   try {
     var t0 = ac.currentTime + (delay || 0);
     var src = ac.createBufferSource(); src.buffer = audio.noise;
@@ -7568,7 +7950,7 @@ function victoryCrack(ac, dest, delay, dur, vol) {
   } catch (e) {}
 }
 function victorySnare(ac, dest, delay, vol) {
-  if (!audio.ready || G.muted) return;
+  if (!audio.ready || !G.sfxOn) return;
   try {
     var t0 = ac.currentTime + (delay || 0);
     var src = ac.createBufferSource(); src.buffer = audio.noise;
@@ -7614,7 +7996,7 @@ function victoryLead(ac, dest, f, start, dur, level) {
 }
 // Beta 1.0.0: hand-clap / party snare layer (band-passed noise double-burst — bright & clear on a phone speaker)
 function victoryClap(ac, dest, delay, vol) {
-  if (!audio.ready || G.muted) return;
+  if (!audio.ready || !G.sfxOn) return;
   try {
     noiseBurst(0.055, vol, delay, 1900, 1300, true);
     noiseBurst(0.075, vol * 0.85, delay + 0.014, 1700, 1100, true);
@@ -7645,7 +8027,7 @@ var VICTORY_LEAD_MELODY = [
 ];
 var VICTORY_BASS_PATTERN = [0, 12, 0, 12, 7, 12, 7, 12];   // semitone offsets from the bar root (octave bounce), 8ths
 function victoryFanfare() {
-  if (!audio.ready || G.muted) return false;
+  if (!audio.ready || !G.sfxOn) return false;
   var ac = audio.ctx;
   if (!ac) return false;
   audioCtxResume();   // Beta 1.0.17: wake a suspended Android/iOS AudioContext before scheduling anything
@@ -7739,7 +8121,7 @@ function sfx(name) {
   // Allowed during attract: user UI clicks ('ui') and result/point jingles that are already gated to real matches
   // (buzzer/fault/overTouch/victory/lose are never fired by the demo itself; scorePoint skips them in attract).
   if (G.attract && name !== 'ui' && name !== 'victory' && name !== 'lose' && name !== 'buzzer' && name !== 'doublefault' && name !== 'overtouch' && name !== 'fault') return;
-  if (G.muted) return;
+  if (!G.sfxOn) return;
   var i;
   switch (name) {
     case 'ui': tone('square', 660, 880, 0.06, 0.10); break;
@@ -8026,6 +8408,7 @@ function pressControl(side, id) {
   if (id === 'jump') p.jumpEdge = true;
   else if (id === 'spike') p.spikeEdge = true;
   else if (id === 'toss') {
+    if (G.phase === 'serve') { p.tossEdge = true; return; }   // 3-way TOSS-UP serve: one clean toss press (no mash guard / cd)
     // Beta 1.0.12b: EVERY 띄우기 press refreshes the 0.35s toss INTENT first — the mash guard / cooldown below may drop
     // the extra tap, but it must NEVER erase the player's 띄우기 intent (that used to let the incoming ball fall through
     // to normalHit and get knocked over the net while mashing).
@@ -8101,7 +8484,8 @@ function onPointerDown(e) {
     if (e.preventDefault) e.preventDefault();
     try { if (el.canvas.setPointerCapture) el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
     var ptS = clientToVirtual(e.clientX, e.clientY);
-    handleSelectTap(ptS.x, ptS.y);
+    // tap fires on pointerup; a horizontal drag (≥ 42px) swipes to the prev/next card
+    G.selPtr = { id: e.pointerId, vx: ptS.x, vy: ptS.y, swiped: false, moved: 0 };
     return;
   }
   if (G.ctrlEdit) { ctrlEditPointerDown(e); return; }   // Beta 1.0.0: ✋ 버튼 위치 직접 편집 — drag controls instead of pressing
@@ -8129,6 +8513,18 @@ function onPointerDown(e) {
   requestPadPaint();
 }
 function onPointerMove(e) {
+  if (G.screen === 'select') {
+    var ssp = G.selPtr;
+    if (!ssp || ssp.id !== e.pointerId) return;
+    var spt = clientToVirtual(e.clientX, e.clientY);
+    var sdx = spt.x - ssp.vx, sdy = spt.y - ssp.vy;
+    ssp.moved = Math.max(ssp.moved, Math.sqrt(sdx * sdx + sdy * sdy));
+    if (!ssp.swiped && Math.abs(sdx) >= 42 && Math.abs(sdx) > Math.abs(sdy) * 1.15) {
+      ssp.swiped = true;
+      selectBrowseStep(sdx < 0 ? 1 : -1);   // swipe left = next card · swipe right = previous card
+    }
+    return;
+  }
   if (G.ctrlEdit) { ctrlEditPointerMove(e); return; }   // Beta 1.0.0: ✋ editor drag
   var t = touchPtr.get(e.pointerId);
   if (!t) return;
@@ -8150,6 +8546,15 @@ function onPointerMove(e) {
   if (c && (c.id === 'left' || c.id === 'right') && c.id !== t.id) { t.id = c.id; netGuestFlushInput(); }
 }
 function onPointerUp(e) {
+  if (G.screen === 'select') {
+    var sup = G.selPtr;
+    if (sup && sup.id === e.pointerId) {
+      G.selPtr = null;
+      if (!sup.swiped && (!e.type || e.type === 'pointerup') && sup.moved < 26) handleSelectTap(sup.vx, sup.vy);
+    }
+    if (e && e.preventDefault) e.preventDefault();
+    return;
+  }
   if (G.ctrlEdit) { ctrlEditPointerUp(e); return; }   // Beta 1.0.0: ✋ editor drag end
   if (touchPtr.has(e.pointerId)) {
     var t = touchPtr.get(e.pointerId);
@@ -8186,6 +8591,12 @@ function onKeyDown(e) {
   if (G.ctrlOpen) { if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); if (G.ctrlEdit) closeCtrlEdit(); else closeCtrlDrawer(); } return; }
   // Beta 1.0.0 UI v2: an open PLAY / SETTINGS modal owns the keyboard — Esc closes it, other keys are swallowed
   if (G.modal) { if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); closeTitleModals(); sfx('ui'); } return; }
+  // Beta 1.0.21 HELP big-card deck: ← / → flip one card, Esc closes
+  if (el.help && el.help.classList && !el.help.classList.contains('hidden')) {
+    if (code === 'ArrowLeft') { if (e.preventDefault) e.preventDefault(); setHelpCard((G.helpCard | 0) - 1, true); return; }
+    if (code === 'ArrowRight') { if (e.preventDefault) e.preventDefault(); setHelpCard((G.helpCard | 0) + 1, true); return; }
+    if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); showHelp(false); return; }
+  }
   unlockAudio();
   if (code === 'KeyM') { toggleMute(); return; }
   if (G.screen === 'select') {
@@ -8202,8 +8613,8 @@ function onKeyDown(e) {
     }
     if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); goTitle(); }
     else if (code === 'Enter' || code === 'NumpadEnter') { if (e.preventDefault) e.preventDefault(); if (!(blindActive() && G.blindStage < 2)) startMatch(); }
-    else if (code === 'ArrowLeft') { if (e.preventDefault) e.preventDefault(); selectPickSlot(0); }
-    else if (code === 'ArrowRight') { if (e.preventDefault) e.preventDefault(); selectPickSlot(1); }
+    else if (code === 'ArrowLeft') { if (e.preventDefault) e.preventDefault(); selectBrowseStep(-1); }
+    else if (code === 'ArrowRight') { if (e.preventDefault) e.preventDefault(); selectBrowseStep(1); }
     return;
   }
   if (code === 'KeyP' || code === 'Escape') { if (G.screen === 'playing') togglePause(); return; }
@@ -8650,6 +9061,7 @@ function resetBallForServe() {
   b.x = s.x; b.y = s.y - SERVE_HOVER_H; b.vx = 0; b.vy = 0; b.rot = 0; b.spin = 0; b.flame = null;
   b.ownerSide = 0; b.hitCd = 0; b.retouchCd = 0; b.fiery = 0; b.trail.length = 0; b.netTouch = 0; b.hold = true;
   b.skShot = ''; b.skDropped = false; b.tossLock = false; b.tossLockSide = -1; b.lastHitIdx = -1; b.trappedIdx = -1;
+  b.floatServe = 0; b.floatT = 0; b.floatBaseVx = 0; b.floatDropped = false; b.serveType = '';
 }
 function startServe(serverIdx) {
   G.server = serverIdx;
@@ -8658,6 +9070,8 @@ function startServe(serverIdx) {
   G.serveActive = false;      // armed again in doToss() when the ball is released
   G.serveReturnPending = false;   // Beta 1.0.13: a fresh serve starts with no pending serve-return guard
   G.lastPointKind = 'normal';
+  G.serveTossT = 0; G.serveTossQueued = false; G.serveKind = '';
+  G.serveAutoAt = nextServeAutoAt();   // AI servers toss themselves at 0.4–0.9s (deterministic LCG — never disturbs the gameplay RNG stream)
   // v1.0.1: a fresh serve starts a fresh 3-touch possession
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   for (var i = 0; i < 2; i++) {
@@ -8669,7 +9083,7 @@ function startServe(serverIdx) {
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
     p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
     p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false;
-    p.sendBufT = 0; p.sendIntent = 0;
+    p.sendBufT = 0; p.sendIntent = 0; p.serveSpikeBuf = 0;
     p.aiPred = null; p.aiPredT = 0; p.aiWait = 0; p.aiHitSeq = -1; p.aiSeen = false; p.aiSpiked = false;
     p.holdL = false; p.holdR = false;
     p.knockT = 0; p.knockDir = 0;
@@ -8678,14 +9092,148 @@ function startServe(serverIdx) {
 }
 function doToss() {
   var b = ball, s = P[G.server];
-  G.servePhase = 'toss'; G.stateT = 0;
+  G.servePhase = 'toss'; G.stateT = 0; G.serveTossQueued = false;
   G.serveActive = true;       // serve is live: it must clear the net or it is a fault
   G.serveReturnPending = false;   // Beta 1.0.13: cleared on every toss (armed again by the server's serve touch)
   b.x = s.x; b.y = s.y - SERVE_TOSS_H; b.vx = s.side * SERVE_TOSS_VX; b.vy = -SERVE_TOSS_VY; b.hold = false; b.hitCd = 0; b.retouchCd = 0; b.ownerSide = 0;
   b.rot = 0; b.spin = 0; b.fiery = 0; b.flame = null; b.trail.length = 0; b.skShot = ''; b.skDropped = false;
   b.tossLock = false; b.tossLockSide = -1; b.lastHitIdx = -1; b.trappedIdx = -1;
+  b.floatServe = 0; b.floatT = 0; b.floatBaseVx = 0; b.floatDropped = false; b.serveType = '';
   G.hitSeq++;
   sfx('toss');
+}
+/* ============================================================
+   Beta 1.0.21 — 3-way TOSS-UP SERVE helpers
+   ready: the SERVER presses 띄우기 (toss) → doToss (AI 0.4–0.9s · online human idle 6s)
+   toss : 2×2 outcomes on the falling toss ball —
+     grounded + no SPIKE  → normal serve (always safe)
+     grounded + SPIKE     → POWER SERVE (fast heavy straight drive)
+     airborne + no SPIKE  → WEAK miss (limp ball → own court → fault)
+     airborne + SPIKE     → JUMP FLOATER (wobbly curve that drops sharply past the net)
+   ============================================================ */
+// Deterministic 0.4–0.9s AI toss delay (own LCG so Math.random / the sim RNG stream stays untouched).
+var __serveAutoSeed = 0x9e3779b9 >>> 0;
+function nextServeAutoAt() {
+  __serveAutoSeed = (((__serveAutoSeed * 1664525) >>> 0) + 1013904223) >>> 0;
+  return SERVE_TOSS_AI_MIN + (__serveAutoSeed / 4294967296) * (SERVE_TOSS_AI_MAX - SERVE_TOSS_AI_MIN);
+}
+function serveServerIsAI(idx) {
+  if (isAI(idx)) return true;
+  return !!(G.benchProxy && idx === 0);
+}
+function serveOnlineHumanWait() {
+  return !!(G.net && G.net.role === 'host' && G.net.inMatch);
+}
+// The server's TOSS press during serve-ready → toss now (or right after the short ready pause).
+function serveTossPress(p) {
+  if (!p || G.phase !== 'serve' || G.servePhase !== 'ready' || p.idx !== G.server) return false;
+  if (G.readyT > 0) { G.serveTossQueued = true; return false; }
+  doToss();
+  return true;
+}
+// Solve a serve arc that lands at `frac` of the opponent half at `speed` and clears the net by `margin`.
+function serveArcCandidate(bx, by, out, frac, speed, margin) {
+  var cx = G.vw / 2, half = cx, landY = GROUNDY - BR, g = BGRAV * ballGravMul(0);
+  var target = cx + out * half * frac;
+  var dist = Math.abs(target - bx);
+  var T = clamp(dist / speed, 0.26, 1.3);
+  for (var k = 0; k < 34; k++) {
+    var vx = out * (dist / T);
+    var vy = (landY - by - 0.5 * g * T * T) / T;
+    var vmax = netVyLimit(bx, by, out, Math.abs(vx), margin, g);
+    if (vy <= vmax && Math.abs(vx) <= BALL_SPD_CAP * 0.92) {
+      var pr = predictBall({ x: bx, y: by, vx: vx, vy: vy }, G.vw, netTopY(), 4.0, out, g);
+      if (pr.groundT !== null && landInOpponentCourt(pr.groundX, cx, out, 24) && !pr.wallHit) {
+        return { vx: vx, vy: vy, T: T, pr: pr };
+      }
+    }
+    T += 0.03;
+    if (T > 1.45) break;
+  }
+  return null;
+}
+function spawnServeCallout(p, code, x, y) {
+  if (G.attract) return null;
+  if (!G.callouts) G.callouts = [];
+  while (G.callouts.length >= CALLOUT_MAX) G.callouts.shift();
+  var key = code === 'power' ? 'serveCallPower' : (code === 'floater' ? 'serveCallFloater' : (code === 'weak' ? 'serveCallWeak' : 'serveCallNormal'));
+  var col = code === 'power' ? '#ffb347' : (code === 'floater' ? '#9fe8ff' : (code === 'weak' ? '#ff9a8a' : '#fff3b0'));
+  var size = code === 'weak' ? (curLang() === 'en' ? 22 : 24) : (curLang() === 'en' ? 24 : 28);
+  var c = { idx: -1, serve: code, text: tr(key), col: col,
+    x: clamp(x === undefined ? p.x : x, 84, G.vw - 84), y: clamp(y === undefined ? p.y - 112 : y, 86, 372), t: 0, dur: 0.95, size: size };
+  G.callouts.push(c);
+  return c;
+}
+function serveNormalHit(p, out) {
+  normalHit(p, out);
+  var b = ball, cx = G.vw / 2;
+  // safety net for extreme aspect ratios: if the classic arc would clip the tape / fall short, re-solve it
+  // as a clean guaranteed arc into the opponent court (grounded normal serve = zero misses on every screen).
+  var pr = predictBall({ x: b.x, y: b.y, vx: b.vx, vy: b.vy }, G.vw, netTopY(), 4.0, out, BGRAV * ballGravMul(G.rally || 0));
+  if (!(pr.groundT !== null && landInOpponentCourt(pr.groundX, cx, out, 20))) {
+    var sol = serveArcCandidate(b.x, b.y, out, 0.42, 760, 14) || serveArcCandidate(b.x, b.y, out, 0.36, 640, 10);
+    if (sol) { b.vx = sol.vx; b.vy = sol.vy; }
+  }
+  b.serveType = 'normal';
+  return 'serveNormal';
+}
+function servePowerHit(p, out) {
+  var b = ball;
+  var sol = serveArcCandidate(b.x, b.y, out, 0.60, 1100, 6);
+  if (!sol) return serveNormalHit(p, out);
+  b.vx = sol.vx; b.vy = sol.vy;
+  b.fiery = 0.85; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.floatServe = 0; b.floatT = 0; b.floatDropped = false; b.serveType = 'power';
+  p.sq = 0.22; p.hitFlash = 0.2;
+  G.shake = Math.max(G.shake, 8); G.shakeT = Math.max(G.shakeT, 0.2);
+  G.flash = Math.max(G.flash, 0.12);
+  spawnStarburst(b.x, b.y, { a: '255,220,120', b: '255,140,40', c: '255,90,30' });
+  spawnHitSpark(b.x, b.y);
+  sfx('pow');
+  var c = spawnServeCallout(p, 'power');
+  if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'srv', i: p.idx, code: 'power', x: c.x, y: c.y });
+  return 'servePower';
+}
+function serveFloaterHit(p, out) {
+  var b = ball;
+  var sol = serveArcCandidate(b.x, b.y, out, 0.50, 410, 16);
+  if (!sol) sol = serveArcCandidate(b.x, b.y, out, 0.56, 520, 10);
+  if (!sol) return serveNormalHit(p, out);
+  b.vx = sol.vx; b.vy = sol.vy;
+  b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.floatServe = 1; b.floatT = 0; b.floatBaseVx = sol.vx; b.floatDropped = false; b.serveType = 'floater';
+  p.sq = -0.12; p.hitFlash = 0.18;
+  G.shake = Math.max(G.shake, 4); G.shakeT = Math.max(G.shakeT, 0.14);
+  spawnTossFx(b.x, b.y);
+  sfx('hitheat');
+  var c = spawnServeCallout(p, 'floater');
+  if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'srv', i: p.idx, code: 'floater', x: c.x, y: c.y });
+  return 'serveFloater';
+}
+function serveWeakHit(p, out) {
+  var b = ball;
+  // a limp, powerless tap: the ball barely rises and dies on our own court (→ serve fault)
+  b.vx = out * 105; b.vy = -125;
+  b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.floatServe = 0; b.floatT = 0; b.floatDropped = false; b.serveType = 'weak';
+  p.sq = 0.12; p.hitFlash = 0.12;
+  sfx('net');
+  var c = spawnServeCallout(p, 'weak');
+  if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'srv', i: p.idx, code: 'weak', x: c.x, y: c.y });
+  return 'serveWeak';
+}
+// 2×2 serve outcome table (grounded/airborne × SPIKE pressed/not)
+function serveHit(p, out) {
+  var air = !p.onGround;
+  var spiked = (p.serveSpikeBuf > 0);
+  p.serveSpikeBuf = 0;
+  var kind;
+  if (!air && !spiked) kind = serveNormalHit(p, out);
+  else if (!air && spiked) kind = servePowerHit(p, out);
+  else if (air && !spiked) kind = serveWeakHit(p, out);
+  else kind = serveFloaterHit(p, out);
+  G.serveKind = (kind === 'servePower' ? 'power' : kind === 'serveFloater' ? 'floater' : kind === 'serveWeak' ? 'weak' : 'normal');
+  return kind;
 }
 function resetMatch() {
   G.score = [0, 0]; G.scorePop = [0, 0]; G.winner = -1; G.lastScorer = 0; G.hitSeq = 0; G.rally = 0;
@@ -9224,6 +9772,7 @@ function updatePlayer(p, dt) {
   }
   if (p.spikeWinT > 0) { p.spikeWinT -= dt; if (p.spikeWinT < 0) p.spikeWinT = 0; }
   if (p.spikePreBuf > 0) { p.spikePreBuf -= dt; if (p.spikePreBuf < 0) p.spikePreBuf = 0; }
+  if (p.serveSpikeBuf > 0) { p.serveSpikeBuf -= dt; if (p.serveSpikeBuf < 0) p.serveSpikeBuf = 0; }
   if (p.jumpBuf > 0) p.jumpBuf -= dt;
   if (p.jumpBuf <= 0) p.jumpTapFresh = false;
   if (p.coyote > 0) p.coyote -= dt;
@@ -9234,14 +9783,15 @@ function updatePlayer(p, dt) {
     p.pendingSpike = false;
     if (canPlay && p.recoverT <= 0 && p.diveT <= 0) {
       var toward = -dir * p.side;      // +1 when holding toward the net
-      if (!p.onGround) {
-        // v3.2.3 serve-spike-leak fix: while in the serve phase (toss / serve before the ball crosses)
-        // NO spike can be armed or buffered — jumping + mashing SPIKE can never smash the serve.
-        if (G.phase !== 'serve') {
-          p.spikePreBuf = 0;
-          if (p.spikeT <= 0) armSpike(p, toward);
-          else { p.spikeBuf = Math.max(p.spikeBuf, SPIKE_BUF * mods.bufferMul); p.spikeWinT = Math.max(p.spikeWinT || 0, SPIKE_T + SPIKE_AIR_BUF); }
-        }
+      if (G.phase === 'serve') {
+        // 3-way TOSS-UP serve: SPIKE during the toss selects POWER SERVE (ground) / JUMP FLOATER (air).
+        // The serve-spike-leak guard stays intact: no rally swing is ever armed during the serve.
+        if (G.servePhase === 'toss') p.serveSpikeBuf = SERVE_SPIKE_BUF;
+        p.spikePreBuf = 0;
+      } else if (!p.onGround) {
+        p.spikePreBuf = 0;
+        if (p.spikeT <= 0) armSpike(p, toward);
+        else { p.spikeBuf = Math.max(p.spikeBuf, SPIKE_BUF * mods.bufferMul); p.spikeWinT = Math.max(p.spikeWinT || 0, SPIKE_T + SPIKE_AIR_BUF); }
       } else if (dir === 0 && G.screen === 'playing' && G.phase === 'rally' && ballOverheadForSpike(p)) {
         // smart auto-assist: no direction under a hanging ball → jump + buffered spike
         p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.coyote = 0; p.jumpBuf = 0; p.sq = -0.28;
@@ -9269,7 +9819,11 @@ function updatePlayer(p, dt) {
   // During the serve (G.phase === 'serve') TOSS is ignored so the serve rules (no spike/skill leak) stay intact.
   if (p.tossEdge) {
     p.tossEdge = false;   // Beta 1.0.0 FINAL ③: one edge = exactly one evaluation (consumed here, never re-read this step)
-    if (G.phase === 'rally') p.tossIntentT = TOSS_INTENT_T;   // an armed toss edge (press / release / hold threshold / guest packet) is 띄우기 intent
+    if (G.phase === 'serve' && canPlay && p.idx === G.server) {
+      // 3-way TOSS-UP serve: the server's TOSS press during serve-ready tosses the ball up (no auto-toss for humans!)
+      serveTossPress(p);
+    } else if (G.phase === 'rally') {
+    p.tossIntentT = TOSS_INTENT_T;   // an armed toss edge (press / release / hold threshold / guest packet) is 띄우기 intent
     if (canPlay && G.phase === 'rally' && p.recoverT <= 0 && p.diveT <= 0) {
       // Beta 1.0.10: try immediately; if the ONLY reason it failed is the distance (ball not inside TOSS_R yet —
       // no 0.50s lock, no tossLock / hitCd / retouch lock), remember the press for TOSS_BUF (0.22s). It fires the
@@ -9282,6 +9836,7 @@ function updatePlayer(p, dt) {
       }
       // Beta 1.0.12: remember whether the buffered press was a 짧게 (short) or 길게 (deep) 넘기기 (vertical 띄우기 → false)
       if (p.tossBuf > 0) p.sendBufDeep = !!p.sendDeep; else p.sendDeep = false;
+    }
     }
   }
   // Beta 1.0.0 FINAL ③: SEND_BUF — a buffered SEND intent fires the moment the ball is in reach (with SEND_BUF_GRACE
@@ -9452,6 +10007,8 @@ function collideNet(prevX, dt) {
       if (G.phase === 'rally' && !serveClear && !G.tut) rallyOnCross();
       // v3.2 Grape Curve Pitch: the purple vortex ball drops sharply right past the net tape
       if (b.skShot === 'vortex' && !b.skDropped) { b.skDropped = true; b.vy = Math.max(b.vy, 90); b.vx *= 0.42; }   // Beta 1.0.17: tighter net drop (20–25% front zone)
+      // 3-way TOSS-UP serve — JUMP FLOATER: drops sharply ("뚝!") right after crossing the tape
+      if (b.floatServe > 0 && !b.floatDropped) { b.floatDropped = true; b.vy = Math.max(b.vy, 235); b.vx *= 0.55; b.floatBaseVx = b.vx; }
     }
   }
   // circle vs net box
@@ -9502,6 +10059,11 @@ function stepBall(dt) {
   if (b.spin && !b.skShot) {
     b.vy += Math.abs(b.spin) * SPIN_DROP_K * dt;
     b.vx += b.spin * SPIN_CURVE_K * dt;
+  }
+  // 3-way TOSS-UP serve — JUMP FLOATER: a gentle side-to-side flutter through the air
+  if (b.floatServe > 0) {
+    b.floatT += dt;
+    b.vx = b.floatBaseVx + Math.sin(b.floatT * 26) * (b.floatDropped ? 40 : 120);
   }
   var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
   if (sp > BALL_SPD_CAP) { b.vx *= BALL_SPD_CAP / sp; b.vy *= BALL_SPD_CAP / sp; sp = BALL_SPD_CAP; }
@@ -10164,12 +10726,12 @@ function doHit(p) {
     kind = 'shieldhit';
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
   } else if (serveTouch) {
-    // SERVE TOUCH RULE (v3.2.3 serve-spike-leak fix): the serve's first touch is ALWAYS a clean,
-    // playable normal serve arc — grounded or airborne, with or without an armed spike / ultimate.
-    // NO spike (power-spike or skill-spike) can ever fire while G.phase === 'serve'; whatever
-    // spike window or buffer was somehow set is cleared so it cannot leak into the rally either.
-    normalHit(p, out);
-    p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+    // 3-way TOSS-UP SERVE (Beta 1.0.21): the falling toss ball is met in 4 ways —
+    //   grounded + no SPIKE = normal serve · grounded + SPIKE = POWER SERVE
+    //   airborne + no SPIKE = WEAK miss · airborne + SPIKE = JUMP FLOATER
+    // NO rally spike (power-spike / skill-spike) can fire during the serve; buffers are cleared.
+    kind = serveHit(p, out);
+    p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.spikeWinT = 0; p.spikePre = false; p.serveSpikeBuf = 0;
   } else if (firstServeReturn) {
     // SERVE-RETURN RULE (Beta 1.0.13, bug 8402): the receiver's first contact of the serve is ALWAYS a clean
     // normal receive (or a dive dig) — a jump + SPIKE / an armed attack skill on the incoming serve can no longer
@@ -10247,6 +10809,7 @@ function doHit(p) {
     }
   }
   else if (kind === 'dig') { sfx('dig'); }
+  else if (kind === 'serveNormal') { sfx('hit'); spawnHitSpark(b.x, b.y); p.sq = 0.15; }
   // v2.1 passive callouts that fire on contact (spike hitters already fired inside powerSpike)
   if (p.char === 'peach' && peachWide) passiveCallout(p, p.x, p.y - 90);      // Peach: 철벽 세이브
   // Beta 1.0.19: the air-block callout now obeys the same serve guard (no stray "하늘 점프 발동!" on the serve / first serve return).
@@ -10859,7 +11422,17 @@ function stepSim(dt) {
       G.readyT -= dt;
       var s = P[G.server];
       ball.x = s.x; ball.y = s.y - SERVE_HOVER_H; ball.vx = 0; ball.vy = 0; ball.trail.length = 0;
-      if (G.readyT <= 0) doToss();
+      if (G.readyT <= 0) {
+        G.serveTossT += dt;   // time since the ready pause ended (AI 0.4–0.9s · online human idle 6s)
+        if (G.serveTossQueued) { G.serveTossQueued = false; doToss(); }
+        else if (serveServerIsAI(G.server)) {
+          // AI server tosses itself at a natural 0.4–0.9s
+          if (G.serveTossT >= G.serveAutoAt) doToss();
+        } else if (serveOnlineHumanWait() && G.serveTossT >= SERVE_TOSS_HUMAN_TIMEOUT) {
+          // online anti-idle: a human server who hasn't tossed for 6s gets an automatic toss
+          doToss();
+        }
+      }
     } else if (G.servePhase === 'toss') {
       stepBall(dt);
       if (G.phase === 'serve' && G.servePhase === 'toss') {
@@ -10889,8 +11462,8 @@ function stepSim(dt) {
   // (Beta 1.0.18: 2 TOSS · 4 DROP · 5 DEEP · 7 SKILL) never flash 지금! on the SPIKE button.
   if (G.tut && (G.tut.step === 2 || G.tut.step === 6 || G.tut.step === 7 || G.tut.step === 8 || G.tut.step === 10)) { G.spikeTele[0] = { on: false, level: 0 }; G.spikeTele[1] = { on: false, level: 0 }; }
   // v1.0.1: TOSS pad glow when the ball is on my side inside the TOSS reach (and a 4th touch isn't coming)
-  G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0]));
-  G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1]));
+  G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0])) || (G.phase === 'serve' && G.servePhase === 'ready' && G.server === 0);
+  G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1])) || (G.phase === 'serve' && G.servePhase === 'ready' && G.server === 1);
   if (G.tut) tickTutorial(dt);   // Beta 1.0.8: step progress / auto re-feed / completion
 }
 
@@ -12662,8 +13235,8 @@ function updateGuest(rdt) {
   G.spikeTele[0] = spikeTelegraph(P[0]);
   G.spikeTele[1] = spikeTelegraph(P[1]);
   // v1.0.1: guest TOSS pad glow (same reach rule as the host, driven by the mirrored ball + touch counts)
-  G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0]));
-  G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1]));
+  G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0])) || (G.phase === 'serve' && G.servePhase === 'ready' && G.server === 0);
+  G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1])) || (G.phase === 'serve' && G.servePhase === 'ready' && G.server === 1);
   if (G.screen === 'ended') {
     G.confettiT -= rdt;
     if (G.confettiT <= 0) { G.confettiT = 0.22; spawnConfetti(5); }
@@ -12714,6 +13287,12 @@ function handleNetEvent(m) {
     var kx = (net.hostVw && net.hostVw > 0) ? (G.vw / net.hostVw) : 1;
     var kyE = (net.ky && Math.abs(net.ky - 1) > 0.002) ? net.ky : 1;
     passiveCallout(P[idx], (m.x || 0) * kx, CEIL_Y + ((m.y || 0) - CEIL_Y) * kyE);
+  }
+  else if (m.k === 'srv') {
+    var idxS = m.i === 1 ? 1 : 0;
+    var kxS = (net.hostVw && net.hostVw > 0) ? (G.vw / net.hostVw) : 1;
+    var kyS = (net.ky && Math.abs(net.ky - 1) > 0.002) ? net.ky : 1;
+    spawnServeCallout(P[idxS], m.code || 'normal', (m.x || 0) * kxS, CEIL_Y + ((m.y || 0) - CEIL_Y) * kyS);
   }
   else if (m.k === 'toss') {
     // v1.0.1: host used the bowl pad → mirror the small "띄우기! / TOSS!" callout on the guest;
@@ -13117,7 +13696,18 @@ function grabEls() {
     'keyBar',
     // Beta 1.0.0 UI v2: splash intro + clean main screen (play/settings modals · hero card · online lobby points)
     'splash', 'playModal', 'playClose', 'btnPlay', 'btnSettings', 'setModal', 'setClose', 'heroCardImg', 'heroCardLabel',
-    'playTitle', 'setTitle', 'setSoundLbl', 'setScreenLbl', 'setLangLbl', 'setCtrlLbl', 'onPtsRow', 'onPtsLbl', 'onPt-7', 'onPt-11', 'onPt-15'];
+    'playTitle', 'setTitle', 'setSoundLbl', 'setScreenLbl', 'setLangLbl', 'setCtrlLbl', 'onPtsRow', 'onPtsLbl', 'onPt-7', 'onPt-11', 'onPt-15',
+    'setBgmLbl', 'setSfxLbl', 'btnBgmT', 'btnSfxT', 'splashTap', 'rowLegacySound', 'rowScreen', 'rowBgm', 'rowSfx',
+    // HELP big-card deck (new ids) + legacy ids kept where the DOM still carries them
+    'helpDeck', 'helpCards', 'helpPrev', 'helpNext', 'helpDots', 'helpCount', 'helpGrid',
+    'helpDot0', 'helpDot1', 'helpDot2', 'helpDot3', 'helpDot4', 'helpDot5',
+    'helpCard0', 'helpCard1', 'helpCard2', 'helpCard3', 'helpCard4', 'helpCard5',
+    'hcIcon0', 'hcIcon1', 'hcIcon2', 'hcIcon3', 'hcIcon4', 'hcIcon5',
+    'helpC0T', 'helpC0S', 'helpC0Pills', 'helpC0Rows', 'helpC1T', 'helpC1S', 'helpC1Pills', 'helpC1Rows',
+    'helpC2T', 'helpC2S', 'helpC2Pills', 'helpC2Rows', 'helpC3T', 'helpC3S', 'helpC3Pills', 'helpC3Rows',
+    'helpC4T', 'helpC4S', 'helpC4Pills', 'helpC4Rows', 'helpC5T', 'helpC5S', 'helpC5Pills', 'helpC5Rows',
+    // help card carousel + character carousel (big card + 6-face icon bar)
+    'helpDeck', 'helpPrev', 'helpNext', 'helpDots', 'helpCount', 'helpCard0', 'helpCard1', 'helpCard2', 'helpCard3', 'helpCard4', 'helpCard5'];
   for (var i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
   el.canvas = el.game;
 }
@@ -13151,60 +13741,71 @@ function updateCharUI() {
      tab 2 규칙 / Rules        : scoring · serve · matchup · rally rush · blind pick
    Each row is one short line (title + description). All copy lives in I18N ko/en — paintHelp() repaints instantly on 한|EN.
    ============================================================ */
-var HELP_TAB_COUNT = 3;
-var HELP_ROWS = [
-  [['🏃', 'helpR0_1t', 'helpR0_1d'], ['🥣', 'helpR0_2t', 'helpR0_2d'], ['⚡', 'helpR0_3t', 'helpR0_3d'], ['🏐', 'helpR0_5t', 'helpR0_5d'], ['🛝', 'helpR0_4t', 'helpR0_4d']],
-  [['⚡', 'helpR1_1t', 'helpR1_1d'], ['🖐', 'helpR1_2t', 'helpR1_2d'], ['🎯', 'helpR1_4t', 'helpR1_4d'], ['🎬', 'helpR1_3t', 'helpR1_3d']],
-  [['🏆', 'helpR2_1t', 'helpR2_1d'], ['🎯', 'helpR2_2t', 'helpR2_2d'], ['🔥', 'helpR2_3t', 'helpR2_3d'], ['🚀', 'helpR2_4t', 'helpR2_4d'], ['🙈', 'helpR2_5t', 'helpR2_5d']]
+var HELP_CARD_COUNT = 6;
+var HELP_TAB_COUNT = HELP_CARD_COUNT;   // legacy alias
+// 6 big cards: 🏃 move/jump/slide · 🏐 net-front 3-way toss · ⚡ spike angles · 🔥 toss-up 3-way serve · 🧬 skills/matchup/3-touch · 🌐 online invite code
+var HELP_CARDS = [
+  { icon: '🏃', col: '#ffd94a', pills: 3, rows: [['🏃', 'helpC0R0T', 'helpC0R0D'], ['⤴', 'helpC0R1T', 'helpC0R1D'], ['🛝', 'helpC0R2T', 'helpC0R2D']] },
+  { icon: '🏐', col: '#8fe3ff', pills: 3, rows: [['⏺', 'helpC1R0T', 'helpC1R0D'], ['▶', 'helpC1R1T', 'helpC1R1D'], ['◀', 'helpC1R2T', 'helpC1R2D']] },
+  { icon: '⚡', col: '#ff8a5a', pills: 3, rows: [['🎯', 'helpC2R0T', 'helpC2R0D'], ['🎯', 'helpC2R1T', 'helpC2R1D'], ['⚡', 'helpC2R2T', 'helpC2R2D']] },
+  { icon: '🔥', col: '#ffd94a', pills: 4, rows: [['🎾', 'helpC3R0T', 'helpC3R0D'], ['✅', 'helpC3R1T', 'helpC3R1D'], ['🔥', 'helpC3R2T', 'helpC3R2D'], ['🌀', 'helpC3R3T', 'helpC3R3D']] },
+  { icon: '🧬', col: '#b07be8', pills: 3, rows: [['⚡', 'helpC4R0T', 'helpC4R0D'], ['🔄', 'helpC4R1T', 'helpC4R1D'], ['✋', 'helpC4R2T', 'helpC4R2D'], ['🏆', 'helpC4R3T', 'helpC4R3D']] },
+  { icon: '🌐', col: '#7be08a', pills: 3, rows: [['🏠', 'helpC5R0T', 'helpC5R0D'], ['📱', 'helpC5R1T', 'helpC5R1D'], ['👥', 'helpC5R2T', 'helpC5R2D']] }
 ];
-function helpRowHTML(icon, title, desc) {
-  return '<div class="helpRow"><div class="helpRowIcon">' + icon + '</div>' +
-    '<div class="helpRowBody"><span class="helpRowTitle">' + title + '</span><span class="helpRowDesc">' + desc + '</span></div></div>';
-}
+var HELP_ROWS = HELP_CARDS.map(function (c) { return c.rows; });   // legacy alias (rows per card)
 function paintHelp() {
-  if (typeof G !== 'undefined' && G && G.helpTab === undefined) G.helpTab = 0;
+  if (typeof G !== 'undefined' && G && G.helpCard === undefined) G.helpCard = (G.helpTab | 0) || 0;
+  var cur = clamp((G.helpCard | 0), 0, HELP_CARD_COUNT - 1);
   setText('helpTitle', tr('helpTitle'));
   var i, j;
-  for (i = 0; i < HELP_TAB_COUNT; i++) {
-    setText('helpTab' + i, tr('helpTab' + i));
-    var rows = el['helpRows' + i];
-    if (!rows) continue;
-    var html = '';
-    for (j = 0; j < HELP_ROWS[i].length; j++) {
-      var r = HELP_ROWS[i][j];
-      html += helpRowHTML(r[0], tr(r[1]), tr(r[2]));
+  for (i = 0; i < HELP_CARD_COUNT; i++) {
+    var c = HELP_CARDS[i];
+    setText('helpC' + i + 'T', tr('helpC' + i + 'T'));
+    setText('helpC' + i + 'S', tr('helpC' + i + 'S'));
+    var icn = el['hcIcon' + i];
+    if (icn) {
+      if (icn.textContent !== c.icon) icn.textContent = c.icon;
+      if (icn.style) { if (typeof icn.style.setProperty === 'function') icn.style.setProperty('--hc', c.col); else icn.style['--hc'] = c.col; }
     }
-    rows.innerHTML = html;
+    var pills = el['helpC' + i + 'Pills'];
+    if (pills) {
+      var ph = '';
+      for (j = 0; j < c.pills; j++) ph += '<span class="hcPill' + (j === 0 ? ' gold' : '') + '">' + tr('helpC' + i + 'P' + j) + '</span>';
+      if (pills.innerHTML !== ph) pills.innerHTML = ph;
+    }
+    var rows = el['helpC' + i + 'Rows'];
+    if (rows) {
+      var rh = '';
+      for (j = 0; j < c.rows.length; j++) {
+        var rr = c.rows[j];
+        rh += '<div class="hcRow"><span class="hcRowIco">' + rr[0] + '</span><div class="hcRowTxt"><b>' + tr(rr[1]) + '</b><span>' + tr(rr[2]) + '</span></div></div>';
+      }
+      if (rows.innerHTML !== rh) rows.innerHTML = rh;
+    }
+    if (i === 0 && el.helpGrid) {
+      var gh = '<div><b class="p1">' + helpP1Text() + '</b>' + tr('helpP1Body') + '</div>' +
+               '<div><b class="p2">' + helpP2Text() + '</b>' + tr('helpP2Body') + '</div>';
+      if (el.helpGrid.innerHTML !== gh) el.helpGrid.innerHTML = gh;
+    }
+    var card = el['helpCard' + i];
+    if (card && card.classList) card.classList.toggle('on', i === cur);
+    var dot = el['helpDot' + i];
+    if (dot && dot.classList) dot.classList.toggle('on', i === cur);
   }
-  if (el.sendHead) el.sendHead.innerHTML = tr('sendHead');
-  if (el.sendShortT) el.sendShortT.textContent = tr('sendShortT');
-  if (el.sendShortB) el.sendShortB.innerHTML = tr('sendShortB');
-  if (el.sendDeepT) el.sendDeepT.textContent = tr('sendDeepT');
-  if (el.sendDeepB) el.sendDeepB.innerHTML = tr('sendDeepB');
-  if (el.sendBackT) el.sendBackT.textContent = tr('sendBackT');
-  if (el.sendBackB) el.sendBackB.innerHTML = tr('sendBackB');
-  if (el.sendNote) el.sendNote.innerHTML = tr('sendNote');
-  if (el.skillHowTitle) el.skillHowTitle.innerHTML = tr('skillHowTitle');
-  if (el.skillHowList) {
-    el.skillHowList.innerHTML = '<li>' + tr('skillHow1') + '</li><li>' + tr('skillHow2') + '</li>';
-  }
-  // keep the active tab classes in sync (mock DOM safe)
-  for (i = 0; i < HELP_TAB_COUNT; i++) {
-    var act = ((G && G.helpTab) | 0) === i;
-    if (el['helpTab' + i] && el['helpTab' + i].classList) el['helpTab' + i].classList.toggle('on', act);
-    if (el['helpPane' + i] && el['helpPane' + i].classList) el['helpPane' + i].classList.toggle('on', act);
-  }
+  setText('helpCount', (cur + 1) + ' / ' + HELP_CARD_COUNT);
+  if (el.helpPrev) { if (el.helpPrev.classList) el.helpPrev.classList.toggle('off', cur <= 0); el.helpPrev.disabled = cur <= 0; }
+  if (el.helpNext) { if (el.helpNext.classList) el.helpNext.classList.toggle('off', cur >= HELP_CARD_COUNT - 1); el.helpNext.disabled = cur >= HELP_CARD_COUNT - 1; }
+  if (typeof G !== 'undefined' && G) G.helpTab = cur;
 }
-function setHelpTab(i, withSfx) {
-  i = Math.max(0, Math.min(HELP_TAB_COUNT - 1, i | 0));
-  if (typeof G !== 'undefined' && G) G.helpTab = i;
-  for (var k = 0; k < HELP_TAB_COUNT; k++) {
-    if (el['helpTab' + k] && el['helpTab' + k].classList) el['helpTab' + k].classList.toggle('on', k === i);
-    if (el['helpPane' + k] && el['helpPane' + k].classList) el['helpPane' + k].classList.toggle('on', k === i);
-  }
+// Show card i (0..5). Clamped at both ends; repaints instantly (KO/EN live) and plays a soft click.
+function setHelpCard(i, withSfx) {
+  i = Math.max(0, Math.min(HELP_CARD_COUNT - 1, i | 0));
+  if (typeof G !== 'undefined' && G) G.helpCard = i;
+  paintHelp();
   if (withSfx) sfx('ui');
   return i;
 }
+function setHelpTab(i, withSfx) { return setHelpCard(i, withSfx); }   // legacy alias
 // Save a pick for slot 0 (P1) or 1 (P2/AI).  Only an explicit pick writes jv_p1 / jv_p2.
 function setCharacter(slot, id) {
   if (!ROSTER_BY_ID[id]) return false;
@@ -13219,10 +13820,12 @@ function selectPickSlot(slot) {
   if (blindActive()) {
     if (G.blindStage < 2) return G.pickSlot;       // locked while the blind sequence runs
     G.pickSlot = slot;
+    if (G.screen === 'select') selectJumpToSlotChar(slot);
     sfx('ui');
     return G.pickSlot;
   }
   G.pickSlot = slot;
+  if (G.screen === 'select') selectJumpToSlotChar(slot);
   sfx('ui');
   return G.pickSlot;
 }
@@ -13240,6 +13843,8 @@ function toggleBlindPick(force) {
 }
 function pickCharInUI(id) {
   if (!ROSTER_BY_ID[id]) return false;
+  var _bi = selectBrowseIndex(id);
+  if (_bi >= 0 && G.screen === 'select') { G.selPrevBrowse = (G.selBrowse | 0) === _bi ? -1 : (G.selBrowse | 0); G.selBrowse = _bi; G.selSlideT0 = G.uiTime || 0; }
   if (blindActive()) {
     // sequential blind pick: stage 0 = P1 picks (P2 hidden) → stage 1 = P2 picks (P1 hidden) → stage 2 = 짠! 공개!
     var slot = G.blindStage < 2 ? G.blindStage : G.pickSlot;
@@ -13288,8 +13893,12 @@ function handleSelectTap(vx, vy) {
   if (!hit) return null;
   if (hit.type === 'detail') { openCharDetail(hit.id); return 'detail-open'; }
   if (hit.type === 'preview') { openSkillPreview(hit.id); return 'preview-open'; }
+  if (hit.type === 'pick') { selectPickCurrent(); return 'pick'; }
+  if (hit.type === 'prev') { selectBrowseStep(-1); return 'prev'; }
+  if (hit.type === 'next') { selectBrowseStep(1); return 'next'; }
+  if (hit.type === 'face') { selectBrowseTo(hit.index); return 'face'; }
   if (hit.type === 'blind') { if (G.mode === '2p') toggleBlindPick(); return 'blind'; }
-  if (hit.type === 'card') { pickCharInUI(hit.id); return 'card'; }
+  if (hit.type === 'card') { return 'card'; }   // card body tap: browse only (pick happens with [이 캐릭터 선택!])
   if (hit.type === 'panel') {
     if (blindActive() && G.blindStage < 2) return 'panel';   // locked while the blind sequence runs
     selectPickSlot(hit.slot); return 'panel';
@@ -13309,6 +13918,9 @@ function openSelect() {
   G.blindRevealT = 0;
   G.skillPrev = null; G.skillPrevStart = 0; G.charDetail = null;
   G.blindStage = blindActive() ? 0 : 2;
+  // big-card carousel starts on the active picker's current jelly
+  G.selBrowse = Math.max(0, selectBrowseIndex(G.p1Char));
+  G.selPrevBrowse = -1; G.selSlideT0 = 0; G.selPtr = null;
   if (el.title) el.title.classList.add('hidden');
   if (el.hud) el.hud.classList.add('hidden');
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
@@ -13614,22 +14226,31 @@ function updateBgmUI() {
   var p = el.bgmPill;
   if (!p) return;
   var txt = tr('bgmTap'), cls = 'bgmPill';
-  if (G.muted) { txt = tr('bgmMuted'); cls = 'bgmPill off'; }
+  if (!G.bgmOn) { txt = tr('bgmMuted'); cls = 'bgmPill off'; }
   else if (bgm.playing) { txt = tr('bgmPlaying'); cls = 'bgmPill playing'; }
   if (p.textContent !== txt) p.textContent = txt;
   if (p.className !== cls) p.className = cls;
 }
 function updateMuteUI() {
-  var ic = G.muted ? '🔇' : '🔊';
+  var allOff = !G.bgmOn && !G.sfxOn;
   if (el.btnMuteH) {
-    // Beta 1.0.14: the 🔊 button is a labelled row inside the ≡ menu popover ('🔊 소리' / '🔇 소리 끔')
-    el.btnMuteH.textContent = G.muted ? tr('soundOff') : tr('soundOn');
-    if (el.btnMuteH.classList) el.btnMuteH.classList.toggle('off', G.muted);
+    // Beta 1.0.14: the ≡ menu popover keeps the legacy master row ('🔊 소리' / '🔇 소리 끔')
+    el.btnMuteH.textContent = allOff ? tr('soundOff') : tr('soundOn');
+    if (el.btnMuteH.classList) el.btnMuteH.classList.toggle('off', allOff);
   }
-  if (el.btnMuteT) el.btnMuteT.textContent = G.muted ? tr('soundOff') : tr('soundOn');
-  if (el.btnMuteT && el.btnMuteT.classList) el.btnMuteT.classList.toggle('off', G.muted);
-  if (el.bgm) { try { el.bgm.muted = G.muted; } catch (e) {} }
-  if (audio.bgmGain) { try { audio.bgmGain.gain.value = G.muted ? 0.0001 : (audio.bgmSrc ? BGM_GAIN * bgmDuckScale() : 0.0001); } catch (e) {} }
+  if (el.btnMuteT) el.btnMuteT.textContent = allOff ? tr('soundOff') : tr('soundOn');
+  if (el.btnMuteT && el.btnMuteT.classList) el.btnMuteT.classList.toggle('off', allOff);
+  // SETTINGS: separate BGM / SFX toggles
+  if (el.btnBgmT) {
+    el.btnBgmT.textContent = G.bgmOn ? tr('bgmOnBtn') : tr('bgmOffBtn');
+    if (el.btnBgmT.classList) el.btnBgmT.classList.toggle('off', !G.bgmOn);
+  }
+  if (el.btnSfxT) {
+    el.btnSfxT.textContent = G.sfxOn ? tr('sfxOnBtn') : tr('sfxOffBtn');
+    if (el.btnSfxT.classList) el.btnSfxT.classList.toggle('off', !G.sfxOn);
+  }
+  if (el.bgm) { try { el.bgm.muted = !G.bgmOn; } catch (e) {} }
+  if (audio.bgmGain) { try { audio.bgmGain.gain.value = !G.bgmOn ? 0.0001 : (audio.bgmSrc ? BGM_GAIN * bgmDuckScale() : 0.0001); } catch (e) {} }
   updateBgmUI();
 }
 function updateLandUI() {
@@ -13674,6 +14295,9 @@ function applyLang() {
   setText('playTitle', tr('playTitle'));
   setText('setTitle', tr('setTitle'));
   setText('setSoundLbl', tr('setSoundLbl'));
+  setText('setBgmLbl', tr('setBgmLbl'));
+  setText('setSfxLbl', tr('setSfxLbl'));
+  if (el.splashTap) el.splashTap.textContent = tr('splashTap');
   setText('setScreenLbl', tr('setScreenLbl'));
   setText('setLangLbl', tr('setLangLbl'));
   setText('setCtrlLbl', tr('setCtrlLbl'));
@@ -13702,6 +14326,7 @@ function applyLang() {
     el.btnLangH.textContent = L === 'ko' ? 'EN' : '한';
     if (el.btnLangH.classList) el.btnLangH.classList.toggle('en', L === 'ko');
   }
+  updateMuteUI();
   // help panel body (Beta 1.0.18: 3-tab clean rules modal)
   paintHelp();
   // pause panel
@@ -13980,13 +14605,38 @@ function toggleLang() {
   sfx('ui');
   return G.lang;
 }
+function saveAudioPrefs() {
+  store.set(KEYS.bgm, G.bgmOn ? '1' : '0');
+  store.set(KEYS.sfx, G.sfxOn ? '1' : '0');
+}
+// Separate BGM / SFX settings (persisted independently in jv_bgm / jv_sfx)
+function setBgmOn(v) {
+  v = !!v;
+  if (G.bgmOn === v) { updateMuteUI(); return G.bgmOn; }
+  G.bgmOn = v; saveAudioPrefs(); updateMuteUI();
+  if (G.bgmOn) unlockAudio(); else pauseBgm();
+  return G.bgmOn;
+}
+function toggleBgm() { return setBgmOn(!G.bgmOn); }
+function setSfxOn(v) {
+  v = !!v;
+  if (G.sfxOn === v) { updateMuteUI(); return G.sfxOn; }
+  G.sfxOn = v; saveAudioPrefs(); updateMuteUI();
+  if (G.sfxOn) { initAudio(); audioCtxResume(); }
+  else if (typeof splashSfxHalt === 'function') splashSfxHalt();
+  return G.sfxOn;
+}
+function toggleSfx() { return setSfxOn(!G.sfxOn); }
+// Legacy master toggle (≡ menu 소리 row · hidden btnMuteT · M key): both off ↔ both on
 function toggleMute() {
-  G.muted = !G.muted;
-  store.set(KEYS.mute, G.muted ? '1' : '0');
+  var toMute = G.bgmOn || G.sfxOn;
+  G.bgmOn = !toMute; G.sfxOn = !toMute;
+  store.set(KEYS.mute, toMute ? '1' : '0');
+  saveAudioPrefs();
   updateMuteUI();
-  if (G.muted) { pauseBgm(); if (typeof splashSfxHalt === 'function') splashSfxHalt(); }
-  else { unlockAudio(); sfx('ui'); if (G.splashOn && !G.splashSfxPlayed) { G.splashSfxPending = false; G.splashSfxTried = false; } }
-  return G.muted;
+  if (toMute) { pauseBgm(); if (typeof splashSfxHalt === 'function') splashSfxHalt(); }
+  else { unlockAudio(); sfx('ui'); }
+  return !(G.bgmOn || G.sfxOn);
 }
 function toggleLand() {
   G.landPref = !G.landPref;
@@ -14038,7 +14688,7 @@ function showHelp(v) {
   if (v) {
     resetHudMenu();           // Beta 1.0.14: the ≡ menu collapses when the rules panel opens
     closeTitleModals();       // Beta 1.0.0 UI v2: rules overlay opens from the clean main screen
-    setHelpTab(0, false);     // Beta 1.0.18: always open on the first tab (조작법 / Controls)
+    setHelpCard(0, false);    // always open on card 1 (이동 · 점프 · 슬라이딩)
     if (G.screen === 'playing' && !G.paused) {
       helpPausedGame = true; G.paused = true; clearInputs();
       if (isOnlineGuest() && G.net.inMatch) netSend({ t: 'in', l: 0, r: 0, j: 0, s: 0, aim: 0 });
@@ -14249,13 +14899,93 @@ function stopSplashAudio() {
   try { a.currentTime = 0; } catch (e2) {}
   try { a.volume = SPLASH_VOL; } catch (e3) {}
 }
+function splashAudioEl() { return (typeof el !== 'undefined' && el && el.sfxSplash) ? el.sfxSplash : null; }
+function stopSplashAudio() {
+  var a = splashAudioEl();
+  splashSfxFadeT = 0;
+  G.splashSfxPlaying = false;
+  if (!a) return;
+  try { if (a.pause) a.pause(); } catch (e) {}
+  try { a.currentTime = 0; } catch (e2) {}
+  try { a.volume = SPLASH_VOL; } catch (e3) {}
+}
+function splashSetPrompt(on) {
+  G.splashWait = !!on;
+  if (el.splash && el.splash.classList) el.splash.classList.toggle('wait', !!on);
+  var tp = el.splashTap;
+  if (tp) { var txt = tr('splashTap'); if (tp.textContent !== txt) tp.textContent = txt; }
+}
+// Start the π / STUDIO 314 / piegame logo animation (resets the 2.15s timeline). Runs exactly once.
+function splashStartLogo() {
+  if (G.splashStarted) return false;
+  G.splashStarted = true; G.splashWait = false; G.splashT = 0; G.splashEndT = SPLASH_TOTAL;
+  if (el.splash && el.splash.classList) { el.splash.classList.remove('wait'); el.splash.classList.add('go'); }
+  return true;
+}
+function splashEnterWait() {
+  if (G.splashStarted) return false;
+  G.splashOn = true; G.splashWait = true;
+  G.splashSfxPending = true; G.splashSfxPlaying = false;
+  if (el.splash && el.splash.classList) { el.splash.classList.remove('go'); el.splash.classList.add('wait'); }
+  splashSetPrompt(true);
+  return true;
+}
+// The cue started while the logo is already on screen → let the 08 sound ring out fully:
+// end timeline = max(remaining logo time, 2.15s from now).
+function splashNoteAudioStart() {
+  if (!G.splashOn || !G.splashStarted) return;
+  G.splashEndT = Math.max(G.splashEndT || SPLASH_TOTAL, G.splashT + SPLASH_TOTAL);
+}
+// Boot: SFX ON → try autoplay IMMEDIATELY (no touch). Success → logo + 08 cue start together.
+// Blocked (NotAllowedError) → opaque black + "화면을 터치해서 시작 / TAP TO START" waits for ONE tap.
+// SFX OFF → the logo plays silently for 2.15s (no prompt, no waiting).
+function splashBootTry() {
+  G.splashOn = true; G.splashT = 0; G.splashEndT = SPLASH_TOTAL;
+  G.splashStarted = false; G.splashWait = false;
+  G.splashSfxPlayed = false; G.splashSfxPending = false; G.splashSfxTried = false; G.splashSfxPlaying = false; G.splashSfxRingOut = false;
+  if (el.splash && el.splash.classList) { el.splash.classList.remove('hidden', 'go', 'wait'); }
+  splashSetPrompt(false);
+  if (!G.sfxOn) { splashStartLogo(); return 'silent'; }
+  var a = splashAudioEl();
+  if (!a || !a.play) { splashEnterWait(); return 'wait'; }
+  G.splashSfxTried = true;
+  try { if (a.pause) a.pause(); } catch (e0) {}
+  try { a.currentTime = 0; } catch (e1) {}
+  try { a.volume = SPLASH_VOL; } catch (e2) {}
+  var started = function () {
+    if (G.splashStarted || G.splashWait) return;
+    G.splashSfxPlayed = true; G.splashSfxPending = false; G.splashSfxPlaying = true; G.splashSfxTried = true;
+    splashStartLogo();
+    if (G.splashOn) { try { a.volume = SPLASH_VOL; } catch (e3) {} }
+  };
+  var blocked = function () {
+    if (G.splashStarted) return;
+    G.splashSfxTried = true; G.splashSfxPending = true; G.splashSfxPlaying = false;
+    splashEnterWait();
+  };
+  try {
+    var pr = a.play();
+    if (pr && typeof pr.then === 'function') { pr.then(started, blocked); return 'probing'; }
+    started(); return 'playing';
+  } catch (e) { blocked(); return 'wait'; }
+}
+// One touch / click / keydown while TAP TO START is showing: at that 0.00s the logo AND the 08 cue start together.
+function splashTapStart() {
+  if (!G.splashOn || !G.splashWait) return false;
+  G.splashWait = false; G.splashTapAt = G.uiTime || 0;
+  if (el.splash && el.splash.classList) el.splash.classList.remove('wait');
+  splashSetPrompt(false);
+  splashStartLogo();
+  playSplashSfx();
+  return true;
+}
 function splashSfxBlocked() {
   if (G.splashSfxPlayed) return;
-  G.splashSfxPending = true; G.splashSfxPlaying = false;   // autoplay refused → retry once on the first gesture
+  G.splashSfxPending = true; G.splashSfxPlaying = false;   // autoplay refused
 }
-// Play the splash cue from the top (nil when muted). Returns true when the attempt started (promise may still reject).
+// Play the splash cue from the top. Returns true when the attempt started (promise may still reject).
 function playSplashSfx() {
-  if (G.muted) return false;
+  if (!G.sfxOn) return false;
   var a = splashAudioEl();
   if (!a || !a.play) return false;
   if (G.splashSfxPlaying && splashSfxFadeT <= 0) return true;
@@ -14268,6 +14998,7 @@ function playSplashSfx() {
   } catch (e) {}
   var started = function () {
     G.splashSfxPlayed = true; G.splashSfxPending = false; G.splashSfxPlaying = true;
+    splashNoteAudioStart();
   };
   try {
     var pr = a.play();
@@ -14279,39 +15010,28 @@ function playSplashSfx() {
     return true;
   } catch (e3) { splashSfxBlocked(); return false; }
 }
-// Quick frame-driven fade-out (skip while playing).
+// Quick frame-driven fade-out (kept for mute / halt paths).
 function splashSfxFadeOut(dur) {
   if (!G.splashSfxPlaying) return false;
   splashSfxFadeDur = Math.max(0.02, dur === undefined ? SPLASH_SKIP_FADE : dur);
   splashSfxFadeT = splashSfxFadeDur;
   return true;
 }
-// Immediate stop (mute) — keeps the "never played" state so unmuting re-arms the cue.
+// Immediate stop (SFX OFF) — keeps the "never played" state so turning SFX on re-arms the cue.
 function splashSfxHalt() {
   stopSplashAudio();
   if (!G.splashSfxPlayed) { G.splashSfxPending = false; G.splashSfxTried = false; }
 }
 function finishSplash(skipped) {
   if (!G.splashOn) return false;
-  G.splashOn = false; G.splashT = 0;
-  G.splashGrace = 0.55;                   // 0.4–0.6s BGM grace after skip / natural end → the cue tail rings out cleanly
-  if (el.splash && el.splash.classList) el.splash.classList.add('hidden');
-  if (!skipped) stopSplashAudio();        // natural end: the 2.10s cue is already over at 2.15s
+  G.splashOn = false; G.splashT = 0; G.splashStarted = false; G.splashWait = false;
+  G.splashGrace = 0.55;                   // 0.4–0.6s BGM grace after the splash ends → the cue tail rings out cleanly
+  if (el.splash && el.splash.classList) { el.splash.classList.add('hidden'); el.splash.classList.remove('wait'); }
+  if (!skipped) stopSplashAudio();
   return true;
 }
-function splashSkip() {
-  if (!G.splashOn) return false;
-  if (!G.splashSfxRingOut && !G.muted) {
-    if (!G.splashSfxPlayed) {
-      // blocked at boot (pending) or skipped inside the first 0.06s → this gesture plays the cue ONCE; it rings out
-      playSplashSfx(); G.splashSfxRingOut = true;
-    } else if (G.splashSfxPlaying) {
-      splashSfxFadeOut(SPLASH_SKIP_FADE);   // skipped mid-play → quick fade-out
-    }
-  }
-  finishSplash(true);
-  return true;
-}
+// Logo playback can never be skipped: touches/clicks/keys are ignored while the logo is playing.
+function splashSkip() { return false; }
 function tickSplash(rdt) {
   if (G.splashGrace > 0) { G.splashGrace -= rdt; if (G.splashGrace < 0) G.splashGrace = 0; }
   if (splashSfxFadeT > 0) {
@@ -14321,9 +15041,9 @@ function tickSplash(rdt) {
     if (splashSfxFadeT <= 0) stopSplashAudio();
   }
   if (!G.splashOn) return;
+  if (G.splashWait || !G.splashStarted) return;   // waiting for TAP TO START (or the autoplay promise)
   G.splashT += rdt;
-  if (!G.splashSfxPlayed && !G.splashSfxPending && !G.splashSfxTried && !G.muted && G.splashT >= SPLASH_CUES.pi) playSplashSfx();
-  if (G.splashT >= SPLASH_TOTAL) finishSplash(false);
+  if (G.splashT >= (G.splashEndT || SPLASH_TOTAL)) finishSplash(false);
 }
 
 /* ============================================================
@@ -14408,14 +15128,16 @@ function openSetModal() {
 /* ---------------- boot ---------------- */
 function initJelly() {
   grabEls();
-  if (el.splash && el.splash.classList) el.splash.classList.add('go');   // Beta 1.0.0 UI v2: start the 1.7s splash fade aligned with G.splashT
   var m = store.get(KEYS.mode, '1p');
   G.mode = (m === '2p') ? '2p' : '1p';
   var a = store.get(KEYS.ai, 'normal');
   G.ai = AI_CFG[a] ? a : 'normal';
   G.bestWin = parseInt(store.get(KEYS.best, '0'), 10) || 0;
   if (G.bestWin < 0) G.bestWin = 0;
-  G.muted = store.get(KEYS.mute, '0') === '1';
+  var legacyMuted = store.get(KEYS.mute, '0') === '1';
+  var bStored = store.get(KEYS.bgm, ''), sStored = store.get(KEYS.sfx, '');
+  G.bgmOn = bStored === '0' ? false : (bStored === '1' ? true : !legacyMuted);
+  G.sfxOn = sStored === '0' ? false : (sStored === '1' ? true : !legacyMuted);
   G.landPref = store.get(KEYS.land, '1') !== '0';
   G.lang = detectLang();
   G.p1Char = rosterIdOr(store.get(KEYS.p1, ''), DEFAULT_P1);
@@ -14568,6 +15290,8 @@ function initJelly() {
   bindButton('btnPause', function () { togglePause(); resetHudMenu(); });   // Beta 1.0.14: tapping pause collapses the ≡ menu
   bindButton('btnMuteT', function () { toggleMute(); });
   bindButton('btnMuteH', function () { toggleMute(); });
+  bindButton('btnBgmT', function () { toggleBgm(); });
+  bindButton('btnSfxT', function () { toggleSfx(); });
   bindButton('btnLangT', function () { toggleLang(); });
   bindButton('btnLangH', function () { toggleLang(); });
   bindButton('btnRotT', function () { toggleLand(); });
@@ -14575,9 +15299,28 @@ function initJelly() {
   bindButton('btnHelpT', function () { showHelp(true); });
   bindButton('btnHelp', function () { showHelp(true); });
   bindButton('btnHelpClose', function () { showHelp(false); });
-  // Beta 1.0.18: rules modal tabs (조작법 / 네트·스킬 / 규칙)
-  for (var hti = 0; hti < HELP_TAB_COUNT; hti++) {
-    (function (ti) { bindButton('helpTab' + ti, function () { setHelpTab(ti, true); }); })(hti);
+  // Beta 1.0.21: HELP big-card deck navigation (◀ / ▶ arrows + 6 dots)
+  bindButton('helpPrev', function () { setHelpCard((G.helpCard | 0) - 1, true); });
+  bindButton('helpNext', function () { setHelpCard((G.helpCard | 0) + 1, true); });
+  for (var hdi = 0; hdi < HELP_CARD_COUNT; hdi++) {
+    (function (ci) { bindButton('helpDot' + ci, function () { setHelpCard(ci, true); }); })(hdi);
+  }
+  // touch swipe on the card deck (left = next, right = prev)
+  if (el.helpDeck && el.helpDeck.addEventListener) {
+    var helpSw = { id: null, x: 0, y: 0 };
+    el.helpDeck.addEventListener('pointerdown', function (ev) {
+      if (!ev || ev.pointerId === undefined) return;
+      var hp = clientToVirtual(ev.clientX || 0, ev.clientY || 0);
+      helpSw.id = ev.pointerId; helpSw.x = hp.x; helpSw.y = hp.y;
+    });
+    el.helpDeck.addEventListener('pointerup', function (ev) {
+      if (!ev || ev.pointerId !== helpSw.id) { helpSw.id = null; return; }
+      var hp2 = clientToVirtual(ev.clientX || 0, ev.clientY || 0);
+      var dx = hp2.x - helpSw.x, dy = hp2.y - helpSw.y;
+      helpSw.id = null;
+      if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.2) setHelpCard((G.helpCard | 0) + (dx < 0 ? 1 : -1), true);
+    });
+    el.helpDeck.addEventListener('pointercancel', function () { helpSw.id = null; });
   }
   bindButton('m-1p', function () { setMode('1p'); });
   bindButton('m-2p', function () { setMode('2p'); });
@@ -14608,16 +15351,17 @@ function initJelly() {
   if (el.playModal) el.playModal.classList.add('hidden');   // Beta 1.0.0 UI v2: main-screen modals start closed
   if (el.setModal) el.setModal.classList.add('hidden');
   resetMatch();     // attract mode: both mascots rally behind the title (no score)
+  splashBootTry();  // final splash UX: immediate autoplay attempt → progress or TAP TO START
   requestAnimationFrame(frame);
 }
 
 /* ---------------- audio unlock (first gesture anywhere) ---------------- */
 function onUserGesture() {
-  // Beta 1.0.0 UI v2: during the splash (or the brief skip-grace) the first gesture skips the splash and leaves BGM
-  // to the next tap (so the splash cue / its reverb tail rings out cleanly). splashSkip() retries a blocked cue once.
+  // Final splash UX: while the TAP TO START screen is up, the first gesture starts the logo + 08 cue together at 0.00s.
+  // While the logo is playing, gestures are ignored (never skipped). Never touches the BGM/SFX on/off settings.
   if (G.splashOn) {
     initAudio(); audioCtxResume();
-    splashSkip();
+    if (G.splashWait) splashTapStart();
     return;
   }
   if (G.splashGrace > 0) { initAudio(); audioCtxResume(); return; }
@@ -14628,15 +15372,17 @@ function onUserGesture() {
 window.__jv = {
   G: G, P: P, ball: ball, el: el,  computeLayout: computeLayout, clientToStage: clientToStage, clientToVirtual: clientToVirtual,
   controlLayout: controlLayout, controlAt: controlAt, predictBall: predictBall,
-  startMatch: startMatch, goTitle: goTitle, toggleMute: toggleMute, toggleLand: toggleLand, togglePause: togglePause,
+  startMatch: startMatch, goTitle: goTitle, toggleMute: toggleMute, toggleBgm: toggleBgm, toggleSfx: toggleSfx, setBgmOn: setBgmOn, setSfxOn: setSfxOn, toggleLand: toggleLand, togglePause: togglePause,
   toggleLang: toggleLang, applyLang: applyLang, detectLang: detectLang, tr: tr, trf: trf, I18N: I18N, curLang: curLang,
   setMode: setMode, setAi: setAi, setPts: setPts, applyLayout: applyLayout, setPaused: setPaused,
-  showHelp: showHelp, paintHelp: paintHelp, setHelpTab: setHelpTab, HELP_ROWS: HELP_ROWS, HELP_TAB_COUNT: HELP_TAB_COUNT, netTopY: netTopY, stepSim: stepSim, update: update, render: render,
+  showHelp: showHelp, paintHelp: paintHelp, setHelpTab: setHelpTab, setHelpCard: setHelpCard, HELP_ROWS: HELP_ROWS, HELP_TAB_COUNT: HELP_TAB_COUNT, HELP_CARD_COUNT: HELP_CARD_COUNT, HELP_CARDS: HELP_CARDS, netTopY: netTopY, stepSim: stepSim, update: update, render: render,
   sfx: sfx, audio: audio, bgm: bgm, startBgm: startBgm, pauseBgm: pauseBgm, unlockAudio: unlockAudio,
   bgmWebAudio: bgmWebAudio, playWebAudioBgm: playWebAudioBgm, stopWebAudioBgm: stopWebAudioBgm, BGM_VOL: BGM_VOL, updateBgmUI: updateBgmUI, isAI: isAI, AI_CFG: AI_CFG, KEYS: KEYS, store: store,
-  duckBgm: duckBgm, updateBgmDuck: updateBgmDuck, bgmDuck: bgmDuck, bgmDuckScale: bgmDuckScale, SFX: SFX,
+  duckBgm: duckBgm, updateBgmDuck: updateBgmDuck, bgmDuck: bgmDuck, bgmDuckScale: bgmDuckScale, bgmBlocked: bgmBlocked, saveAudioPrefs: saveAudioPrefs, updateMuteUI: updateMuteUI, SFX: SFX,
   BGM_GAIN: BGM_GAIN, BGM_DUCK_LEVEL: BGM_DUCK_LEVEL, BGM_DUCK_TIME: BGM_DUCK_TIME, BUZZER_DUR: BUZZER_DUR, BUZZER_PEAK: BUZZER_PEAK,
   serveFaultOnFloor: serveFaultOnFloor, collideNet: collideNet, stepBall: stepBall,
+  doToss: doToss, serveTossPress: serveTossPress, serveHit: serveHit, serveArcCandidate: serveArcCandidate, serveServerIsAI: serveServerIsAI,
+  nextServeAutoAt: nextServeAutoAt, SERVE_TOSS_AI_MIN: SERVE_TOSS_AI_MIN, SERVE_TOSS_AI_MAX: SERVE_TOSS_AI_MAX, SERVE_TOSS_HUMAN_TIMEOUT: SERVE_TOSS_HUMAN_TIMEOUT, SERVE_SPIKE_BUF: SERVE_SPIKE_BUF, spawnServeCallout: spawnServeCallout,
   controlPressed: controlPressed, startServe: startServe, scorePoint: scorePoint, afterPoint: afterPoint, endMatch: endMatch,
   matchPointSide: matchPointSide, mascotExpr: mascotExpr, pixelCanvas: function () { return pixelCv; },
   // v2.0 additions
@@ -14644,6 +15390,9 @@ window.__jv = {
   charNameAiShort: charNameAiShort, charNameAiParen: charNameAiParen, applyChars: applyChars, setCharacter: setCharacter,
   selectPickSlot: selectPickSlot, pickCharInUI: pickCharInUI, handleSelectTap: handleSelectTap, openSelect: openSelect,
   selectLayout: selectLayout, selectHitTest: selectHitTest, updateCharUI: updateCharUI, charMatchupText: charMatchupText,
+  selectBrowseTo: selectBrowseTo, selectBrowseStep: selectBrowseStep, selectPickCurrent: selectPickCurrent, selectBrowseIndex: selectBrowseIndex,
+  selectPickBtnRect: selectPickBtnRect, selectPickHitRect: selectPickHitRect, selectCardArtRect: selectCardArtRect, selectCardSprite: selectCardSprite,
+  setCharCardArt: setCharCardArt, CHAR_CARD_ART_URL: CHAR_CARD_ART_URL, SEL_SLIDE_DUR: SEL_SLIDE_DUR,
   SPIKE_BUF: SPIKE_BUF, SPIKE_T: SPIKE_T, SPIKE_ASSIST_R: SPIKE_ASSIST_R, SPIKE_PREBUF: SPIKE_PREBUF, SPIKE_AIR_BUF: SPIKE_AIR_BUF,
   serveMoveLocked: serveMoveLocked, spikeTelegraph: spikeTelegraph,
   armSpike: armSpike, ballOverheadForSpike: ballOverheadForSpike, updatePlayer: updatePlayer, startDive: startDive,
@@ -14869,7 +15618,7 @@ window.__jv = {
   // Beta 1.0.0 UI v2 — STUDIO 314 splash · 5-element main screen · PLAY/SETTINGS modals · hero card · 6 trait lines
   SPLASH_TOTAL: SPLASH_TOTAL, SPLASH_AUDIO_DUR: SPLASH_AUDIO_DUR, SPLASH_SFX_SRC: SPLASH_SFX_SRC, SPLASH_VOL: SPLASH_VOL,
   SPLASH_SKIP_FADE: SPLASH_SKIP_FADE, SPLASH_CUES: SPLASH_CUES,
-  splashSkip: splashSkip, finishSplash: finishSplash, tickSplash: tickSplash, playSplashSfx: playSplashSfx,
+  splashSkip: splashSkip, finishSplash: finishSplash, tickSplash: tickSplash, playSplashSfx: playSplashSfx, splashBootTry: splashBootTry, splashTapStart: splashTapStart, splashNoteAudioStart: splashNoteAudioStart, splashEnterWait: splashEnterWait, splashStartLogo: splashStartLogo, splashSfxHalt: splashSfxHalt, splashSfxFadeOut: splashSfxFadeOut,
   splashSfxFadeOut: splashSfxFadeOut, splashSfxHalt: splashSfxHalt, stopSplashAudio: stopSplashAudio, splashAudioEl: splashAudioEl,
   openPlayModal: openPlayModal, openSetModal: openSetModal, closeTitleModals: closeTitleModals,
   playModalOpen: playModalOpen, setModalOpen: setModalOpen,
