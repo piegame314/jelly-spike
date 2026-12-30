@@ -1457,6 +1457,7 @@ var I18N = {
     onErrTimeout: '연결 시간 초과 — 같은 와이파이/모바일 데이터에서 다시 시도해 주세요',
     onErrCode: '4자리 숫자 코드를 입력해 주세요', onErrPeer: '네트워크 오류 — 다시 시도해 주세요',
     onOfflineToast: '웹 링크(piegame314.github.io/jelly-spike)에서 지원됩니다!',
+    netVerOld: '상대가 구버전(새로고침 전)이에요! 두 분 다 새로고침하면 렉·위치 어긋남이 사라져요',
     onOppLeft: '상대 연결이 끊겼어요', onOppLeftSub: '연결이 끊겨 경기가 일시정지되었어요.', onOppLeftEnd: '상대가 메인으로 돌아갔어요', btnBackTitle: '타이틀로',
     netHostPaused: '호스트가 일시정지했어요', btnCancel: '취소',
     onRematchWait: '상대 대기 중…', onRematchReq: '재경기! (상대 요청)',
@@ -1584,6 +1585,7 @@ var I18N = {
     onErrTimeout: 'Connection timed out — try again on the same Wi-Fi/mobile data',
     onErrCode: 'Enter a 4-digit numeric code', onErrPeer: 'Network error — please try again',
     onOfflineToast: 'Available on the web: piegame314.github.io/jelly-spike!',
+    netVerOld: 'Opponent is on an old cached build! Refresh the page on both phones to remove the lag / offset',
     onOppLeft: 'Opponent disconnected', onOppLeftSub: 'The match is paused because the connection dropped.', onOppLeftEnd: 'Opponent returned to the title', btnBackTitle: 'Back to Title',
     netHostPaused: 'Host paused', btnCancel: 'Cancel',
     onRematchWait: 'Waiting for opponent…', onRematchReq: 'Rematch! (requested)',
@@ -1860,15 +1862,39 @@ function ctrlLayoutScale(vw, mode) {
   var split = (ctrlOpts.moveStyle === 'split');
   var maxSc;
   if (mode === '2p') {
-    var span2p = 378 * cs;                                  // cluster outer-edge → inner-most drawn edge (2P): SPIKE 336+42, or the split ▶ 202+46? max(378, 186) = 378
+    var span2p = 428 * cs;                                  // hotfix: single bottom row per side — skill at dx 404 + r 24
     maxSc = (vw / 2 - 8) / span2p;                          // leave a ≥16px centre gap between the mirrored clusters
   } else {
-    var spanL = (split ? 248 : 248) * cs;                   // left cluster right edge (split ▶ 202+46 / joystick 138+110)
-    var spanR = 262 * cs;                                   // right cluster left edge (toss 228+34)
+    var spanL = 248 * cs;                                   // left cluster right edge (joystick 138+110 / split ▶ 202+46)
+    var spanR = 344 * cs;                                   // right cluster left edge (jump at dx 310 + r 34)
     maxSc = (vw - 8) / (spanL + spanR);
   }
+  // hotfix: cap the size option so the tallest pad + its halo / tag pill still fits INSIDE the 116px sand band below GROUNDY
+  var bandMax = (mode === '2p')
+    ? (VH - GROUNDY - 32) / (2 * 1.09 * 30 * cs)
+    : (VH - GROUNDY - 32) / (2 * 1.09 * 36 * cs);
+  if (maxSc > bandMax) maxSc = bandMax;
   if (sc > maxSc) sc = Math.max(0.5, maxSc);
   return sc;
+}
+// hotfix: vertical visual extent above / below a pad's centre (halo, telegraph ring, pressed streak, skill tag pill).
+// Every pad is clamped so its topmost drawn pixel stays below GROUNDY (the white court line).
+function ctrlPadTopExt(id, r) {
+  if (id === 'spike') return r * 1.09 + 22;                 // ready/telegraph halo r·1.09 + 14 + 8·pulse
+  if (id === 'jump') return r * 1.4 + 4;                    // pressed streak / lift
+  if (id === 'toss') return r * 1.08 + 21;                  // deep halo r+11+5 + orbiting star (5.5+2)
+  if (id === 'skill') return r * 1.10 + 28;                 // MAX! glow (r·1.09+26) / tag pill above the pad
+  return r + 2;
+}
+function ctrlPadBotExt(id, r) {
+  if (id === 'skill') return r + 22;                          // hotfix: MAX! aura (r+18) + stroke + shadow stays on-screen
+  return r * 1.09 + 6;                                      // drop shadow + pressed halo growth
+}
+function ctrlFitY(y, id, r) {
+  var lo = GROUNDY + 1 + ctrlPadTopExt(id, r);
+  var hi = VH - 1 - ctrlPadBotExt(id, r);
+  if (hi < lo) return (lo + hi) / 2;
+  return Math.max(lo, Math.min(hi, y));
 }
 var _ctrlLayoutCache = null, _ctrlLayoutKey = '';
 function controlLayout(vw, mode) {
@@ -1884,23 +1910,22 @@ function controlLayout(vw, mode) {
   var list = [];
   function add(side, id, dx, dy, r, label, sub, fromRight) {
     var pad = (id === 'spike' ? CTRL_SPIKE_HIT_PAD : (id === 'toss' ? CTRL_TOSS_HIT_PAD : CTRL_HIT_PAD));
+    var rr = r * cs * sc;
     list.push({
       side: side, id: id,
       x: fromRight ? vw - dx * cs * sc : dx * cs * sc,
-      y: VH - dy * cs * sc,
-      r: r * cs * sc,
-      hit: (r + pad) * cs * sc,
+      y: ctrlFitY(VH - dy * cs * sc, id, rr),
+      r: rr,
+      hit: rr + pad * cs * sc,
       shape: ctrlShapeOf(id),
       label: label, sub: sub
     });
   }
   // Beta 1.0.11: translucent horizontal virtual joystick — capsule track (half-length rx, half-height ry).
-  // `r` stays the capsule half-height so generic pad checks (screen fit, +8 rim, no-overlap) still hold;
-  // `rx` gives the full horizontal reach and `travel` is how far the thumb knob slides from the centre.
   function addJoy(side, cx, cy, rx, ry, fromRight) {
     var X = fromRight ? vw - cx * cs * sc : cx * cs * sc;
-    var Y = VH - cy * cs * sc;
-    var RX = rx * cs * sc, RY = ry * cs * sc;
+    var RY = ry * cs * sc, RX = rx * cs * sc;
+    var Y = ctrlFitY(VH - cy * cs * sc, 'move', RY);
     var knob = RY * JOY_KNOB_R;
     list.push({
       side: side, id: 'move', joy: true, shape: 'joystick',
@@ -1912,8 +1937,7 @@ function controlLayout(vw, mode) {
       label: '', sub: ''
     });
   }
-  // Beta 1.0.13: ◀ ▶ 2-button split movement (the Beta 1.0.10 layout, scaled by the same size option). Each button is a
-  // round glass pad with a big chevron — drag a thumb from ◀ to ▶ and it slides between them exactly like before.
+  // Beta 1.0.13: ◀ ▶ 2-button split movement. Each button is a round glass pad with a big chevron.
   function addSplit(side, modeKind, os) {
     if (modeKind === '2p') {
       if (side === 0) {
@@ -1930,45 +1954,38 @@ function controlLayout(vw, mode) {
     }
   }
   var splitMove = (ctrlOpts.moveStyle === 'split');
+  // hotfix (user: "버튼이 코트 위로 삐져나와"): ALL action pads now live in ONE bottom row inside the sand band
+  // (GROUNDY 424 → VH 540). Each pad is clamped with ctrlFitY so its halo / pressed streak / skill tag pill / MAX! glow
+  // never rises above the white court line, at any vw or ctrlOpts.scale.
   if (mode === '1p' || mode === 'online') {
-    // v2.0 classic one-thumb-each-hand ergonomics (1P vs AI):
-    // LEFT  = horizontal joystick (was ◀ ▶) or the ◀ ▶ split buttons per ⚙ 조작 설정
-    // RIGHT = thumb ARC of 4 action buttons: SPIKE bottom-right, JUMP bottom-left,
-    //         TOSS upper-left, SKILL upper-right (2-row bottom-aligned fan — never overlaps)
-    // v3.0 ONLINE: the host (P1) and the guest (P2) each get this exact same ergonomic pair of
-    // thumb clusters on their own phone — the cluster belongs to the LOCAL human side.
-    // Beta 1.0.6 slim layout: the whole cluster squeezed into the bottom-right corner: bottom row gap 4px
-    // (JUMP 24px), TOSS/SKILL arc lowered (y 390) and pulled outward to the right edge so the right-court
-    // jelly (P2 AI at its 0.71vw home / 0.74vw serve-ready spot) and its falling ball path stay clear.
     if (mode === 'online') {
       var os = onlineSide();
       var kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F', kt = os === 1 ? '↓' : 'S';
       if (splitMove) addSplit(os, 'online', os); else addJoy(os, 138, 50, 110, 46);
-      add(os, 'jump',  200, 58, 38, tr('ctrlJump'), kj, true);
-      add(os, 'spike', 94, 54, 50, tr('ctrlSpike'), ks, true);
-      add(os, 'toss',  228, 150, 34, tr('ctrlToss'), kt, true);
-      add(os, 'skill', 80, 150, 32, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
+      add(os, 'jump',  310, 57, 34, tr('ctrlJump'), kj, true);
+      add(os, 'toss',  228, 59, 30, tr('ctrlToss'), kt, true);
+      add(os, 'spike', 146, 53, 36, tr('ctrlSpike'), ks, true);
+      add(os, 'skill',  58, 52, 28, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
       _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
     }
     if (splitMove) addSplit(0, '1p', 0); else addJoy(0, 138, 50, 110, 46);
-    add(0, 'jump',  200, 62, 38, tr('ctrlJump'), 'W', true);
-    add(0, 'spike', 94, 60, 50, tr('ctrlSpike'), 'F', true);
-    add(0, 'toss',  228, 150, 34, tr('ctrlToss'), 'S', true);
-    add(0, 'skill', 80, 150, 32, tr('ctrlSkill'), 'E', true);
+    add(0, 'jump',  310, 57, 34, tr('ctrlJump'), 'W', true);
+    add(0, 'toss',  228, 59, 30, tr('ctrlToss'), 'S', true);
+    add(0, 'spike', 146, 53, 36, tr('ctrlSpike'), 'F', true);
+    add(0, 'skill',  58, 52, 28, tr('ctrlSkill'), 'E', true);
     _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
   }
-  // 2P same-phone: compact mirrored cluster on each player's own half (joystick or ◀▶ split + 4 action buttons)
-  // Beta 1.0.6: shrunk ~20% like 1P (joy half-height 38 / rx 82, JUMP 34, SPIKE 42, TOSS 29, SKILL 27).
+  // 2P same-phone: compact mirrored cluster on each player's own half (joystick or ◀▶ split + 4 action buttons in one row)
   if (splitMove) addSplit(0, '2p', 0); else addJoy(0, 104, 42, 82, 38);
-  add(0, 'jump',  232, 48, 34, tr('ctrlJump'), 'W');
-  add(0, 'spike', 336, 46, 42, tr('ctrlSpike'), 'F');
-  add(0, 'toss',  170, 118, 29, tr('ctrlToss'), 'S');
-  add(0, 'skill', 338, 126, 27, tr('ctrlSkill'), 'E');
+  add(0, 'jump',  216, 48, 26, tr('ctrlJump'), 'W');
+  add(0, 'toss',  276, 51, 24, tr('ctrlToss'), 'S');
+  add(0, 'spike', 340, 47, 30, tr('ctrlSpike'), 'F');
+  add(0, 'skill', 404, 50, 24, tr('ctrlSkill'), 'E');
   if (splitMove) addSplit(1, '2p', 1); else addJoy(1, 104, 42, 82, 38, true);
-  add(1, 'jump',  232, 48, 34, tr('ctrlJump'), '↑', true);
-  add(1, 'spike', 336, 46, 42, tr('ctrlSpike'), 'Enter', true);
-  add(1, 'toss',  170, 118, 29, tr('ctrlToss'), '↓', true);
-  add(1, 'skill', 338, 126, 27, tr('ctrlSkill'), '/', true);
+  add(1, 'jump',  216, 48, 26, tr('ctrlJump'), '↑', true);
+  add(1, 'toss',  276, 51, 24, tr('ctrlToss'), '↓', true);
+  add(1, 'spike', 340, 47, 30, tr('ctrlSpike'), 'Enter', true);
+  add(1, 'skill', 404, 50, 24, tr('ctrlSkill'), '/', true);
   _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
 }
 
@@ -3757,7 +3774,7 @@ function drawLastTouchWarn(ctx, t) {
   var bob = Math.sin(t * 6.5) * 2.4;
   var sc = 1 + 0.04 * Math.sin(t * 9);
   var bx = clamp(p.x, pw / 2 + 6, G.vw - pw / 2 - 6);
-  var by = clamp(p.y - 168 + bob, 78, 404);
+  var by = clamp(p.y - 208 + bob, 78, 404);   // hotfix: lifted clear of the big "3/3 마지막!" callout below it (was -168: they overlapped)
   ctx.globalAlpha = 0.97;
   ctx.translate(bx, by); ctx.scale(sc, sc);
   // dark ink outline + orange→red body + light inner rim
@@ -3841,11 +3858,11 @@ function drawSkillTagPill(ctx, c, p, r, ready, pulse) {
   var R = rosterOf(p.char);
   ctx.save();
   ctx.globalAlpha = 0.97;   // always clearly readable (never inherits the pad's glass alpha)
-  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  ctx.font = 'bold 12px Galmuri11, sans-serif';
   var tw = ctx.measureText(tag).width || (tag.length * 11);
-  var pw = Math.max(46, Math.round(tw + 20)), ph = 22;
+  var pw = Math.max(44, Math.round(tw + 18)), ph = 20;
   var px = Math.round(clamp(c.x - pw / 2, 4, G.vw - pw - 4));
-  var py = Math.round(c.y - r - 30);
+  var py = Math.round(c.y - r - 22);   // hotfix: tighter gap so the pill stays inside the sand band below GROUNDY
   var sc = ready ? 1 + 0.07 * pulse : 1;
   ctx.translate(c.x, py + ph / 2);
   ctx.scale(sc, sc);
@@ -3863,7 +3880,7 @@ function drawSkillTagPill(ctx, c, p, r, ready, pulse) {
   ctx.strokeStyle = ready ? '#0d1b2a' : (R.col.accent || '#ffe066');
   roundRect(ctx, px + 1, py + 1, pw - 2, ph - 2, 9); ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  ctx.font = 'bold 12px Galmuri11, sans-serif';
   ctx.fillStyle = ready ? '#0d1b2a' : '#fff6dc';
   ctx.fillText(tag, px + pw / 2, py + ph / 2 + 1);
   ctx.restore();
@@ -4507,10 +4524,10 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
   ctx.fillStyle = 'rgba(18,12,36,0.42)'; ctx.fill();
   if (ready) {
     // v3.2.3 crisp pulsing MAX! aura: flat layered glow rings (Beta 1.0.13: no per-frame radial gradient) + sparkle dots + triple ring
-    var h1 = r + 16 + pulse * 10;
+    var h1 = r + 12 + pulse * 6;
     shapePath(ctx, sh, c.x, c.y, h1);
     ctx.fillStyle = 'rgba(90,225,255,' + (0.10 + 0.07 * pulse).toFixed(3) + ')'; ctx.fill();
-    shapePath(ctx, sh, c.x, c.y, r + 17 + pulse * 6);
+    shapePath(ctx, sh, c.x, c.y, r + 12 + pulse * 4);
     ctx.fillStyle = 'rgba(255,244,150,' + (0.20 + 0.12 * pulse).toFixed(3) + ')'; ctx.fill();
     shapePath(ctx, sh, c.x, c.y, r + 9 + pulse * 2);
     ctx.fillStyle = 'rgba(255,244,150,' + (0.32 + 0.18 * pulse).toFixed(3) + ')'; ctx.fill();
@@ -9909,8 +9926,15 @@ function frame(ts) {
 
 var ONLINE_NS = 'js314-';          // room peer-id namespace: js314-XXXX
 var ONLINE_CODE_MIN = 1000, ONLINE_CODE_MAX = 9999;
-var ONLINE_SNAP_DT = 1 / 60;       // Beta 1.0.7: host → guest snapshot cadence 30Hz → 60Hz (s)
-var ONLINE_IN_DT = 1 / 60;         // Beta 1.0.7: guest → host input heartbeat (s) — edges still go instantly
+var ONLINE_SNAP_DT = 1 / 60;       // host → guest snapshot cadence: 60Hz base, adapts to 30Hz under buffer pressure (hotfix)
+var ONLINE_SNAP_DT_SLOW = 1 / 30;  // hotfix: congested cadence (bufferedAmount high) — halves JSON / DataChannel load
+var ONLINE_IN_DT = 1 / 30;         // hotfix: guest → host input heartbeat 60Hz → 30Hz (s) — edges still go instantly
+var ONLINE_SNAP_BACKLOG_SLOW = 6000;   // bytes queued on the snapshot channel → drop to 30Hz
+var ONLINE_SNAP_BACKLOG_FAST = 1200;   // bytes queued → back to 60Hz
+var ONLINE_SNAP_BACKLOG_SKIP = 48000;  // bytes queued → skip this snapshot outright (never pile up a 1s+ send queue)
+var ONLINE_SNAP_LOSS_MS = 320;         // ms without any snapshot while playing → ask the host for a reliable-channel snapshot (self-heal)
+var GAME_PROTO = 2;                // hotfix: wire protocol revision (v2 adds gy / pv, y normalized to the host's ground)
+var LEGACY_GROUNDY = 476;          // pre-Beta 1.0.20 host ground line (snapshots without `gy` came from a ground at y=476)
 var ONLINE_WAIT_TIMEOUT = 10;      // seconds to reach signaling / connect
 var ONLINE_COPY_FEEDBACK = 1.6;    // seconds the "복사됨!" label stays
 var ONLINE_FORCE_CODE = 0;         // test hook (0 = off)
@@ -9928,6 +9952,7 @@ var ONLINE_PRED_JUMP_GRACE = 0.30;        // s local jump stays predicted before
 var ONLINE_PING_DT = 2.0;                 // s between tiny ping/pong RTT probes (corner `42ms` badge)
 // Beta 1.0.0 (user: "호스트는 렉 안 걸리는데 게스트로 들어간 사람이 렉이 심해"): guest-side smoothness tuning.
 var ONLINE_GUEST_IN_HIST = 180;           // input packets kept for acknowledge-based reconciliation of the guest's own jelly
+var ONLINE_GUEST_POS_HIST = 240;          // hotfix: per-frame own-jelly prediction ring for time-based reconciliation against legacy hosts (no `ia`)
 var ONLINE_BALL_CORR_TAU = 0.065;         // s — decay constant of the rendered ball's residual correction after each snapshot
 var ONLINE_P0_CORR_TAU = 0.07;            // s — same for the opponent jelly
 var ONLINE_P0_EXTRAP_MAX = 0.12;          // s — max age the opponent's velocity feed-forward extrapolates
@@ -10010,6 +10035,9 @@ function netBlank() {
     snapT: 0, inT: 0, lastInKey: '', snapSeen: false, hostVw: 0,
     // Beta 1.0.0 guest smoothness: outgoing input sequence + history, host ack (snapshot `ia`), rendered-error smoothing
     inSeq: 0, inSeqRx: 0, inHist: [], hostIa: 0, smooth: { tx: 0, ty: 0 }, snapTcap: undefined, snapHt: undefined,
+    // hotfix: stall self-heal + legacy-host compatibility + adaptive snapshot cadence
+    posHist: [], lastSnapAt: 0, syncReqAt: -9, lastInAt: 0, oppPv: 0, verWarnAt: -99, snapSlow: false,
+    snapSkip: 0, snapSent: 0, snapMaxBuf: 0, legacyHost: false,
     tWait: 0, retried: false, errKey: '',
     myRematch: false, oppRematch: false,
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
@@ -10156,6 +10184,8 @@ function netResetSync() {
   net.snapSeq = 0; net.lastSeq = 0; net.rttMs = -1; net.pingT = 0;
   net.inSeq = 0; net.inSeqRx = 0; net.inHist = []; net.hostIa = 0; net.smooth = { tx: 0, ty: 0 };
   net.snapTcap = undefined; net.snapHt = undefined;
+  net.posHist = []; net.lastSnapAt = 0; net.syncReqAt = -9; net.lastInAt = 0; net.oppPv = 0; net.verWarnAt = -99;
+  net.snapSlow = false; net.snapSkip = 0; net.snapSent = 0; net.snapMaxBuf = 0; net.legacyHost = false;
 }
 function netTeardownPeer() {
   var net = G.net;
@@ -10418,10 +10448,10 @@ function netOnConnOpen(conn) {
     net.nicks[0] = sanitizeNick(G.nick);
     // v3.2 BLIND PICK: only match settings cross the wire here — NEVER the character id
     // Beta 1.0.15: nicknames are public lobby metadata (not a character pick) → both sides see real names
-    netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0, nick: sanitizeNick(G.nick) });
+    netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0, nick: sanitizeNick(G.nick), pv: GAME_PROTO, gy: GROUNDY });
   } else if (net.role === 'guest') {
     net.nicks[1] = sanitizeNick(G.nick);
-    netSend({ t: 'hi', pts: G.pts, lock: net.myLock ? 1 : 0, nick: sanitizeNick(G.nick) });
+    netSend({ t: 'hi', pts: G.pts, lock: net.myLock ? 1 : 0, nick: sanitizeNick(G.nick), pv: GAME_PROTO, gy: GROUNDY });
     // Beta 1.0.7: once the reliable control channel is up, open the unordered snapshot channel too
     netGuestOpenStateChannel();
   }
@@ -10815,23 +10845,61 @@ function netBuildSnapshot() {
     // Beta 1.0.0: the highest guest input sequence the host has processed (guest reconciles its own jelly against it)
     ia: net ? (net.inSeqRx | 0) : 0,
     // Beta 1.0.0: host capture timestamp (ms) → lets the guest rebuild a jitter-free snapshot timeline (see netSnapTcap)
-    ht: Math.round((G.uiTime || 0) * 1000)
+    ht: Math.round((G.uiTime || 0) * 1000),
+    // hotfix: coordinate space the snapshot's Y values are expressed in (host GROUNDY) + protocol revision.
+    // A guest on another GROUNDY (e.g. a stale pre-1.0.20 host at 476) rescales Y by (GROUNDY-CEIL_Y)/(gy-CEIL_Y).
+    gy: GROUNDY, pv: GAME_PROTO
   };
+}
+function netChanBuffered(c) {
+  if (!c) return 0;
+  try {
+    var b = 0;
+    if (c.dataChannel && typeof c.dataChannel.bufferedAmount === 'number') b = c.dataChannel.bufferedAmount;
+    if (typeof c.bufferSize === 'number' && c.bufferSize > b) b = c.bufferSize;   // PeerJS Buffer helper
+    return (isFinite(b) && b > 0) ? b : 0;
+  } catch (e) { return 0; }
+}
+// hotfix: one clear warning (throttled) when the peer is on an older cached build — coordinate rescaling keeps the match
+// playable, but only a refresh removes the old-build stutter completely.
+function netOppVersionWarn() {
+  var net = G.net;
+  if (!net) return false;
+  var now = G.uiTime || 0;
+  if (net.verWarnAt !== undefined && now - net.verWarnAt < 12) return false;
+  net.verWarnAt = now;
+  if (typeof showToast === 'function') showToast(tr('netVerOld'));
+  return true;
 }
 function netHostTick(rdt) {
   var net = G.net;
   if (!net || net.role !== 'host' || !net.inMatch) return;
   if (!net.conn || !net.conn.open) return;
   if (G.screen !== 'playing' && G.screen !== 'ended') return;
+  // hotfix: adaptive snapshot cadence with DataChannel backpressure. The old 60Hz loop serialized + sent a full JSON
+  // snapshot every frame regardless of how much was already queued on the channel — on a phone/LTE link that builds a
+  // multi-second send queue (the ~1s freezes seen in the 8468 capture) and blocks BOTH peers. Now: 60Hz when the link
+  // is clean, 30Hz while bytes are piling up, and a snapshot is dropped outright if the queue is already huge.
+  var ch = netSnapshotConn();
+  var buf = netChanBuffered(ch);
+  if (buf > net.snapMaxBuf) net.snapMaxBuf = buf;
+  if (!net.snapSlow && buf > ONLINE_SNAP_BACKLOG_SLOW) net.snapSlow = true;
+  else if (net.snapSlow && buf < ONLINE_SNAP_BACKLOG_FAST) net.snapSlow = false;
+  var dt = net.snapSlow ? ONLINE_SNAP_DT_SLOW : ONLINE_SNAP_DT;
   net.snapT += rdt;
-  if (net.snapT >= ONLINE_SNAP_DT) {
-    // Beta 1.0.7: 60Hz cadence — keep the fractional remainder, drop backlog on a lag spike (never burst)
-    net.snapT -= ONLINE_SNAP_DT;
-    if (net.snapT > ONLINE_SNAP_DT * 2) net.snapT = ONLINE_SNAP_DT;
+  if (net.snapT >= dt) {
+    // keep the fractional remainder, drop backlog on a lag spike (never burst)
+    net.snapT -= dt;
+    if (net.snapT > dt * 2) net.snapT = dt;
     if (net.snapT < 0) net.snapT = 0;
-    netSendSnapshot(netBuildSnapshot());
+    if (buf >= ONLINE_SNAP_BACKLOG_SKIP) { net.snapSkip++; }
+    else if (netSendSnapshot(netBuildSnapshot())) { net.snapSent++; }
   }
   netPingTick(rdt);
+  // hotfix: if the guest's input stream goes silent (stalled channel / guest app frozen) don't keep a stuck held direction
+  if (net.lastInAt > 0 && (G.uiTime - net.lastInAt) > 0.5 && G.screen === 'playing' && !G.paused) {
+    net.gin.l = 0; net.gin.r = 0; net.gin.oh = 0; net.gin.aim = 0;
+  }
 }
 
 /* ---------------- guest: snapshot apply + prediction + reconciliation + input ---------------- */
@@ -10857,11 +10925,14 @@ function netSnapTcap(net, s, arrival) {
   net.snapTcap = tc; net.snapHt = ht;
   return tc;
 }
-function netApplySnapPlayer(p, a, kx, first, self, ia) {
+function netApplySnapPlayer(p, a, kx, first, self, ia, ky) {
   if (!a) return;
   var net = G.net;
   var prevTx = p._tx, prevTy = p._ty, prevSnapAt = p._snapAt;
-  p._tx = a[0] * kx; p._ty = a[1];
+  var ay = a[1];
+  // hotfix: rescale the host's Y into OUR court space when the host runs a different ground line (stale pre-1.0.20 host → gy missing → 476)
+  if (ky !== undefined && Math.abs(ky - 1) > 0.002 && typeof ay === 'number') ay = CEIL_Y + (ay - CEIL_Y) * ky;
+  p._tx = a[0] * kx; p._ty = ay;
   p._hvx = a[2] || 0;
   p._snapAt = net ? net.clkLocal : 0;
   p._tcap = net ? net.snapTcap : undefined;
@@ -10941,14 +11012,38 @@ function netApplySnapPlayer(p, a, kx, first, self, ia) {
     }
   } else {
     // legacy path (no ack in this snapshot: synthetic snapshots / first frames before any input reached the host)
-    ex = p.x - p._tx; ey = p.y - p._ty;
-    var distL = Math.sqrt(ex * ex + ey * ey);
-    if (distL > ONLINE_PLAYER_SNAP_ERR) {
-      p.x -= ex; p.y -= ey; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
-      return;
+    // hotfix: an OLD host (pre-Beta 1.0.0, no `ia`) never acks our inputs. Comparing the snapshot to the LIVE prediction
+    // (which runs RTT ahead) and pulling 34% every snapshot is exactly the old rubber-band stutter — instead compare it
+    // with the prediction we had one one-way trip ago (now − RTT/2) and apply the same gentle ack-style correction.
+    var legHist = net.legacyHost ? net.posHist : null;
+    if (legHist && legHist.length > 1 && net.rttMs > 0) {
+      var wantT = net.clkLocal - (net.rttMs / 1000) * 0.5;
+      var li = legHist.length - 1;
+      while (li > 0 && legHist[li - 1].t > wantT) li--;
+      var hs = legHist[li];
+      ex = hs.x - p._tx; ey = hs.y - p._ty;
+      var distLeg = Math.sqrt(ex * ex + ey * ey);
+      if (distLeg > ONLINE_PLAYER_SNAP_ERR) {
+        p.x -= ex; p.y -= ey; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
+        if (p.y > GROUNDY) p.y = GROUNDY;
+        return;
+      }
+      if (distLeg > ONLINE_RECON_DEAD) {
+        var rgLeg = ONLINE_PLAYER_SOFT_ERR * clamp((distLeg - ONLINE_RECON_DEAD) / (44 - ONLINE_RECON_DEAD), 0.12, 1);
+        p.x -= ex * rgLeg; p.y -= ey * rgLeg;
+      }
+      ex = 0; ey = 0;
+    } else {
+      ex = p.x - p._tx; ey = p.y - p._ty;
+      var distL = Math.sqrt(ex * ex + ey * ey);
+      if (distL > ONLINE_PLAYER_SNAP_ERR) {
+        p.x -= ex; p.y -= ey; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
+        if (p.y > GROUNDY) p.y = GROUNDY;
+        return;
+      }
+      p.x -= ex * ONLINE_PLAYER_SOFT_ERR;
+      p.y -= ey * ONLINE_PLAYER_SOFT_ERR;
     }
-    p.x -= ex * ONLINE_PLAYER_SOFT_ERR;
-    p.y -= ey * ONLINE_PLAYER_SOFT_ERR;
   }
   var hostSawJump = !!(iaN > 0 && p._predJumpSeq && iaN >= p._predJumpSeq);   // the host snapshot already includes our jump input
   var jumpGrace = (p._predJumpAt !== undefined) && !hostSawJump && (net.clkLocal - p._predJumpAt < ONLINE_PRED_JUMP_GRACE) && (Math.abs(ey) < ONLINE_PRED_JUMP_TOL) && p.vy <= 0;
@@ -10958,6 +11053,7 @@ function netApplySnapPlayer(p, a, kx, first, self, ia) {
   } else {
     p.onGround = false;                           // host says airborne → keep the local vertical velocity
   }
+  if (p.y > GROUNDY) p.y = GROUNDY;               // hotfix: the guest's own jelly can never sink below the court line
 }
 function netApplySnapshot(s) {
   var net = G.net, i;
@@ -10970,6 +11066,19 @@ function netApplySnapshot(s) {
   var now = net.clkLocal;
   var kx = (s.w && s.w > 0) ? (G.vw / s.w) : 1;
   net.hostVw = s.w || G.vw;
+  // hotfix: coordinate-space compatibility. Every Y in a snapshot belongs to the HOST's ground line (`gy`). A guest on another
+  // ground (version mismatch — e.g. a stale cached host still at GROUNDY 476 while this guest is at 424) rescales Y around the
+  // ceiling line so both jellies and the ball stand exactly on THIS court's white line instead of ±52px off (the "상대 캐릭터가
+  // 밑으로 내려가는" bug in the 8468/8470 evidence). Snapshots from pre-hotfix hosts have no `gy` → assume 476 (LEGACY_GROUNDY).
+  var hostGy = (typeof s.gy === 'number' && s.gy > CEIL_Y + 40 && s.gy < VH) ? s.gy : LEGACY_GROUNDY;
+  var ky = (GROUNDY - CEIL_Y) / (hostGy - CEIL_Y);
+  if (!(ky > 0.5 && ky < 2)) ky = 1;
+  net.hostGy = hostGy; net.ky = ky;
+  if (typeof s.gy !== 'number' || (typeof s.pv === 'number' && s.pv < GAME_PROTO)) {
+    net.legacyHost = true;
+    if (typeof s.pv !== 'number' || s.pv < GAME_PROTO) netOppVersionWarn();
+  }
+  net.lastSnapAt = now;
   netSnapTcap(net, s, now);   // Beta 1.0.0 jitter-free capture timeline (before any entity reads net.snapTcap)
   var first = !net.snapSeen;
   net.snapSeen = true;
@@ -11014,11 +11123,12 @@ function netApplySnapshot(s) {
       G.score[i] = v;
     }
   }
-  netApplySnapPlayer(P[0], s.p0, kx, first, false, null);
-  netApplySnapPlayer(P[1], s.p1, kx, first, true, (typeof s.ia === 'number') ? s.ia : null);
+  netApplySnapPlayer(P[0], s.p0, kx, first, false, null, ky);
+  netApplySnapPlayer(P[1], s.p1, kx, first, true, (typeof s.ia === 'number') ? s.ia : null, ky);
   var bb = s.b || [], b = ball;
   var nbx = (bb[0] || 0) * kx, nby = bb[1] || 0;
-  b.vx = bb[2] || 0; b.vy = bb[3] || 0; b.fiery = bb[4] || 0; b.spin = bb[5] || 0;
+  if (Math.abs(ky - 1) > 0.002) nby = CEIL_Y + (nby - CEIL_Y) * ky;
+  b.vx = bb[2] || 0; b.vy = (bb[3] || 0) * (Math.abs(ky - 1) > 0.002 ? ky : 1); b.fiery = bb[4] || 0; b.spin = bb[5] || 0;
   b.flame = (b.fiery > 0) ? P[bb[6] === 1 ? 1 : 0].flame : null;
   // v3.2 skill-shot sync (thunder / meteor / shadow / vortex tag + dropped flag)
   b.skShot = SKSHOT_NAMES[bb[7] | 0] || '';
@@ -11122,6 +11232,14 @@ function updateGuest(rdt) {
   netGuestSendInput(rdt);
   netPingTick(rdt);
   var now = net.clkLocal;
+  // hotfix: per-frame prediction ring for time-based reconciliation against old hosts (no `ia` field) + stall self-heal
+  if (!net.posHist) net.posHist = [];
+  net.posHist.push({ t: now, x: P[1].x, y: P[1].y });
+  if (net.posHist.length > ONLINE_GUEST_POS_HIST) net.posHist.shift();
+  if (net.lastSnapAt > 0 && G.screen === 'playing' && !G.paused && now - net.lastSnapAt > ONLINE_SNAP_LOSS_MS / 1000 && now - (net.syncReqAt || -9) > 0.6) {
+    net.syncReqAt = now;
+    netSend({ t: 'sync' });   // snapshots stopped flowing (dead unordered channel / stalled host) → host re-sends on the reliable channel
+  }
   // smooth exponential interpolation toward the host's latest snapshot (P0 opponent; P1 is locally predicted)
   // Beta 1.0.0: the opponent's snapshot target gets a velocity feed-forward (x + vx·age, y + implicit-vy·age) so the goal
   // moves continuously between snapshots — the jelly glides instead of stepping every time a snapshot lands.
@@ -11132,7 +11250,11 @@ function updateGuest(rdt) {
       var pa = clamp(now - (p._tcap !== undefined ? p._tcap : (p._snapAt || now)), 0, ONLINE_P0_EXTRAP_MAX);
       var pgx = clamp(p._tx + (p._hvx || 0) * pa, 0, G.vw);
       var pgy = p.onGround ? p._ty : clamp(p._ty + (p._pvy || 0) * pa, 0, GROUNDY);
+      // hotfix: the opponent can never be drawn below the court line — a snapshot/feed-forward Y is clamped to GROUNDY
+      if (pgy > GROUNDY) pgy = GROUNDY;
+      if (p._ty !== undefined && p._ty > GROUNDY) p._ty = GROUNDY;
       p.x = lerp(p.x, pgx, k); p.y = lerp(p.y, pgy, k);
+      if (p.y > GROUNDY) p.y = GROUNDY;
     }
     if (Math.abs(p.vx) > 30 && p.onGround) p.walkPhase += Math.abs(p.vx) * rdt * 0.05;
     // v3.2 guest mirror: let active-skill timers tick locally between snapshots
@@ -11160,6 +11282,9 @@ function updateGuest(rdt) {
       if (Math.abs(b._cy) < 0.05) b._cy = 0;
     }
     b.x = bt.x + (b._cx || 0); b.y = bt.y + (b._cy || 0);
+    // hotfix: the rendered ball (extrapolation + residual correction) never leaves the court / dips below the sand line
+    if (b.x < BR) b.x = BR; else if (b.x > G.vw - BR) b.x = G.vw - BR;
+    if (b.y < 4) b.y = 4; else if (b.y > GROUNDY - BR) b.y = GROUNDY - BR;
   }
   if (G.rallyPopT > 0) { G.rallyPopT -= rdt; if (G.rallyPopT < 0) G.rallyPopT = 0; }
   b.rot += (b.vx / BR) * 0.55 * rdt + (b.spin || 0) * rdt;
@@ -11231,14 +11356,16 @@ function handleNetEvent(m) {
     net.rx.call++;
     var idx = m.i === 1 ? 1 : 0;
     var kx = (net.hostVw && net.hostVw > 0) ? (G.vw / net.hostVw) : 1;
-    passiveCallout(P[idx], (m.x || 0) * kx, m.y);
+    var kyE = (net.ky && Math.abs(net.ky - 1) > 0.002) ? net.ky : 1;
+    passiveCallout(P[idx], (m.x || 0) * kx, CEIL_Y + ((m.y || 0) - CEIL_Y) * kyE);
   }
   else if (m.k === 'toss') {
     // v1.0.1: host used the bowl pad → mirror the small "띄우기! / TOSS!" callout on the guest;
     // Beta 1.0.12: m.snd=1 → the warm amber "넘기기! / SEND!" callout of the net-front deep clear
     net.rx.toss++;
     var kxt = (net.hostVw && net.hostVw > 0) ? (G.vw / net.hostVw) : 1;
-    spawnTossCallout((m.x || 0) * kxt, m.y, m.snd === 2 ? 'deep' : (m.snd ? 'short' : false));
+    var kyT = (net.ky && Math.abs(net.ky - 1) > 0.002) ? net.ky : 1;
+    spawnTossCallout((m.x || 0) * kxt, CEIL_Y + ((m.y || 0) - CEIL_Y) * kyT, m.snd === 2 ? 'deep' : (m.snd ? 'short' : false));
   }
   else if (m.k === 'pt') { net.rx.pt++; netApplyPoint(m); }
   else if (m.k === 'flt') {
@@ -11317,6 +11444,8 @@ function handleNetData(m) {
       if (net.role !== 'guest') return;
       if (m.pts && TARGETS.indexOf(m.pts) >= 0) G.pts = m.pts;
       if (m.lock) net.oppLocked = true;
+      net.oppPv = (typeof m.pv === 'number') ? (m.pv | 0) : 0; net.oppGy = (typeof m.gy === 'number') ? m.gy : LEGACY_GROUNDY;
+      if (net.oppPv < GAME_PROTO) netOppVersionWarn();
       net.nicks = net.nicks || ['', ''];
       if (m.nick !== undefined) net.nicks[0] = sanitizeNick(m.nick);
       net.nicks[1] = sanitizeNick(G.nick);
@@ -11325,6 +11454,8 @@ function handleNetData(m) {
     case 'hi':
       if (net.role !== 'host') return;
       if (m.lock) net.oppLocked = true;
+      net.oppPv = (typeof m.pv === 'number') ? (m.pv | 0) : 0; net.oppGy = (typeof m.gy === 'number') ? m.gy : LEGACY_GROUNDY;
+      if (net.oppPv < GAME_PROTO) netOppVersionWarn();
       net.nicks = net.nicks || ['', ''];
       if (m.nick !== undefined) net.nicks[1] = sanitizeNick(m.nick);
       net.nicks[0] = sanitizeNick(G.nick);
@@ -11376,6 +11507,7 @@ function handleNetData(m) {
     case 'in':
       if (net.role !== 'host' || !net.inMatch) return;
       net.rx.in++;
+      net.lastInAt = G.uiTime || 0;
       if (typeof m.n === 'number' && isFinite(m.n)) net.inSeqRx = m.n | 0;   // Beta 1.0.0: ack the guest input sequence (echoed as `ia`)
       net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
       if (m.j) net.gin.j = 1;
@@ -11388,6 +11520,15 @@ function handleNetData(m) {
     case 'st':
       if (net.role !== 'guest' || !net.inMatch) return;
       if (netApplySnapshot(m)) net.rx.snap++;   // Beta 1.0.7: stale seq (<= lastSeq) is discarded inside netApplySnapshot
+      break;
+    case 'sync':
+      // hotfix: the guest stopped receiving snapshots (dead unordered channel / stalled stream) → close the state channel so
+      // the stream falls back to the reliable one, and push a fresh snapshot right now.
+      if (net.role !== 'host' || !net.inMatch) return;
+      net.rx.sync = (net.rx.sync | 0) + 1;
+      if (net.stateConn) { var _sc = net.stateConn; netStateConnLost(); try { if (_sc.close) _sc.close(); } catch (eS) {} }
+      net.snapT = 0;
+      if (net.conn && net.conn.open && (G.screen === 'playing' || G.screen === 'ended')) netSend(netBuildSnapshot());
       break;
     case 'ev':
       if (net.role !== 'guest' || !net.inMatch) return;
@@ -12698,6 +12839,11 @@ window.__jv = {
   keyAction: keyAction, gatherInputs: gatherInputs,
   ONLINE_NS: ONLINE_NS, ONLINE_CODE_MIN: ONLINE_CODE_MIN, ONLINE_CODE_MAX: ONLINE_CODE_MAX,
   ONLINE_SNAP_DT: ONLINE_SNAP_DT, ONLINE_IN_DT: ONLINE_IN_DT, ONLINE_WAIT_TIMEOUT: ONLINE_WAIT_TIMEOUT,
+  GAME_PROTO: GAME_PROTO, LEGACY_GROUNDY: LEGACY_GROUNDY, ONLINE_SNAP_DT_SLOW: ONLINE_SNAP_DT_SLOW,
+  ONLINE_SNAP_BACKLOG_SLOW: ONLINE_SNAP_BACKLOG_SLOW, ONLINE_SNAP_BACKLOG_FAST: ONLINE_SNAP_BACKLOG_FAST,
+  ONLINE_SNAP_BACKLOG_SKIP: ONLINE_SNAP_BACKLOG_SKIP, ONLINE_SNAP_LOSS_MS: ONLINE_SNAP_LOSS_MS,
+  ONLINE_GUEST_POS_HIST: ONLINE_GUEST_POS_HIST, netChanBuffered: netChanBuffered, netOppVersionWarn: netOppVersionWarn,
+  netApplySnapPlayer: netApplySnapPlayer, netApplySnapshot: netApplySnapshot, netBuildSnapshot: netBuildSnapshot, netHostTick: netHostTick,
   // Beta 1.0.7 netcode additions: dual channel + seq + extrapolation + prediction + RTT ping
   ONLINE_STATE_LABEL: ONLINE_STATE_LABEL, ONLINE_CTRL_LABEL: ONLINE_CTRL_LABEL, ONLINE_STATE_TIMEOUT: ONLINE_STATE_TIMEOUT,
   ONLINE_BALL_EXTRAP_MAX: ONLINE_BALL_EXTRAP_MAX, ONLINE_BALL_SNAP_DIST: ONLINE_BALL_SNAP_DIST,
@@ -12814,6 +12960,7 @@ window.__jv = {
   CTRL_SCALE_MIN: CTRL_SCALE_MIN, CTRL_SCALE_MAX: CTRL_SCALE_MAX, CTRL_SCALE_DEF: CTRL_SCALE_DEF, CTRL_BTN_IDS: CTRL_BTN_IDS,
   ctrlOpts: ctrlOpts, ctrlDefaultOpts: ctrlDefaultOpts, loadCtrlOpts: loadCtrlOpts, saveCtrlOpts: saveCtrlOpts, resetCtrlOpts: resetCtrlOpts,
   clampCtrlOpacity: clampCtrlOpacity, clampCtrlScale: clampCtrlScale, ctrlShapeOf: ctrlShapeOf, ctrlLayoutScale: ctrlLayoutScale,
+  ctrlPadTopExt: ctrlPadTopExt, ctrlPadBotExt: ctrlPadBotExt, ctrlFitY: ctrlFitY,
   setMoveStyle: setMoveStyle, setButtonShape: setButtonShape, setAllButtonShapes: setAllButtonShapes, setCtrlOpacity: setCtrlOpacity, setCtrlScale: setCtrlScale,
   paintCtrlUI: paintCtrlUI, syncCtrlUI: syncCtrlUI, ctrlDrawerOpen: ctrlDrawerOpen, openCtrlDrawer: openCtrlDrawer, closeCtrlDrawer: closeCtrlDrawer, resetCtrlDrawer: resetCtrlDrawer,
   shapeUnitOutline: shapeUnitOutline, strokeUnitContour: strokeUnitContour,
