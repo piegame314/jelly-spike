@@ -417,47 +417,47 @@
   /* Beta 1.0.14: the old standalone HUD buttons (패드 · ⚙ · ? · EN · 🔊 · 가로) now live inside #hudPopover above */
 
   /* ================= Beta 1.0.13 ⚙ 조작 설정 (floating glass control-settings drawer) ================= */
-  .ctrlDrawer{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:346px;max-width:calc(100% - 16px);max-height:calc(100% - 58px);overflow-y:auto;
-    z-index:8;pointer-events:auto;box-sizing:border-box;padding:7px 10px 8px;border-radius:16px;border:3px solid var(--ink);
+  .ctrlDrawer{position:absolute;left:50%;top:44px;transform:translateX(-50%);width:346px;max-width:calc(100% - 16px);max-height:calc(100% - 48px);overflow-y:auto;
+    z-index:8;pointer-events:auto;box-sizing:border-box;padding:5px 9px 6px;border-radius:16px;border:3px solid var(--ink);
     background:rgba(9,30,54,.80);box-shadow:0 6px 0 rgba(0,0,0,.30), 0 10px 24px rgba(0,0,0,.32), inset 0 0 0 1.5px rgba(255,255,255,.10);
     -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);color:#f2fbff;font-family:var(--f-pix);text-align:left;}
   .ctrlHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;}
   .ctrlTitle{font-size:18px;color:#ffe066;text-shadow:1.5px 1.5px 0 var(--ink);letter-spacing:0;white-space:nowrap;}
-  .ctrlClose{min-height:30px;padding:0 10px;font-size:15px;border-radius:9px;}
-  .ctrlSec{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:4px 7px 5px;margin-top:4px;}
-  .ctrlLabel{font-size:13.5px;color:#bfe9ff;text-shadow:1px 1px 0 rgba(0,0,0,.45);white-space:nowrap;}
+  .ctrlClose{min-height:27px;padding:0 9px;font-size:14px;border-radius:9px;}
+  .ctrlSec{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:3px 7px 3px;margin-top:3px;}
+  .ctrlLabel{font-size:13px;line-height:1.15;color:#bfe9ff;text-shadow:1px 1px 0 rgba(0,0,0,.45);white-space:nowrap;}
   /* Beta 1.0.15: nickname field at the top of ⚙ 조작 설정 */
   .ctrlNickSec{background:rgba(255,224,102,.10);border-color:rgba(255,224,102,.28);}
-  .ctrlNickRow{display:flex;align-items:center;gap:6px;margin-top:3px;}
-  .ctrlNickInput{flex:1;min-width:0;height:28px;border-radius:8px;border:2.5px solid var(--ink);background:#fff6dc;color:var(--ink);
-    font-family:var(--f-pix);font-size:14px;font-weight:700;line-height:1;padding:0 7px;outline:none;text-align:center;
+  .ctrlNickRow{display:flex;align-items:center;gap:6px;margin-top:2px;}
+  .ctrlNickInput{flex:1;min-width:0;height:25px;border-radius:8px;border:2.5px solid var(--ink);background:#fff6dc;color:var(--ink);
+    font-family:var(--f-pix);font-size:13px;font-weight:700;line-height:1;padding:0 7px;outline:none;text-align:center;
     box-shadow:inset 0 2px 0 rgba(0,0,0,.12);caret-color:#9a5a12;
     user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:manipulation;}
   .ctrlNickInput::placeholder{color:#b89e74;font-weight:400;}
   .ctrlNickInput:focus{background:#fff0b8;box-shadow:0 0 0 2px rgba(255,210,90,.55);}
   .ctrlLabelRow{display:flex;align-items:center;justify-content:space-between;gap:6px;}
   .ctrlQuick{display:flex;gap:4px;}
-  .ctrlSeg{display:flex;gap:5px;margin-top:3px;}
+  .ctrlSeg{display:flex;gap:5px;margin-top:2px;}
   .ctrlSeg .ctrlOpt{flex:1;}
-  .ctrlOpt{min-height:30px;padding:0 6px;border-radius:9px;border:2.5px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;
-    font-family:var(--f-pix);font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.32);white-space:nowrap;}
-  .ctrlOpt.sm{min-height:26px;font-size:12.5px;padding:0 4px;}
+  .ctrlOpt{min-height:27px;padding:0 6px;border-radius:9px;border:2.5px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;
+    font-family:var(--f-pix);font-size:13.5px;box-shadow:0 3px 0 rgba(0,0,0,.32);white-space:nowrap;}
+  .ctrlOpt.sm{min-height:22px;font-size:12px;padding:0 4px;}
   .ctrlOpt.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 3px 0 #9a5a12;}
   .ctrlOpt:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.32);}
-  .ctrlMini{min-height:24px;padding:0 7px;border-radius:8px;border:2px solid var(--ink);background:rgba(140,220,255,.20);color:#dff6ff;
-    font-family:var(--f-pix);font-size:12px;box-shadow:0 2px 0 rgba(0,0,0,.30);white-space:nowrap;}
+  .ctrlMini{min-height:21px;padding:0 7px;border-radius:8px;border:2px solid var(--ink);background:rgba(140,220,255,.20);color:#dff6ff;
+    font-family:var(--f-pix);font-size:11.5px;box-shadow:0 2px 0 rgba(0,0,0,.30);white-space:nowrap;}
   .ctrlMini:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.30);}
-  .ctrlShapeRow{display:flex;align-items:center;gap:6px;margin-top:3px;}
-  .ctrlShapeName{flex:0 0 58px;font-size:13.5px;color:#fff3c4;text-shadow:1px 1px 0 rgba(0,0,0,.5);white-space:nowrap;}
+  .ctrlShapeRow{display:flex;align-items:center;gap:6px;margin-top:2px;}
+  .ctrlShapeName{flex:0 0 58px;font-size:13px;color:#fff3c4;text-shadow:1px 1px 0 rgba(0,0,0,.5);white-space:nowrap;}
   .ctrlShapeSeg{flex:1;display:flex;gap:5px;min-width:0;}
   .ctrlShapeSeg .ctrlOpt{flex:1;min-width:0;}
   .ctrlVal{font-family:var(--f-arc);font-size:13px;color:#ffe066;letter-spacing:0;text-shadow:1px 1px 0 var(--ink);}
-  .ctrlRange{display:block;width:100%;margin:2px 0 0;height:22px;accent-color:#ffd34d;touch-action:pan-x;}
-  .ctrlFoot{display:flex;justify-content:center;margin-top:5px;}
-  .ctrlReset{min-height:32px;padding:0 14px;font-size:14px;border-radius:10px;border-color:#f0b64a;color:#ffe9a8;background:rgba(60,46,10,.55);}
+  .ctrlRange{display:block;width:100%;margin:1px 0 0;height:17px;accent-color:#ffd34d;touch-action:pan-x;}
+  .ctrlFoot{display:flex;justify-content:center;margin-top:3px;}
+  .ctrlReset{min-height:27px;padding:0 14px;font-size:13px;border-radius:10px;border-color:#f0b64a;color:#ffe9a8;background:rgba(60,46,10,.55);}
 
   /* ================= Beta 1.0.0 ✋ 버튼 위치 직접 편집 (button position editor) ================= */
-  .ctrlEditBtn{display:block;width:100%;min-height:34px;font-size:15px;border-radius:10px;border:2.5px solid #7ad9f7;color:#eaf9ff;background:rgba(30,110,160,.55);box-shadow:0 3px 0 rgba(0,0,0,.32);white-space:nowrap;}
+  .ctrlEditBtn{display:block;width:100%;min-height:28px;font-size:14px;border-radius:10px;border:2.5px solid #7ad9f7;color:#eaf9ff;background:rgba(30,110,160,.55);box-shadow:0 3px 0 rgba(0,0,0,.32);white-space:nowrap;}
   .ctrlEditBar{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:9;pointer-events:auto;box-sizing:border-box;
     width:980px;max-width:calc(100% - 12px);padding:5px 9px 6px;border-radius:14px;border:3px solid var(--ink);
     background:rgba(9,30,54,.88);box-shadow:0 5px 0 rgba(0,0,0,.30), inset 0 0 0 1.5px rgba(255,255,255,.10);
@@ -606,6 +606,16 @@
   .setItem .seg button{min-height:38px;font-size:15px;}
   .setItem .chip{min-height:40px;font-size:16px;}
   .setItem .nickPill{min-height:36px;}
+  /* Beta 1.0.22: 언어 row = full-width balanced 2-option chip (같은 그리드의 그래픽 품질 행과 동일한 라벨+세그먼트 리듬, 109px 빈칸 제거) */
+  .setItem.langRow{gap:10px;}
+  .setItem.langRow .langChip{flex:1;min-width:0;min-height:40px;padding:3px;gap:4px;justify-content:stretch;}
+  .setItem.langRow .langChip .lg{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 8px;font-size:15px;}
+  /* Beta 1.0.22: BGM/SFX toggle — ON = bright emerald active chip with glow, OFF = dim maroon chip (한눈에 구분) */
+  #btnBgmT, #btnSfxT{transition:background-color .14s, border-color .14s, color .14s, box-shadow .14s;}
+  #btnBgmT:not(.off), #btnSfxT:not(.off){background-color:#33c974;background-image:linear-gradient(180deg,#a6f6bd 0%,#26b866 100%);color:#082214;border-color:#0c3a23;
+    box-shadow:0 3px 0 #0a6a39, 0 0 14px rgba(110,255,170,.55), inset 0 0 0 1.5px rgba(255,255,255,.30);text-shadow:none;}
+  #btnBgmT.off, #btnSfxT.off{background-color:rgba(72,20,32,.78);background-image:none;color:#ffbcc6;border-color:#903c4e;opacity:1;
+    box-shadow:0 3px 0 rgba(0,0,0,.32), inset 0 0 0 1px rgba(255,130,150,.18);text-shadow:none;}
   /* online lobby — 목표 점수 (7/11/15) row */
   .onPtsRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto 2px;padding:3px 10px;border-radius:12px;
     background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);width:fit-content;max-width:100%;}
@@ -717,7 +727,7 @@
             <div class="setItem hidden" id="rowLegacySound" aria-hidden="true"><span class="setLbl" id="setSoundLbl">소리</span><button id="btnMuteT" class="chip">🔊 소리</button></div>
             <!-- Beta 1.0.0: 화면(가로/세로) 행은 설정 화면에서 숨김 — 세로 기기 자동 가로 회전이 기본값. ID는 호환용으로 유지(비표시). -->
             <div class="setItem hidden" id="rowScreen" aria-hidden="true"><span class="setLbl" id="setScreenLbl">화면</span><button id="btnRotT" class="chip">가로</button></div>
-            <div class="setItem"><span class="setLbl" id="setLangLbl">언어</span><button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한</span><span class="lg" id="lgEn">EN</span></button></div>
+            <div class="setItem wide langRow"><span class="setLbl" id="setLangLbl">언어</span><button id="btnLangT" class="chip langChip" aria-label="언어 바꾸기 (한국어/English)"><span class="lg on" id="lgKo">한국어</span><span class="lg" id="lgEn">English</span></button></div>
             <div class="setItem wide"><span class="setLbl" id="setCtrlLbl">조작</span><button id="btnCtrlT" class="chip">⚙ 조작 설정</button></div>
             <div class="setItem wide"><span class="setLbl" id="ctrlQualLabel">그래픽 품질</span>
               <div class="seg" id="segQual">
@@ -9175,6 +9185,8 @@ function serveNormalHit(p, out) {
     if (sol) { b.vx = sol.vx; b.vy = sol.vy; }
   }
   b.serveType = 'normal';
+  var c = spawnServeCallout(p, 'normal');   // Beta 1.0.22: 일반 서브! / Nice serve! callout now shows locally like the other 3 serves
+  if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'srv', i: p.idx, code: 'normal', x: c.x, y: c.y });
   return 'serveNormal';
 }
 function servePowerHit(p, out) {
@@ -9313,6 +9325,7 @@ function tutGravScale() {
 function tutFeedBall(step) {
   var b = ball, p = P[0];
   b.trail.length = 0; b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.floatServe = 0; b.floatT = 0; b.floatBaseVx = 0; b.floatDropped = false;
   b.hitCd = 0; b.retouchCd = 0; b.tossLock = false; b.tossLockSide = -1; b.netTouch = 0; b.ownerSide = 0; b.hold = false;
   var cx = G.vw / 2, leftLimit = cx - 70;
   if (step === 1) {
@@ -10147,6 +10160,7 @@ function stepBall(dt) {
 // yet ('range') — never when a cooldown / contact lock is the reason the press was dropped.
 function tossReason(p) {
   if (!p || G.phase !== 'rally' || G.paused) return 'phase';
+  if (G.serveActive) return 'serve';   // Beta 1.0.22: a live serve (incl. a dying weak serve) can never be popped back up by TOSS (AI or human)
   var b = ball, cx = G.vw / 2;
   if (p.side < 0 ? b.x >= cx : b.x <= cx) return 'half';
   if (p.recoverT > 0 || p.diveT > 0) return 'recover';
@@ -10354,6 +10368,7 @@ function tryToss(p) {
 // Beta 1.0.17 P1-4: the safe vertical 띄우기 pop (shared by tryToss and sendOverNet's fallback when the ball is so
 // close to the net that no over-net arc can clear the tape — e.g. x = cx−37 — instead of forcing SEND_VX_MIN into the tape).
 function applyTossPop(p, touchNo) {
+  if (G.serveActive) return false;   // Beta 1.0.22: never lift a live serve ball back into the air (weak-serve delay bug)
   var b = ball;
   var cx = G.vw / 2, out = p.idx === 0 ? 1 : -1;
   var gm = ballGravMul(G.rally);
@@ -10402,6 +10417,7 @@ function applyTossPop(p, touchNo) {
   b.vx = vx;                                  // no player-velocity carry: sprinting never changes the toss arc
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.floatServe = 0; b.floatT = 0; b.floatBaseVx = 0; b.floatDropped = false;   // Beta 1.0.22: any rally touch ends the jump-floater lift
   b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOSS_BODY_CD; b.netTouch = 0;   // Beta 1.0.5: 0.50s same-side guard (was 0.24)
   b.tossLock = true; b.tossLockSide = p.idx; b.lastHitIdx = p.idx; b.trappedIdx = -1;
   p.tossInputCd = TOSS_INPUT_CD;      // Beta 1.0.5: 0.50s hard TOSS lock — mash presses are dropped, never queued
@@ -10547,6 +10563,7 @@ function sendOverNet(p, deep) {
   b.vx = cand.vx;
   b.vy = cand.vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.floatServe = 0; b.floatT = 0; b.floatBaseVx = 0; b.floatDropped = false;   // Beta 1.0.22: any rally touch ends the jump-floater lift
   b.ownerSide = p.side; b.hitCd = 0.16; b.retouchCd = TOSS_BODY_CD; b.netTouch = 0;
   b.tossLock = true; b.tossLockSide = p.idx;
   p.tossInputCd = TOSS_INPUT_CD;
@@ -10652,6 +10669,7 @@ function collidePlayersBall() {
   }
 }
 function doHit(p) {
+  if (G.phase === 'serve' && G.servePhase === 'fault') return;   // Beta 1.0.22: a declared serve fault can never be hit back into a rally
   var out = p.idx === 0 ? 1 : -1;
   var b = ball;
   var kind = 'hit';
@@ -10753,6 +10771,11 @@ function doHit(p) {
     else { normalHit(p, out); p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; }
   } else if (p.diveT > 0) { kind = 'dig'; digHit(p, out); }
   else normalHit(p, out);
+  // Beta 1.0.22 FIX (jump-floater 100% exploit): the flutter belongs to the SERVE FLIGHT ONLY. As soon as ANY other
+  // contact happens (the receiver's first return, a block, a dig, a spike, a skill …) the floater state is released —
+  // otherwise stepBall keeps overwriting the return's vx with the floater formula every step (ball swings back to
+  // the receiver → 4터치/실점, 서버 득점 100%).
+  if (kind !== 'serveFloater' && b.floatServe > 0) { b.floatServe = 0; b.floatT = 0; b.floatBaseVx = 0; b.floatDropped = false; }
   b.ownerSide = p.side;
   b.hitCd = 0.16;
   b.retouchCd = TOUCH_RETOUCH_CD;
@@ -10872,6 +10895,7 @@ function normalHit(p, out) {
   b.vx = vx + p.vx * 0.12;
   b.vy = vy;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.floatServe = 0; b.floatT = 0; b.floatBaseVx = 0; b.floatDropped = false;   // Beta 1.0.22: a plain bump always ends any floater lift
 }
 // Beta 1.0.1: designed landing offset (from the net) for an attack-skill shot.
 function skillShotSpan(p, out, skShot, skDef, mods) {
@@ -11121,6 +11145,7 @@ function digHit(p, out) {
   b.vx = dirIn * (drift / Math.max(0.05, flight));
   b.vy = -vyMag;
   b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
+  b.floatServe = 0; b.floatT = 0; b.floatBaseVx = 0; b.floatDropped = false;   // Beta 1.0.22: any rally touch ends the jump-floater lift
   p.diveT = 0; p.recoverT = 0.20 * (mods.recoverMul || 1); p.sq = 0.3;
   spawnDust(b.x, GROUNDY - 4, 8, p.diveDir);
   spawnHitSpark(b.x, b.y);
@@ -11348,7 +11373,7 @@ function updateAI(p, dt, cfgOverride) {
   }
   // TOSS setup: zero touches and a LOW ball dropping into the TOSS reach → pop it up so the next touch
   // can be a jump-spike combo (a high ball instead goes straight to the jump-spike).
-  if (active && G.phase === 'rally' && myTouch === 0 && p.onGround && !p.jumpEdge && p.recoverT <= 0 && p.diveT <= 0 && p.aiWait <= 0 && p.aiTossWill && b.vy > 0 && b.y > GROUNDY - 85 && canTossNow(p)) {   // Beta 1.0.20: 96 × 0.8867   // Beta 1.0.17: attract hard-AI also uses TOSS → jump-spike combos
+  if (active && G.phase === 'rally' && !G.serveActive && myTouch === 0 && p.onGround && !p.jumpEdge && p.recoverT <= 0 && p.diveT <= 0 && p.aiWait <= 0 && p.aiTossWill && b.vy > 0 && b.y > GROUNDY - 85 && canTossNow(p)) {   // Beta 1.0.20: 96 × 0.8867   // Beta 1.0.17: attract hard-AI also uses TOSS → jump-spike combos
     // Beta 1.0.0 3-way TOSS: inside the net-front zone a neutral TOSS is a SHORT send — the AI picks the depth on purpose:
     // opponent deep → SHORT drop (24–32%) · opponent at the net → LONG deep pass (76–88%). Outside the zone it is the usual
     // neutral 띄우기 combo starter.
@@ -11446,7 +11471,7 @@ function stepSim(dt) {
     }
   } else if (G.phase === 'rally') {
     // Beta 1.0.8: the tutorial freezes the ball during its short retry pause / completion card
-    if (!(G.tut && (G.tut.complete || G.tut.resetting > 0))) { stepBall(dt); collidePlayersBall(); }
+    if (!(G.tut && (G.tut.complete || G.tut.resetting > 0))) { stepBall(dt); if (G.phase === 'rally') collidePlayersBall(); }   // Beta 1.0.22: a fault/point declared inside stepBall can never be re-hit in the same step (24% weak-serve revive)
   } else if (G.phase === 'point' || G.phase === 'ended') {
     stepBall(dt);
   }
@@ -12668,7 +12693,8 @@ function netBuildSnapshot() {
   // Compact payload: every float is r1-rounded (1 decimal), arrays stay positional, no redundant keys.
   return {
     t: 'st', seq: seq, ph: G.phase, sv: G.server, sf: G.servePhase, svA: G.serveActive ? 1 : 0,
-    b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0, SKSHOT_CODES[b.skShot || ''] || 0, b.skDropped ? 1 : 0],
+    b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0, SKSHOT_CODES[b.skShot || ''] || 0, b.skDropped ? 1 : 0,
+        r1(b.floatServe || 0), b.floatDropped ? 1 : 0, r1(b.floatT || 0), r1(b.floatBaseVx || 0)],   // Beta 1.0.22: jump-floater flutter state (fs/fl/ft/fb — host-authoritative)
     p0: netPackPlayerSnap(P[0]), p1: netPackPlayerSnap(P[1]),
     sc: [G.score[0], G.score[1]], clk: r1(G.stateT), tl: G.target,
     sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : (G.lastPointKind === 'overTouch' ? 2 : 0), wn: G.winner,
@@ -12996,6 +13022,8 @@ function netApplySnapshot(s) {
   // v3.2 skill-shot sync (thunder / meteor / shadow / vortex tag + dropped flag)
   b.skShot = SKSHOT_NAMES[bb[7] | 0] || '';
   b.skDropped = !!bb[8];
+  // Beta 1.0.22: jump-floater flutter state from the host snapshot (indices 9–12; older hosts omit them → 0/false, previous behaviour)
+  b.floatServe = bb[9] || 0; b.floatDropped = !!bb[10]; b.floatT = bb[11] || 0; b.floatBaseVx = bb[12] || 0;
   if (typeof s.skf === 'number') { if (s.skf) G.skFlash = Math.max(G.skFlash || 0, 0.16); }
   if (typeof s.mf === 'number' && s.mf > 0) G.matchupFlashT = Math.max(G.matchupFlashT || 0, s.mf);
   // Beta 1.0.15: per-side nicknames + victory stats from the host snapshot
