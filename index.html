@@ -417,6 +417,29 @@
   .ctrlFoot{display:flex;justify-content:center;margin-top:5px;}
   .ctrlReset{min-height:32px;padding:0 14px;font-size:14px;border-radius:10px;border-color:#f0b64a;color:#ffe9a8;background:rgba(60,46,10,.55);}
 
+  /* ================= Beta 1.0.0 ✋ 버튼 위치 직접 편집 (button position editor) ================= */
+  .ctrlEditBtn{display:block;width:100%;min-height:34px;font-size:15px;border-radius:10px;border:2.5px solid #7ad9f7;color:#eaf9ff;background:rgba(30,110,160,.55);box-shadow:0 3px 0 rgba(0,0,0,.32);white-space:nowrap;}
+  .ctrlEditBar{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:9;pointer-events:auto;box-sizing:border-box;
+    width:980px;max-width:calc(100% - 12px);padding:5px 9px 6px;border-radius:14px;border:3px solid var(--ink);
+    background:rgba(9,30,54,.88);box-shadow:0 5px 0 rgba(0,0,0,.30), inset 0 0 0 1.5px rgba(255,255,255,.10);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2fbff;font-family:var(--f-pix);text-align:left;}
+  .ctrlEditBar.hidden{display:none !important;}
+  .ctrlEditHead{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;}
+  .ctrlEditTitle{font-size:16px;color:#ffe066;text-shadow:1.5px 1.5px 0 var(--ink);white-space:nowrap;}
+  .ctrlEditHint{flex:1;min-width:0;font-size:12px;color:#bfe9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 0 rgba(0,0,0,.45);}
+  .ctrlEditRow{display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:nowrap;}
+  .ctrlEditSel{min-height:27px;padding:0 8px;border-radius:9px;border:2.5px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;
+    font-family:var(--f-pix);font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.32);white-space:nowrap;}
+  .ctrlEditSel.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 2px 0 #9a5a12;}
+  .ctrlEditSel:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.32);}
+  .ctrlEditSizeWrap{display:flex;align-items:center;gap:5px;flex:1;min-width:0;}
+  .ctrlEditSize{flex:1;min-width:56px;margin:0;height:22px;accent-color:#ffd34d;touch-action:pan-x;}
+  .ctrlEditCourt{min-height:27px;padding:0 8px;border-radius:9px;border:2.5px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;
+    font-family:var(--f-pix);font-size:13px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.32);}
+  .ctrlEditCourt.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 2px 0 #9a5a12;}
+  .ctrlEditResetBtn{min-height:29px;padding:0 10px;font-size:13px;border-radius:10px;border:2.5px solid #f0b64a;color:#ffe9a8;background:rgba(60,46,10,.55);white-space:nowrap;}
+  .ctrlEditSaveBtn{min-height:29px;padding:0 12px;font-size:14px;border-radius:10px;border:2.5px solid #7fdc8a;color:#e5ffe9;background:rgba(20,80,40,.62);white-space:nowrap;}
+
   /* ================= Beta 1.0.9 PC keyboard hint bar (thin translucent glass strip at the bottom edge) ================= */
   #keyBar{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:5;
     display:flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
@@ -733,6 +756,13 @@
           </div>
         </div>
         <div class="ctrlSec">
+          <div class="ctrlLabel" id="ctrlQualLabel">그래픽 품질</div>
+          <div class="ctrlSeg">
+            <button id="ctrlQual-auto" class="ctrlOpt" data-v="auto">자동 (DPR 2)</button>
+            <button id="ctrlQual-perf" class="ctrlOpt" data-v="perf">고성능 (DPR 1.5)</button>
+          </div>
+        </div>
+        <div class="ctrlSec">
           <div class="ctrlLabelRow">
             <span class="ctrlLabel" id="ctrlShapeLabel">버튼 모양</span>
             <span class="ctrlQuick">
@@ -757,8 +787,36 @@
           <div class="ctrlLabelRow"><span class="ctrlLabel" id="ctrlScaleLabel">버튼 크기</span><span class="ctrlVal" id="ctrlScaleVal">88%</span></div>
           <input id="ctrlScale" class="ctrlRange" type="range" min="70" max="120" step="1" value="88" aria-label="버튼 크기">
         </div>
+        <div class="ctrlSec">
+          <button id="btnCtrlEdit" class="chip ctrlEditBtn">✋ 버튼 위치 직접 편집</button>
+        </div>
         <div class="ctrlFoot">
           <button id="btnCtrlReset" class="chip ctrlReset">↺ 기본값 복원</button>
+        </div>
+      </div>
+
+      <!-- ===== Beta 1.0.0 ✋ 버튼 위치 직접 편집 (drag any control over the live court: right half = actions · left half = move) ===== -->
+      <div id="ctrlEditBar" class="ctrlEditBar hidden" role="dialog" aria-label="버튼 위치 직접 편집">
+        <div class="ctrlEditHead">
+          <span class="ctrlEditTitle" id="ctrlEditTitle">✋ 버튼 위치 직접 편집</span>
+          <span class="ctrlEditHint" id="ctrlEditHint">버튼을 드래그해서 옮기세요!  오른쪽 절반=액션 · 왼쪽 절반=이동</span>
+          <button id="ctrlEditReset" class="chip ctrlEditResetBtn">↺ 기본값 초기화</button>
+          <button id="ctrlEditSave" class="chip ctrlEditSaveBtn">✔ 저장하고 닫기</button>
+        </div>
+        <div class="ctrlEditRow">
+          <button id="ctrlEditSel-move" class="ctrlEditSel">이동</button>
+          <button id="ctrlEditSel-left" class="ctrlEditSel">◀</button>
+          <button id="ctrlEditSel-right" class="ctrlEditSel">▶</button>
+          <button id="ctrlEditSel-jump" class="ctrlEditSel">점프</button>
+          <button id="ctrlEditSel-skill" class="ctrlEditSel">스킬</button>
+          <button id="ctrlEditSel-toss" class="ctrlEditSel">띄우기</button>
+          <button id="ctrlEditSel-spike" class="ctrlEditSel">스파이크</button>
+          <span class="ctrlEditSizeWrap">
+            <span class="ctrlLabel" id="ctrlEditSizeLabel">선택 버튼 크기</span>
+            <input id="ctrlEditSize" class="ctrlEditSize" type="range" min="70" max="130" step="1" value="100" aria-label="선택 버튼 크기">
+            <span class="ctrlVal" id="ctrlEditSizeVal">100%</span>
+          </span>
+          <button id="ctrlEditCourt" class="ctrlEditCourt">코트선 아래만 허용 OFF</button>
         </div>
       </div>
 
@@ -784,6 +842,7 @@
 </div>
 <audio id="bgm" src="assets/bgm-beach.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
 <script>
+
 'use strict';
 /* ============================================================
    젤리 스파이크 (Jelly Spike) — part 2: core constants, utils,
@@ -872,6 +931,9 @@ var SEND_APEX_MIN = 34;         // ceiling-safe apex floor: ball centre y ≥ 34
 var SEND_VX_MIN = 10;            // floor for the horizontal launch speed (px/s)
 var SEND_SHORT_MIN_T = 0.58;    // 공정성 바닥선: 최소 비행시간(초) — 반응 + 다이빙 세이브가 가능한 시간
 var SEND_LONG_MIN_T = 0.78;     //       길게도 최소 0.78s 체공 → 상대가 뒤로 빠져 다이빙으로 살릴 수 있음
+var SEND_BUF = 0.30;            // Beta 1.0.0 FINAL ③: SEND (넘기기) 의도 버퍼(s) — 달리는 중 네트 앞에서 누른 SEND 를 기억해
+                                //   두고, 이 시간 안에 공이 사거리(약간의 드리프트 여유 포함)에 들어오면 쏜다 (TOSS_BUF 와 같은 개념)
+var SEND_BUF_GRACE = 28;        // px — SEND 버퍼가 살아 있는 동안 사거리(TOSS_R 62)에 더해 주는 드리프트 허용량 (달리는 관성 보정)
 var SEND_HOLD_T = 0.18;         // hold-charge threshold: quick release (< 0.18s) = 짧게 / DROP · hold ≥ 0.18s = 길게 / DEEP
 var SEND_FLASH_T = 0.36;        // brief gold "길게!" flash on the bowl/character right after the hold-charge completes
 var TOSS_AWAY_VX = 10;          // Beta 1.0.12 safety: when a 띄우기 ball sits closer than the net barrier − 10px, nudge it gently AWAY
@@ -888,8 +950,13 @@ var TOSS_LOCK_DIST = TOSS_R + 36; // Beta 1.0.5: TOSS latch stays on until the p
                                 //           or is this far from the hand (98px) — a rising ball is never re-tossable
 var TOSS_MASH_WINDOW = 0.22;    // Beta 1.0.5: TOSS presses closer together than this are one mash streak …
 var TOSS_MASH_MAX = 3;          // … and the 3rd rapid press locks TOSS until the player pauses (no auto 2nd/3rd chain)
-var TOSS_BUF = 0.22;            // Beta 1.0.10: 띄우기 INPUT BUFFER — a press up to 0.22s before the ball enters TOSS_R is
-                                //             remembered and fires the instant the ball is in reach (before a body-contact normalHit)
+var TOSS_BUF = 0.30;            // Beta 1.0.0 (다환경 검증): 띄우기 INPUT BUFFER 0.22 → 0.30s — a press up to 0.30s before the ball
+                                //             enters TOSS_R is remembered and fires the instant the ball is in reach (before a body-contact
+                                //             normalHit). The longer window rescues a guest press whose packet arrives 150–320ms late.
+var TOSS_BUF_LEGACY = 0.22;     // (old window kept only as a reference value for the diagnosis table)
+var JUMP_DBL_T = 0.28;          // Beta 1.0.0 FINAL (사용자 확정): 점프 더블탭 → 슬라이딩 창 (0.26~0.30s, 지상 점프 첫 탭 기준)
+var JUMP_DBL_MAX_H = 120;       // 더블탭 슬라이딩 허용 최대 높이(px above GROUNDY) — 0.28s 안의 최대 점프 높이(≈91~112px)를 덮고,
+                                // 그보다 높은 공중(스킬 점프·넉백 등)에서는 오발동하지 않음
 var TOSS_INTENT_T = 0.35;       // Beta 1.0.12b: 띄우기 INTENT window — refreshed by EVERY 띄우기 press (even mash-dropped taps)
                                 //             and topped up while the button/key is held in a rally. While it is live a body
                                 //             contact ALWAYS routes to 띄우기/넘기기 — never to normalHit over the net.
@@ -1405,12 +1472,12 @@ var I18N = {
     // Beta 1.0.18 — clean tabbed rules modal (Controls tab rows)
     helpR0_1t: '이동 & 리시브', helpR0_1d: '몸에 닿으면 <b>자동 리시브</b>! 조이스틱(PC: <span class="kbd">A</span><span class="kbd">D</span>)으로 공에 다가가요. 1P에선 <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span>도 OK!',
     helpR0_2t: '띄우기 (TOSS)', helpR0_2d: '공을 내 코트 위로 <b>높게</b> 띄워요! (<span class="kbd">S</span>/<span class="kbd">↓</span>/띄우기 버튼) → 점프 스파이크로 마무리!',
-    helpR0_3t: '점프 스파이크', helpR0_3d: '공중에서 스파이크! 사거리면 버튼이 <b>지금!</b>으로 변해요. 방향으로 각도 조절 — <b>앞=짧게 · 뒤=깊게</b>.',
-    helpR0_4t: '다이빙 디그', helpR0_4d: '땅에서 <b>방향 + 스파이크</b>(<span class="kbd">F</span>) → 낮게 파고들어 먼 공을 살려요!',
+    helpR0_3t: '스파이크 (공중 전용)', helpR0_3d: '공중에서 스파이크! <b>땅에서는 스파이크 버튼/키가 나가지 않아요</b>. 사거리면 버튼이 <b>지금!</b>으로 변해요. 방향으로 각도 조절 — <b>앞=짧게 · 뒤=깊게</b>.',
+    helpR0_4t: '점프 두 번 = 슬라이딩', helpR0_4d: '지상에서 점프를 빠르게 <b>두 번</b>(<span class="kbd">0.28초 안</span> · 터치 점프 2번 / PC <span class="kbd">W</span>·<span class="kbd">↑</span> 2번) → 낮게 <b>슬라이딩</b>! 방향을 누른 채면 그쪽으로, 안 누르면 공 착지점 쪽으로 미끄러져 먼 공을 살려요!',
     // Beta 1.0.18 — Net & Skills tab: net-front SEND (short / long) + skill guide + 3-touch
     sendHead: '🏐 네트 앞 <b>넘기기</b> — 네트 쪽 방향(▶)을 누른 채 <b>띄우기</b>! 톡=짧게 · 꾹=길게',
-    sendShortT: '톡! 짧게! (급드롭)', sendShortB: '<b>0.18초 미만</b> 톡 → 네트 너머 <b>24~32%</b>로 낮고 빠르게 툭! (다이빙으로 살릴 수 있는 공정 거리)',
-    sendDeepT: '꾹! 길게! (깊은 패스)', sendDeepB: '<b>0.18초 이상</b> 꾹 → 상대 뒷줄 <b>76~88%</b>로 낮고 탄력 있게 쭉! (다이빙 세이브 가능)',
+    sendShortT: '톡! 짧게! (급드롭)', sendShortB: '<b>0.18초 미만</b> 톡 → 네트 너머 <b>24~32%</b>로 낮고 빠르게 툭! (슬라이딩으로 살릴 수 있는 공정 거리)',
+    sendDeepT: '꾹! 길게! (깊은 패스)', sendDeepB: '<b>0.18초 이상</b> 꾹 → 상대 뒷줄 <b>76~88%</b>로 낮고 탄력 있게 쭉! (슬라이딩 세이브 가능)',
     sendNote: '※ 길게를 눌렀는데 각이 어려우면 짧게로 바뀌지 않고 <b>가장 깊게 닿는 안전한 착지점</b>으로 가요. 스파이크보다 낮고 느린 패스!',
     helpR1_1t: '스킬 게이지', helpR1_1d: '터치 <b>+8%</b> · 스파이크 <b>+14%</b> · 네트 통과 <b>+5%</b> · 실점 <b>+13%</b>로 충전!',
     helpR1_2t: '3터치 규칙', helpR1_2d: '자기 진영에서 최대 <b>3번</b> 터치! 4번째는 <b>4터치!</b> 실점이에요.',
@@ -1486,28 +1553,36 @@ var I18N = {
     // Beta 1.0.13 — ⚙ 조작 설정 (control settings drawer) + dynamic 스파이크/슬라이딩 label
     btnCtrlT: '⚙ 조작 설정', ctrlTitle: '⚙ 조작 설정', ctrlAria: '조작 설정', ctrlCloseAria: '닫기',
     ctrlMove: '이동 방식', ctrlMoveJoy: '🕹️ 조이스틱', ctrlMoveSplit: '◀▶ 2분할',
+    ctrlQual: '그래픽 품질', ctrlQualAuto: '자동 (DPR 2)', ctrlQualPerf: '고성능 (DPR 1.5)',
     ctrlShape: '버튼 모양', ctrlAllRound: '전체 원형', ctrlAllCustom: '전체 특성형',
     ctrlRound: '⭕ 원형', ctrlCustom: '✨ 특성형',
     ctrlOpacity: '버튼 투명도', ctrlScale: '버튼 크기', ctrlReset: '↺ 기본값 복원',
-    ctrlSlide: '슬라이딩',
+    // Beta 1.0.0 — ✋ 버튼 위치 직접 편집 (button position editor)
+    ctrlEditBtn: '✋ 버튼 위치 직접 편집', ctrlEditTitle: '✋ 버튼 위치 직접 편집',
+    ctrlEditHint: '버튼을 드래그해서 옮기세요!  오른쪽 절반=액션 · 왼쪽 절반=이동',
+    ctrlEditSize: '선택 버튼 크기', ctrlEditCourt: '코트선 아래만 허용', ctrlEditReset: '↺ 기본값 초기화', ctrlEditSave: '✔ 저장하고 닫기',
+    ctrlEditMove: '이동', ctrlEditSlide: '스파이크',
+    ctrlEditGuideL: '◀ 이동 (왼쪽 절반)', ctrlEditGuideR: '액션 버튼 (오른쪽 절반) ▶', ctrlEditCourtLine: '코트선 아래만',
+    ctrlEdit2pNo: '2P는 기본 배치로 고정이에요',
+    ctrlSlide: '스파이크',
     keyBarAria: '키보드 조작 안내', keyYou: '내 조작',
-    keyMove: '이동', keyJump: '점프', keyToss: '띄우기', keySpike: '스파이크', keySkill: '스킬', keyDive: '다이빙',
-    keyDiveVal: '지상 방향 + 스파이크',
+    keyMove: '이동', keyJump: '점프', keyToss: '띄우기', keySpike: '스파이크', keySkill: '스킬', keyDive: '슬라이딩',
+    keyDiveVal: '점프 두 번 (W·W / ↑·↑)',
     btnTutT: '⚡ 튜토리얼', tutSkip: '건너뛰기 ▶', tutSkipAria: '튜토리얼 건너뛰기',
     tutBadge: '⚡ 기초 튜토리얼',
     tut1Title: '1. 이동 & 리시브', tut1Hint: '조이스틱 (PC: A · D)으로 공에 다가가! 몸에 닿으면 자동 리시브!',
     tut2Title: '2. 띄우기 (TOSS)', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가!',
-    tut3Title: '3. 점프 스파이크', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)! 방향으로 각도 조절(앞=짧게·뒤=깊게)',
+    tut3Title: '3. 점프 스파이크', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)! 스파이크 버튼은 공중 전용! 방향으로 각도 조절(앞=짧게·뒤=깊게)',
     tut4Title: '4. 넘기기 · 짧게! (급드롭)', tut4Hint: '네트 앞! ▶ 누른 채 띄우기 톡!(0.18초 미만) → 24~32%로 낮고 빠르게!',
     tut5Title: '5. 넘기기 · 길게! (깊은 패스)', tut5Hint: '네트 앞! ▶ 누른 채 띄우기 꾹!(0.18초 이상) → 76~88%로 낮고 탄력 있게!',
-    tut6Title: '6. 다이빙 디그', tut6Hint: '공 쪽 방향(◀) + 스파이크(PC: F) → 다이빙으로 먼 공 살리기!',
+    tut6Title: '6. 점프 두 번 → 슬라이딩', tut6Hint: '공 쪽 방향(◀)을 누른 채 <b>점프를 빠르게 두 번</b>(PC: W 두 번)! → 슬라이딩으로 먼 공 살리기!',
     tut7Title: '7. 스킬 (MAX!)', tut7Hint: '게이지 MAX! — 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
     tutSuccess: '좋아! 성공!', tutRetry2: '괜찮아, 한 번 더!', tutRetry3: '아쉽다! 다시 한 번!',
     tutRetryNet: '네트 쪽 방향(▶)을 누른 채 띄우기! 방향 없으면 그냥 띄우기!',
     tutRetryTapShort: '톡! 0.18초 미만으로 누르면 24~32% 짧게!',
     tutRetryHoldDeep: '꾹! 0.18초 이상 누르면 76~88% 길게!',
-    tutRetryDive: '방향(◀) + 스파이크로 다이빙!',
-    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동·리시브 → 띄우기 → 점프 스파이크 → 짧게 → 길게 → 다이빙 → 스킬 · 7단계 완료!',
+    tutRetryDive: '점프를 빠르게 두 번(PC: W·W) → 슬라이딩! 방향(◀)도 함께!',
+    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동·리시브 → 띄우기 → 점프 스파이크 → 짧게 → 길게 → 슬라이딩(점프 두 번) → 스킬 · 7단계 완료!',
     tutPlay: '▶ 바로 경기 시작', tutHome: '타이틀'
   },
   en: {
@@ -1535,11 +1610,11 @@ var I18N = {
     helpP2: 'P2 (Right)', helpP2Body: '<span class="rowLbl">Touch</span>JOYSTICK · JUMP · TOSS · SPIKE · SKILL<br><span class="rowLbl">Keyboard</span><span class="kbd">←</span><span class="kbd">→</span> move · <span class="kbd">↑</span> jump · <span class="kbd">↓</span> toss · <span class="kbd">Enter</span> spike · <span class="kbd">/</span> <span class="kbd">.</span> skill',
     helpR0_1t: 'Move & Receive', helpR0_1d: 'Body contact = <b>auto receive</b>! Move with the JOYSTICK (PC: <span class="kbd">A</span><span class="kbd">D</span>) to meet the ball. In 1P, <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span> work too!',
     helpR0_2t: 'Toss (TOSS)', helpR0_2d: 'Pop the ball <b>high</b> over your own court! (<span class="kbd">S</span>/<span class="kbd">↓</span>/TOSS pad) → finish with a jump spike!',
-    helpR0_3t: 'Jump Spike', helpR0_3d: 'SPIKE in mid-air! In range the button flips to <b>HIT!</b> Hold a direction to aim — <b>toward net = steep · away = deep</b>.',
-    helpR0_4t: 'Diving Dig', helpR0_4d: 'On the ground, <b>direction + SPIKE</b> (<span class="kbd">F</span>) → slide low and save the far ball!',
+    helpR0_3t: 'Spike (air-only)', helpR0_3d: 'SPIKE in mid-air! <b>The SPIKE button/key does nothing on the ground</b>. In range the button flips to <b>HIT!</b> Hold a direction to aim — <b>toward net = steep · away = deep</b>.',
+    helpR0_4t: 'Double-tap JUMP = SLIDE', helpR0_4d: 'On the ground, tap <b>JUMP twice quickly</b> (<span class="kbd">within 0.28s</span> · touch JUMP x2 / PC <span class="kbd">W</span>·<span class="kbd">↑</span> x2) → low <b>slide</b>! Hold a direction to slide that way, or no direction to slide toward the ball landing spot and save the far ball!',
     sendHead: '🏐 Net-front <b>SEND</b> — hold toward the net (▶) and press <b>TOSS</b>! Tap = SHORT · Hold = LONG',
-    sendShortT: 'Tap: SHORT! (DROP)', sendShortB: '<b>Under 0.18s</b> tap → low, fast drop <b>24–32%</b> past the net! (fair range for a diving save)',
-    sendDeepT: 'Hold: LONG! (DEEP)', sendDeepB: '<b>0.18s or more</b> hold → low, springy pass deep to <b>76–88%</b>! (saveable by dive)',
+    sendShortT: 'Tap: SHORT! (DROP)', sendShortB: '<b>Under 0.18s</b> tap → low, fast drop <b>24–32%</b> past the net! (fair range for a slide save)',
+    sendDeepT: 'Hold: LONG! (DEEP)', sendDeepB: '<b>0.18s or more</b> hold → low, springy pass deep to <b>76–88%</b>! (saveable by slide)',
     sendNote: '※ A tough angle never turns LONG into a short drop — it keeps the <b>deepest safe landing</b> instead. Lower and slower than a spike!',
     helpR1_1t: 'Skill Gauge', helpR1_1d: 'Touch <b>+8%</b> · spike <b>+14%</b> · net crossing <b>+5%</b> · concede <b>+13%</b> to charge!',
     helpR1_2t: '3-Touch Rule', helpR1_2d: 'Up to <b>3 touches</b> on your side — a 4th is a <b>4 TOUCHES!</b> fault.',
@@ -1614,28 +1689,36 @@ var I18N = {
     // Beta 1.0.13 — ⚙ Controls drawer + dynamic SPIKE/SLIDE label
     btnCtrlT: '⚙ Controls', ctrlTitle: '⚙ Controls', ctrlAria: 'Control settings', ctrlCloseAria: 'Close',
     ctrlMove: 'Move style', ctrlMoveJoy: '🕹️ Joystick', ctrlMoveSplit: '◀▶ 2-Button',
+    ctrlQual: 'Graphics quality', ctrlQualAuto: 'Auto (DPR 2)', ctrlQualPerf: 'Performance (DPR 1.5)',
     ctrlShape: 'Button shapes', ctrlAllRound: 'All Round', ctrlAllCustom: 'All Custom',
     ctrlRound: '⭕ Round', ctrlCustom: '✨ Custom',
     ctrlOpacity: 'Button opacity', ctrlScale: 'Button size', ctrlReset: '↺ Reset defaults',
-    ctrlSlide: 'SLIDE',
+    // Beta 1.0.0 — ✋ button position editor
+    ctrlEditBtn: '✋ Place buttons yourself', ctrlEditTitle: '✋ Button position editor',
+    ctrlEditHint: 'Drag any button to move it!  Right half = actions · Left half = move',
+    ctrlEditSize: 'Selected size', ctrlEditCourt: 'Below court line only', ctrlEditReset: '↺ Reset layout', ctrlEditSave: '✔ Save & close',
+    ctrlEditMove: 'MOVE', ctrlEditSlide: 'SPIKE',
+    ctrlEditGuideL: '◀ Move (left half)', ctrlEditGuideR: 'Action buttons (right half) ▶', ctrlEditCourtLine: 'Below court line',
+    ctrlEdit2pNo: '2P uses the fixed default layout',
+    ctrlSlide: 'SPIKE',
     keyBarAria: 'Keyboard controls', keyYou: 'YOUR KEYS',
-    keyMove: 'Move', keyJump: 'Jump', keyToss: 'Toss', keySpike: 'Spike', keySkill: 'Skill', keyDive: 'Dive',
-    keyDiveVal: 'ground: dir + Spike',
+    keyMove: 'Move', keyJump: 'Jump', keyToss: 'Toss', keySpike: 'Spike', keySkill: 'Skill', keyDive: 'Slide',
+    keyDiveVal: 'double-tap Jump (W·W / ↑·↑)',
     btnTutT: '⚡ Tutorial', tutSkip: 'Skip ▶', tutSkipAria: 'Skip tutorial',
     tutBadge: '⚡ BASIC TUTORIAL',
     tut1Title: '1. Move & Receive', tut1Hint: 'Move with the JOYSTICK (PC: A · D) to meet the ball — body contact = auto receive!',
     tut2Title: '2. Toss (TOSS)', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high!',
-    tut3Title: '3. Jump + SPIKE', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)! Hold a direction to aim (toward net = steep, away = deep)!',
+    tut3Title: '3. Jump + SPIKE', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)! SPIKE is air-only! Hold a direction to aim (toward net = steep, away = deep)!',
     tut4Title: '4. SEND · SHORT! (DROP)', tut4Hint: 'At the net: hold ▶ + quick TOSS tap (< 0.18s) → low, fast drop to 24–32%!',
     tut5Title: '5. SEND · LONG! (DEEP)', tut5Hint: 'At the net: hold ▶ + hold TOSS (≥ 0.18s) → low, springy pass to 76–88%!',
-    tut6Title: '6. Diving Dig', tut6Hint: 'Hold toward the ball (◀) + SPIKE (PC: F) → dive and save the far ball!',
+    tut6Title: '6. Double-tap JUMP → SLIDE', tut6Hint: 'Hold toward the ball (◀) and tap JUMP twice quickly (PC: W twice)! → slide to save the far ball!',
     tut7Title: '7. Skill (MAX!)', tut7Hint: 'Gauge is MAX! — tap SKILL (PC: E) to fire your ultimate!',
     tutSuccess: 'Nice! Success!', tutRetry2: 'No worries, try again!', tutRetry3: 'Almost! One more try!',
     tutRetryNet: 'Hold toward the net (▶) while pressing TOSS! With no direction it is a plain TOSS!',
     tutRetryTapShort: 'Quick tap! (< 0.18s) for a 24–32% SHORT drop!',
     tutRetryHoldDeep: 'Hold it! (≥ 0.18s) for a 76–88% LONG pass!',
-    tutRetryDive: 'Hold ◀ + SPIKE to dive!',
-    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Jump Spike → Drop → Deep → Dive → Skill — all 7 steps cleared!',
+    tutRetryDive: 'Tap JUMP twice quickly (PC: W·W) → SLIDE! Hold ◀ too!',
+    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Jump Spike → Drop → Deep → Slide (double-tap Jump) → Skill — all 7 steps cleared!',
     tutPlay: '▶ Play now', tutHome: 'Title'
   }
 };
@@ -1767,6 +1850,9 @@ var CTRL_EDGE = 24;            // drawn-circle gap to the bottom / outer screen 
 var CTRL_HIT_PAD = 8;          // invisible hit radius beyond the drawn circle (+8, was +18)
 var CTRL_SPIKE_HIT_PAD = 8;    // SPIKE keeps the same small rim (+8, was +24)
 var CTRL_TOSS_HIT_PAD = 8;     // TOSS small rim (+8, was +22)
+var CTRL_TOUCH_SLOP = 9;       // Beta 1.0.0 (다환경 검증): extra soft touch slop for the small action pads — the exported
+                               // `hit` radius / layout contract stays +8 (no drawn overlap, no neighbour-face steal), while a
+                               // fingertip that lands a few px outside the tiny toss/skill rim still registers on the closer pad.
 var CTRL_SPAN = 376;           // x of the inner-most drawn edge of one side's cluster (cs = 1) — 2P SPIKE 336+42 (was 418)
 // Beta 1.0.11 — friend playtest: "버튼이 다 똥그란데 점프 버튼 생김새를 다르게 하면 좋을거같대 그리고 움직이는 키를
 // 조이스틱으로 하면 좋을거같대" + "그냥 버튼을 다 다르게 만드는건 어때? 생김새를 그 버튼 특성에 맞게":
@@ -1790,8 +1876,15 @@ var CTRL_OPTS_KEY = 'js314_ctrl_opts_v1';
 var CTRL_OPACITY_MIN = 0.10, CTRL_OPACITY_MAX = 0.70, CTRL_OPACITY_DEF = 0.18;
 var CTRL_SCALE_MIN = 0.70, CTRL_SCALE_MAX = 1.20, CTRL_SCALE_DEF = 0.88;
 var CTRL_BTN_IDS = ['jump', 'toss', 'spike', 'skill'];
+// Beta 1.0.0 (8481 hand sketch · ✋ 버튼 위치 직접 편집): movable anchors — the 4 action pads + the movement control
+// ('move' = the joystick capsule centre OR the ◀▶ pair centre; both share one anchor and one per-button scale).
+// Every control is its own editable anchor: joystick ('move') OR ◀ ('left') + ▶ ('right') separately, plus the 4 action pads.
+var CTRL_EDIT_IDS = ['move', 'left', 'right', 'jump', 'skill', 'toss', 'spike'];
+var CTRL_CUSTOM_SCALE_MIN = 0.70, CTRL_CUSTOM_SCALE_MAX = 1.30, CTRL_CUSTOM_SCALE_DEF = 1.00;
 function ctrlDefaultOpts() {
-  return { moveStyle: 'joystick', shapes: { jump: 'round', toss: 'round', spike: 'round', skill: 'round' }, opacity: CTRL_OPACITY_DEF, scale: CTRL_SCALE_DEF };
+  return { moveStyle: 'joystick', shapes: { jump: 'round', toss: 'round', spike: 'round', skill: 'round' }, opacity: CTRL_OPACITY_DEF, scale: CTRL_SCALE_DEF,
+    quality: 'auto',   // Beta 1.0.0 FINAL ① 그래픽 품질: 'auto' = 자동 (DPR 2) · 'perf' = 고성능 (DPR 1.5, 모바일 60fps 근접)
+    customPos: {}, customScale: {}, courtOnly: false };
 }
 var ctrlOpts = ctrlDefaultOpts();
 function clampCtrlOpacity(v) {
@@ -1802,6 +1895,35 @@ function clampCtrlScale(v) {
   v = +v; if (!isFinite(v)) return CTRL_SCALE_DEF;
   return Math.round(Math.max(CTRL_SCALE_MIN, Math.min(CTRL_SCALE_MAX, v)) * 100) / 100;
 }
+function clampCustomScale(v) {
+  v = +v; if (!isFinite(v)) return CTRL_CUSTOM_SCALE_DEF;
+  return Math.round(Math.max(CTRL_CUSTOM_SCALE_MIN, Math.min(CTRL_CUSTOM_SCALE_MAX, v)) * 100) / 100;
+}
+function clampCustomPosFrac(v) {
+  v = +v; if (!isFinite(v)) return 0.5;
+  return Math.round(Math.max(0.01, Math.min(0.99, v)) * 10000) / 10000;
+}
+// stored custom positions are screen fractions (fx of vw · fy of VH) so the same layout survives any aspect ratio
+function sanitizeCustomPos(o) {
+  var out = {};
+  if (!o || typeof o !== 'object') return out;
+  for (var i = 0; i < CTRL_EDIT_IDS.length; i++) {
+    var id = CTRL_EDIT_IDS[i], p = o[id];
+    if (p && typeof p === 'object' && isFinite(+p.fx) && isFinite(+p.fy)) out[id] = { fx: clampCustomPosFrac(p.fx), fy: clampCustomPosFrac(p.fy) };
+  }
+  return out;
+}
+function sanitizeCustomScale(o) {
+  var out = {};
+  if (!o || typeof o !== 'object') return out;
+  for (var i = 0; i < CTRL_EDIT_IDS.length; i++) {
+    var id = CTRL_EDIT_IDS[i];
+    if (o[id] !== undefined) { var v = clampCustomScale(o[id]); if (Math.abs(v - CTRL_CUSTOM_SCALE_DEF) > 1e-9) out[id] = v; }
+  }
+  return out;
+}
+var _ctrlCustomRev = 0;       // bumped on every custom layout change → controlLayout() cache key
+function ctrlCustomRev() { return _ctrlCustomRev; }
 function loadCtrlOpts() {
   var o = ctrlDefaultOpts();
   var raw = store.get(CTRL_OPTS_KEY, '');
@@ -1818,20 +1940,39 @@ function loadCtrlOpts() {
         }
         if (j.opacity !== undefined) o.opacity = clampCtrlOpacity(j.opacity);
         if (j.scale !== undefined) o.scale = clampCtrlScale(j.scale);
+        if (j.quality === 'perf' || j.quality === 'auto') o.quality = j.quality;
+        o.customPos = sanitizeCustomPos(j.customPos);
+        o.customScale = sanitizeCustomScale(j.customScale);
+        o.courtOnly = !!j.courtOnly;
       }
     } catch (e) { /* corrupt / unavailable storage → defaults */ }
   }
   // mutate the SAME object in place (window.__jv.ctrlOpts keeps pointing at the live options)
   ctrlOpts.moveStyle = o.moveStyle; ctrlOpts.shapes = o.shapes; ctrlOpts.opacity = o.opacity; ctrlOpts.scale = o.scale;
+  ctrlOpts.quality = o.quality;
+  ctrlOpts.customPos = o.customPos; ctrlOpts.customScale = o.customScale; ctrlOpts.courtOnly = o.courtOnly;
+  _ctrlCustomRev++;
   return ctrlOpts;
 }
 function saveCtrlOpts() { store.set(CTRL_OPTS_KEY, JSON.stringify(ctrlOpts)); }
 function resetCtrlOpts() {
   var d = ctrlDefaultOpts();
   ctrlOpts.moveStyle = d.moveStyle; ctrlOpts.shapes = d.shapes; ctrlOpts.opacity = d.opacity; ctrlOpts.scale = d.scale;
+  ctrlOpts.quality = d.quality;
+  ctrlOpts.customPos = d.customPos; ctrlOpts.customScale = d.customScale; ctrlOpts.courtOnly = d.courtOnly;
+  _ctrlCustomRev++;
   saveCtrlOpts();
+  if (typeof applyLayout === 'function') applyLayout();   // DPR cap may change the canvas backing store
   return ctrlOpts;
 }
+// Beta 1.0.0 FINAL ①: 그래픽 품질 토글 — 'auto' (DPR ≤ 2) ↔ 'perf' (DPR ≤ 1.5). Saves + resizes the backing store live.
+function setCtrlQuality(v) {
+  ctrlOpts.quality = (v === 'perf') ? 'perf' : 'auto';
+  saveCtrlOpts();
+  if (typeof applyLayout === 'function') applyLayout();
+  return ctrlOpts.quality;
+}
+function ctrlQualityCap() { return ctrlOpts.quality === 'perf' ? DPR_CAP_PERF : DPR_CAP; }
 function setMoveStyle(v) {
   ctrlOpts.moveStyle = (v === 'split') ? 'split' : 'joystick';
   saveCtrlOpts();
@@ -1854,31 +1995,78 @@ function setCtrlOpacity(v) { ctrlOpts.opacity = clampCtrlOpacity(v); saveCtrlOpt
 function setCtrlScale(v) { ctrlOpts.scale = clampCtrlScale(v); saveCtrlOpts(); return ctrlOpts.scale; }
 // "round" (default) = plain circle; "custom" = the button's own attribute silhouette (arrow / bowl / octagon / hex)
 function ctrlShapeOf(id) { return ctrlOpts.shapes[id] === 'custom' ? (CTRL_SHAPES[id] || 'circle') : 'circle'; }
-// Scale actually used by the layout: the user's 70–120% choice, safely clamped so the clusters can never overlap
-// or clip outside the field on narrow screens (2P mirrored clusters share the width; 1P joystick + action cluster too).
+
+/* ---------------- Beta 1.0.0: ✋ 버튼 위치 직접 편집 — custom position / per-button size / court-line toggle ---------------- */
+// Steering: "화면을 반으로 나눠서 오른쪽은 그냥 어디에도 버튼 놔둘 수 있게 해줘"
+//   · RIGHT half (x >= vw/2) = action buttons (점프 · 스킬 · 띄우기 · 스파이크) — free anywhere inside the right half
+//   · LEFT half  (x <  vw/2) = movement control (joystick capsule or ◀▶ pair)
+//   · clamped only to the screen (+ optional '코트선 아래만 허용' → the whole pad visual stays below GROUNDY 424)
+function ctrlIsMoveId(id) { return id === 'move' || id === 'left' || id === 'right'; }
+function ctrlEditHalfOf(id) { return ctrlIsMoveId(id) ? 'left' : 'right'; }
+function ctrlCustomPosOf(id) { return (ctrlOpts.customPos && ctrlOpts.customPos[id]) || null; }
+function ctrlCustomScaleOf(id) {
+  var v = ctrlOpts.customScale && ctrlOpts.customScale[id];
+  return (v === undefined || !isFinite(+v)) ? CTRL_CUSTOM_SCALE_DEF : clampCustomScale(v);
+}
+function setCustomPosFrac(id, fx, fy, noSave) {
+  if (CTRL_EDIT_IDS.indexOf(id) < 0) return null;
+  if (!ctrlOpts.customPos) ctrlOpts.customPos = {};
+  var p = { fx: clampCustomPosFrac(fx), fy: clampCustomPosFrac(fy) };
+  ctrlOpts.customPos[id] = p; _ctrlCustomRev++;
+  if (!noSave) saveCtrlOpts();
+  return p;
+}
+function setCustomScale(id, v) {
+  if (CTRL_EDIT_IDS.indexOf(id) < 0) return CTRL_CUSTOM_SCALE_DEF;
+  var s = clampCustomScale(v);
+  if (!ctrlOpts.customScale) ctrlOpts.customScale = {};
+  if (Math.abs(s - CTRL_CUSTOM_SCALE_DEF) < 1e-9) delete ctrlOpts.customScale[id]; else ctrlOpts.customScale[id] = s;
+  _ctrlCustomRev++; saveCtrlOpts();
+  return s;
+}
+function setCtrlCourtOnly(v) { ctrlOpts.courtOnly = !!v; _ctrlCustomRev++; saveCtrlOpts(); return ctrlOpts.courtOnly; }
+// ↺ 기본값 초기화 (inside the editor): back to the 8481 default positions & sizes, court-line limit OFF
+function resetCustomLayout() {
+  ctrlOpts.customPos = {}; ctrlOpts.customScale = {}; ctrlOpts.courtOnly = false;
+  _ctrlCustomRev++; saveCtrlOpts();
+  return ctrlOpts;
+}
+
+// Beta 1.0.0 FINAL (사용자 최종 확정: work/btn_compare/compare_1_vs_2.png 의 "2번 · 엄지 부채꼴"):
+//   · 아래 오른쪽 큰 메인 앵커 = 점프 (r 40) — 두 번 누르면 슬라이딩!
+//   · 점프 중심에서 같은 반지름 R=110 · 같은 크기 r=28 (점프의 정확히 70%) 로 놓인 3개 보조 버튼 아크:
+//       스파이크 175° (9시, 왼쪽 안쪽) · 띄우기 135° (10시 30분) · 스킬 92° (12시, 위쪽)
+//   좌표 = 점프 중심 기준 오프셋 [dx(→오른쪽 +), dy(→아래 +)] (디자인 단위 × cs·sc)
+var CTRL_FAN_R = { jump: 40, skill: 28, toss: 28, spike: 28 };
+var CTRL_FAN_RADIUS = 110;       // 점프 중심 → 보조 버튼 중심 거리 (design units, 세 버튼 동일)
+var CTRL_FAN_ANGLES = { skill: 92, toss: 135, spike: 175 };   // 도(°) — 0=오른쪽, 90=위 (화면 기준)
+var CTRL_FAN_OFF = {
+  jump:  [0, 0],
+  skill: [-3.84, -109.93],       // 110·cos92°  , −110·sin92°
+  toss:  [-77.78, -77.78],       // 110·cos135° , −110·sin135°
+  spike: [-109.58, -9.59]        // 110·cos175° , −110·sin175°
+};
+var CTRL_FAN_DX = 60;            // 점프 중심에서 오른쪽 벽까지의 거리 (1P/online) · 중앙선까지의 거리 (2P 미러)
+// 크기 상한(좁은 화면 대비): 1P 왼쪽 클러스터 오른끝 248 (조이스틱 138+110 / ◀▶ 202+46) + 오른쪽 팬 왼끝 (60+109.58+28 = 197.58) = 445.58
+// 2P: 중앙선에서 미러 팬 바깥끝 (60+109.58+28 = 197.58) + 조이스틱/◀▶ 안쪽끝 186 = 383.58 (중앙 여유 8px)
+var CTRL_FAN_SPAN_1P = 445.58;
+var CTRL_FAN_SPAN_2P = 383.58;
 function ctrlLayoutScale(vw, mode) {
   var cs = Math.max(0.62, Math.min(1, vw / 900));
   var sc = clampCtrlScale(ctrlOpts.scale);
-  var split = (ctrlOpts.moveStyle === 'split');
   var maxSc;
   if (mode === '2p') {
-    var span2p = 428 * cs;                                  // hotfix: single bottom row per side — skill at dx 404 + r 24
-    maxSc = (vw / 2 - 8) / span2p;                          // leave a ≥16px centre gap between the mirrored clusters
+    // mirrored fans: outer edge 197.58K from the centre + joystick/◀▶ reach 186K → ≥8px gap on each side
+    maxSc = (vw / 2 - 8) / (CTRL_FAN_SPAN_2P * cs);
   } else {
-    var spanL = 248 * cs;                                   // left cluster right edge (joystick 138+110 / split ▶ 202+46)
-    var spanR = 344 * cs;                                   // right cluster left edge (jump at dx 310 + r 34)
-    maxSc = (vw - 8) / (spanL + spanR);
+    // 1P/online: the user's 70–120% applies in full on normal widths; only an extreme narrow field gets capped
+    maxSc = (vw - 8) / (CTRL_FAN_SPAN_1P * cs);
   }
-  // hotfix: cap the size option so the tallest pad + its halo / tag pill still fits INSIDE the 116px sand band below GROUNDY
-  var bandMax = (mode === '2p')
-    ? (VH - GROUNDY - 32) / (2 * 1.09 * 30 * cs)
-    : (VH - GROUNDY - 32) / (2 * 1.09 * 36 * cs);
-  if (maxSc > bandMax) maxSc = bandMax;
   if (sc > maxSc) sc = Math.max(0.5, maxSc);
   return sc;
 }
 // hotfix: vertical visual extent above / below a pad's centre (halo, telegraph ring, pressed streak, skill tag pill).
-// Every pad is clamped so its topmost drawn pixel stays below GROUNDY (the white court line).
+// Every pad is clamped so its topmost drawn pixel stays below GROUNDY (the white court line) when '코트선 아래만 허용' is ON.
 function ctrlPadTopExt(id, r) {
   if (id === 'spike') return r * 1.09 + 22;                 // ready/telegraph halo r·1.09 + 14 + 8·pulse
   if (id === 'jump') return r * 1.4 + 4;                    // pressed streak / lift
@@ -1896,6 +2084,36 @@ function ctrlFitY(y, id, r) {
   if (hi < lo) return (lo + hi) / 2;
   return Math.max(lo, Math.min(hi, y));
 }
+// Visual extent (left/right/top/bottom from the anchor) of one editable control at the current layout scale.
+function ctrlEditExtent(id, vw, mode) {
+  var cs = Math.max(0.62, Math.min(1, vw / 900));
+  var sc = ctrlLayoutScale(vw, mode || '1p');
+  var K = cs * sc;
+  var ms = ctrlCustomScaleOf(id);
+  if (id === 'left' || id === 'right') {                     // ◀ / ▶ split button — its own anchor & scale
+    var rs = 46 * K * ms;
+    return { l: rs, r: rs, t: rs + 2, b: rs * 1.09 + 6 };
+  }
+  if (id === 'move') {                                       // joystick capsule
+    var rx = 110 * K * ms, ry = 46 * K * ms;
+    return { l: rx, r: rx, t: ry + 2, b: ry * 1.09 + 6 };
+  }
+  var r = (CTRL_FAN_R[id] || 24) * K * ms;
+  return { l: r, r: r, t: ctrlPadTopExt(id, r), b: ctrlPadBotExt(id, r) };
+}
+// Clamp an anchor (centre) to its half of the screen: actions → right half (x >= vw/2), move → left half.
+// Free vertically (2px screen safety); courtOnly → the whole visual (halo / tag pill / MAX glow) stays below GROUNDY.
+function ctrlEditClamp(id, x, y, vw, mode, courtOnly) {
+  var ex = ctrlEditExtent(id, vw, mode);
+  var leftHalf = ctrlEditHalfOf(id) === 'left';
+  var xMin = leftHalf ? ex.l + 2 : vw / 2 + ex.l + 2;
+  var xMax = leftHalf ? vw / 2 - ex.r - 2 : vw - ex.r - 2;
+  var yMin = ex.t + 2, yMax = VH - 2 - ex.b;
+  if (courtOnly) { var cy = GROUNDY + 1 + ex.t; if (cy > yMin) yMin = cy; }
+  x = (xMax < xMin) ? (xMin + xMax) / 2 : Math.max(xMin, Math.min(xMax, x));
+  y = (yMax < yMin) ? (yMin + yMax) / 2 : Math.max(yMin, Math.min(yMax, y));
+  return { x: x, y: y };
+}
 var _ctrlLayoutCache = null, _ctrlLayoutKey = '';
 function controlLayout(vw, mode) {
   vw = vw || (typeof G !== 'undefined' && G && G.vw) || 1000;
@@ -1905,7 +2123,7 @@ function controlLayout(vw, mode) {
   // Beta 1.0.13 perf: controlLayout() runs every rendered frame — cache the built list per (vw, mode, options, lang)
   // instead of allocating 10 fresh objects + closures per frame.
   var key = vw + '|' + mode + '|' + ctrlOpts.moveStyle + '|' + sc + '|' + curLang() + '|' + (mode === 'online' ? onlineSide() : '-') +
-    '|' + ctrlOpts.shapes.jump + ctrlOpts.shapes.toss + ctrlOpts.shapes.spike + ctrlOpts.shapes.skill;
+    '|' + ctrlOpts.shapes.jump + ctrlOpts.shapes.toss + ctrlOpts.shapes.spike + ctrlOpts.shapes.skill + '|' + _ctrlCustomRev;
   if (_ctrlLayoutCache && _ctrlLayoutKey === key) return _ctrlLayoutCache;
   var list = [];
   function add(side, id, dx, dy, r, label, sub, fromRight) {
@@ -1937,55 +2155,133 @@ function controlLayout(vw, mode) {
       label: '', sub: ''
     });
   }
-  // Beta 1.0.13: ◀ ▶ 2-button split movement. Each button is a round glass pad with a big chevron.
+  // 2P: each player gets the SAME thumb fan mirrored about the centre line (jump anchor near the centre at the bottom,
+  // the 3 small pads fanning outward/up: spike 175° · toss 135° · skill 92°), same radii and rules as 1P/online.
+  function addArcMirror(side, kj, kt, ks, ke) {
+    var K = cs * sc, cx = vw / 2, sgn = side === 0 ? -1 : 1;
+    var rJ = CTRL_FAN_R.jump * K;
+    var anchorX = cx + sgn * CTRL_FAN_DX * K;
+    var anchorY = VH - 1 - ctrlPadBotExt('jump', rJ);
+    function fanPad(id, label, sub) {
+      var pad = (id === 'spike' ? CTRL_SPIKE_HIT_PAD : (id === 'toss' ? CTRL_TOSS_HIT_PAD : CTRL_HIT_PAD));
+      var rr = CTRL_FAN_R[id] * K;
+      list.push({
+        side: side, id: id,
+        // mirror about the centre line: the fan always opens toward the player's own outer wall
+        // (side 0/left: same negative-x offsets as 1P · side 1/right: x-offsets negated)
+        x: anchorX + (side === 0 ? 1 : -1) * CTRL_FAN_OFF[id][0] * K,
+        y: anchorY + CTRL_FAN_OFF[id][1] * K,
+        r: rr,
+        hit: rr + pad * K,
+        shape: ctrlShapeOf(id),
+        label: label, sub: sub
+      });
+    }
+    fanPad('jump',  tr('ctrlJump'),  kj);
+    fanPad('spike', tr('ctrlSpike'), ks);
+    fanPad('toss',  tr('ctrlToss'),  kt);
+    fanPad('skill', tr('ctrlSkill'), ke);
+  }
+  // Beta 1.0.13: ◀ ▶ 2-button split movement. Each button is a round glass pad with a big chevron. (2P)
   function addSplit(side, modeKind, os) {
     if (modeKind === '2p') {
+      // Beta 1.0.0 FINAL: pulled 8 design units outward (60/148 → 54/140) so the ◀ ▶ pair keeps a clear gap + hit-rim
+      // clearance from the 2P thumb fan's SPIKE pad (175°) at every ⚙ size up to 120%
       if (side === 0) {
-        add(0, 'left',  60, 42, 38, '◀', 'A');
-        add(0, 'right', 148, 42, 38, '▶', 'D');
+        add(0, 'left',  54, 42, 38, '◀', 'A');
+        add(0, 'right', 140, 42, 38, '▶', 'D');
       } else {
-        add(1, 'left',  148, 42, 38, '◀', '←', true);
-        add(1, 'right', 60, 42, 38, '▶', '→', true);
+        add(1, 'left',  140, 42, 38, '◀', '←', true);
+        add(1, 'right', 54, 42, 38, '▶', '→', true);
       }
+    }
+  }
+  // Beta 1.0.0 FINAL: 1P / online action pad — the thumb fan (엄지 부채꼴) OR the player's saved custom anchor/size
+  // (✋ 버튼 위치 직접 편집). The cluster anchors to the right wall + bottom edge: the big JUMP pad sits at the corner
+  // (bottom halo at VH−1), and the 3 small pads sit on one R=110 circle around JUMP at 175° / 135° / 92°.
+  function addArc1Pad(side, id, label, sub) {
+    var pad = (id === 'spike' ? CTRL_SPIKE_HIT_PAD : (id === 'toss' ? CTRL_TOSS_HIT_PAD : CTRL_HIT_PAD));
+    var ms = ctrlCustomScaleOf(id);
+    var K = cs * sc;
+    var rr = CTRL_FAN_R[id] * K * ms;
+    var x, y;
+    var cp = ctrlCustomPosOf(id);
+    if (cp) {
+      x = cp.fx * vw; y = cp.fy * VH;
+      var c1 = ctrlEditClamp(id, x, y, vw, mode, false);   // the half/screen rule always holds (courtOnly is a drag-time rule)
+      x = c1.x; y = c1.y;
     } else {
-      var kl = os === 1 ? '←' : 'A', kr = os === 1 ? '→' : 'D';
-      add(side, 'left',  74, 50, 46, '◀', kl);
-      add(side, 'right', 202, 50, 46, '▶', kr);
+      // anchor on the JUMP pad (same numbers as the earlier uniform-spacing pass — jump bottom + halo at VH−1, centre vw−60K)
+      var rJ = CTRL_FAN_R.jump * K * ctrlCustomScaleOf('jump');
+      var anchorX = vw - CTRL_FAN_DX * K;
+      var anchorY = (VH - 1 - ctrlPadBotExt('jump', rJ));
+      x = anchorX + CTRL_FAN_OFF[id][0] * K;
+      y = anchorY + CTRL_FAN_OFF[id][1] * K;
+    }
+    list.push({
+      side: side, id: id,
+      x: x, y: y,
+      r: rr,
+      hit: rr + pad * cs * sc,
+      shape: ctrlShapeOf(id),
+      label: label, sub: sub
+    });
+  }
+  // 1P / online LEFT-thumb movement: joystick capsule ('move') OR ◀ ('left') / ▶ ('right') — EACH is its own anchor
+  // with its own saved custom position & per-button scale (steering: "◀·▶를 한 덩어리로만 묶지 말고 각각 자유 이동").
+  // Defaults: joystick centre (138, 50) · ◀ (74, 50) · ▶ (202, 50) — the ◀▶ pair spans the same footprint as the capsule.
+  function addMove1p(side, split, os) {
+    var K = cs * sc;
+    function anchorOf(id, defX, defY) {
+      var ms = ctrlCustomScaleOf(id);
+      var cp = ctrlCustomPosOf(id);
+      var x, y;
+      if (cp) {
+        x = cp.fx * vw; y = cp.fy * VH;
+        var cl = ctrlEditClamp(id, x, y, vw, mode, false);   // the left-half / screen rule always holds
+        x = cl.x; y = cl.y;
+      } else {
+        // default: bottom-hugging (shadow/halo ends at VH−1) so 70–120% sizes never leave the screen
+        x = defX * K; y = VH - 1 - ctrlPadBotExt(id === 'move' ? 'move' : id, 46 * K * ms);
+      }
+      return { x: x, y: y, ms: ms };
+    }
+    if (split) {
+      var aL = anchorOf('left', 74, 50), aR = anchorOf('right', 202, 50);
+      var rl = 46 * K * aL.ms, rgt = 46 * K * aR.ms;
+      list.push({ side: side, id: 'left',  x: aL.x, y: aL.y, r: rl,  hit: rl  + CTRL_HIT_PAD * cs * sc, shape: ctrlShapeOf('left'),  label: '◀', sub: os === 1 ? '←' : 'A' });
+      list.push({ side: side, id: 'right', x: aR.x, y: aR.y, r: rgt, hit: rgt + CTRL_HIT_PAD * cs * sc, shape: ctrlShapeOf('right'), label: '▶', sub: os === 1 ? '→' : 'D' });
+    } else {
+      var aM = anchorOf('move', 138, 50);
+      var RX = 110 * K * aM.ms, RY = 46 * K * aM.ms, knob = RY * JOY_KNOB_R;
+      list.push({
+        side: side, id: 'move', joy: true, shape: 'joystick',
+        x: aM.x, y: aM.y,
+        r: RY, rx: RX, ry: RY,
+        hit: RY + CTRL_HIT_PAD * sc, hitPad: CTRL_HIT_PAD * sc,
+        knobR: knob,
+        travel: RX - knob - 5 * cs,
+        label: '', sub: ''
+      });
     }
   }
   var splitMove = (ctrlOpts.moveStyle === 'split');
-  // hotfix (user: "버튼이 코트 위로 삐져나와"): ALL action pads now live in ONE bottom row inside the sand band
-  // (GROUNDY 424 → VH 540). Each pad is clamped with ctrlFitY so its halo / pressed streak / skill tag pill / MAX! glow
-  // never rises above the white court line, at any vw or ctrlOpts.scale.
   if (mode === '1p' || mode === 'online') {
-    if (mode === 'online') {
-      var os = onlineSide();
-      var kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F', kt = os === 1 ? '↓' : 'S';
-      if (splitMove) addSplit(os, 'online', os); else addJoy(os, 138, 50, 110, 46);
-      add(os, 'jump',  310, 57, 34, tr('ctrlJump'), kj, true);
-      add(os, 'toss',  228, 59, 30, tr('ctrlToss'), kt, true);
-      add(os, 'spike', 146, 53, 36, tr('ctrlSpike'), ks, true);
-      add(os, 'skill',  58, 52, 28, tr('ctrlSkill'), os === 1 ? '/' : 'E', true);
-      _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
-    }
-    if (splitMove) addSplit(0, '1p', 0); else addJoy(0, 138, 50, 110, 46);
-    add(0, 'jump',  310, 57, 34, tr('ctrlJump'), 'W', true);
-    add(0, 'toss',  228, 59, 30, tr('ctrlToss'), 'S', true);
-    add(0, 'spike', 146, 53, 36, tr('ctrlSpike'), 'F', true);
-    add(0, 'skill',  58, 52, 28, tr('ctrlSkill'), 'E', true);
+    var os = (mode === 'online') ? onlineSide() : 0;
+    var kj = os === 1 ? '↑' : 'W', ks = os === 1 ? 'Enter' : 'F', kt = os === 1 ? '↓' : 'S';
+    addMove1p(os, splitMove, os);
+    addArc1Pad(os, 'jump',  tr('ctrlJump'),  kj);
+    addArc1Pad(os, 'skill', tr('ctrlSkill'), os === 1 ? '/' : 'E');
+    addArc1Pad(os, 'toss',  tr('ctrlToss'),  kt);
+    addArc1Pad(os, 'spike', tr('ctrlSpike'), ks);
     _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
   }
-  // 2P same-phone: compact mirrored cluster on each player's own half (joystick or ◀▶ split + 4 action buttons in one row)
+  // 2P same-phone: the SAME new default arc mirrored about the centre line on each player's own half
+  // (custom positions are a 1P/online feature so the two mirrored clusters always keep their centre gap)
   if (splitMove) addSplit(0, '2p', 0); else addJoy(0, 104, 42, 82, 38);
-  add(0, 'jump',  216, 48, 26, tr('ctrlJump'), 'W');
-  add(0, 'toss',  276, 51, 24, tr('ctrlToss'), 'S');
-  add(0, 'spike', 340, 47, 30, tr('ctrlSpike'), 'F');
-  add(0, 'skill', 404, 50, 24, tr('ctrlSkill'), 'E');
+  addArcMirror(0, 'W', 'S', 'F', 'E');
   if (splitMove) addSplit(1, '2p', 1); else addJoy(1, 104, 42, 82, 38, true);
-  add(1, 'jump',  216, 48, 26, tr('ctrlJump'), '↑', true);
-  add(1, 'toss',  276, 51, 24, tr('ctrlToss'), '↓', true);
-  add(1, 'spike', 340, 47, 30, tr('ctrlSpike'), 'Enter', true);
-  add(1, 'skill', 404, 50, 24, tr('ctrlSkill'), '/', true);
+  addArcMirror(1, '↑', '↓', 'Enter', '/');
   _ctrlLayoutKey = key; _ctrlLayoutCache = list; return list;
 }
 
@@ -2008,13 +2304,14 @@ function ctrlFaceDist(c, vx, vy) {
 // silhouette (every drawn point is within the hit circle → no dead corners); the joystick uses its capsule.
 function controlAt(vx, vy, list, sideOnly) {
   list = list || controlLayout();
-  var i, c;
+  var i, c, d;
   var bestFace = null, bestFaceD = 1e9;
   var bestHit = null, bestHitD = 1e9;
+  // pass 1: drawn face + the strict +8px hit rim (unchanged attribution)
   for (i = 0; i < list.length; i++) {
     c = list[i];
     if (sideOnly !== undefined && c.side !== sideOnly) continue;
-    var d = ctrlFaceDist(c, vx, vy);
+    d = ctrlFaceDist(c, vx, vy);
     if (d <= c.r) {
       var fn = d / c.r;                     // 0 centre … 1 rim
       if (fn < bestFaceD) { bestFaceD = fn; bestFace = c; }
@@ -2025,7 +2322,26 @@ function controlAt(vx, vy, list, sideOnly) {
       if (hn < bestHitD) { bestHitD = hn; bestHit = c; }
     }
   }
-  return bestFace || bestHit;
+  if (bestFace) return bestFace;
+  if (bestHit) return bestHit;
+  // pass 2 (Beta 1.0.0): soft touch slop only when NO pad's strict hit area matched — a fingertip landing a few px
+  // outside the tiny toss/skill rim still registers on the closest action pad, without ever overriding strict hits.
+  if (CTRL_TOUCH_SLOP > 0) {
+    var bestSoft = null, bestSoftD = 1e9;
+    for (i = 0; i < list.length; i++) {
+      c = list[i];
+      if (sideOnly !== undefined && c.side !== sideOnly) continue;
+      if (c.joy) continue;
+      d = ctrlFaceDist(c, vx, vy);
+      var sr = (c.hit || (c.r + 8)) + CTRL_TOUCH_SLOP;
+      if (d <= sr) {
+        var sn = d / sr;
+        if (sn < bestSoftD) { bestSoftD = sn; bestSoft = c; }
+      }
+    }
+    return bestSoft;
+  }
+  return null;
 }
 
 /* ---------------- character select layout (pure, unit-testable) ---------------- */
@@ -2264,6 +2580,10 @@ function kstBackdropLayers(bw) {
 }
 // v3.2.2: bw = kstBackdropWeights(kstHour()) — day base, then the genuine sunset / night pixel-art
 // paintings crossfaded on top with globalAlpha (no flat tint, no hard sand seam).
+// Beta 1.0.0 (다환경 검증 perf): the scaled / crossfaded backdrop is pre-composed ONCE per layout + quantized hour mix
+// into an offscreen canvas at device resolution (bgCacheCv) and then blitted 1:1 every frame — the per-frame high-quality
+// upscaling of 1–3 photos (68–114ms/frame on the mobile profile) becomes a single exact-size copy.
+var bgCacheCv = null, bgCacheCtx = null, bgCacheKey = '';
 function drawBackground(ctx, vw, t, bw) {
   if (bgReady && bgImg) {
     var g = bgBackdropGeom(vw);
@@ -2273,12 +2593,58 @@ function drawBackground(ctx, vw, t, bw) {
     var hasNight = la.nightA > 0.001 && bgNightReady && bgNightImg;
     var nightOpaque = hasNight && la.nightA >= 0.999;
     var sunsetOpaque = hasSunset && la.sunsetA >= 0.999;
-    // v3.2.1: high-quality resampling for the scaled beach photo (no pixelation, no restart to jagged AA)
+    bgCropped = (dh - VH) > 24;
+    var CW = (pctx && pctx.canvas) ? pctx.canvas.width : 0, CH = (pctx && pctx.canvas) ? pctx.canvas.height : 0;
+    // quantize the crossfade alphas to 1% steps: the cache survives ~1 minute per step through a 3-hour transition
+    var qS = hasSunset ? Math.round(la.sunsetA * 100) / 100 : 0;
+    var qN = hasNight ? Math.round(la.nightA * 100) / 100 : 0;
+    if (qS > 1) qS = 1; if (qN > 1) qN = 1;
+    var key = CW + 'x' + CH + '|' + vw.toFixed(2) + '|' + qS + '|' + qN + '|' + (bgSunsetReady ? 1 : 0) + (bgNightReady ? 1 : 0);
+    if (CW > 0 && CH > 0) {
+      if (!bgCacheCv && typeof document !== 'undefined' && document.createElement) {
+        bgCacheCv = document.createElement('canvas');
+        bgCacheCtx = bgCacheCv.getContext('2d');
+      }
+      if (bgCacheCv && bgCacheCtx) {
+        if (bgCacheKey !== key) {
+          if (bgCacheCv.width !== CW) bgCacheCv.width = CW;
+          if (bgCacheCv.height !== CH) bgCacheCv.height = CH;
+          bgCacheKey = key;
+          var bc = bgCacheCtx;
+          bc.setTransform(1, 0, 0, 1, 0, 0);
+          bc.globalAlpha = 1;
+          try { bc.clearRect(0, 0, CW, CH); } catch (eBc) {}
+          bc.imageSmoothingEnabled = true;
+          bc.imageSmoothingQuality = 'high';
+          bc.setTransform(CW / vw, 0, 0, CH / VH, 0, 0);
+          // the sunny day painting is the base unless an opaque sunset/night painting already covers it
+          if (!(qN >= 0.999) && !(qS >= 0.999)) bc.drawImage(bgImg, ox, -cut, dw, dh);
+          if (qS > 0 && !(qN >= 0.999)) {
+            bc.save();
+            bc.globalAlpha = qS;
+            bc.drawImage(bgSunsetImg, ox, -cut, dw, dh);
+            bc.restore();
+            bc.globalAlpha = 1;
+          }
+          if (qN > 0) {
+            bc.save();
+            bc.globalAlpha = qN;
+            bc.drawImage(bgNightImg, ox, -cut, dw, dh);
+            bc.restore();
+            bc.globalAlpha = 1;
+          }
+          bc.setTransform(1, 0, 0, 1, 0, 0);
+        }
+        // exact 1:1 device-pixel copy (the current transform maps 0..vw → 0..CW, 0..VH → 0..CH)
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(bgCacheCv, 0, 0, vw, VH);
+        return;
+      }
+    }
+    // fallback (no cache canvas available): direct high-quality draw
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    // the sunny day painting is the base unless an opaque sunset/night painting already covers it
     if (!nightOpaque && !sunsetOpaque) ctx.drawImage(bgImg, ox, -cut, dw, dh);
-    bgCropped = (dh - VH) > 24;
     if (hasSunset && !nightOpaque) {
       ctx.save();
       ctx.globalAlpha = la.sunsetA;
@@ -4202,7 +4568,7 @@ function drawJumpPad(ctx, c, t, pressed, fades, serveScene) {
   ctx.lineCap = 'butt';
   // label 점프 / JUMP
   var jl = tr('ctrlJump');
-  setFitFont(ctx, jl, r * (curLang() === 'en' ? 1.42 : 2.1), 22);
+  setFitFont(ctx, jl, r * (curLang() === 'en' ? 1.42 : 1.80), 22);   // Beta 1.0.0: stays inside the 8481 diamond circle
   ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
   ctx.strokeText(jl, c.x, yl + r * 0.16);
   ctx.fillStyle = labelCol;
@@ -4366,7 +4732,7 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
     ctx.lineCap = 'butt';
   }
   var tlb = tr(sendMode ? (deepReady ? 'ctrlDeep' : 'ctrlSend') : (chargedFlash ? 'ctrlDeep' : 'ctrlToss'));
-  setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.45 : 1.9), 15);
+  setFitFont(ctx, tlb, r * (curLang() === 'en' ? 1.45 : 1.72), 15);   // Beta 1.0.0: stays inside the 8481 diamond circle
   ctx.lineJoin = 'round';
   ctx.lineWidth = 2.0; ctx.strokeStyle = INK;
   ctx.strokeText(tlb, c.x, c.y + r * 0.30);
@@ -4380,28 +4746,23 @@ function drawTossPad(ctx, c, t, pressed, fades, serveScene, tossP) {
   ctx.restore();
 }
 
-// 스파이크(공중) / 슬라이딩(지상) — crisp chamfered octagon power badge (✨ 특성형) or plain round glass (⭕ 원형, default).
-// Beta 1.0.13 live label: on the ground the SAME button reads 슬라이딩 / SLIDE with a calm cool blue-white slide cue
-// (ground press = dive/slide); in the air it flips to 스파이크 / SPIKE with the star + the golden "지금!" telegraph glow.
+// 스파이크 전용 (Beta 1.0.0 FINAL · 사용자 확정): crisp chamfered octagon power badge (✨ 특성형) or plain round glass (⭕ 원형).
+// The SPIKE button NEVER turns into 슬라이딩 / SLIDE — its label is always 스파이크 / SPIKE (지금! / HIT! in range) and it
+// only fires an aerial spike. 슬라이딩(startDive) is 점프 두 번 (double-tap JUMP) only.
 function drawSpikePad(ctx, c, t, pressed, fades, serveScene) {
   var col = c.side === 0 ? '#ffd94a' : '#7ad9f7';
   var INK = '#2d1b45';
   var sh = c.shape || 'octagon';                 // Beta 1.0.13: per-button shape (⭕ 원형 ↔ ✨ 특성형)
   var p = P[c.side];
-  // Beta 1.0.17 P1-3: during the serve / first-serve-return guard an air SPIKE cannot fire (forced clean receive) —
-  // keep the calm 슬라이딩 label instead of offering a spike that will not happen.
-  var spikeOff = !!(G.phase === 'serve' || G.serveReturnPending);
-  var grounded = !!(p && (p.onGround || spikeOff));   // ground = 슬라이딩 (dive) · air = 스파이크
   var r = c.r;
   // v2.0 auto-spike telegraph: bright golden-orange pulse when the ball enters spike range — AIRBORNE only
-  var tele = (!grounded && !fades && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
+  var tele = (!fades && p && !p.onGround && G.spikeTele && G.spikeTele[c.side]) ? G.spikeTele[c.side] : null;
   var teleOn = !!(tele && tele.on);
   var teleReady = !!(teleOn && tele.level === 2);   // v2.1: ball in range RIGHT NOW → press this!
   var pulse = 0.5 + 0.5 * Math.sin(t * 13);
   if (teleReady && !pressed) r *= SPIKE_READY_SCALE;
   else if (teleOn && !pressed) r *= 1 + 0.035 * pulse;
   var glowOn = teleOn;
-  var SLIDE_COL = '#c9f3ff', SLIDE_RING = '#d8f4ff';
   ctx.save();
   ctx.lineJoin = 'round';
   // Beta 1.0.13: translucent glass idle = the user's ⚙ opacity (default 18%) — full 1.0 on press / glow
@@ -4431,13 +4792,12 @@ function drawSpikePad(ctx, c, t, pressed, fades, serveScene) {
   // pressed halo + glow
   if (pressed) {
     shapePath(ctx, sh, c.x, c.y, r + 7);
-    ctx.fillStyle = grounded ? 'rgba(180,230,255,0.36)' : (c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'); ctx.fill();
+    ctx.fillStyle = (c.side === 0 ? 'rgba(255,226,110,0.36)' : 'rgba(130,225,255,0.36)'); ctx.fill();
   }
   // body + thick dark ink outline so it pops against the pale sand
   shapePath(ctx, sh, c.x, c.y, r);
-  if (pressed) ctx.fillStyle = grounded ? SLIDE_COL : col;
+  if (pressed) ctx.fillStyle = col;
   else if (teleOn) ctx.fillStyle = 'rgba(255,' + Math.round(146 + 72 * pulse) + ',42,0.96)';
-  else if (grounded) ctx.fillStyle = 'rgba(16,44,76,0.88)';       // calm cool blue-white glass for 슬라이딩
   else ctx.fillStyle = 'rgba(14,34,62,0.86)';
   ctx.fill();
   ctx.lineWidth = (pressed || glowOn) ? 6 : 5;
@@ -4445,7 +4805,7 @@ function drawSpikePad(ctx, c, t, pressed, fades, serveScene) {
   // bright inner chamfer ring + subtle diamond-cut hairline
   shapePath(ctx, sh, c.x, c.y, r - 5);
   ctx.lineWidth = (pressed || glowOn) ? 4 : 3.5;
-  ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : (grounded ? SLIDE_RING : col)); ctx.stroke();
+  ctx.strokeStyle = pressed ? INK : (teleOn ? '#fff6c8' : col); ctx.stroke();
   if (r > 18) {
     shapePath(ctx, sh, c.x, c.y, r - 11);
     ctx.lineWidth = 1.5;
@@ -4454,37 +4814,13 @@ function drawSpikePad(ctx, c, t, pressed, fades, serveScene) {
   // glyphs — drawn a step brighter than the glass body
   ctx.globalAlpha = (pressed || glowOn) ? 1 : padLabelAlpha(serveScene, fades);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  var labelCol = grounded ? (pressed ? INK : '#eaf9ff') : ((pressed || glowOn) ? INK : '#ffffff');
+  var labelCol = (pressed || glowOn) ? INK : '#ffffff';
   var subCol = (pressed || glowOn) ? INK : 'rgba(255,255,255,0.92)';
-  if (grounded) {
-    // low sliding/dash chevron cue (» toward the net) — calm cool glass, NEVER the golden spike star
-    var dirS = c.side === 0 ? 1 : -1;
-    ctx.save();
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(2.6, r * 0.10); ctx.strokeStyle = pressed ? INK : '#d8f4ff';
-    ctx.beginPath();
-    for (var ci = 0; ci < 2; ci++) {
-      var cx0 = c.x + dirS * (r * 0.10) - dirS * ci * r * 0.30;
-      ctx.moveTo(cx0 - dirS * r * 0.16, c.y - r * 0.58);
-      ctx.lineTo(cx0 + dirS * r * 0.14, c.y - r * 0.42);
-      ctx.lineTo(cx0 - dirS * r * 0.16, c.y - r * 0.26);
-    }
-    ctx.stroke();
-    // low ground slide line under the chevrons
-    ctx.beginPath();
-    ctx.moveTo(c.x - r * 0.42, c.y - r * 0.10);
-    ctx.lineTo(c.x + r * 0.42, c.y - r * 0.10);
-    ctx.lineWidth = Math.max(2.0, r * 0.07); ctx.strokeStyle = pressed ? INK : 'rgba(190,235,255,0.82)';
-    ctx.stroke();
-    ctx.lineCap = 'butt';
-    ctx.restore();
-  } else {
-    drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
-  }
-  // live label: grounded → 슬라이딩 / SLIDE · airborne → 스파이크 / SPIKE · in spike range → 지금! / HIT!
-  var sl = grounded ? tr('ctrlSlide') : (teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike'));
-  var baseFs = grounded ? 17 : (teleReady ? 23 : 19);
-  var maxW = r * (curLang() === 'en' ? (grounded ? 1.72 : 1.62) : (grounded ? 2.35 : 2.4));
+  drawStar(ctx, c.x, c.y - r * 0.42, r * 0.27, r * 0.115, 5, (pressed || teleOn) ? '#fffbe0' : '#ffd34d', (pressed || teleOn) ? INK : 'rgba(70,36,10,0.6)');
+  // label: 스파이크 / SPIKE always (in spike range → 지금! / HIT!) — never 슬라이딩 / SLIDE
+  var sl = teleReady ? tr('ctrlSpikeNow') : tr('ctrlSpike');
+  var baseFs = teleReady ? 23 : 19;
+  var maxW = r * (curLang() === 'en' ? 1.60 : 1.76);
   setFitFont(ctx, sl, maxW, baseFs);
   ctx.lineJoin = 'round';
   ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
@@ -4592,7 +4928,7 @@ function drawSkillPad(ctx, c, t, pressed, fades, serveScene) {
     ctx.fillStyle = '#d81b60'; roundRect(ctx, c.x - cw / 2, ccy - chh / 2, cw, chh, chh / 2); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.fillText(cue, c.x, ccy + 1);
   } else {
-    setFitFont(ctx, lbl, r * (curLang() === 'en' ? 1.36 : 2.0), 16);
+    setFitFont(ctx, lbl, r * (curLang() === 'en' ? 1.36 : 1.74), 16);   // Beta 1.0.0: horizontal word inside the 8481 diamond circle
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
     ctx.strokeText(lbl, c.x, c.y - 6);
@@ -4683,7 +5019,7 @@ function drawControls(ctx, t) {
   // Beta 1.0.13: while the ⚙ 조작 설정 drawer is open during a match the physics is paused but the translucent overlay
   // stays LIVE on screen (behind/around the glass drawer) so opacity / size / shape changes are visible in real time.
   if (G.screen !== 'playing' || (G.paused && !G.ctrlOpen)) return;
-  if (!padOverlayOn()) return;   // Beta 1.0.9: fullscreen canvas overlay pads — hidden while 패드 OFF (PC keyboard mode)
+  if (!padOverlayOn() && !G.ctrlEdit) return;   // Beta 1.0.9: fullscreen canvas overlay pads — hidden while 패드 OFF (PC keyboard mode); Beta 1.0.0: ✋ editor always shows them
   var list = controlLayout(G.vw);
   var fades = (G.phase === 'point' || G.phase === 'ended');
   // v2.2 real-volleyball serve formation: the server stands at the back baseline and the receiver
@@ -4702,7 +5038,85 @@ function drawControls(ctx, t) {
     if (c.id === 'skill') { drawSkillPad(ctx, c, t, pressed, fades, serveScene); continue; }              // hexagon / round emblem
     if (c.id === 'jump') { drawJumpPad(ctx, c, t, pressed, fades, serveScene); continue; }                // arrow-cap / round
     if (c.id === 'toss') { drawTossPad(ctx, c, t, pressed, fades, serveScene, P[c.side]); continue; }     // bowl / round
-    drawSpikePad(ctx, c, t, pressed, fades, serveScene);                                                  // octagon / round (live 스파이크 ↔ 슬라이딩)
+    drawSpikePad(ctx, c, t, pressed, fades, serveScene);                                                  // octagon / round (SPIKE 전용 — 지금! / HIT!)
+  }
+  ctx.restore();
+  // Beta 1.0.0: ✋ 버튼 위치 직접 편집 — centre split guide, half labels, court-line limit & selected-handle ring
+  if (G.ctrlEdit) drawCtrlEditOverlay(ctx, t);
+}
+
+/* ================= Beta 1.0.0: ✋ 버튼 위치 직접 편집 — canvas overlay ================= */
+// Steering: "화면을 반으로 나눠서 오른쪽은 그냥 어디에도 버튼 놔둘 수 있게 해줘" — a dashed centre line splits the court:
+// LEFT half = movement control · RIGHT half = action buttons. The selected control gets a pulsing gold ring + 4 drag dots.
+function ctrlEditSelectedList(list) {
+  var os = (G.mode === 'online') ? onlineSide() : 0;
+  var sel = ctrlEditSelId();
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var c = list[i];
+    if (c.side !== os) continue;
+    if (c.id === sel) out.push(c);
+  }
+  return out;
+}
+function drawCtrlEditOverlay(ctx, t) {
+  var vw = G.vw, mid = vw / 2;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  // ---- centre dashed guide line ----
+  ctx.setLineDash([11, 9]);
+  ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(13,27,42,0.34)';
+  ctx.beginPath(); ctx.moveTo(mid, 0); ctx.lineTo(mid, VH); ctx.stroke();
+  ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 + 0.15 * Math.sin(t * 3)).toFixed(3) + ')';
+  ctx.beginPath(); ctx.moveTo(mid, 0); ctx.lineTo(mid, VH); ctx.stroke();
+  ctx.setLineDash([]);
+  // ---- subtle half labels below the editor bar ----
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  var ly = 106;
+  var gL = tr('ctrlEditGuideL'), gR = tr('ctrlEditGuideR');
+  ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(13,27,42,0.72)'; ctx.fillStyle = 'rgba(255,246,220,0.92)';
+  ctx.strokeText(gL, mid * 0.5, ly); ctx.fillText(gL, mid * 0.5, ly);
+  ctx.strokeText(gR, mid + mid * 0.5, ly); ctx.fillText(gR, mid + mid * 0.5, ly);
+  // ---- '코트선 아래만 허용' ON: gold dashed court line across the right half ----
+  if (ctrlOpts.courtOnly) {
+    ctx.setLineDash([9, 7]);
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,102,0.86)';
+    ctx.beginPath(); ctx.moveTo(mid + 4, GROUNDY); ctx.lineTo(vw - 4, GROUNDY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = 'bold 12px Galmuri11, sans-serif';
+    var cl = tr('ctrlEditCourtLine');
+    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(13,27,42,0.75)';
+    ctx.strokeText(cl, mid + mid * 0.5, GROUNDY + 16); ctx.fillStyle = '#ffe066'; ctx.fillText(cl, mid + mid * 0.5, GROUNDY + 16);
+  }
+  // ---- selected control: pulsing gold dashed ring + 4 drag-handle dots ----
+  var list = controlLayout(vw);
+  var sel = ctrlEditSelectedList(list);
+  var pulse = 0.5 + 0.5 * Math.sin(t * 7);
+  for (var i = 0; i < sel.length; i++) {
+    var c = sel[i];
+    ctx.lineCap = 'round';
+    ctx.setLineDash([8, 6]); ctx.lineDashOffset = -t * 26;
+    if (c.joy) {
+      capsulePath(ctx, c.x, c.y, c.rx + 10 + pulse * 2, c.ry + 10 + pulse * 2);
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(13,27,42,0.55)'; ctx.stroke();
+      capsulePath(ctx, c.x, c.y, c.rx + 10 + pulse * 2, c.ry + 10 + pulse * 2);
+      ctx.lineWidth = 3.4; ctx.strokeStyle = '#ffe066'; ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r + 10 + pulse * 2, 0, TAU);
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(13,27,42,0.55)'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r + 10 + pulse * 2, 0, TAU);
+      ctx.lineWidth = 3.4; ctx.strokeStyle = '#ffe066'; ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.lineCap = 'butt';
+    var dx0 = c.joy ? c.rx + 10 : c.r + 10, dy0 = c.joy ? c.ry + 10 : c.r + 10;
+    for (var d = 0; d < 4; d++) {
+      var hx = c.x + (d === 1 ? dx0 : (d === 3 ? -dx0 : 0));
+      var hy = c.y + (d === 0 ? -dy0 : (d === 2 ? dy0 : 0));
+      ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, TAU);
+      ctx.fillStyle = '#ffe066'; ctx.fill();
+      ctx.lineWidth = 2.4; ctx.strokeStyle = '#2d1b45'; ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -6220,6 +6634,9 @@ var G = {
   serveActive: false,     // true from toss until the served ball clears the net
   serveReturnPending: false,   // Beta 1.0.13: true from the server's serve touch until the receiver's first contact (blocks direct serve-return spikes / attack skills)
   ctrlOpen: false,        // Beta 1.0.13: ⚙ 조작 설정 drawer open (pauses physics but keeps the overlay live for preview)
+  ctrlEdit: false,        // Beta 1.0.0: ✋ 버튼 위치 직접 편집 mode (drag any control over the live court)
+  ctrlEditSel: 'jump',    // selected control in the editor: 'move' | 'jump' | 'skill' | 'toss' | 'spike'
+  ctrlEditDrag: null,     // active drag { pointerId, id, offX, offY }
   hudOpen: false,         // Beta 1.0.14: collapsible ≡ HUD popover open (never pauses the match)
   helpTab: 0,             // Beta 1.0.18: active tab of the clean rules modal (0 조작법 · 1 네트·스킬 · 2 규칙)
   serveFaults: 0,         // 0 = first serve, 1 = on 2nd serve after a fault
@@ -6265,6 +6682,7 @@ function makePlayer(idx) {
     idx: idx, side: idx === 0 ? -1 : 1, name: R.ko, char: R.id, col: R.col, flame: R.flame, body: R.body, mods: charMods(R.id),
     x: 100, y: GROUNDY, vx: 0, vy: 0, onGround: true,
     holdL: false, holdR: false, jumpEdge: false, spikeEdge: false, tossEdge: false, pendingSpike: false,
+    diveEdge: false, jumpDblT: 0, jumpDblArmed: false, jumpTapFresh: false, jumpQueued: 0,   // Beta 1.0.0 FINAL: 점프 더블탭=슬라이딩 · diveEdge(AI/더블탭 전용)
     jumpBuf: 0, coyote: 0, spikeT: 0, spikeBuf: 0, spikeAim: 0, diveT: 0, diveDir: 1, recoverT: 0, spdMul: 1,
     // Beta 1.0.5 TOSS anti-mash lock: 0.50s hard input cooldown (set by TOSS or any body touch) + mash guard
     tossInputCd: 0, tossDenyT: 0, tossMashN: 0, tossPressAt: -9,
@@ -6273,7 +6691,8 @@ function makePlayer(idx) {
     // Beta 1.0.12 net-front 넘기기 hold-charge: charging (button held in send mode) → holdT counts to SEND_HOLD_T (0.18s)
     //   sendDeep = this press resolves as 길게 (deep) · sendBufDeep = depth remembered with the 0.22s tossBuf
     //   sendFlashT = brief gold "길게!" flash after the charge completes
-    sendCharging: false, sendHoldT: 0, sendDeep: false, sendBufDeep: false, sendFlashT: 0,
+    sendCharging: false, sendHoldT: 0, sendDeep: false, sendBufDeep: false, sendFlashT: 0, sendIntent: 0,
+    sendBufT: 0, sendHeldNet: false,   // Beta 1.0.0 FINAL ③: SEND_BUF 창 · 온라인 게스트가 SEND hold-charge 중임을 호스트에 알리는 플래그
     // Beta 1.0.12b 띄우기 intent: 0.35s window refreshed on EVERY toss press / while the bowl is held → contact = 띄우기
     tossIntentT: 0, tossHeldNet: false,
     hitFlash: 0, sq: 0, walkPhase: 0, blink: 0, blinkT: 2, cheerT: 0, dizzyT: 0, sweatT: 0,
@@ -7163,11 +7582,17 @@ function pressControl(side, id) {
       if (p.tossBuf > 0 && tossReason(p) === 'range') p.tossBuf = TOSS_BUF;
       return;
     }
-    if (p.tossInputCd > 0) { p.tossDenyT = 0.18; return; }
+    // Beta 1.0.0 (다환경 검증): the online guest NEVER drops a 띄우기 press on its snapshot-synced tossInputCd (the host's
+    // 0.50s lock arrives one RTT + a frame late). Every guest press becomes a packet — the host is the only judge of cd/buffer.
+    var guestPress = !!(G.net && G.net.role === 'guest' && G.net.inMatch);
+    if (!guestPress && p.tossInputCd > 0) { p.tossDenyT = 0.18; return; }
     p.sendDeep = false; p.sendBufDeep = false;
-    if (isSendOverNet(p)) {
+    // Beta 1.0.0: the SEND (넘기기) decision is captured at PRESS time and rides the packet as `si`.
+    p.sendIntent = isSendOverNet(p) ? 1 : 0;
+    if (p.sendIntent) {
       // Beta 1.0.12 넘기기 hold-charge: press down only STARTS the 0.18s timer (release < 0.18s = 짧게, hold = 길게)
       p.sendCharging = true; p.sendHoldT = 0; p.sendFlashT = 0;
+      p.sendBufT = SEND_BUF;   // Beta 1.0.0 FINAL ③: SEND_BUF — 달리는 중 눌러도 0.30s 안에 사거리면 SEND 로 발사 (의도 기억)
       return;
     }
     // everywhere else 띄우기 fires IMMEDIATELY on press down (zero delay)
@@ -7214,6 +7639,7 @@ function tickSendCharge(p, dt) {
 function cancelSendCharge(p) {
   if (!p) return;
   p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0;
+  p.sendIntent = 0; p.sendBufT = 0;   // Beta 1.0.0 FINAL ③: OS gesture / notification cancel clears the buffered SEND intent too
 }
 // Beta 1.0.12b: is the bowl button / toss key physically held right now? (local touch pad / PC key; online host uses the
 // held flag relayed from the guest's input packet; an active 넘기기 hold-charge also counts as held)
@@ -7224,12 +7650,25 @@ function isTossHeld(p) {
   if (G.net && G.net.role === 'host' && G.net.inMatch && p.idx === 1) return false;
   return controlPressed(p.idx, 'toss');
 }
+// Beta 1.0.0 FINAL ③: the online guest is in the local 넘기기 hold-charge (packet `os`) — the host must WAIT for the guest's
+// resolved SEND edge (o=1) instead of auto-firing from the held bowl flag (that double-evaluated one SEND press).
+function isGuestSendCharging(p) {
+  return !!(p && p.sendHeldNet && G.net && G.net.role === 'host' && G.net.inMatch && p.idx === 1);
+}
 
 function clientToVirtual(cx, cy) {
   var rect = el.stage.getBoundingClientRect();
   var st = clientToStage(cx, cy, rect, G.lay);
   var k = VH / G.lay.view.h;
   return { x: st.x * k, y: st.y * k };
+}
+// Beta 1.0.0 (다환경 검증): draw the pressed pad in the SAME pointer/key event instead of waiting for the next rAF frame.
+// On a slow phone the next animation frame can be 50–90ms away — immediate feedback makes every tap feel registered.
+function requestPadPaint() {
+  if (G.screen !== 'playing' || G.paused || G.ctrlEdit) return false;
+  if (!dctx || !pctx || !G.lay) return false;
+  try { render(); } catch (err) {}
+  return true;
 }
 function onPointerDown(e) {
   unlockAudio();
@@ -7240,8 +7679,8 @@ function onPointerDown(e) {
     handleSelectTap(ptS.x, ptS.y);
     return;
   }
+  if (G.ctrlEdit) { ctrlEditPointerDown(e); return; }   // Beta 1.0.0: ✋ 버튼 위치 직접 편집 — drag controls instead of pressing
   if (G.screen !== 'playing' || G.paused) return;
-  if (G.phase !== 'serve' && G.phase !== 'rally') return;
   if (e.pointerType === 'touch') noteTouchDevice();
   if (!padOverlayOn()) return;   // Beta 1.0.9: pads hidden (패드 OFF / PC keyboard mode) — no invisible canvas pads
   var pt = clientToVirtual(e.clientX, e.clientY);
@@ -7256,10 +7695,16 @@ function onPointerDown(e) {
   // Beta 1.0.11: one finger owns a joystick (a second thumb landing on it is ignored while the first holds it)
   if (c.joy && joyState[c.side].pointerId !== null) return;
   touchPtr.set(e.pointerId, { side: c.side, id: c.id });
+  // Beta 1.0.0: registration is no longer dropped during 'point'/'ended' — the touched pad lights up right away and a
+  // held direction/joystick carries straight into the next serve; only the press ACTION is gated on serve/rally.
+  var canPress = (G.phase === 'serve' || G.phase === 'rally');
   if (c.joy) joyBegin(c, pt, e.pointerId);
-  else pressControl(c.side, c.id);
+  else if (canPress) pressControl(c.side, c.id);
+  netGuestFlushInput();
+  requestPadPaint();
 }
 function onPointerMove(e) {
+  if (G.ctrlEdit) { ctrlEditPointerMove(e); return; }   // Beta 1.0.0: ✋ editor drag
   var t = touchPtr.get(e.pointerId);
   if (!t) return;
   if (!padOverlayOn()) return;
@@ -7267,21 +7712,32 @@ function onPointerMove(e) {
     // Beta 1.0.11 joystick drag: follow the finger along the horizontal axis (clamped to the track)
     if (joyState[t.side].pointerId !== e.pointerId) return;
     var jc = joyCtrlFor(t.side);
-    if (jc) joyMoveTo(jc, clientToVirtual(e.clientX, e.clientY));
+    if (jc) {
+      var dirBefore = joyDir(t.side);
+      joyMoveTo(jc, clientToVirtual(e.clientX, e.clientY));
+      if (joyDir(t.side) !== dirBefore) netGuestFlushInput();   // Beta 1.0.0: direction change goes out immediately
+    }
     return;
   }
   if (t.id !== 'left' && t.id !== 'right') return;
   var pt = clientToVirtual(e.clientX, e.clientY);
   var c = controlAt(pt.x, pt.y, controlLayout(G.vw), t.side);
-  if (c && (c.id === 'left' || c.id === 'right') && c.id !== t.id) t.id = c.id;
+  if (c && (c.id === 'left' || c.id === 'right') && c.id !== t.id) { t.id = c.id; netGuestFlushInput(); }
 }
 function onPointerUp(e) {
+  if (G.ctrlEdit) { ctrlEditPointerUp(e); return; }   // Beta 1.0.0: ✋ editor drag end
   if (touchPtr.has(e.pointerId)) {
     var t = touchPtr.get(e.pointerId);
     touchPtr.delete(e.pointerId);
     if (t && t.id === 'move') joyRelease(t.side, e.pointerId);   // Beta 1.0.11: knob eases back to centre
-    if (t && t.id === 'toss') tossRelease(t.side);               // Beta 1.0.12: release resolves 짧게 / 길게
+    if (t && t.id === 'toss') {
+      // Beta 1.0.0: an OS gesture / notification cancels the hold instead of firing a surprise toss on release
+      if (e && e.type === 'pointercancel') cancelSendCharge(P[t.side]);
+      else tossRelease(t.side);               // Beta 1.0.12: release resolves 짧게 / 길게
+    }
     if (e.preventDefault) e.preventDefault();
+    netGuestFlushInput();
+    requestPadPaint();
   }
 }
 // Beta 1.0.15: nickname inputs (title pill · online lobby · ⚙ drawer) own the keyboard while focused —
@@ -7303,7 +7759,7 @@ function onKeyDown(e) {
   // Beta 1.0.14: Esc closes the ≡ HUD menu first (and never pauses the match at the same time)
   if (G.hudOpen && code === 'Escape') { if (e.preventDefault) e.preventDefault(); closeHudMenu(); return; }
   // Beta 1.0.13: the ⚙ 조작 설정 drawer owns the keyboard while open — Esc closes it, game keys are swallowed
-  if (G.ctrlOpen) { if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); closeCtrlDrawer(); } return; }
+  if (G.ctrlOpen) { if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); if (G.ctrlEdit) closeCtrlEdit(); else closeCtrlDrawer(); } return; }
   unlockAudio();
   if (code === 'KeyM') { toggleMute(); return; }
   if (G.screen === 'select') {
@@ -7324,10 +7780,13 @@ function onKeyDown(e) {
   if (!a) return;
   if (e.preventDefault) e.preventDefault();
   if (G.screen !== 'playing' || G.paused) return;
-  if (G.phase !== 'serve' && G.phase !== 'rally') return;
   if (!keysDown.has(code)) {
     keysDown.add(code);
-    pressControl(a.side, a.id);
+    // Beta 1.0.0: keys always register (so the pressed pad lights up and a held direction starts the next point);
+    // only the press ACTION is gated on serve/rally.
+    if (G.phase === 'serve' || G.phase === 'rally') pressControl(a.side, a.id);
+    netGuestFlushInput();
+    requestPadPaint();
   }
 }
 function onKeyUp(e) {
@@ -7335,6 +7794,8 @@ function onKeyUp(e) {
   // Beta 1.0.12: releasing the PC toss key (P1 S / P2 ↓) resolves the same 0.18s 넘기기 hold-charge as the touch pad
   var a = keyAction(e.code);
   if (a && a.id === 'toss') tossRelease(a.side);
+  netGuestFlushInput();
+  requestPadPaint();
 }
 
 /* ---------------- effects ---------------- */
@@ -7777,7 +8238,9 @@ function startServe(serverIdx) {
     p.y = GROUNDY; p.vx = 0; p.vy = 0; p.onGround = true;
     p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.diveT = 0; p.recoverT = 0; p.jumpBuf = 0; p.coyote = 0; p.pendingSpike = false;
     p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.sq = 0; p.hitFlash = 0;
+    p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
     p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false;
+    p.sendBufT = 0; p.sendIntent = 0; p.sendHeldNet = false;
     p.aiPred = null; p.aiPredT = 0; p.aiWait = 0; p.aiHitSeq = -1; p.aiSeen = false; p.aiSpiked = false;
     p.holdL = false; p.holdR = false;
     p.knockT = 0; p.knockDir = 0;
@@ -7886,7 +8349,7 @@ function tutFeedBall(step) {
     // net-front SEND drill: a ball hovering in TOSS reach right beside the net (cx−66 → both DROP 27% and DEEP 78% arcs are physically valid)
     b.x = cx - 66; b.y = GROUNDY - 78; b.vx = 0; b.vy = 0;
   } else if (step === 6) {
-    // diving dig drill: a ball hovering low and 150px to the player's left — slide left (direction + SPIKE) to save it
+    // sliding drill: a ball hovering low and 150px to the player's left — hold toward it and double-tap JUMP to slide-save
     b.x = (G.tut && G.tut.anchorX) ? G.tut.anchorX : clamp(p.x - 150, 60, leftLimit); b.y = GROUNDY - 42; b.vx = 0; b.vy = 0;
   } else {
     // step 7 (SKILL): a floating ball beside the player while the gauge is MAX! — press SKILL and the ultimate fires it
@@ -7904,7 +8367,8 @@ function setupTutStep(step) {
   q.x = G.vw * 0.84; q.y = GROUNDY; q.vx = 0; q.vy = 0; q.onGround = true; q.sg = 0; q.sk = null; q.skT = 0;
   q.holdL = false; q.holdR = false; q.jumpEdge = false; q.spikeEdge = false; q.tossEdge = false; q.diveT = 0; q.spikeT = 0; q.recoverT = 0; q.spikeBuf = 0; q.tossBuf = 0; q.sendCharging = false; q.sendHoldT = 0; q.sendDeep = false; q.sendBufDeep = false; q.sendFlashT = 0; q.tossIntentT = 0;
   p.holdL = false; p.holdR = false; p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
-  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0;
+  p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
+  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.sendBufT = 0; p.sendIntent = 0; p.sendHeldNet = false;
   p.knockT = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0; G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   // Beta 1.0.18: every step is a live rally (ball hover handled by tickTutorial); no serve state, no scoring
@@ -7929,7 +8393,7 @@ function setupTutStep(step) {
     t.anchorX = cx - 66;
     tutFeedBall(step);
   } else if (step === 6) {
-    // 6. diving dig: ball hovers low 150px to the left; hold ◀ + SPIKE to dive-save
+    // 6. slide save: ball hovers low 150px to the left; hold ◀ + double-tap JUMP to slide-save
     p.x = G.vw * 0.36; p.sg = 0; p.sk = null; p.skT = 0;
     t.anchorX = clamp(p.x - 150, 60, leftLimit);
     tutFeedBall(6);
@@ -8176,7 +8640,8 @@ function endMatch(winner) {
 }
 
 /* ---------------- player physics ---------------- */
-function startDive(p, dir) {
+// Beta 1.0.0 FINAL: pure slide-direction helper (shared by startDive · 점프 더블탭 · guest local prediction).
+function diveAimDir(p, dir) {
   var d = dir;
   if (!d) {
     // Beta 1.0.8: no direction held → slide toward where the ball will actually LAND (predictBall groundX),
@@ -8189,12 +8654,16 @@ function startDive(p, dir) {
     var dxT = tx - p.x;
     d = Math.abs(dxT) > 6 ? (dxT > 0 ? 1 : -1) : p.side;
   }
+  return d;
+}
+function startDive(p, dir) {
+  var d = diveAimDir(p, dir);
   var mods = p.mods || charMods(p.char);
   p.diveDir = d; p.diveT = mods.diveDur; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = -0.1;
   sfx('dive');
   spawnDust(p.x, GROUNDY - 2, 6, d);
   G.shake = Math.max(G.shake, 2.5); G.shakeT = 0.12;
-  if (p.char === 'soda') passiveCallout(p, p.x + d * 40, p.y - 90);   // Soda: 롱 다이빙
+  if (p.char === 'soda') passiveCallout(p, p.x + d * 40, p.y - 90);   // Soda: 롱 다이빙 (슬라이딩 거리 +30%)
 }
 // Arm a mid-air spike: the swing lasts SPIKE_T, and for the first SPIKE_BUF seconds the
 // contact radius is widened by SPIKE_ASSIST_R so an early tap still fires on contact.
@@ -8247,25 +8716,49 @@ function updatePlayer(p, dt) {
   if (p.tossInputCd > 0) { p.tossInputCd -= dt; if (p.tossInputCd < 0) p.tossInputCd = 0; }
   // Beta 1.0.10: the 띄우기 input buffer ticks down every physics step (0.22s window)
   if (p.tossBuf > 0) { p.tossBuf -= dt; if (p.tossBuf < 0) p.tossBuf = 0; }
+  // Beta 1.0.0 FINAL: 점프 더블탭(→슬라이딩) 창 카운트다운 + guest 패킷으로 한 프레임에 몰려 도착한 점프 탭을
+  // 물리 스텝마다 하나씩 edge 로 풀어 준다 (두 탭이 같은 프레임에 와도 더블탭이 유실되지 않음).
+  if (p.jumpDblT > 0) { p.jumpDblT -= dt; if (p.jumpDblT <= 0) { p.jumpDblT = 0; p.jumpDblArmed = false; } }
+  if (p.jumpQueued > 0) { p.jumpQueued--; p.jumpEdge = true; }
   if (p.tossDenyT > 0) { p.tossDenyT -= dt; if (p.tossDenyT < 0) p.tossDenyT = 0; }
+  if (p.sendBufT > 0) { p.sendBufT -= dt; if (p.sendBufT < 0) p.sendBufT = 0; }
   // Beta 1.0.12: 넘기기 hold-charge ticks every step — reaching 0.18s fires the DEEP clear right away (p.tossEdge)
   if (canPlay) tickSendCharge(p, dt);
   else { p.sendCharging = false; p.sendHoldT = 0; }
   // Beta 1.0.12b: 띄우기 intent window — ticks down, and stays topped up while the bowl button/key is physically held in a rally
   if (p.tossIntentT > 0) { p.tossIntentT -= dt; if (p.tossIntentT < 0) p.tossIntentT = 0; }
-  if (G.phase === 'rally' && canPlay && isTossHeld(p)) p.tossIntentT = TOSS_INTENT_T;
+  // Beta 1.0.0 FINAL ③: while the online guest is mid 넘기기 hold-charge (sendHeldNet), the host does NOT keep the
+  // raw held-flag intent alive — the resolved release edge (o=1) is the single SEND evaluation (no double fire).
+  if (G.phase === 'rally' && canPlay && isTossHeld(p) && !isGuestSendCharging(p)) p.tossIntentT = TOSS_INTENT_T;
   if (canPlay) {
     if (p.recoverT <= 0 && p.diveT <= 0) {
       if (p.holdL) dir -= 1;
       if (p.holdR) dir += 1;
     }
-    if (p.jumpEdge) { p.jumpBuf = 0.12; p.jumpEdge = false; }
+    if (p.jumpEdge) {
+      p.jumpEdge = false;
+      // Beta 1.0.0 FINAL (사용자 확정): 점프 두 번 = 슬라이딩 — 지상에서 첫 점프 탭 뒤 0.28s 안의 두 번째 점프 탭은
+      // 점프를 캔슬하고 지상 슬라이딩(startDive)으로 전환한다. 공중 스파이크를 이미 준비/스윙한 상태(spikeT·spikeBuf·
+      // pendingSpike·spikeEdge)이거나 허용 높이(JUMP_DBL_MAX_H)보다 높으면 절대 가로채지 않는다(공중 오발동 방지).
+      if (p.jumpDblT > 0 && p.jumpDblArmed && p.recoverT <= 0 && p.diveT <= 0 && p.spikeT <= 0 && p.spikeBuf <= 0 &&
+          !p.pendingSpike && !p.spikeEdge && (p.onGround || p.y >= GROUNDY - JUMP_DBL_MAX_H)) {
+        p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpBuf = 0;
+        p.vy = 0; p.onGround = true; p.y = GROUNDY; p.coyote = 0; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+        startDive(p, dir);
+        G.jumpSlideN = (G.jumpSlideN | 0) + 1;
+      } else {
+        p.jumpBuf = 0.12;
+        p.jumpTapFresh = !!(p.onGround || p.coyote > 0);   // 지상에서 누른 첫 점프 탭만 더블탭 창을 무장한다
+      }
+    }
     if (p.spikeEdge) { p.pendingSpike = true; p.spikeEdge = false; }
     if (p.skillEdge) { p.skillEdge = false; if ((G.screen === 'playing' || G.attract) && G.phase !== 'ended') fireSkill(p.idx); }   // Beta 1.0.17: attract hard-AI fires silent visual ultimates
   } else {
-    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
+    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false; p.diveEdge = false;
+    p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
   }
   if (p.jumpBuf > 0) p.jumpBuf -= dt;
+  if (p.jumpBuf <= 0) p.jumpTapFresh = false;
   if (p.coyote > 0) p.coyote -= dt;
   if (p.spikeBuf > 0) { p.spikeBuf -= dt; if (p.spikeBuf < 0) p.spikeBuf = 0; }
 
@@ -8287,24 +8780,46 @@ function updatePlayer(p, dt) {
         sfx('jump'); spawnDust(p.x, GROUNDY - 2, 3, 0);
         if (p.char === 'matcha' && skyJumpActive(p)) passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프 (Beta 1.0.13: off during serve / first serve return)
         armSpike(p, 0);
-      } else {
-        startDive(p, dir);
       }
+      // else: 지상에서 스파이크 버튼/키를 눌렀지만 점프-스파이크 유효 구간(공이 바로 위, 무방향)이 아니면 조용히 무시
+      // (Beta 1.0.0 FINAL: 스파이크 버튼은 공중 스파이크 전용 — 지상에서 슬라이딩이 나가지 않는다! 슬라이딩은 점프 두 번)
     }
+  }
+
+  // Beta 1.0.0 FINAL: 슬라이딩(startDive)은 점프 더블탭·AI 전용 edge 로만 발동한다 (지상 스파이크 입력으로는 절대 발동 금지).
+  if (p.diveEdge) {
+    p.diveEdge = false;
+    if (canPlay && p.recoverT <= 0 && p.diveT <= 0) startDive(p, dir);
   }
 
   // v1.0.1 TOSS (띄우기): pop the ball high above the head for a 3-touch combo — rally only.
   // During the serve (G.phase === 'serve') TOSS is ignored so the serve rules (no spike/skill leak) stay intact.
   if (p.tossEdge) {
-    p.tossEdge = false;
+    p.tossEdge = false;   // Beta 1.0.0 FINAL ③: one edge = exactly one evaluation (consumed here, never re-read this step)
     if (G.phase === 'rally') p.tossIntentT = TOSS_INTENT_T;   // an armed toss edge (press / release / hold threshold / guest packet) is 띄우기 intent
     if (canPlay && G.phase === 'rally' && p.recoverT <= 0 && p.diveT <= 0) {
       // Beta 1.0.10: try immediately; if the ONLY reason it failed is the distance (ball not inside TOSS_R yet —
       // no 0.50s lock, no tossLock / hitCd / retouch lock), remember the press for TOSS_BUF (0.22s). It fires the
       // instant the ball comes into reach, before the body-contact circle can normalHit it over the net.
-      if (!tryToss(p) && tossReason(p) === 'range' && (G.sideTouches[p.idx] | 0) < TOUCH_MAX) p.tossBuf = TOSS_BUF;
+      var tossTried = tryToss(p);
+      if (!tossTried && tossReason(p) === 'range' && (G.sideTouches[p.idx] | 0) < TOUCH_MAX) {
+        p.tossBuf = TOSS_BUF;
+        // Beta 1.0.0 FINAL ③: a SEND press that only missed the distance keeps its SEND_BUF window alive too
+        if (p.sendIntent) p.sendBufT = Math.max(p.sendBufT || 0, SEND_BUF);
+      }
       // Beta 1.0.12: remember whether the buffered press was a 짧게 (short) or 길게 (deep) 넘기기 (vertical 띄우기 → false)
       if (p.tossBuf > 0) p.sendBufDeep = !!p.sendDeep; else p.sendDeep = false;
+    }
+  }
+  // Beta 1.0.0 FINAL ③: SEND_BUF — a buffered SEND intent fires the moment the ball is in reach (with SEND_BUF_GRACE
+  // drift allowance from tossReason) inside the 0.30s window; it uses the same tryToss path (짧게/길게 depth remembered).
+  if (p.sendBufT > 0 && p.sendIntent && canPlay && G.phase === 'rally' && !p.sendCharging && p.recoverT <= 0 && p.diveT <= 0 &&
+      p.tossInputCd <= 0 && (G.sideTouches[p.idx] | 0) < TOUCH_MAX) {
+    var bufR = tossReason(p);
+    if (bufR === '') {
+      if (tryToss(p)) { p.sendBufT = 0; }
+    } else if (bufR !== 'range') {
+      p.sendBufT = 0;   // a real lock (hitCd / lock / cd) ended the SEND chance — stop bracing / waiting
     }
   }
 
@@ -8327,8 +8842,9 @@ function updatePlayer(p, dt) {
     // v3.2 Berry Meteor knockback: a defender shoved away from the net briefly loses control
     if (p.knockT > 0) p.vx = p.knockDir * 330;
     // Beta 1.0.12: bracing during the 0.18s 넘기기 hold-charge — the jelly plants its feet while holding toward the net,
-    // so the charge never runs the player out of the ball's TOSS reach before release / threshold
-    if (p.sendCharging) p.vx = 0;
+    // so the charge never runs the player out of the ball's TOSS reach before release / threshold.
+    // Beta 1.0.0 FINAL ③: also brace while a buffered SEND (SEND_BUF, ≤0.30s) is waiting for the ball to be in reach.
+    if (p.sendCharging || (p.sendBufT > 0 && p.sendIntent)) p.vx = 0;
   }
 
   // horizontal move + bounds
@@ -8344,6 +8860,8 @@ function updatePlayer(p, dt) {
     p.sq = -0.28; sfx('jump');
     spawnDust(p.x, GROUNDY - 2, 3, 0);
     if (p.char === 'matcha' && skyJumpActive(p)) passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프 (Beta 1.0.13: off during serve / first serve return)
+    // 지상 점프가 실제로 실행된 순간에만 더블탭(→슬라이딩) 창을 무장한다 — 공중 점프 탭은 창을 열지 않는다.
+    if (p.jumpTapFresh) { p.jumpDblT = JUMP_DBL_T; p.jumpDblArmed = true; p.jumpTapFresh = false; }
   }
 
   // gravity
@@ -8599,7 +9117,9 @@ function tossReason(p) {
   if (b.ownerSide === p.side && b.retouchCd > 0) return 'retouch';   // same-side re-touch cooldown (0.24s)
   if (b.tossLock && b.tossLockSide === p.idx) return 'lock';         // ball must leave the hand zone / bounce first
   var dx = b.x - p.x, dy = b.y - (p.y - 30);
-  if (dx * dx + dy * dy > TOSS_R * TOSS_R) return 'range';
+  // Beta 1.0.0 FINAL ③: a buffered SEND intent (SEND_BUF) gets SEND_BUF_GRACE extra reach for the runner's drift
+  var reachR = TOSS_R + ((p.sendBufT > 0 && p.sendIntent) ? SEND_BUF_GRACE : 0);
+  if (dx * dx + dy * dy > reachR * reachR) return 'range';
   return '';
 }
 function canTossNow(p) {
@@ -8758,7 +9278,12 @@ function overTouchFault(p) {
 function tryToss(p) {
   if (!canTossNow(p)) return false;
   var wantDeep = !!(p.sendDeep || p.sendBufDeep);
-  if (isSendOverNet(p)) { var okSend = sendOverNet(p, wantDeep); if (okSend) G.serveReturnPending = false; return okSend; }   // Beta 1.0.13: first serve return played as a 띄우기/넘기기
+  // Beta 1.0.0 (다환경 검증): the guest's SEND intent decided at PRESS time (packet `si`) wins over the host re-judging the
+  // hold state at arrival — releasing / changing direction during the network flight can no longer flip 넘기기 ↔ 띄우기.
+  // Beta 1.0.0 FINAL ③: the SEND intent captured at PRESS time (p.sendIntent / guest packet `si`) decides SEND vs 띄우기 for
+  // every player — the host's own P1 too (before, only the guest's `si` was honored, so a host SEND missed while running).
+  var wantSend = isSendOverNet(p) || !!p.sendIntent;
+  if (wantSend) { var okSend = sendOverNet(p, wantDeep); if (okSend) G.serveReturnPending = false; return okSend; }   // Beta 1.0.13: first serve return played as a 띄우기/넘기기
   var touchNo = (G.sideTouches[p.idx] | 0) + 1;
   if (touchNo > TOUCH_MAX) { overTouchFault(p); return false; }
   return applyTossPop(p, touchNo);
@@ -8815,7 +9340,7 @@ function applyTossPop(p, touchNo) {
   b.tossLock = true; b.tossLockSide = p.idx; b.lastHitIdx = p.idx; b.trappedIdx = -1;
   p.tossInputCd = TOSS_INPUT_CD;      // Beta 1.0.5: 0.50s hard TOSS lock — mash presses are dropped, never queued
   p.tossBuf = 0;                      // Beta 1.0.10: a successful TOSS consumes any pending buffer (1 contact = 1 touch)
-  p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0;   // Beta 1.0.12: a 띄우기 resolved → charge state cleared
+  p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0; p.sendIntent = 0; p.sendBufT = 0;   // Beta 1.0.12: a 띄우기 resolved → charge state cleared
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
   G.hitSeq++; G.lastHitter = p.idx;
   registerSideTouch(p, touchNo);   // Beta 1.0.16: my touch wipes the opponent's counter / badge / stale 3/3 callout at once
@@ -8956,7 +9481,7 @@ function sendOverNet(p, deep) {
   b.tossLock = true; b.tossLockSide = p.idx;
   p.tossInputCd = TOSS_INPUT_CD;
   p.tossBuf = 0;
-  p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0;
+  p.sendDeep = false; p.sendBufDeep = false; p.sendCharging = false; p.sendHoldT = 0; p.sendIntent = 0; p.sendBufT = 0;
   p.sendFlashT = deep ? SEND_FLASH_T : 0;
   p.sendLast = { deep: deep, frac: cand.landFrac, T: cand.T, apexY: cand.apexY, vx: cand.vx, vy: cand.vy, clearance: cand.clearance };
   p.hitFlash = 0.16; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.2;
@@ -9005,7 +9530,9 @@ function collidePlayersBall() {
     // from any 띄우기 tap (even mash-dropped ones) or a held bowl button turns this contact into tryToss / 넘기기 the
     // moment the ball comes into TOSS reach — BEFORE the body-contact circle can route it into normalHit (the
     // "띄우기가 앞으로 넘어감" bug). Priority: an airborne power spike or an active attack / guard skill clears the buffer.
-    var tossIntentOn = (p.tossBuf > 0 || p.tossIntentT > 0 || isTossHeld(p));
+    // Beta 1.0.0 FINAL ③: while the online guest is mid 넘기기 hold-charge (packet `os`), wait for the resolved SEND edge
+    // (o=1) — the raw held flag must not auto-fire a second evaluation of the same press.
+    var tossIntentOn = (p.tossBuf > 0 || p.tossIntentT > 0 || (isTossHeld(p) && !isGuestSendCharging(p)));
     // (a 넘기기 hold-charge waits for its release / 0.18s threshold — do not auto-toss while p.sendCharging)
     if (tossIntentOn && !p.sendCharging && G.phase === 'rally' && !G.paused && p.recoverT <= 0 && p.diveT <= 0 && p.tossInputCd <= 0) {
       var bufSkKind = (p.sk && p.skT > 0) ? skillDef(p.sk).kind : '';
@@ -9184,7 +9711,7 @@ function doHit(p) {
   G.lastHitter = p.idx;
   // Beta 1.0.8 tutorial step 3: a successful airborne spike over the slow hanging ball clears the step
   if (G.tut && p.idx === 0 && G.tut.step === 3 && kind === 'spike' && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
-  // Beta 1.0.18 tutorial step 6 (다이빙 디그): a real dive dig clears the step; a plain bump reminds the player to dive + re-feeds
+  // Beta 1.0.0 FINAL tutorial step 6 (점프 두 번 = 슬라이딩): a real slide dig clears the step; a plain bump reminds + re-feeds
   if (G.tut && p.idx === 0 && G.tut.step === 6) {
     if (kind === 'dig') tutMarkSuccess();
     else if (kind !== 'spike' && kind !== 'cushion') tutMarkRetry('tutRetryDive');
@@ -9667,7 +10194,7 @@ function updateAI(p, dt, cfgOverride) {
     var mustDive = adx > runReach && adx > 30;
     var biasD = aiCharBias(cfg, p.char);
     if (mustDive && adx <= diveReach && adx < cfg.diveRange + 130 && Math.random() < Math.min(1, cfg.dive * (biasD && biasD.dive || 1)) * dt * 16) {   // Beta 1.0.19: per-character dive willingness
-      p.holdL = dxg < 0; p.holdR = dxg > 0; p.pendingSpike = true; p.aiDiveCd = 0.85;
+      p.holdL = dxg < 0; p.holdR = dxg > 0; p.diveEdge = true; p.aiDiveCd = 0.85;   // Beta 1.0.0 FINAL: 슬라이딩은 diveEdge 로만 (스파이크 버튼은 공중 전용)
     }
   }
   // jump and spike (with corner aim) — Beta 1.0.13: NEVER during the serve toss (G.phase === 'serve') and never on the first serve return
@@ -9860,8 +10387,10 @@ function render() {
   var kx = W / G.vw, ky = H / VH;
   pctx.setTransform(1, 0, 0, 1, 0, 0);
   pctx.globalAlpha = 1;
+  // Beta 1.0.0: the world buffer only receives vector/text draws + one exact 1:1 background blit → no high-quality
+  // resampling state needed here (the backdrop photo is upscaled once into bgCacheCv with quality 'high').
   pctx.imageSmoothingEnabled = true;
-  pctx.imageSmoothingQuality = 'high';
+  pctx.imageSmoothingQuality = 'low';
   pctx.setTransform(kx, 0, 0, ky, 0, 0);
   if (!pctx.__jvMirrorText && typeof installMirrorText === 'function') installMirrorText(pctx);   // Beta 1.0.0: upright text under the guest mirror
   G._mirrorTextDraws = 0;
@@ -9876,8 +10405,10 @@ function render() {
   var ox = Math.round(shx * kx), oy = Math.round(shy * ky);   // integer device px → stays pin sharp
   dctx.setTransform(1, 0, 0, 1, 0, 0);
   dctx.globalAlpha = 1;
-  dctx.imageSmoothingEnabled = true;
-  dctx.imageSmoothingQuality = 'high';
+  // Beta 1.0.0: the display copy is an exact 1:1 device-pixel blit (or integer-px shake offset) — smoothing/quality off
+  // (quality 'high' on a 1:1 blit only adds scheduler overhead).
+  dctx.imageSmoothingEnabled = false;
+  dctx.imageSmoothingQuality = 'low';
   if (ox === 0 && oy === 0) {
     dctx.drawImage(pixelCv, 0, 0);            // 1:1 native pixel copy
   } else {
@@ -9929,10 +10460,11 @@ var ONLINE_CODE_MIN = 1000, ONLINE_CODE_MAX = 9999;
 var ONLINE_SNAP_DT = 1 / 60;       // host → guest snapshot cadence: 60Hz base, adapts to 30Hz under buffer pressure (hotfix)
 var ONLINE_SNAP_DT_SLOW = 1 / 30;  // hotfix: congested cadence (bufferedAmount high) — halves JSON / DataChannel load
 var ONLINE_IN_DT = 1 / 30;         // hotfix: guest → host input heartbeat 60Hz → 30Hz (s) — edges still go instantly
-var ONLINE_SNAP_BACKLOG_SLOW = 6000;   // bytes queued on the snapshot channel → drop to 30Hz
-var ONLINE_SNAP_BACKLOG_FAST = 1200;   // bytes queued → back to 60Hz
-var ONLINE_SNAP_BACKLOG_SKIP = 48000;  // bytes queued → skip this snapshot outright (never pile up a 1s+ send queue)
+var ONLINE_SNAP_BACKLOG_SLOW = 12000;  // bytes queued on the snapshot channel → drop to 30Hz (was 6000: jarring cadence flips on short bursts)
+var ONLINE_SNAP_BACKLOG_FAST = 2400;   // bytes queued → back to 60Hz (was 1200)
+var ONLINE_SNAP_BACKLOG_SKIP = 96000;  // bytes queued → skip this snapshot outright (was 48000: skipped snapshots = seq gaps)
 var ONLINE_SNAP_LOSS_MS = 320;         // ms without any snapshot while playing → ask the host for a reliable-channel snapshot (self-heal)
+var ONLINE_STATE_RESET_MS = 1000;      // ms of snapshot silence before an OPEN unordered channel is declared dead: brief loss bursts / reliable-channel retransmit stalls only borrow sync snapshots, a truly dead channel is re-opened after 1s
 var GAME_PROTO = 2;                // hotfix: wire protocol revision (v2 adds gy / pv, y normalized to the host's ground)
 var LEGACY_GROUNDY = 476;          // pre-Beta 1.0.20 host ground line (snapshots without `gy` came from a ground at y=476)
 var ONLINE_WAIT_TIMEOUT = 10;      // seconds to reach signaling / connect
@@ -9942,24 +10474,41 @@ var ONLINE_CODE_LEN = 4;           // digits in a room code (v3.0.1 built-in key
 // Beta 1.0.7 netcode tuning
 var ONLINE_STATE_LABEL = 'js314-state';   // label of the unordered snapshot DataChannel
 var ONLINE_CTRL_LABEL = 'js314-ctrl';     // label of the reliable control/event DataChannel
-var ONLINE_STATE_TIMEOUT = 1.5;           // s to wait for the unordered channel before falling back to reliable
-var ONLINE_BALL_EXTRAP_MAX = 0.09;        // s max age the guest extrapolates the ball ahead of the last snapshot
+var ONLINE_STATE_TIMEOUT = 4.0;           // s to wait for the unordered channel before falling back to reliable (was 1.5 → false fallbacks)
+var ONLINE_STATE_RETRY_EVERY = 3.0;       // s between periodic re-opens of the unordered channel after a fallback
+var ONLINE_STATE_RETRY_FIRST = 0.8;       // s delay before the first re-open attempt after the state channel is lost
+var ONLINE_STATE_RETRY_MAX = 20;          // max re-open attempts per match (then the reliable channel carries the match)
+var ONLINE_STATE_RETRY_CAP = 6.0;         // s — upper bound of the exponential re-open backoff (3 · 1.5^n)
+var ONLINE_STATE_RETRY_STABLE = 5.0;      // s — an opened channel that survived this long resets the backoff counter
+var ONLINE_BALL_EXTRAP_MAX = 0.16;        // s max age the guest extrapolates the ball ahead of the last snapshot (was 0.09 → mobile frame gap + jitter)
+// Beta 1.0.0 FINAL ②: 서브스텝 외삽(지면 바운드·벽·천장·네트·슬로모 경계 예측) + 고지연/고손실 자동 보간 버퍼
+var ONLINE_EXTRAP_SUBSTEP = 0.01;         // s — 외삽 적분 서브스텝 (0.01s 씩 쪼개 경계 이벤트를 예측)
+var ONLINE_INTERP_DELAY = 0.09;           // s — 보간 버퍼 지연: (지금 − 0.09s) 시점을 스냅샷 2개 사이 lerp
+var ONLINE_INTERP_RTT_ON = 90;            // ms — 측정 RTT 가 이 이상이면 보간 버퍼 자동 ON (고지연 링크)
+var ONLINE_INTERP_GAP_MS = 70;            // ms — 스냅샷 도착 간격이 이보다 크면 유실/지터로 보고 보간 버퍼 자동 ON
+var ONLINE_INTERP_HOLD = 2.0;             // s — 마지막 고지연/손실 감지 뒤 보간 버퍼 유지 시간 (히스테리시스)
+var ONLINE_INTERP_HIST_MAX = 24;          // 보관하는 최근 스냅샷 수 (0.09s 지연을 30–60Hz 스냅샷으로 덮고 남음)
+var ONLINE_AGE_BACK_MAX = 0.06;           // s — the capture timeline may lead the local clock by this much (jitter negative half);
+                                          //       ballistic extrapolation is exact backwards too, so the ball glides instead of freezing
 var ONLINE_BALL_SNAP_DIST = 140;          // px ball error on a fresh snapshot → hard snap (serve reset / teleports)
 var ONLINE_PLAYER_SNAP_ERR = 120;         // px guest-prediction error on a snapshot → snap to host authority
-var ONLINE_PLAYER_SOFT_ERR = 0.34;        // fraction of the remaining P2 prediction error blended out per snapshot
+var ONLINE_PLAYER_SOFT_ERR = 0.22;        // fraction of the remaining P2 prediction error blended out per snapshot (was 0.34 → gentler)
+var ONLINE_RECON_SPD_DEAD = 0.034;        // s — the ack dead-zone grows with |vx| by v×0.034s (heartbeat / capture phase offset absorbed)
 var ONLINE_PRED_JUMP_TOL = 56;            // px local jump allowance while the host snapshot still says onGround
 var ONLINE_PRED_JUMP_GRACE = 0.30;        // s local jump stays predicted before a grounded snapshot may cancel it
 var ONLINE_PING_DT = 2.0;                 // s between tiny ping/pong RTT probes (corner `42ms` badge)
 // Beta 1.0.0 (user: "호스트는 렉 안 걸리는데 게스트로 들어간 사람이 렉이 심해"): guest-side smoothness tuning.
 var ONLINE_GUEST_IN_HIST = 180;           // input packets kept for acknowledge-based reconciliation of the guest's own jelly
 var ONLINE_GUEST_POS_HIST = 240;          // hotfix: per-frame own-jelly prediction ring for time-based reconciliation against legacy hosts (no `ia`)
-var ONLINE_BALL_CORR_TAU = 0.065;         // s — decay constant of the rendered ball's residual correction after each snapshot
-var ONLINE_P0_CORR_TAU = 0.07;            // s — same for the opponent jelly
-var ONLINE_P0_EXTRAP_MAX = 0.12;          // s — max age the opponent's velocity feed-forward extrapolates
+var ONLINE_BALL_CORR_TAU = 0.085;         // s — decay constant of the rendered ball's residual correction after each snapshot (was 0.065 → softer)
+var ONLINE_P0_CORR_TAU = 0.09;            // s — same for the opponent jelly
+var ONLINE_P0_EXTRAP_MAX = 0.18;          // s — max age the opponent's velocity feed-forward extrapolates (was 0.12 → covers 150ms snapshot gaps)
+var ONLINE_P0_SMOOTH = 45;                // 1/s — opponent render interpolation rate (was 30 → smaller per-frame steps at 35–60fps)
 var ONLINE_IN_KEEPALIVE = 1 / 60;         // idle input heartbeat (same 60Hz as before)
-var ONLINE_RECON_DEAD = 6;                // px — ack error dead-zone: smaller jitter noise never touches the smooth local prediction
-var ONLINE_TCAP_RESYNC = 0.25;            // s — snapshot capture-timeline lead that forces a re-anchor to the arrival clock
-var ONLINE_SNAP_LAG_MAX = 0.06;           // s — max render lag of the jitter-smoothed snapshot timeline (keep extrap age < ONLINE_BALL_EXTRAP_MAX 0.09)
+var ONLINE_RECON_DEAD = 6;                // px — base ack error dead-zone: smaller jitter noise never touches the smooth local prediction
+var ONLINE_TCAP_RESYNC = 0.25;            // s — snapshot capture-timeline lag that forces a re-anchor to the arrival clock
+var ONLINE_SNAP_LAG_MAX = 0.06;           // s — legacy bound kept for export/compat; the min-delay capture timeline replaces the hard clamp
+var ONLINE_BALL_EXTRAP_LEGACY = 0.09;     // (old cap kept only as a reference value)
 
 function onlineSupported() { return (typeof Peer !== 'undefined') && !!Peer; }
 function isOnlineHost() { return !!(G.net && G.net.role === 'host'); }
@@ -10025,9 +10574,11 @@ function netBlank() {
     code: '', peer: null, conn: null, isOpen: false, connected: false, guestInfo: false,
     // Beta 1.0.7 dual-channel netcode: conn = reliable control/events, stateConn = unordered snapshots
     stateConn: null, stateOpen: false, stateFallback: false, stateT: 0,
+    stateRetryT: 0, stateRetryN: 0, stateOpenAt: 0,     // Beta 1.0.0: periodic re-open of the unordered state channel after a fallback (no permanent fallback)
+    snapOff: undefined,                 // Beta 1.0.0: min-delay offset (arrival − host capture ht) of the jitter-smooth capture timeline
     snapSeq: 0, lastSeq: 0, rttMs: -1, pingT: 0,
     inMatch: false, down: false, leaving: false, oppLeftEnd: false, pauseBy: null, applyingPause: false,
-    gin: { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 },      // last guest input packet (host side; o = TOSS edge)
+    gin: { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0, os: 0, od: 0, si: 0, oh: 0 },      // last guest input packet (host side; o = TOSS edge · os = SEND hold-charge)
     // v3.2 blind pick: opponent picks are NEVER sent before the host's start handshake
     myLock: false, oppLocked: false, oppPick: null, pendingStart: false,
     // Beta 1.0.15: per-side nicknames (index 0 = host/P1, 1 = guest/P2) exchanged in hello/hi + messages + snapshots
@@ -10038,6 +10589,9 @@ function netBlank() {
     // hotfix: stall self-heal + legacy-host compatibility + adaptive snapshot cadence
     posHist: [], lastSnapAt: 0, syncReqAt: -9, lastInAt: 0, oppPv: 0, verWarnAt: -99, snapSlow: false,
     snapSkip: 0, snapSent: 0, snapMaxBuf: 0, legacyHost: false,
+    // Beta 1.0.0 FINAL ②: 고지연/고손실 자동 보간 버퍼 (스냅샷 2개 lerp)
+    snapHist: [], interpOn: false, forceInterp: undefined, interpFrames: 0, interpDelay: ONLINE_INTERP_DELAY,
+    lastLossAt: -99, lastHighRttAt: -99, prevArrAt: 0, gapMax: 0,
     tWait: 0, retried: false, errKey: '',
     myRematch: false, oppRematch: false,
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
@@ -10092,6 +10646,20 @@ function netGlobalTick(rdt) {
       var stalled = net.stateConn;
       netStateConnLost();
       try { if (stalled && stalled.close) stalled.close(); } catch (e3) {}
+    }
+  }
+  // Beta 1.0.0: after a state-channel loss / missed open, the guest keeps trying to re-open the unordered channel
+  // (every ONLINE_STATE_RETRY_EVERY seconds, up to ONLINE_STATE_RETRY_MAX attempts) — a single slow handshake never
+  // freezes the whole match on the reliable channel again.
+  if (net.role === 'guest' && net.inMatch && net.peer && !net.stateConn && !net.stateOpen) {
+    if ((net.stateRetryN | 0) < ONLINE_STATE_RETRY_MAX) {
+      net.stateRetryT = (net.stateRetryT || 0) - rdt;
+      if (net.stateRetryT <= 0) {
+        net.stateRetryN = (net.stateRetryN | 0) + 1;
+        // exponential backoff (3s → 4.5s → 6s …): a flapping channel on a lossy link is retried gently instead of churning
+        net.stateRetryT = Math.min(ONLINE_STATE_RETRY_CAP, ONLINE_STATE_RETRY_EVERY * Math.pow(1.5, Math.max(0, (net.stateRetryN | 0) - 1)));
+        netGuestOpenStateChannel();
+      }
     }
   }
   if (net.tWait > 0 && (net.state === 'hostConnecting' || net.state === 'joining')) {
@@ -10181,11 +10749,13 @@ function netResetSync() {
   var net = G.net;
   if (!net) return;
   net.stateConn = null; net.stateOpen = false; net.stateFallback = false; net.stateT = 0;
+  net.stateRetryT = 0; net.stateRetryN = 0; net.snapOff = undefined;
   net.snapSeq = 0; net.lastSeq = 0; net.rttMs = -1; net.pingT = 0;
   net.inSeq = 0; net.inSeqRx = 0; net.inHist = []; net.hostIa = 0; net.smooth = { tx: 0, ty: 0 };
   net.snapTcap = undefined; net.snapHt = undefined;
   net.posHist = []; net.lastSnapAt = 0; net.syncReqAt = -9; net.lastInAt = 0; net.oppPv = 0; net.verWarnAt = -99;
   net.snapSlow = false; net.snapSkip = 0; net.snapSent = 0; net.snapMaxBuf = 0; net.legacyHost = false;
+  net.snapHist = []; net.interpOn = false; net.interpFrames = 0; net.lastLossAt = -99; net.lastHighRttAt = -99; net.prevArrAt = 0; net.gapMax = 0;
 }
 function netTeardownPeer() {
   var net = G.net;
@@ -10238,24 +10808,55 @@ function netAttachStateConn(conn) {
   conn.on('open', function () {
     if (G.net.stateConn !== conn) return;
     G.net.stateOpen = true; G.net.stateFallback = false; G.net.stateT = 0;
+    G.net.stateRetryT = 0; G.net.stateOpenAt = G.uiTime || 0;
   });
   conn.on('data', function (d) { if (G.net.stateConn !== conn) return; handleNetData(d); });
   conn.on('close', function () { if (G.net.stateConn !== conn) return; netStateConnLost(); });
   conn.on('error', function () { if (G.net.stateConn !== conn) return; netStateConnLost(); });
-  if (conn.open) { net.stateOpen = true; net.stateT = 0; }
+  if (conn.open) { net.stateOpen = true; net.stateT = 0; net.stateRetryT = 0; net.stateOpenAt = G.uiTime || 0; }
 }
 function netStateConnLost() {
   var net = G.net;
   if (!net) return;
   net.stateConn = null; net.stateOpen = false; net.stateFallback = true; net.stateT = 0;
+  // Beta 1.0.0: schedule a fresh re-open instead of staying on the reliable fallback forever.
+  if (net.role === 'guest' && net.inMatch) {
+    // a channel that stayed open long enough resets the backoff so a fresh drop still recovers in 0.8s
+    if (net.stateOpenAt && ((G.uiTime || 0) - net.stateOpenAt) >= ONLINE_STATE_RETRY_STABLE) net.stateRetryN = 0;
+    var n0 = net.stateRetryN | 0;
+    // first drop → fast 0.8s recovery; a flapping channel → exponential backoff (3s · 1.5^(n-1), capped 6s)
+    net.stateRetryT = n0 <= 0 ? ONLINE_STATE_RETRY_FIRST : Math.min(ONLINE_STATE_RETRY_CAP, ONLINE_STATE_RETRY_EVERY * Math.pow(1.5, n0 - 1));
+  }
   // net.conn (reliable) stays untouched: snapshots automatically resume on it (netSnapshotConn).
+}
+// Beta 1.0.0 (다환경 검증): make the state DataChannel TRULY unreliable. PeerJS 1.5.4 only passes {ordered:false}
+// to RTCDataChannel.createDataChannel (no maxRetransmits), so SCTP still retransmits lost snapshots and HOL-stalls the
+// stream. Patch createDataChannel once for our state label to add { ordered:false, maxRetransmits:0 }.
+function installUnreliableStateChannelPatch() {
+  if (typeof RTCPeerConnection === 'undefined' || !RTCPeerConnection.prototype) return false;
+  var proto = RTCPeerConnection.prototype;
+  if (proto.__jvUnrelPatch) return true;
+  var orig = proto.createDataChannel;
+  if (typeof orig !== 'function') return false;
+  proto.createDataChannel = function (label, opts) {
+    if (label === ONLINE_STATE_LABEL) {
+      var o = {};
+      if (opts) for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+      o.ordered = false; o.maxRetransmits = 0;
+      return orig.call(this, label, o);
+    }
+    return orig.apply(this, arguments);
+  };
+  proto.__jvUnrelPatch = true;
+  return true;
 }
 function netGuestOpenStateChannel() {
   var net = G.net;
   if (!net || net.role !== 'guest' || !net.peer || net.leaving || net.stateConn) return;
+  installUnreliableStateChannelPatch();
   var conn;
   try {
-    conn = net.peer.connect(roomPeerId(net.code), { reliable: false, serialization: 'json', label: ONLINE_STATE_LABEL, metadata: { kind: 'state' } });
+    conn = net.peer.connect(roomPeerId(net.code), { reliable: false, serialization: 'json', label: ONLINE_STATE_LABEL, metadata: { kind: 'state' }, maxRetransmits: 0 });
   } catch (e) { net.stateFallback = true; return; }
   if (!conn) { net.stateFallback = true; return; }
   netAttachStateConn(conn);
@@ -10271,22 +10872,115 @@ function netPingTick(rdt) {
 }
 // Pure ball extrapolation used by the guest: snapshot position + velocity × age + gravity,
 // clamped inside the walls / ceiling / sand and never through the net below the tape.
+// Beta 1.0.0 FINAL ②: SUBSTEP integration (ONLINE_EXTRAP_SUBSTEP = 0.01s) — predicts the boundary events the old
+// closed-form clamp missed: ground bounces (0.56 + |vy|<90 settle), side-wall rebounds (WALL_REST 0.78), ceiling
+// bounce (0.72), net plane / net-box bounces and the host's rally slow-mo (tscale 0.5 when vy>106 && y>GROUNDY−73).
+// The `age` argument is REAL (local-clock) seconds; the slow-mo factor is applied per substep inside.
 function onlineBallExtrapTarget(x, y, vx, vy, age, vw, grav) {
-  age = clamp(age, 0, ONLINE_BALL_EXTRAP_MAX);
+  age = clamp(age, -ONLINE_AGE_BACK_MAX, ONLINE_BALL_EXTRAP_MAX);
   var g = (grav === undefined) ? BGRAV * ballGravMul(G.rally) : grav;
   var r = BR;
-  var nx = x + vx * age;
-  var ny = y + vy * age + 0.5 * g * age * age;
-  if (ny < 4 + r) ny = 4 + r;
-  if (ny > GROUNDY - r) ny = GROUNDY - r;
-  if (nx < r) nx = r;
-  if (nx > vw - r) nx = vw - r;
-  var cx = vw / 2, tape = GROUNDY - NETH;
-  if (ny + r > tape) {
-    if (x < cx && nx > cx - NETHALF - r) nx = cx - NETHALF - r;
-    else if (x > cx && nx < cx + NETHALF + r) nx = cx + NETHALF + r;
+  var cx = vw / 2, tape = GROUNDY - NETH, nL = cx - NETHALF, nR = cx + NETHALF;
+  if (age <= 0) {
+    // timeline leads the local clock: exact ballistic backwards, clamped (no boundary events in this tiny window)
+    var bx0 = x + vx * age, by0 = y + vy * age + 0.5 * g * age * age;
+    if (by0 < 4 + r) by0 = 4 + r;
+    if (by0 > GROUNDY - r) by0 = GROUNDY - r;
+    if (bx0 < r) bx0 = r; else if (bx0 > vw - r) bx0 = vw - r;
+    if (by0 + r > tape) {
+      if (x < cx && bx0 > cx - NETHALF - r) bx0 = cx - NETHALF - r;
+      else if (x > cx && bx0 < cx + NETHALF + r) bx0 = cx + NETHALF + r;
+    }
+    return { x: bx0, y: by0 };
   }
-  return { x: nx, y: ny };
+  var px = x, py = y, pvx = vx, pvy = vy;
+  var remain = age, n = 0;
+  while (remain > 1e-9 && n++ < 64) {
+    var realDt = Math.min(ONLINE_EXTRAP_SUBSTEP, remain);
+    remain -= realDt;
+    // host update(): rally && ball.vy > 106 && ball.y > GROUNDY − 73 → tscale 0.5 (world advances at half speed)
+    var slow = (G.phase === 'rally') && pvy > 106 && py > GROUNDY - 73;
+    var dt = realDt * (slow ? 0.5 : 1);
+    // midpoint (velocity-Verlet) step — exact for constant gravity like the analytic ballistic formula
+    var vyMid = pvy + 0.5 * g * dt;
+    var prevX = px;
+    px += pvx * dt; py += vyMid * dt; pvy += g * dt;
+    // ceiling (stepBall: y−BR<4 → CEIL_Y, vy × −0.72)
+    if (py - r < 4) { py = CEIL_Y; if (pvy < 0) pvy = -pvy * 0.72; }
+    // side walls (stepBall: WALL_REST 0.78; rising vy halves)
+    if (px - r < 0) { px = r; if (pvx < 0) { pvx = -pvx * WALL_REST; if (pvy < 0) pvy *= 0.5; } }
+    else if (px + r > vw) { px = vw - r; if (pvx > 0) { pvx = -pvx * WALL_REST; if (pvy < 0) pvy *= 0.5; } }
+    // net crossing guard (collideNet): below the tape the plane bounces the ball back at 0.6; above it passes freely
+    if ((prevX < cx && px >= cx) || (prevX > cx && px <= cx)) {
+      if (py + r > tape) {
+        if (prevX < cx) { px = nL - r; if (pvx > 0) pvx = -Math.abs(pvx) * 0.6; }
+        else { px = nR + r; if (pvx < 0) pvx = Math.abs(pvx) * 0.6; }
+      }
+    }
+    // circle vs net box (collideNet): tape pop / side bounce
+    var qx = clamp(px, nL, nR), qy = clamp(py, tape, GROUNDY);
+    var ndx = px - qx, ndy = py - qy, nd2 = ndx * ndx + ndy * ndy;
+    if (nd2 < r * r) {
+      var nd = Math.sqrt(nd2), nxx = 0, nyy = -1;
+      if (nd > 0.001) { nxx = ndx / nd; nyy = ndy / nd; }
+      if (nyy < -0.45) { py = tape - r; pvy = -Math.abs(pvy) * 0.52; pvx = pvx * 0.72 + (px < cx ? -1 : 1) * 70; }
+      else if (nxx < 0) { px = nL - r; if (pvx > 0) pvx = -Math.abs(pvx) * 0.62; }
+      else { px = nR + r; if (pvx < 0) pvx = Math.abs(pvx) * 0.62; }
+    }
+    // ground (stepBall): y+BR ≥ GROUNDY && vy > 0 → y = GROUNDY−BR, vy = −vy·0.56, vx × 0.88, |vy| < 90 → settles (vy=0)
+    if (py + r >= GROUNDY && pvy > 0) {
+      py = GROUNDY - r;
+      pvy = -pvy * 0.56; pvx *= 0.88;
+      if (Math.abs(pvy) < 90) pvy = 0;
+    }
+  }
+  if (py < 4 + r) py = 4 + r;
+  if (py > GROUNDY - r) py = GROUNDY - r;
+  if (px < r) px = r; else if (px > vw - r) px = vw - r;
+  return { x: px, y: py };
+}
+
+/* ---------------- Beta 1.0.0 FINAL ②: high-latency / loss auto INTERPOLATION BUFFER (2-snapshot lerp) ---------------- */
+// Auto switch: high measured RTT (≥ ONLINE_INTERP_RTT_ON) or detected snapshot gaps/loss → smooth 90ms-lag buffer
+// that lerps the ball (and the opponent jelly) between the two snapshots bracketing (now − delay). Normal low-latency
+// links keep the low-latency extrapolation above untouched. `net.forceInterp = true/false` overrides for tests/bench.
+function onlineInterpActive(net, now) {
+  if (!net) return false;
+  if (net.forceInterp === true) return true;
+  if (net.forceInterp === false) return false;
+  if (net.rttMs >= ONLINE_INTERP_RTT_ON) return true;
+  if ((now - (net.lastLossAt === undefined ? -99 : net.lastLossAt)) < ONLINE_INTERP_HOLD) return true;
+  if ((now - (net.lastHighRttAt === undefined ? -99 : net.lastHighRttAt)) < ONLINE_INTERP_HOLD) return true;
+  return false;
+}
+function onlineInterpSample(net, tRender) {
+  var H = net && net.snapHist;
+  if (!H || H.length < 2) return null;
+  var last = H[H.length - 1];
+  if (tRender >= last.tcap) return last;                        // stall / newest only: hold (next snapshot lerps smoothly)
+  var first = H[0];
+  if (tRender <= first.tcap) return first;
+  for (var i = H.length - 1; i > 0; i--) {
+    var A = H[i - 1], B = H[i];
+    if (A.tcap <= tRender && tRender <= B.tcap) {
+      var span = B.tcap - A.tcap;
+      var u = span > 1e-5 ? clamp((tRender - A.tcap) / span, 0, 1) : 1;
+      return { A: A, B: B, u: u };
+    }
+  }
+  return last;
+}
+function onlineInterpBall(net, tRender) {
+  var s = onlineInterpSample(net, tRender);
+  if (!s) return null;
+  if (s.bx !== undefined) return { x: s.bx, y: s.by };
+  return { x: s.A.bx + (s.B.bx - s.A.bx) * s.u, y: s.A.by + (s.B.by - s.A.by) * s.u };
+}
+function onlineInterpP0(net, tRender) {
+  var s = onlineInterpSample(net, tRender);
+  if (!s) return null;
+  if (s.p0x !== undefined) return { x: s.p0x, y: s.p0y };
+  return { x: s.A.p0x + (s.B.p0x - s.A.p0x) * s.u, y: s.A.p0y + (s.B.p0y - s.A.p0y) * s.u };
 }
 
 /* ---------------- HOST: create room ---------------- */
@@ -10359,7 +11053,12 @@ function netHostOnConnection(conn) {
   var net = G.net;
   // Beta 1.0.7: the guest's second (unordered) snapshot channel — never treated as another guest
   if (netIsStateConn(conn)) {
-    if (net.stateConn) { try { conn.close(); } catch (e) {} return; }
+    // Beta 1.0.0: a fresh state connection from the guest REPLACES a lingering old one (the guest only re-opens after losing
+    // the previous channel; rejecting the newcomer here used to race the close event on a lossy link and caused churn)
+    if (net.stateConn && net.stateConn !== conn) {
+      var oldSc = net.stateConn; net.stateConn = null; net.stateOpen = false;
+      try { if (oldSc.close) oldSc.close(); } catch (eOld) {}
+    }
     netAttachStateConn(conn);
     return;
   }
@@ -10715,6 +11414,7 @@ function onlineGuestApplyMatch(m) {
   net.pingT = 0; net.rttMs = -1;
   net.inSeq = 0; net.inSeqRx = 0; net.inHist = []; net.hostIa = 0; net.smooth = { tx: 0, ty: 0 };   // Beta 1.0.0 guest reconciliation reset
   net.snapTcap = undefined; net.snapHt = undefined;
+  net.snapHist = []; net.interpOn = false; net.interpFrames = 0; net.lastLossAt = -99; net.lastHighRttAt = -99; net.prevArrAt = 0; net.gapMax = 0;
   net.state = 'match'; net.down = false; net.leaving = false; net.errKey = '';
   net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false; net.rx.pzq = net.rx.pzq || 0;
   net.nicks = net.nicks || ['', ''];
@@ -10748,7 +11448,8 @@ function onlineGuestApplyMatch(m) {
     p.cheerT = 0; p.dizzyT = 0; p.sweatT = 0; p.hitFlash = 0; p.diveT = 0; p.recoverT = 0; p.spikeT = 0; p.spikeBuf = 0;
     p.sq = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY; p._tx = undefined; p._ty = undefined;
     p._hvx = 0; p._predJumpAt = undefined; p._predJumpSeq = undefined; p._snapAt = undefined; p._pvy = 0;
-    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false;
+    p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.holdL = false; p.holdR = false; p.tossBuf = 0; p.sendCharging = false; p.sendHoldT = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.tossHeldNet = false; p.sendBufT = 0; p.sendIntent = 0; p.sendHeldNet = false;
+    p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0; p._predJumpDblT = 0; p._predJumpArmed = false;
     p.sg = 0; p.sk = null; p.skT = 0; p.skPow = 1; p.skillEdge = false; p.knockT = 0; p.knockDir = 0; p.skTipT = 0; p.skTipShown = false;
   }
   ball._tx = undefined; ball._ty = undefined; ball._vx = 0; ball._vy = 0; ball._snapAt = 0; ball._cx = 0; ball._cy = 0;
@@ -10807,9 +11508,10 @@ function applyGuestInput() {
   var g = net.gin;
   P[1].holdL = !!g.l; P[1].holdR = !!g.r;
   P[1].tossHeldNet = !!g.oh;   // Beta 1.0.12b: guest's held bowl button keeps P2's 띄우기 intent alive on the host
-  if (g.j) { P[1].jumpEdge = true; g.j = 0; }
+  if (g.j) { P[1].jumpQueued = Math.min(4, (P[1].jumpQueued | 0) + (g.j | 0)); g.j = 0; }   // Beta 1.0.0 FINAL: 점프 탭을 하나씩 물리 스텝에서 jumpEdge 로 풀어 더블탭 유실 방지
   if (g.s) { P[1].spikeEdge = true; g.s = 0; }
-  if (g.o) { P[1].sendDeep = !!g.od; P[1].tossEdge = true; g.o = 0; }    // v1.0.1 guest TOSS press; Beta 1.0.12 g.od = 길게(deep) / 짧게
+  if (g.o) { P[1].sendDeep = !!g.od; P[1].sendIntent = g.si ? 1 : 0; if (g.si) P[1].sendBufT = Math.max(P[1].sendBufT || 0, SEND_BUF); P[1].tossEdge = true; g.o = 0; }    // v1.0.1 guest TOSS press; Beta 1.0.12 g.od = 길게(deep) / 짧게; Beta 1.0.0 g.si = guest SEND intent
+  P[1].sendHeldNet = !!g.os;   // Beta 1.0.0 FINAL ③: guest hold-charge — host waits for o=1 instead of auto-firing from oh
   if (g.u) { P[1].skillEdge = true; g.u = 0; }   // v3.2 guest SKILL press → host fires P2's ultimate
 }
 function netPackPlayerSnap(p) {
@@ -10904,25 +11606,24 @@ function netHostTick(rdt) {
 
 /* ---------------- guest: snapshot apply + prediction + reconciliation + input ---------------- */
 function netSnapTcap(net, s, arrival) {
-  // Beta 1.0.0: rebuild a JITTER-FREE capture timeline for the snapshots. Host capture spacing comes from the host's own
-  // `ht` timestamps, so arrival jitter (±20ms) no longer shakes the extrapolated ball / opponent: extrapolating from a
-  // smooth capture time makes every snapshot lie on the same trajectory. The anchor is the first arrival (constant one-way
-  // lag = fair); if the rebuilt timeline ever leads the local clock by > ONLINE_TCAP_RESYNC (batch delivery / clock jump)
-  // it re-anchors to the arrival clock.
+  // Beta 1.0.0 (다환경 검증): jitter-free capture timeline. tc = host capture time ht + a SLOWLY TRACKED one-way delay
+  // estimate `snapOff` (EMA, instant re-anchor only on a >0.25s jump). tc therefore advances exactly with the host's
+  // capture clock — no per-packet sawtooth from arrival jitter. The timeline is allowed to lead the local clock by
+  // up to ONLINE_AGE_BACK_MAX (negative age = ballistic extrapolation slightly backwards, exact on the same arc), so
+  // early-arriving packets never pull the timeline back.
   var ht = (typeof s.ht === 'number' && isFinite(s.ht)) ? s.ht / 1000 : -1;
-  if (ht < 0) { net.snapTcap = arrival; net.snapHt = -1; return arrival; }
-  if (net.snapTcap === undefined || net.snapHt === undefined || net.snapHt < 0) { net.snapTcap = arrival; net.snapHt = ht; return arrival; }
-  var dHt = ht - net.snapHt;
-  if (dHt < 0) dHt = 0;
-  var tc = net.snapTcap + dHt;
-  // The capture timeline must never run ahead of a snapshot's own arrival (age would go negative → freeze). If a
-  // high-jitter arrival leaves it lagging more than ONLINE_SNAP_LAG_MAX behind, slide the timeline forward to that
-  // bound so the extrapolation age stays safely below ONLINE_BALL_EXTRAP_MAX (0.09s). A huge lag (> ONLINE_TCAP_RESYNC)
-  // means a batch delivery / clock jump → re-anchor to the arrival clock.
-  if (tc > arrival) tc = arrival;
-  else if (arrival - tc > ONLINE_TCAP_RESYNC) tc = arrival;
-  else if (arrival - tc > ONLINE_SNAP_LAG_MAX) tc = arrival - ONLINE_SNAP_LAG_MAX;
-  net.snapTcap = tc; net.snapHt = ht;
+  if (ht < 0) { net.snapTcap = arrival; net.snapHt = -1; net.snapOff = undefined; return arrival; }
+  var off = arrival - ht;                                      // this packet's measured one-way delay
+  if (net.snapTcap === undefined || net.snapHt === undefined || net.snapHt < 0 || typeof net.snapOff !== 'number') {
+    net.snapOff = off; net.snapTcap = ht + off; net.snapHt = ht; return net.snapTcap;
+  }
+  var so = net.snapOff;
+  var d = off - so;
+  if (d > ONLINE_TCAP_RESYNC || -d > ONLINE_TCAP_RESYNC) so = off;   // stall / batch / clock jump → re-anchor to this arrival
+  else so += d * 0.02;                                                // slow EMA: tc stays smooth (≤ 0.4ms adjustment per snapshot)
+  net.snapOff = so; net.snapHt = ht;
+  var tc = ht + so;
+  net.snapTcap = tc;
   return tc;
 }
 function netApplySnapPlayer(p, a, kx, first, self, ia, ky) {
@@ -10995,10 +11696,17 @@ function netApplySnapPlayer(p, a, kx, first, self, ia, ky) {
         // guest's own in-flight input displacement intact instead of jumping back to the RTT-old host position
         shiftX = -ex; shiftY = -ey;
         p.x += shiftX; p.y += shiftY; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
-      } else if (dist > ONLINE_RECON_DEAD) {
-        var rg = ONLINE_PLAYER_SOFT_ERR * clamp((dist - ONLINE_RECON_DEAD) / (44 - ONLINE_RECON_DEAD), 0.12, 1);
-        shiftX = -ex * rg; shiftY = -ey * rg;
-        p.x += shiftX; p.y += shiftY;
+      } else {
+        // Beta 1.0.0 (다환경 검증): the dead-zone scales with the guest's travel speed — the systematic offset
+        // between the send-time prediction and the host-capture-time position is v×(heartbeat/capture phase ≤ 33ms),
+        // so a moving jelly is no longer micro-pulled every snapshot (gentler 22% blend above the threshold).
+        var ackSpd = Math.abs(p.vx || 0);
+        var dead = ONLINE_RECON_DEAD + ackSpd * ONLINE_RECON_SPD_DEAD;
+        if (dist > dead) {
+          var rg = ONLINE_PLAYER_SOFT_ERR * clamp((dist - dead) / (44 - ONLINE_RECON_DEAD), 0.10, 1);
+          shiftX = -ex * rg; shiftY = -ey * rg;
+          p.x += shiftX; p.y += shiftY;
+        }
       }
       // shift every still-in-flight history entry by the same correction, so a later ack compares against the corrected
       // prediction path (otherwise old/new history generations keep disagreeing → feedback oscillation / teleport jumps)
@@ -11080,6 +11788,24 @@ function netApplySnapshot(s) {
   }
   net.lastSnapAt = now;
   netSnapTcap(net, s, now);   // Beta 1.0.0 jitter-free capture timeline (before any entity reads net.snapTcap)
+  // Beta 1.0.0 FINAL ②: 2-snapshot interpolation history (ball + opponent) + loss/jitter detection for the auto buffer
+  if (!net.snapHist) net.snapHist = [];
+  var hb = s.b || [], hp0 = s.p0 || [];
+  var hkx = kx, hky = (Math.abs(ky - 1) > 0.002) ? ky : 1;
+  var hbx = (hb[0] || 0) * hkx, hby = hb[1] || 0;
+  var hp0y = hp0[1] || 0;
+  if (hky !== 1) { hby = CEIL_Y + (hby - CEIL_Y) * hky; hp0y = CEIL_Y + (hp0y - CEIL_Y) * hky; }
+  net.snapHist.push({ tcap: net.snapTcap, bx: hbx, by: hby, vx: hb[2] || 0, vy: (hb[3] || 0) * hky,
+    p0x: (hp0[0] || 0) * hkx, p0y: hp0y, p0vx: hp0[2] || 0, p0ground: !!hp0[4] });
+  if (net.snapHist.length > ONLINE_INTERP_HIST_MAX) net.snapHist.shift();
+  if (net.prevArrAt > 0) {
+    var arrGap = now - net.prevArrAt;
+    if (arrGap > ONLINE_INTERP_GAP_MS / 1000) net.lastLossAt = now;   // 60Hz 스냅샷 3개 이상 밀림 = 유실/지터 → 보간 버퍼
+    if (arrGap > (net.gapMax || 0)) net.gapMax = arrGap;
+  }
+  net.prevArrAt = now;
+  if (net.rttMs >= ONLINE_INTERP_RTT_ON) net.lastHighRttAt = now;
+  net.interpOn = onlineInterpActive(net, now);
   var first = !net.snapSeen;
   net.snapSeen = true;
   if (s.ph) G.phase = s.ph;
@@ -11146,8 +11872,18 @@ function netApplySnapshot(s) {
   if (s.br && s.br.length === 2) { G.bestRun[0] = s.br[0] | 0; G.bestRun[1] = s.br[1] | 0; }
   b._tx = nbx; b._ty = nby; b._vx = b.vx; b._vy = b.vy; b._snapAt = now; b._tcap = net.snapTcap;
   if (first) { b.x = nbx; b.y = nby; b.trail.length = 0; b._cx = 0; b._cy = 0; }
+  else if (net.interpOn) {
+    // Beta 1.0.0 FINAL ②: interpolation buffer renders straight from the snapshot history (2-point lerp) — no residual
+    // is accumulated here; the delayed timeline itself is continuous across snapshots.
+    b._cx = 0; b._cy = 0;
+  }
   else {
-    var bex = b.x - nbx, bey = b.y - nby;
+    // Beta 1.0.0: the residual is measured against the extrapolated render TARGET at this instant (not the raw capture
+    // position) — at snapshot arrival the timeline age is no longer 0 (capture-timeline offset), so comparing to nbx/nby
+    // would double-count v×age and make the ball bounce around its own extrapolation.
+    var bAge0 = clamp(now - b._tcap, -ONLINE_AGE_BACK_MAX, ONLINE_BALL_EXTRAP_MAX);
+    var bTgt0 = onlineBallExtrapTarget(nbx, nby, b._vx, b._vy, bAge0, G.vw);
+    var bex = b.x - bTgt0.x, bey = b.y - bTgt0.y;
     if (Math.sqrt(bex * bex + bey * bey) > ONLINE_BALL_SNAP_DIST) { b.x = nbx; b.y = nby; b._cx = 0; b._cy = 0; }  // teleport / reset → hard snap
     // Beta 1.0.0: otherwise DON'T teleport the rendered ball. Keep where it is drawn and treat the gap as a residual
     // correction that decays smoothly in updateGuest (past: the exponential chase kept chasing a staircase target → stutter).
@@ -11165,26 +11901,46 @@ function netGuestSendInput(rdt) {
   // Beta 1.0.12: the guest resolves its own 넘기기 hold-charge locally (짧게 tap / 길게 hold) → od tells the host which
   // depth the resolved toss edge is (1 = deep 길게, 0 = short 짧게 / plain 띄우기). Existing fields are untouched.
   var od = (o && p.sendDeep) ? 1 : 0;
+  // Beta 1.0.0: the guest's SEND intent captured at PRESS time (host uses it instead of re-judging the hold at arrival)
+  var si = o ? (p.sendIntent ? 1 : 0) : 0;
   // Beta 1.0.12b: is the guest physically holding the bowl button/key? (lets the host keep the 0.35s 띄우기 intent alive)
   var oh = (controlPressed(1, 'toss') || p.sendCharging) ? 1 : 0;
+  // Beta 1.0.0 FINAL ③: guest is in the local 넘기기 hold-charge → host waits for the resolved o=1 edge (no double evaluation)
+  var os = p.sendCharging ? 1 : 0;
+  if (p.sendCharging) p.sendBufT = Math.max(p.sendBufT || 0, SEND_BUF);   // guest-side SEND_BUF stays armed while charging
   if (j) p.jumpEdge = false;
   if (s) p.spikeEdge = false;
   if (u) p.skillEdge = false;
-  if (o) { p.tossEdge = false; }
+  if (o) { p.tossEdge = false; p.sendBufT = SEND_BUF; }
   var dir = r - l;
   var aim = -dir * p.side;           // +1 = toward the net, -1 = away, 0 = neutral diagonal
-  var key = '' + l + r + j + s + u + o + oh;
+  var key = '' + l + r + j + s + u + o + oh + si + os;
   net.inT += rdt;
-  if (j || s || u || o || key !== net.lastInKey || net.inT >= ONLINE_IN_DT) {
-    net.inT = 0; net.lastInKey = key;
+  // Beta 1.0.0: +2ms slack on the heartbeat boundary (float rounding made the 30Hz heartbeat an effective 24Hz on PC)
+  if (j || s || u || o || os !== (net.lastOs | 0) || key !== net.lastInKey || net.inT >= ONLINE_IN_DT - 0.002) {
+    net.inT = 0; net.lastInKey = key; net.lastOs = os;
     // Beta 1.0.0: every input packet carries a sequence number n; the host echoes the last processed n as snapshot `ia`,
     // and the guest stores the predicted jelly state at send time so that ack can be compared apples-to-apples.
     net.inSeq = (net.inSeq | 0) + 1;
     if (!net.inHist) net.inHist = [];
     net.inHist.push({ n: net.inSeq, x: p.x, y: p.y });
     if (net.inHist.length > ONLINE_GUEST_IN_HIST) net.inHist.shift();
-    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, od: od, oh: oh, aim: aim, n: net.inSeq });
+    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, od: od, oh: oh, os: os, aim: aim, si: si, n: net.inSeq });
   }
+}
+// Beta 1.0.0 (다환경 검증): immediate input flush — press/release/direction change goes out in the SAME event instead of
+// waiting for the guest's next rAF frame (50–90ms on an 18fps phone). Also applies the local prediction right away so
+// the guest's own jump/move responds on touch-down. Safe no-op offline, for the host, or outside the match.
+function netGuestFlushInput() {
+  var net = G.net;
+  if (!net || net.role !== 'guest' || !net.inMatch || G.screen !== 'playing') return false;
+  if (!net.conn || !net.conn.open) return false;
+  if (G.ctrlEdit) return false;
+  gatherInputs();
+  netPredictGuest(0);
+  net.inT = ONLINE_IN_DT;
+  netGuestSendInput(0);
+  return true;
 }
 function netPredictGuest(rdt) {
   var net = G.net, p = P[1];
@@ -11192,15 +11948,25 @@ function netPredictGuest(rdt) {
   if (G.screen !== 'playing' || G.paused || G.reveal) return;
   if (G.phase !== 'serve' && G.phase !== 'rally') return;
   var mods = p.mods || charMods(p.char);
-  // jump edge → instant local hop (the jump input packet still goes to the host right after)
-  if (p.jumpEdge && p.onGround && p.recoverT <= 0 && p.diveT <= 0) {
-    p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.jumpBuf = 0; p.coyote = 0; p.sq = -0.28;
-    p._predJumpAt = net.clkLocal;
-    p._predJumpSeq = (net.inSeq | 0) + 1;   // the input packet sent this frame carries the jump (seq = inSeq+1)
-  }
-  // horizontal motion with the same speeds as updatePlayer (no ball / scoring authority here)
+  // Beta 1.0.0 FINAL: guest local 점프 더블탭(→슬라이딩) 창 — host 가 최종 권위, 여기서는 즉시 반응용 예측만 한다.
+  if (p._predJumpDblT > 0) { p._predJumpDblT -= rdt; if (p._predJumpDblT < 0) { p._predJumpDblT = 0; p._predJumpArmed = false; } }
   var dir = 0;
   if (p.recoverT <= 0 && p.diveT <= 0) { if (p.holdL) dir -= 1; if (p.holdR) dir += 1; }
+  // jump edge → instant local hop (the jump input packet still goes to the host right after) OR double-tap → local slide
+  if (p.jumpEdge) {
+    if (p._predJumpDblT > 0 && p._predJumpArmed && p.recoverT <= 0 && p.diveT <= 0 && p.spikeT <= 0 && p.spikeBuf <= 0 &&
+        (p.onGround || p.y >= GROUNDY - JUMP_DBL_MAX_H)) {
+      p._predJumpDblT = 0; p._predJumpArmed = false; p._predJumpAt = undefined;
+      p.y = GROUNDY; p.vy = 0; p.onGround = true; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0;
+      p.diveDir = diveAimDir(p, dir); p.diveT = mods.diveDur; p.sq = -0.1;
+    } else if (p.onGround && p.recoverT <= 0 && p.diveT <= 0) {
+      p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.jumpBuf = 0; p.coyote = 0; p.sq = -0.28;
+      p._predJumpAt = net.clkLocal;
+      p._predJumpSeq = (net.inSeq | 0) + 1;   // the input packet sent this frame carries the jump (seq = inSeq+1)
+      p._predJumpDblT = JUMP_DBL_T; p._predJumpArmed = true;
+    }
+  }
+  // horizontal motion with the same speeds as updatePlayer (no ball / scoring authority here)
   if (p.diveT > 0) {
     p.vx = p.diveDir * mods.diveSpd;
   } else if (p.recoverT > 0) {
@@ -11216,7 +11982,8 @@ function netPredictGuest(rdt) {
   if (!p.onGround) {
     p.vy += PGRAV * rdt;
     p.y += p.vy * rdt;
-    if (p.y >= GROUNDY) { p.y = GROUNDY; p.vy = 0; p.onGround = true; p.sq = 0.34; p._predJumpAt = undefined; }
+    // rdt = 0 is the instant keyboard/pointer flush (netGuestFlushInput): a fresh jump must stay airborne
+    if (rdt > 0 && p.y >= GROUNDY) { p.y = GROUNDY; p.vy = 0; p.onGround = true; p.sq = 0.34; p._predJumpAt = undefined; }
   } else {
     p.y = GROUNDY; p.vy = 0;
   }
@@ -11229,6 +11996,7 @@ function updateGuest(rdt) {
   // Beta 1.0.12: guest's own 넘기기 hold-charge ticks with frame time (0.18s → lengthens to 길게 / deep edge)
   if (G.screen === 'playing' && G.phase === 'rally') tickSendCharge(P[1], rdt);
   else { P[1].sendCharging = false; P[1].sendHoldT = 0; }
+  if (P[1].sendBufT > 0) { P[1].sendBufT -= rdt; if (P[1].sendBufT < 0) P[1].sendBufT = 0; }
   netGuestSendInput(rdt);
   netPingTick(rdt);
   var now = net.clkLocal;
@@ -11239,17 +12007,33 @@ function updateGuest(rdt) {
   if (net.lastSnapAt > 0 && G.screen === 'playing' && !G.paused && now - net.lastSnapAt > ONLINE_SNAP_LOSS_MS / 1000 && now - (net.syncReqAt || -9) > 0.6) {
     net.syncReqAt = now;
     netSend({ t: 'sync' });   // snapshots stopped flowing (dead unordered channel / stalled host) → host re-sends on the reliable channel
+    if (net.lastSnapAt > 0 && now - net.lastSnapAt > ONLINE_STATE_RESET_MS / 1000) {
+      // Beta 1.0.0: drop the stalled (already OPEN) state channel locally and schedule a fresh re-open (no permanent fallback).
+      // A channel that is still connecting is left alone — its own OPEN timeout handles it.
+      if (net.stateConn && net.stateOpen) { var scStalled = net.stateConn; netStateConnLost(); try { if (scStalled.close) scStalled.close(); } catch (eSt) {} }
+      if ((net.stateRetryT || 0) <= 0) net.stateRetryT = ONLINE_STATE_RETRY_FIRST;
+    }
   }
+  // Beta 1.0.0: the host advances the WHOLE simulation at 0.5× when a rally ball is dropping fast near the sand
+  // (update(): tscale = 0.5). The guest must extrapolate with the same time scale — otherwise its ball/opponent run
+  // twice as fast as the snapshots near the ground (the big residual source seen in the RTT100±20 simulation).
+  var hostTs = (G.phase === 'rally' && (ball._vy || 0) > 106 && (ball._ty || 0) > GROUNDY - 73) ? 0.5 : 1;
   // smooth exponential interpolation toward the host's latest snapshot (P0 opponent; P1 is locally predicted)
   // Beta 1.0.0: the opponent's snapshot target gets a velocity feed-forward (x + vx·age, y + implicit-vy·age) so the goal
   // moves continuously between snapshots — the jelly glides instead of stepping every time a snapshot lands.
-  var k = 1 - Math.exp(-rdt * 30); if (k > 1) k = 1;
+  var k = 1 - Math.exp(-rdt * ONLINE_P0_SMOOTH); if (k > 1) k = 1;
   for (i = 0; i < 2; i++) {
     var p = P[i];
     if (i !== 1 && p._tx !== undefined) {
-      var pa = clamp(now - (p._tcap !== undefined ? p._tcap : (p._snapAt || now)), 0, ONLINE_P0_EXTRAP_MAX);
-      var pgx = clamp(p._tx + (p._hvx || 0) * pa, 0, G.vw);
-      var pgy = p.onGround ? p._ty : clamp(p._ty + (p._pvy || 0) * pa, 0, GROUNDY);
+      var pgx, pgy;
+      var ip0 = net.interpOn ? onlineInterpP0(net, now - ONLINE_INTERP_DELAY) : null;   // Beta 1.0.0 FINAL ② 보간 버퍼
+      if (ip0) {
+        pgx = clamp(ip0.x, 0, G.vw); pgy = clamp(ip0.y, 0, GROUNDY);
+      } else {
+        var pa = clamp(now - (p._tcap !== undefined ? p._tcap : (p._snapAt || now)), -ONLINE_AGE_BACK_MAX, ONLINE_P0_EXTRAP_MAX);
+        pgx = clamp(p._tx + (p._hvx || 0) * pa * hostTs, 0, G.vw);
+        pgy = p.onGround ? p._ty : clamp(p._ty + (p._pvy || 0) * pa, 0, GROUNDY);
+      }
       // hotfix: the opponent can never be drawn below the court line — a snapshot/feed-forward Y is clamped to GROUNDY
       if (pgy > GROUNDY) pgy = GROUNDY;
       if (p._ty !== undefined && p._ty > GROUNDY) p._ty = GROUNDY;
@@ -11268,13 +12052,21 @@ function updateGuest(rdt) {
   }
   var b = ball;
   if (b._tx !== undefined) {
-    // Beta 1.0.7: ball velocity extrapolation for up to 0.09s of snapshot age (gravity + wall/ceiling/sand/net clamps)
-    // Beta 1.0.0: render ON the extrapolated trajectory (ballistic = continuous across snapshots) + a decaying residual
-    // correction captured in netApplySnapshot → no staircase-chase stutter, bounce/hit discontinuities still smooth out.
-    // (Ball keeps the arrival-clock age: its ballistic extrapolation + decaying residual already cut the stutter by ~60%
-    //  and stays exact for every bounce; the capture-timeline smoothing is applied to the opponent jelly below.)
-    var age = clamp(now - (b._snapAt || 0), 0, ONLINE_BALL_EXTRAP_MAX);
-    var bt = onlineBallExtrapTarget(b._tx, b._ty, b._vx || 0, b._vy || 0, age, G.vw);
+    // Beta 1.0.7: ball velocity extrapolation for up to ONLINE_BALL_EXTRAP_MAX of snapshot age (gravity + wall/ceiling/sand/net clamps)
+    // Beta 1.0.0 (다환경 검증): extrapolate from the SAME jitter-smooth capture timeline as the opponent (`_tcap`), not the
+    // arrival clock (`_snapAt`) — arrival jitter no longer injects a v·Δjitter back-step into the residual every snapshot.
+    var bT = (b._tcap !== undefined) ? b._tcap : (b._snapAt || 0);
+    var bt = null;
+    if (net.interpOn) {
+      // Beta 1.0.0 FINAL ②: 고지연/고손실 → 스냅샷 2개 사이 lerp (now − delay). 히스토리가 모자라면 외삽 폴백.
+      bt = onlineInterpBall(net, now - ONLINE_INTERP_DELAY);
+      if (bt) net.interpFrames = (net.interpFrames | 0) + 1;
+    }
+    if (!bt) {
+      // 서브스텝 외삽 — age 는 실제(로컬) 시간이고, 슬로모(tscale 0.5) 경계는 함수 안에서 서브스텝마다 판정한다.
+      var age = clamp(now - bT, -ONLINE_AGE_BACK_MAX, ONLINE_BALL_EXTRAP_MAX);
+      bt = onlineBallExtrapTarget(b._tx, b._ty, b._vx || 0, b._vy || 0, age, G.vw);
+    }
     if (b._cx || b._cy) {
       var bdec = Math.exp(-rdt / ONLINE_BALL_CORR_TAU);
       b._cx *= bdec; b._cy *= bdec;
@@ -11510,10 +12302,11 @@ function handleNetData(m) {
       net.lastInAt = G.uiTime || 0;
       if (typeof m.n === 'number' && isFinite(m.n)) net.inSeqRx = m.n | 0;   // Beta 1.0.0: ack the guest input sequence (echoed as `ia`)
       net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
-      if (m.j) net.gin.j = 1;
+      if (m.j) net.gin.j = Math.min(4, (net.gin.j | 0) + 1);   // Beta 1.0.0 FINAL: 탭 횟수 누적 (같은 프레임에 몰려 도착해도 더블탭 유지)
       if (m.s) net.gin.s = 1;
-      if (m.o) { net.gin.o = 1; net.gin.od = m.od ? 1 : 0; }
+      if (m.o) { net.gin.o = 1; net.gin.od = m.od ? 1 : 0; net.gin.si = m.si ? 1 : 0; }
       net.gin.oh = m.oh ? 1 : 0;
+      net.gin.os = m.os ? 1 : 0;   // Beta 1.0.0 FINAL ③: guest 넘기기 hold-charge flag
       if (m.u) net.gin.u = 1;
       net.gin.aim = m.aim > 0 ? 1 : (m.aim < 0 ? -1 : 0);
       break;
@@ -11523,10 +12316,13 @@ function handleNetData(m) {
       break;
     case 'sync':
       // hotfix: the guest stopped receiving snapshots (dead unordered channel / stalled stream) → close the state channel so
-      // the stream falls back to the reliable one, and push a fresh snapshot right now.
+      // the stream falls back to the reliable one, and push a fresh snapshot right now. Beta 1.0.0: the guest then re-opens
+      // the unordered channel automatically (netGlobalTick retry every 3s) — fallback is never permanent.
       if (net.role !== 'host' || !net.inMatch) return;
       net.rx.sync = (net.rx.sync | 0) + 1;
-      if (net.stateConn) { var _sc = net.stateConn; netStateConnLost(); try { if (_sc.close) _sc.close(); } catch (eS) {} }
+      // Beta 1.0.0: a sync no longer kills the state channel here — the host just pushes one reliable snapshot. The guest
+      // re-opens the unordered channel itself after ONLINE_STATE_RESET_MS of total silence (killing on the first sync caused
+      // a close/reopen loop whenever a lossy link stalled the reliable fallback for >320ms).
       net.snapT = 0;
       if (net.conn && net.conn.open && (G.screen === 'playing' || G.screen === 'ended')) netSend(netBuildSnapshot());
       break;
@@ -11711,6 +12507,7 @@ var GAME_VERSION = 'Beta 1.0.0';   // open-beta release label (title corner + <m
 var el = {};
 var helpPausedGame = false;
 var ctrlPausedGame = false;   // Beta 1.0.13: ⚙ 조작 설정 opened during a live match paused the physics (restored on close)
+var ctrlEditFromTitle = false;   // Beta 1.0.0: ✋ editor auto-started a 1P court from the title → Save & close returns to the title
 
 function setText(id, s) { var e = el[id]; if (e && e.textContent !== s) e.textContent = s; }
 function setAria(id, s) { var e = el[id]; if (e && e.setAttribute) e.setAttribute('aria-label', s); }
@@ -11722,8 +12519,11 @@ function grabEls() {
     // Beta 1.0.15: nickname inputs are grabbed below with the title/online/ctrl ids
     // Beta 1.0.13 ⚙ 조작 설정 drawer
     'btnCtrlH', 'btnCtrlT', 'ctrlDrawer', 'btnCtrlClose', 'ctrlTitle', 'ctrlMoveLabel', 'ctrlMove-joy', 'ctrlMove-split',
+    'ctrlQualLabel', 'ctrlQual-auto', 'ctrlQual-perf',
     'ctrlShapeLabel', 'btnCtrlAllRound', 'btnCtrlAllCustom', 'ctrlOpacityLabel', 'ctrlOpacityVal', 'ctrlOpacity',
     'ctrlScaleLabel', 'ctrlScaleVal', 'ctrlScale', 'btnCtrlReset',
+    'btnCtrlEdit', 'ctrlEditBar', 'ctrlEditTitle', 'ctrlEditHint', 'ctrlEditSizeLabel', 'ctrlEditSizeVal', 'ctrlEditSize',
+    'ctrlEditCourt', 'ctrlEditReset', 'ctrlEditSave', 'ctrlEditSel-move', 'ctrlEditSel-left', 'ctrlEditSel-right', 'ctrlEditSel-jump', 'ctrlEditSel-skill', 'ctrlEditSel-toss', 'ctrlEditSel-spike',
     'ctrlName-jump', 'ctrlName-toss', 'ctrlName-spike', 'ctrlName-skill',
     'ctrlShape-jump-round', 'ctrlShape-jump-custom', 'ctrlShape-toss-round', 'ctrlShape-toss-custom',
     'ctrlShape-spike-round', 'ctrlShape-spike-custom', 'ctrlShape-skill-round', 'ctrlShape-skill-custom',
@@ -12050,13 +12850,16 @@ function readInsets() {
   return z;
 }
 /* ---------------- v3.2.1 high-resolution / crisp rendering ----------------
-   Device pixel ratio for the canvas backing store: honours 2.625–3.0 DPR phones (Samsung Galaxy,
-   iPhone) with a clean 3× cap, and never drops below 1× (blurry on browser zoom-out). */
-var DPR_CAP = 3;
+   Device pixel ratio for the canvas backing store. Beta 1.0.0 (다환경 검증): hard cap 3 → 2 — a DPR-3 phone was
+   pushing a 2.96MP backing buffer through a full-screen blit every frame (19fps at CPU 4×); DPR 2 keeps the native
+   crispness while cutting the pixel count to 45%. */
+var DPR_CAP = 2;                // 자동 (default) — DPR-3 phones cut to 2 (pixel count 45%)
+var DPR_CAP_PERF = 1.5;         // Beta 1.0.0 FINAL ① 고성능 — DPR 1.5 (모바일 게스트 60fps 근접; 선명도와 프레임의 선택권)
 function effectiveDpr(raw) {
   raw = +raw;
   if (!(raw > 0) || !isFinite(raw)) raw = 1;
-  return Math.max(1, Math.min(raw, DPR_CAP));
+  var cap = (typeof ctrlOpts !== 'undefined' && ctrlOpts && ctrlOpts.quality === 'perf') ? DPR_CAP_PERF : DPR_CAP;
+  return Math.max(1, Math.min(raw, cap));
 }
 
 function applyLayout() {
@@ -12305,6 +13108,8 @@ function paintCtrlUI() {
   setAria('btnCtrlClose', tr('ctrlCloseAria'));
   setText('ctrlMoveLabel', tr('ctrlMove'));
   setText('ctrlMove-joy', tr('ctrlMoveJoy')); setText('ctrlMove-split', tr('ctrlMoveSplit'));
+  setText('ctrlQualLabel', tr('ctrlQual'));
+  setText('ctrlQual-auto', tr('ctrlQualAuto')); setText('ctrlQual-perf', tr('ctrlQualPerf'));
   setText('ctrlShapeLabel', tr('ctrlShape'));
   setText('btnCtrlAllRound', tr('ctrlAllRound')); setText('btnCtrlAllCustom', tr('ctrlAllCustom'));
   var names = { jump: 'ctrlJump', toss: 'ctrlToss', spike: 'ctrlSpike', skill: 'ctrlSkill' };
@@ -12317,12 +13122,15 @@ function paintCtrlUI() {
   setText('ctrlOpacityLabel', tr('ctrlOpacity'));
   setText('ctrlScaleLabel', tr('ctrlScale'));
   setText('btnCtrlReset', tr('ctrlReset'));
+  setText('btnCtrlEdit', tr('ctrlEditBtn'));
   syncCtrlUI();
+  paintCtrlEditUI();
 }
 function syncCtrlUI() {
   if (!el.ctrlDrawer) return;
   var on = function (id, v) { if (el[id] && el[id].classList) el[id].classList.toggle('on', !!v); };
   on('ctrlMove-joy', ctrlOpts.moveStyle === 'joystick'); on('ctrlMove-split', ctrlOpts.moveStyle === 'split');
+  on('ctrlQual-auto', ctrlOpts.quality !== 'perf'); on('ctrlQual-perf', ctrlOpts.quality === 'perf');
   var allRound = true, allCustom = true;
   for (var i = 0; i < CTRL_BTN_IDS.length; i++) {
     var id = CTRL_BTN_IDS[i], cu = ctrlOpts.shapes[id] === 'custom';
@@ -12366,12 +13174,163 @@ function closeCtrlDrawer() {
 // used when leaving the playing screen (startMatch / goTitle / openSelect) — never leaves a paused flag behind
 function resetCtrlDrawer() {
   if (el.ctrlDrawer && el.ctrlDrawer.classList) el.ctrlDrawer.classList.add('hidden');
+  if (G.ctrlEdit) {
+    G.ctrlEdit = false; G.ctrlEditDrag = null; ctrlEditFromTitle = false;
+    if (el.ctrlEditBar && el.ctrlEditBar.classList) el.ctrlEditBar.classList.add('hidden');
+    if (el.hud && G.screen === 'playing') el.hud.classList.remove('hidden');
+  }
   G.ctrlOpen = false;
   if (ctrlPausedGame) { ctrlPausedGame = false; if (G.screen === 'playing') G.paused = false; }
 }
 function applyCtrlOptionChange() {
   syncCtrlUI();
   sfx('ui');
+}
+
+/* ============================================================
+   Beta 1.0.0 — ✋ 버튼 위치 직접 편집 (button position editor)
+   Steering: "화면을 반으로 나눠서 오른쪽은 그냥 어디에도 버튼 놔둘 수 있게 해줘"
+     · RIGHT half (x >= vw/2) = 점프 · 스킬 · 띄우기 · 스파이크 — free anywhere inside the right half
+     · LEFT half  (x <  vw/2) = movement (joystick capsule or ◀▶ pair) — free inside the left half
+     · clamped only to the screen (+ optional '코트선 아래만 허용' → whole pad visual below GROUNDY 424 when moving)
+   All changes apply live, persist in js314_ctrl_opts_v1 (customPos · customScale · courtOnly) and '✔ 저장하고 닫기' commits + closes.
+   ============================================================ */
+function ctrlEditDrawerOpen() { return !!(G.ctrlEdit && el.ctrlEditBar && el.ctrlEditBar.classList && !el.ctrlEditBar.classList.contains('hidden')); }
+function ctrlEditSelId() {
+  var sel = G.ctrlEditSel;
+  var split = (ctrlOpts.moveStyle === 'split');
+  if (sel === 'move' && split) return 'left';               // joystick-only anchor → the ◀ button in split mode
+  if ((sel === 'left' || sel === 'right') && !split) return 'move';
+  if (sel !== 'move' && sel !== 'left' && sel !== 'right' && sel !== 'jump' && sel !== 'skill' && sel !== 'toss' && sel !== 'spike') return 'jump';
+  return sel;
+}
+function paintCtrlEditUI() {
+  if (!el.ctrlEditBar) return;
+  setText('ctrlEditTitle', tr('ctrlEditTitle'));
+  setText('ctrlEditHint', tr('ctrlEditHint'));
+  setText('ctrlEditSizeLabel', tr('ctrlEditSize'));
+  setText('ctrlEditReset', tr('ctrlEditReset'));
+  setText('ctrlEditSave', tr('ctrlEditSave'));
+  setText('ctrlEditSel-move', tr('ctrlEditMove'));
+  setText('ctrlEditSel-left', '◀');
+  setText('ctrlEditSel-right', '▶');
+  setText('ctrlEditSel-jump', tr('ctrlJump'));
+  setText('ctrlEditSel-skill', tr('ctrlSkill'));
+  setText('ctrlEditSel-toss', tr('ctrlToss'));
+  setText('ctrlEditSel-spike', tr('ctrlSpike'));
+  setAria('ctrlEditSize', tr('ctrlEditSize'));
+  syncCtrlEditUI();
+}
+function syncCtrlEditUI() {
+  if (!el.ctrlEditBar) return;
+  var sel = ctrlEditSelId();
+  var splitNow = (ctrlOpts.moveStyle === 'split');
+  for (var i = 0; i < CTRL_EDIT_IDS.length; i++) {
+    var id = CTRL_EDIT_IDS[i];
+    var node = el['ctrlEditSel-' + id];
+    if (!node || !node.classList) continue;
+    node.classList.toggle('on', id === sel);
+    node.classList.toggle('hidden', (id === 'move' && splitNow) || ((id === 'left' || id === 'right') && !splitNow));
+  }
+  var pct = Math.round(ctrlCustomScaleOf(sel) * 100);
+  setText('ctrlEditSizeVal', pct + '%');
+  if (el.ctrlEditSize && String(el.ctrlEditSize.value) !== String(pct)) el.ctrlEditSize.value = String(pct);
+  if (el.ctrlEditCourt) {
+    if (el.ctrlEditCourt.classList) el.ctrlEditCourt.classList.toggle('on', !!ctrlOpts.courtOnly);
+    setText('ctrlEditCourt', tr('ctrlEditCourt') + ' ' + (ctrlOpts.courtOnly ? 'ON' : 'OFF'));
+  }
+}
+function openCtrlEdit() {
+  if (G.mode === '2p') { showToast(tr('ctrlEdit2pNo')); return false; }
+  if (G.ctrlEdit) return true;
+  if (G.screen !== 'playing') {
+    ctrlEditFromTitle = true;
+    startMatch();                        // live 1P court to edit on (paused right after)
+  }
+  if (G.screen !== 'playing') return false;
+  if (el.ctrlDrawer) el.ctrlDrawer.classList.add('hidden');
+  if (el.hud) el.hud.classList.add('hidden');
+  if (el.btnTutSkip) el.btnTutSkip.classList.add('hidden');
+  G.hudOpen = false;
+  // pause physics but keep the translucent overlay pads live (same trick as the ⚙ drawer)
+  G.ctrlOpen = true;
+  ctrlPausedGame = true;
+  if (!G.paused) {
+    G.paused = true; clearInputs();
+    if (isOnlineGuest() && G.net && G.net.inMatch) netSend({ t: 'in', l: 0, r: 0, j: 0, s: 0, aim: 0 });
+    netSyncPause();
+  }
+  G.ctrlEdit = true; G.ctrlEditSel = 'jump'; G.ctrlEditDrag = null;
+  if (el.ctrlEditBar) el.ctrlEditBar.classList.remove('hidden');
+  paintCtrlEditUI();
+  sfx('ui');
+  return true;
+}
+// ✔ 저장하고 닫기 — everything is already saved live; this commits once more, hides the bar and resumes / returns.
+function closeCtrlEdit() {
+  if (!G.ctrlEdit) return false;
+  G.ctrlEdit = false; G.ctrlEditDrag = null;
+  saveCtrlOpts();
+  if (el.ctrlEditBar) el.ctrlEditBar.classList.add('hidden');
+  G.ctrlOpen = false;
+  if (el.hud && G.screen === 'playing') el.hud.classList.remove('hidden');
+  if (ctrlEditFromTitle) {
+    ctrlEditFromTitle = false; ctrlPausedGame = false;
+    goTitle();
+    sfx('ui');
+    return true;
+  }
+  if (ctrlPausedGame) {
+    ctrlPausedGame = false;
+    if (G.screen === 'playing') { G.paused = false; netSyncPause(); }
+  }
+  sfx('ui');
+  return true;
+}
+function setCtrlEditSel(id) {
+  if (CTRL_EDIT_IDS.indexOf(id) < 0) return G.ctrlEditSel;
+  var split = (ctrlOpts.moveStyle === 'split');
+  if (id === 'move' && split) id = 'left';
+  if ((id === 'left' || id === 'right') && !split) id = 'move';
+  G.ctrlEditSel = id;
+  syncCtrlEditUI();
+  return id;
+}
+// canvas pointer drag inside the editor (called from onPointerDown/Move/Up while G.ctrlEdit)
+function ctrlEditHit(pt) {
+  var list = controlLayout(G.vw);
+  var os = (G.mode === 'online') ? onlineSide() : 0;
+  return controlAt(pt.x, pt.y, list, os) || null;
+}
+function ctrlEditPointerDown(e) {
+  if (G.screen !== 'playing' || !G.ctrlEdit) return;
+  var pt = clientToVirtual(e.clientX, e.clientY);
+  var c = ctrlEditHit(pt);
+  if (!c) return;
+  var id = c.id;                                           // 'move' (joystick) or 'left' / 'right' (◀ / ▶) or a diamond pad
+  G.ctrlEditSel = id;
+  G.ctrlEditDrag = { pointerId: e.pointerId, id: id, offX: pt.x - c.x, offY: pt.y - c.y, moved: false };
+  try { if (el.canvas.setPointerCapture) el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  if (e.preventDefault) e.preventDefault();
+  syncCtrlEditUI();
+}
+function ctrlEditPointerMove(e) {
+  var d = G.ctrlEditDrag;
+  if (!d || d.pointerId !== e.pointerId) return;
+  if (e.preventDefault) e.preventDefault();
+  var pt = clientToVirtual(e.clientX, e.clientY);
+  var vw = G.vw;
+  // clamp to the control's own half of the screen (right = actions · left = move) + optional court-line limit
+  var cl = ctrlEditClamp(d.id, pt.x - d.offX, pt.y - d.offY, vw, G.mode, ctrlOpts.courtOnly);
+  setCustomPosFrac(d.id, cl.x / vw, cl.y / VH, true);   // live apply; committed to localStorage on pointer up
+  d.moved = true;
+}
+function ctrlEditPointerUp(e) {
+  var d = G.ctrlEditDrag;
+  if (!d || d.pointerId !== e.pointerId) return;
+  G.ctrlEditDrag = null;
+  saveCtrlOpts();
+  syncCtrlEditUI();
 }
 
 /* ---------------- actions ---------------- */
@@ -12647,6 +13606,7 @@ function initJelly() {
   pixelCv.width = 960; pixelCv.height = VH;
   pctx = pixelCv.getContext('2d');
   dctx = el.canvas.getContext('2d');
+  installUnreliableStateChannelPatch();   // Beta 1.0.0: js314-state → RTCDataChannel { ordered:false, maxRetransmits:0 }
 
   if (typeof Image !== 'undefined') {
     bgImg = new Image();
@@ -12715,8 +13675,26 @@ function initJelly() {
   bindButton('btnCtrlT', function () { openCtrlDrawer(); });
   bindButton('btnCtrlClose', function () { closeCtrlDrawer(); });
   bindButton('btnCtrlReset', function () { resetCtrlOpts(); applyCtrlOptionChange(); });
+  // Beta 1.0.0: ✋ 버튼 위치 직접 편집 (button position editor)
+  bindButton('btnCtrlEdit', function () { openCtrlEdit(); });
+  bindButton('ctrlEditReset', function () { resetCustomLayout(); syncCtrlEditUI(); sfx('ui'); });
+  bindButton('ctrlEditSave', function () { closeCtrlEdit(); });
+  bindButton('ctrlEditCourt', function () { setCtrlCourtOnly(!ctrlOpts.courtOnly); syncCtrlEditUI(); sfx('ui'); });
+  for (var ei = 0; ei < CTRL_EDIT_IDS.length; ei++) {
+    (function (id) { bindButton('ctrlEditSel-' + id, function () { setCtrlEditSel(id); sfx('ui'); }); })(CTRL_EDIT_IDS[ei]);
+  }
+  if (el.ctrlEditSize && el.ctrlEditSize.addEventListener) {
+    el.ctrlEditSize.addEventListener('input', function () {
+      var selId = ctrlEditSelId();
+      setCustomScale(selId, (parseInt(el.ctrlEditSize.value, 10) || 100) / 100);
+      setText('ctrlEditSizeVal', Math.round(ctrlCustomScaleOf(selId) * 100) + '%');
+    });
+    el.ctrlEditSize.addEventListener('change', function () { syncCtrlEditUI(); });
+  }
   bindButton('ctrlMove-joy', function () { setMoveStyle('joystick'); applyCtrlOptionChange(); });
   bindButton('ctrlMove-split', function () { setMoveStyle('split'); applyCtrlOptionChange(); });
+  bindButton('ctrlQual-auto', function () { setCtrlQuality('auto'); applyCtrlOptionChange(); });
+  bindButton('ctrlQual-perf', function () { setCtrlQuality('perf'); applyCtrlOptionChange(); });
   bindButton('btnCtrlAllRound', function () { setAllButtonShapes('round'); applyCtrlOptionChange(); });
   bindButton('btnCtrlAllCustom', function () { setAllButtonShapes('custom'); applyCtrlOptionChange(); });
   for (var bi = 0; bi < CTRL_BTN_IDS.length; bi++) {
@@ -12841,7 +13819,7 @@ window.__jv = {
   ONLINE_SNAP_DT: ONLINE_SNAP_DT, ONLINE_IN_DT: ONLINE_IN_DT, ONLINE_WAIT_TIMEOUT: ONLINE_WAIT_TIMEOUT,
   GAME_PROTO: GAME_PROTO, LEGACY_GROUNDY: LEGACY_GROUNDY, ONLINE_SNAP_DT_SLOW: ONLINE_SNAP_DT_SLOW,
   ONLINE_SNAP_BACKLOG_SLOW: ONLINE_SNAP_BACKLOG_SLOW, ONLINE_SNAP_BACKLOG_FAST: ONLINE_SNAP_BACKLOG_FAST,
-  ONLINE_SNAP_BACKLOG_SKIP: ONLINE_SNAP_BACKLOG_SKIP, ONLINE_SNAP_LOSS_MS: ONLINE_SNAP_LOSS_MS,
+  ONLINE_SNAP_BACKLOG_SKIP: ONLINE_SNAP_BACKLOG_SKIP, ONLINE_SNAP_LOSS_MS: ONLINE_SNAP_LOSS_MS, ONLINE_STATE_RESET_MS: ONLINE_STATE_RESET_MS,
   ONLINE_GUEST_POS_HIST: ONLINE_GUEST_POS_HIST, netChanBuffered: netChanBuffered, netOppVersionWarn: netOppVersionWarn,
   netApplySnapPlayer: netApplySnapPlayer, netApplySnapshot: netApplySnapshot, netBuildSnapshot: netBuildSnapshot, netHostTick: netHostTick,
   // Beta 1.0.7 netcode additions: dual channel + seq + extrapolation + prediction + RTT ping
@@ -12851,7 +13829,17 @@ window.__jv = {
   ONLINE_PRED_JUMP_TOL: ONLINE_PRED_JUMP_TOL, ONLINE_PRED_JUMP_GRACE: ONLINE_PRED_JUMP_GRACE, ONLINE_PING_DT: ONLINE_PING_DT,
   // Beta 1.0.0 guest smoothness (ack reconciliation + decaying correction + opponent feed-forward)
   ONLINE_GUEST_IN_HIST: ONLINE_GUEST_IN_HIST, ONLINE_BALL_CORR_TAU: ONLINE_BALL_CORR_TAU, ONLINE_P0_CORR_TAU: ONLINE_P0_CORR_TAU, ONLINE_P0_EXTRAP_MAX: ONLINE_P0_EXTRAP_MAX, ONLINE_RECON_DEAD: ONLINE_RECON_DEAD, ONLINE_TCAP_RESYNC: ONLINE_TCAP_RESYNC, netSnapTcap: netSnapTcap,
-  onlineBallExtrapTarget: onlineBallExtrapTarget, netSnapshotConn: netSnapshotConn, netIsStateConn: netIsStateConn,
+  // Beta 1.0.0 (다환경 검증): 실시간 상태 채널/보간 패치 exports
+  ONLINE_STATE_RETRY_EVERY: ONLINE_STATE_RETRY_EVERY, ONLINE_STATE_RETRY_FIRST: ONLINE_STATE_RETRY_FIRST, ONLINE_STATE_RETRY_MAX: ONLINE_STATE_RETRY_MAX, ONLINE_STATE_RETRY_CAP: ONLINE_STATE_RETRY_CAP, ONLINE_STATE_RETRY_STABLE: ONLINE_STATE_RETRY_STABLE,
+  ONLINE_P0_SMOOTH: ONLINE_P0_SMOOTH, ONLINE_RECON_SPD_DEAD: ONLINE_RECON_SPD_DEAD, ONLINE_SNAP_LAG_MAX: ONLINE_SNAP_LAG_MAX, ONLINE_AGE_BACK_MAX: ONLINE_AGE_BACK_MAX,
+  TOSS_BUF_LEGACY: TOSS_BUF_LEGACY, ONLINE_BALL_EXTRAP_LEGACY: ONLINE_BALL_EXTRAP_LEGACY,
+  netGuestFlushInput: netGuestFlushInput, installUnreliableStateChannelPatch: installUnreliableStateChannelPatch,
+  netGuestOpenStateChannel: netGuestOpenStateChannel, netStateConnLost: netStateConnLost, netAttachStateConn: netAttachStateConn,
+  requestPadPaint: requestPadPaint, bgCacheCanvas: function () { return bgCacheCv; }, bgCacheKeyOf: function () { return bgCacheKey; },
+  onlineBallExtrapTarget: onlineBallExtrapTarget, onlineInterpActive: onlineInterpActive, onlineInterpBall: onlineInterpBall, onlineInterpP0: onlineInterpP0,
+  ONLINE_EXTRAP_SUBSTEP: ONLINE_EXTRAP_SUBSTEP, ONLINE_INTERP_DELAY: ONLINE_INTERP_DELAY, ONLINE_INTERP_RTT_ON: ONLINE_INTERP_RTT_ON,
+  ONLINE_INTERP_GAP_MS: ONLINE_INTERP_GAP_MS, ONLINE_INTERP_HOLD: ONLINE_INTERP_HOLD, ONLINE_INTERP_HIST_MAX: ONLINE_INTERP_HIST_MAX,
+  netSnapshotConn: netSnapshotConn, netIsStateConn: netIsStateConn,
   netSendSnapshot: netSendSnapshot, netPingTick: netPingTick, netPredictGuest: netPredictGuest, drawNetPing: drawNetPing,
   netResetSync: netResetSync,
   // v3.0.1 additions: landscape-safe built-in keypad (readonly input, no OS keyboard)
@@ -12911,7 +13899,7 @@ window.__jv = {
   // Beta 1.0.10 additions: 띄우기 input buffer constant + tossReason() (why a TOSS is blocked / 'range' = bufferable)
   TOSS_BUF: TOSS_BUF, tossReason: tossReason,
   pressControl: pressControl,
-  CTRL_HIT_PAD: CTRL_HIT_PAD, CTRL_SPIKE_HIT_PAD: CTRL_SPIKE_HIT_PAD, CTRL_TOSS_HIT_PAD: CTRL_TOSS_HIT_PAD,
+  CTRL_HIT_PAD: CTRL_HIT_PAD, CTRL_SPIKE_HIT_PAD: CTRL_SPIKE_HIT_PAD, CTRL_TOSS_HIT_PAD: CTRL_TOSS_HIT_PAD, CTRL_TOUCH_SLOP: CTRL_TOUCH_SLOP,
   clearTouchLocks: clearTouchLocks, canTossNow: canTossNow, tryToss: tryToss, overTouchFault: overTouchFault,
   spawnTouchBadge: spawnTouchBadge, touchBadgeText: touchBadgeText, spawnTossFx: spawnTossFx,
   spawnTossCallout: spawnTossCallout, spawnOverTouchCallout: spawnOverTouchCallout,
@@ -12956,11 +13944,26 @@ window.__jv = {
   drawJoystick: drawJoystick, drawJumpPad: drawJumpPad, drawTossPad: drawTossPad, drawSpikePad: drawSpikePad,
   drawSkillPad: drawSkillPad, drawMovePad: drawMovePad,
   // Beta 1.0.13 additions: ⚙ 조작 설정 (move style · per-button shapes · opacity · scale · reset) + live 스파이크↔슬라이딩 label
+  DPR_CAP_PERF: DPR_CAP_PERF, setCtrlQuality: setCtrlQuality, ctrlQualityCap: ctrlQualityCap,
   CTRL_OPTS_KEY: CTRL_OPTS_KEY, CTRL_OPACITY_MIN: CTRL_OPACITY_MIN, CTRL_OPACITY_MAX: CTRL_OPACITY_MAX, CTRL_OPACITY_DEF: CTRL_OPACITY_DEF,
   CTRL_SCALE_MIN: CTRL_SCALE_MIN, CTRL_SCALE_MAX: CTRL_SCALE_MAX, CTRL_SCALE_DEF: CTRL_SCALE_DEF, CTRL_BTN_IDS: CTRL_BTN_IDS,
   ctrlOpts: ctrlOpts, ctrlDefaultOpts: ctrlDefaultOpts, loadCtrlOpts: loadCtrlOpts, saveCtrlOpts: saveCtrlOpts, resetCtrlOpts: resetCtrlOpts,
   clampCtrlOpacity: clampCtrlOpacity, clampCtrlScale: clampCtrlScale, ctrlShapeOf: ctrlShapeOf, ctrlLayoutScale: ctrlLayoutScale,
   ctrlPadTopExt: ctrlPadTopExt, ctrlPadBotExt: ctrlPadBotExt, ctrlFitY: ctrlFitY,
+  CTRL_FAN_R: CTRL_FAN_R, CTRL_FAN_RADIUS: CTRL_FAN_RADIUS, CTRL_FAN_ANGLES: CTRL_FAN_ANGLES, CTRL_FAN_OFF: CTRL_FAN_OFF,
+  CTRL_FAN_DX: CTRL_FAN_DX, CTRL_FAN_SPAN_1P: CTRL_FAN_SPAN_1P, CTRL_FAN_SPAN_2P: CTRL_FAN_SPAN_2P,
+  // legacy aliases (pre-final names; same tables as the thumb fan — kept so old diagnostics keep loading)
+  CTRL_DIA_R: CTRL_FAN_R, CTRL_DIA_OFF: CTRL_FAN_OFF, CTRL_DIA_DX: CTRL_FAN_DX, CTRL_ARC_R: CTRL_FAN_R, CTRL_ARC_DX: CTRL_FAN_OFF,
+  // Beta 1.0.0 FINAL (원래 아크 복원 + 점프↔스파이크 교환 + ✋ 버튼 위치 직접 편집)
+  CTRL_EDIT_IDS: CTRL_EDIT_IDS,
+  CTRL_CUSTOM_SCALE_MIN: CTRL_CUSTOM_SCALE_MIN, CTRL_CUSTOM_SCALE_MAX: CTRL_CUSTOM_SCALE_MAX, CTRL_CUSTOM_SCALE_DEF: CTRL_CUSTOM_SCALE_DEF,
+  clampCustomScale: clampCustomScale, ctrlCustomScaleOf: ctrlCustomScaleOf, ctrlCustomPosOf: ctrlCustomPosOf, ctrlCustomRev: ctrlCustomRev,
+  setCustomPosFrac: setCustomPosFrac, setCustomScale: setCustomScale, setCtrlCourtOnly: setCtrlCourtOnly, resetCustomLayout: resetCustomLayout,
+  ctrlIsMoveId: ctrlIsMoveId, ctrlEditHalfOf: ctrlEditHalfOf, ctrlEditExtent: ctrlEditExtent, ctrlEditClamp: ctrlEditClamp,
+  drawCtrlEditOverlay: drawCtrlEditOverlay, ctrlEditSelectedList: ctrlEditSelectedList,
+  paintCtrlEditUI: paintCtrlEditUI, syncCtrlEditUI: syncCtrlEditUI, ctrlEditDrawerOpen: ctrlEditDrawerOpen, ctrlEditSelId: ctrlEditSelId,
+  openCtrlEdit: openCtrlEdit, closeCtrlEdit: closeCtrlEdit, setCtrlEditSel: setCtrlEditSel,
+  ctrlEditHit: ctrlEditHit, ctrlEditPointerDown: ctrlEditPointerDown, ctrlEditPointerMove: ctrlEditPointerMove, ctrlEditPointerUp: ctrlEditPointerUp,
   setMoveStyle: setMoveStyle, setButtonShape: setButtonShape, setAllButtonShapes: setAllButtonShapes, setCtrlOpacity: setCtrlOpacity, setCtrlScale: setCtrlScale,
   paintCtrlUI: paintCtrlUI, syncCtrlUI: syncCtrlUI, ctrlDrawerOpen: ctrlDrawerOpen, openCtrlDrawer: openCtrlDrawer, closeCtrlDrawer: closeCtrlDrawer, resetCtrlDrawer: resetCtrlDrawer,
   shapeUnitOutline: shapeUnitOutline, strokeUnitContour: strokeUnitContour,
@@ -12969,7 +13972,8 @@ window.__jv = {
   NET_PASS_ZONE: NET_PASS_ZONE, TOSS_DIR_VX: TOSS_DIR_VX, TOSS_BACK_SAFE: TOSS_BACK_SAFE, TOSS_AWAY_VX: TOSS_AWAY_VX,
   SEND_FRAC: SEND_FRAC, SEND_DEEP_LO: SEND_DEEP_LO, SEND_DEEP_HI: SEND_DEEP_HI,
   SEND_SHORT_FRAC: SEND_SHORT_FRAC, SEND_SHORT_LO: SEND_SHORT_LO, SEND_SHORT_HI: SEND_SHORT_HI,
-  SEND_HOLD_T: SEND_HOLD_T, SEND_FLASH_T: SEND_FLASH_T,
+  SEND_HOLD_T: SEND_HOLD_T, SEND_FLASH_T: SEND_FLASH_T, SEND_BUF: SEND_BUF, SEND_BUF_GRACE: SEND_BUF_GRACE, isGuestSendCharging: isGuestSendCharging,
+  JUMP_DBL_T: JUMP_DBL_T, JUMP_DBL_MAX_H: JUMP_DBL_MAX_H, diveAimDir: diveAimDir,
   SEND_CLEAR: SEND_CLEAR, SEND_CLEAR_MIN: SEND_CLEAR_MIN, SEND_APEX_MIN: SEND_APEX_MIN, SEND_VX_MIN: SEND_VX_MIN,
   SEND_SHORT_MIN_T: SEND_SHORT_MIN_T, SEND_LONG_MIN_T: SEND_LONG_MIN_T, planSendArc: planSendArc, sendArcCandidate: sendArcCandidate,
   isNearNetZone: isNearNetZone, holdTowardNet: holdTowardNet, isSendOverNet: isSendOverNet, tossMoveDir: tossMoveDir,
