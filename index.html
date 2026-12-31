@@ -549,11 +549,12 @@
   #title{background:none;}
   /* Beta 1.0.0 polish (8513): title block sits well below the top edge (padding-top — zero top clipping) and the
      젤리 스파이크 logo is bigger and juicier. */
-  .mainLogo{position:absolute;left:50%;top:0;transform:translateX(-50%);padding-top:18px;text-align:center;pointer-events:none;white-space:nowrap;line-height:1;}
-  .mainLogo .logo-en{display:block;font-size:14px;line-height:1.3;letter-spacing:6px;margin-bottom:4px;color:#fff3c4;text-shadow:2px 2px 0 var(--ink);}
-  .mainLogo .logo-ko{font-size:74px;line-height:1.04;letter-spacing:2px;}
-  #stage.rotated .mainLogo .logo-en{font-size:14px;line-height:1.3;margin-bottom:4px;}
-  #stage.rotated .mainLogo .logo-ko{font-size:74px;}
+  /* 2026-12-31 (title logo polish): 블록을 아래로 +22px 내리고 한글 74→88px · 영문 14→17px 로 키움 (한 줄 유지 · 설정/캐릭터/네트와 겹침 0) */
+  .mainLogo{position:absolute;left:50%;top:0;transform:translateX(-50%);padding-top:40px;text-align:center;pointer-events:none;white-space:nowrap;line-height:1;}
+  .mainLogo .logo-en{display:block;font-size:17px;line-height:1.25;letter-spacing:7px;margin-bottom:6px;color:#fff3c4;text-shadow:2px 2px 0 var(--ink);}
+  .mainLogo .logo-ko{font-size:88px;line-height:1.04;letter-spacing:2px;}
+  #stage.rotated .mainLogo .logo-en{font-size:17px;line-height:1.25;letter-spacing:7px;margin-bottom:6px;}
+  #stage.rotated .mainLogo .logo-ko{font-size:88px;}
   .heroCard{position:absolute;left:18px;top:51%;transform:translateY(-50%);width:152px;display:flex;flex-direction:column;align-items:center;gap:2px;
     background:rgba(10,34,62,.70);border:4px solid var(--ink);border-radius:20px;padding:8px 8px 7px;
     box-shadow:0 5px 0 rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.10);transition:transform .07s, box-shadow .07s;}
@@ -588,9 +589,14 @@
   .mmHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;}
   .mmHead h2{margin:0;font-size:24px;}
   .mmClose{font-size:16px;min-height:34px;padding:0 12px;border-radius:10px;}
-  .playModes{display:flex;gap:8px;justify-content:center;margin:2px 0 8px;}
-  .pmBtn{flex:1;min-height:52px;border-radius:13px;border:3px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;
+  .playModes{display:flex;gap:8px;justify-content:center;margin:2px 0 6px;}
+  /* 2026-12-31 (mode-first PLAY flow): the 3 mode buttons ARE the step-1 action — one tap → that mode's character select */
+  .pmBtn{flex:1;min-height:56px;border-radius:13px;border:3px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;
     font-family:var(--f-pix);font-weight:700;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.30);white-space:nowrap;transition:transform .06s, background .12s;}
+  .playHint{font-family:var(--f-pix);font-size:14.5px;line-height:1.25;color:#bfe9ff;text-align:center;text-shadow:1px 1px 0 var(--ink);margin:0 0 8px;}
+  .onPickBig{min-height:48px;font-size:20px;padding:0 22px;border-radius:13px;box-shadow:0 4px 0 #9a5a12, 0 0 14px rgba(255,210,90,.35);}
+  .onPickBig.onPulse{animation:onPickPulse 1.05s ease-in-out infinite;}
+  @keyframes onPickPulse{0%,100%{box-shadow:0 4px 0 #9a5a12, 0 0 10px rgba(255,210,90,.35);}50%{box-shadow:0 4px 0 #9a5a12, 0 0 22px rgba(255,220,110,.9);}}
   .pmBtn.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);box-shadow:0 4px 0 #9a5a12, 0 0 14px rgba(255,210,90,.45);}
   .pmBtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.30);}
   .playOpts{display:flex;flex-direction:column;gap:7px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 10px;margin-bottom:8px;}
@@ -688,11 +694,13 @@
             <h2 id="playTitle">플레이</h2>
             <button id="playClose" class="chip mmClose" aria-label="닫기">✕</button>
           </div>
+          <!-- 2026-12-31 (mode-first PLAY flow): 모드 버튼 = 한 번 누르면 그 모드의 캐릭터 선택으로 바로 이동! -->
           <div class="playModes" role="group">
             <button id="m-1p" class="pmBtn on" data-v="1p">1P vs AI</button>
             <button id="m-2p" class="pmBtn" data-v="2p">2P 친구 대전</button>
             <button id="btnOnline" class="pmBtn onlineBtn">🌐 초대코드 대전</button>
           </div>
+          <div class="playHint" id="playHint">모드를 고르면 캐릭터 선택으로 이동해요!</div>
           <div class="playOpts">
             <div class="optRow" id="rowAi"><span class="optLabel" id="lblAi">AI 난이도</span>
               <div class="seg" id="segAi">
@@ -710,7 +718,8 @@
             </div>
           </div>
           <div class="playVersus hidden" id="charNow" aria-hidden="true">P1 레몽  vs  P2 소다</div>
-          <button id="btnStart" class="btn-arcade big">▶ 시작!</button>
+          <!-- legacy ▶ 시작! — 화면에서는 모드 버튼이 곧 시작(한 번 누름)이라 숨김. 기존 테스트·키 경로 호환용으로 DOM에는 유지 -->
+          <button id="btnStart" class="btn-arcade big hidden">▶ 시작!</button>
         </div>
       </div>
 
@@ -920,6 +929,8 @@
               <button class="onPickBtn" id="onPick-peach" data-char="peach">피치</button>
             </div>
             <div id="onRoomStatus" class="onStatus"></div>
+            <!-- 2026-12-31: 방 만들기/입장 후 → 통합 캐릭터 선택 화면(openSelect('online'))으로 캐릭터를 고른다 -->
+            <button id="btnOnlinePick" class="btn-arcade onPickBig">🧬 캐릭터 선택</button>
             <div class="rowBtns">
               <button id="btnOnlineStart" class="btn-arcade hidden">▶ 시작!</button>
               <button id="btnOnlineCancel" class="btn-arcade ghost">취소</button>
@@ -1815,6 +1826,8 @@ var I18N = {
     logoKo: '<span class="c1">젤리</span> <span class="c2">스파이크</span>',
     subtitle: '☀ 여름 바다 배구 대전 ☀',
     lblMode: '모드', mode1p: '1P vs AI', mode2p: '2P 친구 대전',
+    playHint: '모드를 고르면 캐릭터 선택으로 이동해요!',
+    onPickChar: '🧬 캐릭터 선택', onPickCharChange: '🧬 캐릭터 변경',
     lblAi: 'AI 난이도', aiEasy: '쉬움', aiNormal: '보통', aiHard: '고수',
     lblPts: '목표 점수', ptsN: '{n}점',
     btnStart: '▶ 시작!', btnHelpT: '? 조작법', helpClose: '알겠어!',
@@ -1901,6 +1914,8 @@ var I18N = {
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
     charTapSwitch: '눌러서 바꾸기', charTapPick: '카드를 눌러 선택',
     charBack: '◀ 돌아가기', charGo: '▶ 이 캐릭터로 시작!',
+    charGoOnline: '▶ 이 캐릭터로 결정!', charHintOnline: '◀ ▶ 로 캐릭터를 넘겨보고 [이 캐릭터로 결정!] — 상대에게는 공개되지 않아요!',
+    charSlotP1Online: 'P1 · 온라인', charSlotP2Online: 'P2 · 온라인',
     charHint: '◀ ▶ 로 캐릭터를 넘겨보고 [이 캐릭터 선택!]을 눌러 고르세요! (같은 캐릭터끼리도 대전 가능!)',
     charVs: 'vs', statSpd: '속도', statJmp: '점프', statPwr: '파워',
     pauseTitle: '일시정지', btnResume: '계속하기', btnQuit: '메인으로',
@@ -2021,6 +2036,8 @@ var I18N = {
     logoKo: '<span class="c1">Jelly</span> <span class="c2">Spike</span>',
     subtitle: '☀ Summer Beach Volleyball ☀',
     lblMode: 'Mode', mode1p: '1P vs AI', mode2p: '2P Friends',
+    playHint: 'Pick a mode → choose your jelly!',
+    onPickChar: '🧬 Pick Jelly', onPickCharChange: '🧬 Change Jelly',
     lblAi: 'AI Difficulty', aiEasy: 'Easy', aiNormal: 'Normal', aiHard: 'Hard',
     lblPts: 'Target Score', ptsN: '{n} pts',
     btnStart: '▶ PLAY', btnHelpT: '? Controls', helpClose: 'Got it!',
@@ -2104,6 +2121,8 @@ var I18N = {
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
     charTapSwitch: 'Tap to switch', charTapPick: 'Tap a card to pick',
     charBack: '◀ Back', charGo: '▶ PLAY!',
+    charGoOnline: '▶ LOCK IN!', charHintOnline: 'Browse with ◀ ▶, then tap [LOCK IN!] — hidden from your opponent until the match!',
+    charSlotP1Online: 'P1 · Online', charSlotP2Online: 'P2 · Online',
     charHint: 'Browse with ◀ ▶, then tap [SELECT JELLY!] to pick for P1 · P2 (mirror matches are allowed!)',
     charVs: 'vs', statSpd: 'SPD', statJmp: 'JMP', statPwr: 'PWR',
     pauseTitle: 'Paused', btnResume: 'Resume', btnQuit: 'Title',
@@ -2929,6 +2948,8 @@ function selectBrowseIndex(id) {
 }
 // 2026-12-31: read-only 캐릭터 도감 (main-screen 캐릭터 card). 'start' = the real picker.
 function selPreview() { return !!(G && G.screen === 'select' && G.selMode === 'preview'); }
+// 2026-12-31 (online character select): 초대코드 대전 방 안에서 여는 통합 캐릭터 선택 — own slot 만 편집하고 상대 slot 은 숨김
+function selOnline() { return !!(G && G.screen === 'select' && G.selMode === 'online'); }
 // bottom row: picker = [◀ 돌아가기][▶ 경기 시작] · 도감(preview) = [◀ 돌아가기] centred (no ▶ 경기 시작 button)
 function selectBackRect(lay) {
   if (!selPreview()) return lay.back;
@@ -2950,7 +2971,7 @@ function selectHitTest(vx, vy, lay) {
   if (!pv) {
     // picker-only controls: P1/P2 slot panels · blind toggle · ▶ 경기 시작 (hidden + hit-test ignored in 도감)
     for (i = 0; i < lay.panels.length; i++) if (inRect(vx, vy, lay.panels[i])) return { type: 'panel', slot: lay.panels[i].slot };
-    if (lay.blind && inRect(vx, vy, lay.blind)) return { type: 'blind' };
+    if (!selOnline() && lay.blind && inRect(vx, vy, lay.blind)) return { type: 'blind' };   // 2026-12-31: 온라인 선택에는 블라인드 토글이 없다(상대는 항상 숨김)
     if (inRect(vx, vy, lay.go)) return { type: 'go' };
   }
   if (inRect(vx, vy, selectBackRect(lay))) return { type: 'back' };
@@ -2978,6 +2999,7 @@ function selectPickCurrent() {
   if (selPreview()) return false;                  // 도감(preview) is read-only — never commits a pick
   var id = ROSTER[clamp((G.selBrowse | 0), 0, ROSTER.length - 1)].id;
   if (!ROSTER_BY_ID[id]) return false;
+  if (selOnline()) return onlinePickChar(id);      // 2026-12-31 온라인 캐릭터 선택: own slot 적용 + 기존 lock 메시지 그대로
   if (blindActive()) {
     var slot = G.blindStage < 2 ? G.blindStage : G.pickSlot;
     setCharacter(slot, id);
@@ -3035,17 +3057,21 @@ var REVEAL_DUR = 1.0;            // VS reveal flash lifetime before the first se
 function blindActive() {
   if (typeof G === 'undefined' || !G) return false;
   if (G.screen !== 'select' || G.mode !== '2p') return false;
-  if (G.selMode === 'preview') return false;   // 도감(preview) is read-only: no blind pick sequence / toggle
+  if (G.selMode === 'preview' || G.selMode === 'online') return false;   // 도감(preview) · 온라인 캐릭터 선택: no blind pick sequence / toggle
   if (G.blindPref === '0') return false;
   return true;
 }
 function selectSlotMasked(slot) {
+  if (selOnline()) return slot !== onlineSide();   // 온라인: 상대 픽은 항상 숨김(❓/🔒) — 매치 시작 공개(pickLock→reveal→go) 전에는 절대 보이지 않는다
   if (!blindActive()) return false;
   if (G.blindStage === 0) return slot === 1;
   if (G.blindStage === 1) return slot === 0;
   return false;
 }
-function selectSlotLocked(slot) { return blindActive() && G.blindStage === 1 && slot === 0; }
+function selectSlotLocked(slot) {
+  if (selOnline()) return slot !== onlineSide() && !!(G.net && G.net.oppLocked);
+  return blindActive() && G.blindStage === 1 && slot === 0;
+}
 
 /* ---------------- pure ball predictor (used by AI + visual hints) ---------------- */
 // Simulates the ball forward (gravity, ceiling, walls, net box) and reports when it
@@ -3603,16 +3629,22 @@ function drawSkyLife(ctx, vw, t, pal) {
   if (lifeA > 0.02) {
     ctx.save();
     ctx.globalAlpha = lifeA;
-    for (var g = 0; g < 3; g++) {
-      var gs = vw + 120;
-      var gx = ((hash01(g * 7 + 2) * gs + t * (14 + g * 5)) % gs) - 60;
-      var gy = 96 + g * 34 + Math.sin(t * 0.9 + g * 2.1) * 9;
-      drawGull(ctx, gx, gy, 9 + g * 1.5, t * (7 + g) + g);
+    if (G.screen !== 'title') {   // v1.0.23: 타이틀에서는 픽셀 갈매기(drawTitleGulls)가 대신 날아간다
+      for (var g = 0; g < 3; g++) {
+        var gs = vw + 120;
+        var gx = ((hash01(g * 7 + 2) * gs + t * (14 + g * 5)) % gs) - 60;
+        var gy = 96 + g * 34 + Math.sin(t * 0.9 + g * 2.1) * 9;
+        drawGull(ctx, gx, gy, 9 + g * 1.5, t * (7 + g) + g);
+      }
     }
-    // little sailboat on the horizon
+    // little sailboat on the horizon — 2026-12-31: 배를 그려진 수평선 바로 위에 붙여 둔다 (예전 고정 y 306 은
+    //  오른쪽 파랑 파라솔 캐노피(상단 288)와 네트 테이프(310)와 같은 띠라서 파라솔 뒤로 숨곤 했다). 수평선은 화면 비율에 따라
+    //  움직이므로(bgBackdropGeom) 매 프레임 수평선에서 계산 → 어떤 비율에서도 파라솔·네트·소품과 겹치지 않는다.
+    var bgG = bgBackdropGeom(vw);
+    var hzY = Math.round(BG_HORIZON_Y * bgG.sc - bgG.cut);
     var bs = vw + 200;
     var bx = ((t * 9 + 260) % bs) - 100;
-    drawBoat(ctx, bx, 306 + Math.sin(t * 1.4) * 1.2, t);
+    drawBoat(ctx, bx, hzY + 1 + Math.sin(t * 1.4) * 1.2, t);
     ctx.restore();
     ctx.globalAlpha = 1;
   }
@@ -3673,6 +3705,427 @@ function drawSeaSparkle(ctx, vw, t, dim) {
     ctx.strokeStyle = 'rgba(255,255,255,' + (k2 * (0.35 + 0.25 * Math.sin(t * 2 + k))).toFixed(2) + ')';
     ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(wx - 26, wy); ctx.quadraticCurveTo(wx, wy - 5, wx + 26, wy); ctx.stroke();
+  }
+}
+
+/* ============================================================
+   v1.0.23 TITLE BEACH LIFE — 타이틀 화면(G.screen === 'title') 전용 해변 꾸미기
+   · 소품: 왼쪽(빨강·흰 파라솔 + 아이스박스 + 나무 서핑보드 + 조개 2) · 오른쪽(파랑·흰 파라솔 + 아이스박스 + 돌돌 만 비치매트)
+   · 생명체: 아기 빨간 게(산책·집게 까닥) · 구경하는 미니 젤리 4마리 · 픽셀 갈매기 3 · 수면 반짝임
+   · 전부 캔버스 드로잉 + 기존 젤리 얼굴 아트(drawJellyFace) 재사용 — 이미지 에셋 0
+   · 정적 소품은 레이아웃 + 시간대(0.02 양자화)마다 오프스크린 캔버스에 1회 합성 후 1:1 블릿 (bgCache 와 같은 기법)
+   · drawWorld 안에서 titleScr 일 때만 호출 → 실제 경기 코트·FPS 영향 0
+   ============================================================ */
+var titlePropCv = null, titlePropCtx = null, titlePropKey = '';
+// 시간대(낮/노을/밤/새벽)에 맞춰 소품 색을 은은하게 물들이는 헬퍼 — 밤에는 남색으로 가라앉고 노을에는 따뜻하게
+function titleMoodColor(hex, pal) {
+  var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+  if (pal) {
+    var k = clamp(pal.night || 0, 0, 1) * 0.52;
+    r += (20 - r) * k; g += (28 - g) * k; b += (74 - b) * k;
+    var s = clamp(pal.sunset || 0, 0, 1) * 0.24;
+    r += (255 - r) * s; g += (150 - g) * s; b += (96 - b) * s;
+    var d = clamp(pal.dawn || 0, 0, 1) * 0.14;
+    r += (255 - r) * d; g += (172 - g) * d; b += (186 - b) * d;
+  }
+  return 'rgb(' + Math.round(clamp(r, 0, 255)) + ',' + Math.round(clamp(g, 0, 255)) + ',' + Math.round(clamp(b, 0, 255)) + ')';
+}
+function titleDrawParasol(c, cx, topY, botY, halfW, colA, colB, pal, poleBaseY) {
+  var line = titleMoodColor('#3a2333', pal);
+  var N = 6, sw = (halfW * 2) / N, i;
+  var domeH = botY - topY;
+  var shY = botY - domeH * 0.65;    // shoulder control y — proportional to the canopy height so the wide left (halfW 78) and small right (halfW 48) domes share one plump shape
+  var ctrlX = halfW * 0.56;         // apex-side control x
+  // sand shadow under the pole (scales with the canopy width so the smaller right parasol keeps a tidy shadow)
+  c.fillStyle = titleMoodColor('#5b3a18', pal); c.globalAlpha = 0.20;
+  c.beginPath(); c.ellipse(cx, poleBaseY + 4, Math.max(30, halfW * 0.74), Math.max(4.5, halfW * 0.115), 0, 0, TAU); c.fill();
+  c.globalAlpha = 1;
+  // pole (outline + cream core)
+  c.fillStyle = line; c.fillRect(cx - 4, botY - 4, 8, poleBaseY - botY + 4);
+  c.fillStyle = titleMoodColor('#f2e6cf', pal); c.fillRect(cx - 2, botY - 4, 4, poleBaseY - botY + 2);
+  function dome() {
+    c.beginPath();
+    c.moveTo(cx - halfW, botY);
+    c.bezierCurveTo(cx - halfW, shY, cx - ctrlX, topY, cx, topY);
+    c.bezierCurveTo(cx + ctrlX, topY, cx + halfW, shY, cx + halfW, botY);
+    c.closePath();
+  }
+  // curved-rib gores — 2026-12-31: 예전 직선 삼각형 조각은 돔 곡선보다 안쪽이라 캐노피 양쪽 아래 모서리에 빈 주머니(배경이 비침)가
+  // 생겼다. 이제 f∈[-1,1] 경계 리브는 돔 반쪽 곡선을 수평 방향으로 f배 한 바로 그 곡선이다 → 바깥 리브(f=±1)가 돔 외곽선과
+  // 정확히 포개져 스트라이프가 모서리까지 빈틈없이 채워지고, 리브 자체도 돔을 따라 함께 굽는다.
+  function ribDown(f) { c.bezierCurveTo(cx + f * ctrlX, topY, cx + f * halfW, shY, cx + f * halfW, botY); }
+  function ribUp(f) { c.bezierCurveTo(cx + f * halfW, shY, cx + f * ctrlX, topY, cx, topY); }
+  c.save();
+  dome();
+  c.clip();
+  // base coat in the light stripe colour first → zero hairline seams between neighbouring gores
+  c.fillStyle = titleMoodColor(colB, pal);
+  c.fillRect(cx - halfW - 2, topY - 2, halfW * 2 + 4, domeH + 6);
+  for (i = 0; i < N; i += 2) {                      // even gores = accent colour, odd gores keep the base coat
+    var fL = -1 + (i * 2) / N, fR = fL + 2 / N;
+    c.beginPath();
+    c.moveTo(cx, topY);
+    ribDown(fR);
+    c.lineTo(cx + fL * halfW, botY);
+    ribUp(fL);
+    c.closePath();
+    c.fillStyle = titleMoodColor(colA, pal);
+    c.fill();
+  }
+  c.restore();
+  // scalloped rim (alternating stripe colours)
+  for (i = 0; i < N; i++) {
+    var sx = cx - halfW + (i + 0.5) * sw;
+    c.beginPath(); c.arc(sx, botY - 1, sw / 2, 0, PI);
+    c.fillStyle = titleMoodColor(i % 2 === 0 ? colA : colB, pal); c.fill();
+    c.lineWidth = 2; c.strokeStyle = line; c.stroke();
+  }
+  dome();
+  c.lineWidth = 2.4; c.strokeStyle = line; c.stroke();
+  // finial knob
+  c.beginPath(); c.arc(cx, topY - 3, 4.2, 0, TAU);
+  c.fillStyle = titleMoodColor('#ffd94a', pal); c.fill();
+  c.lineWidth = 2; c.strokeStyle = line; c.stroke();
+}
+function titleDrawIcebox(c, x, y, w, h, pal) {
+  var line = titleMoodColor('#3a2333', pal);
+  c.fillStyle = titleMoodColor('#4a2c10', pal); c.globalAlpha = 0.18;
+  c.beginPath(); c.ellipse(x + w / 2, y + h + 2, w * 0.55, 5, 0, 0, TAU); c.fill();
+  c.globalAlpha = 1;
+  roundRect(c, x, y, w, h, 5);
+  c.fillStyle = titleMoodColor('#f7f2e7', pal); c.fill();
+  c.lineWidth = 2.2; c.strokeStyle = line; c.stroke();
+  // blue lid
+  roundRect(c, x, y, w, h * 0.40, 4);
+  c.fillStyle = titleMoodColor('#58a8e0', pal); c.fill();
+  c.lineWidth = 2; c.strokeStyle = line; c.stroke();
+  c.fillStyle = titleMoodColor('#bfe6ff', pal); c.fillRect(x + 5, y + 4, w * 0.34, 3);
+  // latch + side handle
+  c.fillStyle = titleMoodColor('#ffd94a', pal); c.fillRect(x + w / 2 - 3, y + h * 0.32, 6, 6);
+  c.strokeStyle = line; c.lineWidth = 1.4; c.strokeRect(x + w / 2 - 3, y + h * 0.32, 6, 6);
+  c.beginPath(); c.arc(x + w - 3, y + h * 0.66, 4, -PI / 2, PI / 2);
+  c.lineWidth = 2; c.strokeStyle = line; c.stroke();
+}
+function titleDrawSurfboard(c, cx, cy, len, wid, ang, pal) {
+  var line = titleMoodColor('#3f2716', pal);
+  c.save(); c.translate(cx, cy); c.rotate(ang);
+  c.fillStyle = titleMoodColor('#4a2c10', pal); c.globalAlpha = 0.16;
+  c.beginPath(); c.ellipse(2, len * 0.47, wid * 0.55, 5, 0.2, 0, TAU); c.fill();
+  c.globalAlpha = 1;
+  c.beginPath(); c.ellipse(0, 0, wid / 2, len / 2, 0, 0, TAU);
+  c.fillStyle = titleMoodColor('#e9b96e', pal); c.fill();
+  c.lineWidth = 2.4; c.strokeStyle = line; c.stroke();
+  c.beginPath(); c.ellipse(0, 0, wid / 2 - 4.5, len / 2 - 7, 0, 0, TAU);
+  c.fillStyle = titleMoodColor('#fbe8c2', pal); c.fill();
+  c.beginPath(); c.moveTo(0, -len / 2 + 5); c.lineTo(0, len / 2 - 5);
+  c.lineWidth = 1.8; c.strokeStyle = titleMoodColor('#b9772f', pal); c.stroke();
+  c.beginPath(); c.moveTo(-wid / 2 + 1, len * 0.22); c.lineTo(-wid / 2 - 5, len * 0.34); c.lineTo(-wid / 2 + 1, len * 0.40); c.closePath();
+  c.fillStyle = titleMoodColor('#e9b96e', pal); c.fill(); c.lineWidth = 1.6; c.strokeStyle = line; c.stroke();
+  c.restore();
+}
+function titleDrawShell(c, x, y, s, colHex, pal) {
+  var line = titleMoodColor('#7c5a48', pal);
+  c.save(); c.translate(x, y);
+  c.beginPath();
+  c.moveTo(-s, 2);
+  c.quadraticCurveTo(-s, -s * 1.15, 0, -s * 1.2);
+  c.quadraticCurveTo(s, -s * 1.15, s, 2);
+  c.quadraticCurveTo(0, s * 0.55, -s, 2);
+  c.closePath();
+  c.fillStyle = titleMoodColor(colHex, pal); c.fill();
+  c.lineWidth = 1.6; c.strokeStyle = line; c.stroke();
+  for (var i = -1; i <= 1; i++) {
+    c.beginPath(); c.moveTo(0, s * 0.25); c.lineTo(i * s * 0.62, -s * 1.02);
+    c.lineWidth = 1.2; c.strokeStyle = line; c.stroke();
+  }
+  c.restore();
+}
+function titleDrawBeachMat(c, x, y, w, h, pal) {
+  var line = titleMoodColor('#3a2333', pal);
+  c.fillStyle = titleMoodColor('#4a2c10', pal); c.globalAlpha = 0.16;
+  c.beginPath(); c.ellipse(x + w / 2, y + h + 1, w * 0.52, 4.5, 0, 0, TAU); c.fill();
+  c.globalAlpha = 1;
+  // flat unrolled tail with stripes
+  roundRect(c, x, y + 2, w - h * 0.7, h - 4, 4);
+  c.fillStyle = titleMoodColor('#f4e9d2', pal); c.fill();
+  c.lineWidth = 2; c.strokeStyle = line; c.stroke();
+  for (var i = 0; i < 4; i++) {
+    c.fillStyle = titleMoodColor(i % 2 ? '#ff8a7a' : '#f4e9d2', pal);
+    c.fillRect(x + 8 + i * 13, y + 5, 7, h - 10);
+  }
+  // rolled end (spiral)
+  var rx = x + w - h * 0.5, ry = y + h / 2, rr = h / 2;
+  c.beginPath(); c.arc(rx, ry, rr, 0, TAU);
+  c.fillStyle = titleMoodColor('#f4e9d2', pal); c.fill();
+  c.lineWidth = 2.2; c.strokeStyle = line; c.stroke();
+  c.beginPath(); c.arc(rx, ry, rr * 0.62, 0.4, 5.2);
+  c.lineWidth = 1.6; c.strokeStyle = titleMoodColor('#e2705f', pal); c.stroke();
+  c.beginPath(); c.arc(rx, ry, rr * 0.26, 1.2, 6.4);
+  c.lineWidth = 1.4; c.strokeStyle = line; c.stroke();
+}
+// 정적 소품 전체 합성 — vw 기준 좌표 (모바일 844×390 → vw≈1168.6 · 16:9 데스크톱 → vw=960 모두 버튼과 겹침 0)
+function drawTitlePropsShapes(c, vw, pal) {
+  var rcx = vw - 72;                       // 오른쪽 파라솔 기둥 x (소다의 우측 대기·채이스 동선과 분리 · ? 조작법 버튼 위 14px 여유)
+  c.fillStyle = titleMoodColor('#5c3a18', pal); c.globalAlpha = 0.13;
+  c.beginPath(); c.ellipse(112, 514, 104, 19, 0, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(rcx - 40, 506, 84, 14, 0, 0, TAU); c.fill();
+  c.globalAlpha = 1;
+  // ---- 왼쪽: 빨강·흰 파라솔 + 아이스박스 + 나무 서핑보드 + 작은 조개 2개 ----
+  titleDrawParasol(c, 112, 384, 436, 78, '#e8504f', '#fff6ea', pal, 498);
+  titleDrawIcebox(c, 34, 474, 54, 28, pal);
+  titleDrawSurfboard(c, 164, 492, 88, 26, -0.30, pal);
+  titleDrawShell(c, 208, 522, 6.5, '#fff0dc', pal);
+  titleDrawShell(c, 228, 513, 5.0, '#ffd6cc', pal);
+  // ---- 오른쪽: 파랑·흰 파라솔 + 아이스박스 + 돌돌 만 비치매트 ----
+  // 2026-12-31 (위치 미세 조정): 더 오른쪽·위·작게. 캐노피(리본 포함 하단 361.7)를 소다 머리끝(스프라이트 top 364)보다 위로 올려
+  //  우측 대기·채이스 중에도 캐노피↔소다 겹침 0 — 기둥만 아래로 내린다. 기둥 vw-72 · 반폭 48 · 캐노피 297~345 · 기둥 바닥 444 (? 조작법 버튼 top 458 · 14px 여유)
+  titleDrawParasol(c, rcx, 297, 345, 48, '#3f8fe0', '#f4fbff', pal, 444);
+  titleDrawIcebox(c, rcx - 124, 470, 46, 24, pal);
+  titleDrawBeachMat(c, rcx - 160, 502, 86, 19, pal);
+}
+// 오프스크린 캐시: bgCacheCv 와 같은 요령 — (W×H, vw, 0.02 양자화된 시간대) 키가 바뀔 때만 다시 합성
+function drawTitleProps(ctx, vw, pal) {
+  var W = (pctx && pctx.canvas) ? pctx.canvas.width : 0;
+  var H = (pctx && pctx.canvas) ? pctx.canvas.height : 0;
+  if (W > 0 && H > 0) {
+    var qN = Math.round(clamp(pal.night || 0, 0, 1) * 50) / 50;
+    var qS = Math.round(clamp(pal.sunset || 0, 0, 1) * 50) / 50;
+    var qD = Math.round(clamp(pal.dawn || 0, 0, 1) * 50) / 50;
+    var key = W + 'x' + H + '|' + vw.toFixed(2) + '|' + qN + '|' + qS + '|' + qD;
+    if (!titlePropCv && typeof document !== 'undefined' && document.createElement) {
+      titlePropCv = document.createElement('canvas');
+      titlePropCtx = titlePropCv.getContext('2d');
+    }
+    if (titlePropCv && titlePropCtx) {
+      if (titlePropKey !== key) {
+        if (titlePropCv.width !== W) titlePropCv.width = W;
+        if (titlePropCv.height !== H) titlePropCv.height = H;
+        titlePropKey = key;
+        var c = titlePropCtx;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalAlpha = 1;
+        try { c.clearRect(0, 0, W, H); } catch (eTp) {}
+        c.setTransform(W / vw, 0, 0, H / VH, 0, 0);
+        drawTitlePropsShapes(c, vw, { night: qN, sunset: qS, dawn: qD });
+        c.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      var prevSm = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(titlePropCv, 0, 0, vw, VH);
+      ctx.imageSmoothingEnabled = prevSm;
+      return;
+    }
+  }
+  drawTitlePropsShapes(ctx, vw, pal);
+}
+// 아기 빨간 게 — 좌측 하단 모래 위를 천천히 왕복 산책 (▶ 플레이 버튼 왼쪽 여유 공간 안에서만)
+// 타이틀 전용 모래 먼지 — Math.random(rnd)을 쓰지 않는 결정론적 스폰 → 실경기 난수 흐름을 건드리지 않는다
+function spawnTitleDust(x, y, n, dir, seed) {
+  for (var i = 0; i < n; i++) {
+    var h = seed * 7.13 + i * 3.71;
+    addPart({
+      type: 'dust',
+      x: x + (hash01(h + 0.3) * 20 - 10), y: y - hash01(h + 1.7) * 6,
+      vx: (hash01(h + 2.9) * 180 - 90) + (dir || 0) * 70, vy: -(hash01(h + 4.1) * 70 + 20),
+      g: 140, drag: 1.5, life: 0.30 + hash01(h + 5.3) * 0.26, max: 0.56,
+      size: 4 + hash01(h + 6.7) * 5, grow: true,
+      color: i % 2 ? 'rgba(250,226,170,0.9)' : 'rgba(232,190,118,0.9)'
+    });
+  }
+}
+function titleCrabPos(t) {
+  var hi = clamp(G.vw / 2 - 204, 250, 380);   // 집게 끝까지 닿아도 ▶ 플레이(왼쪽 412)와 7px 이상 여유
+  var lo = Math.min(262, hi - 34);
+  var span = Math.max(20, hi - lo), half = span / 16;   // 16 px/s 산책
+  var u = ((t % (half * 2)) + half * 2) % (half * 2);
+  if (u < half) return { x: lo + (u / half) * span, dir: 1 };
+  return { x: hi - ((u - half) / half) * span, dir: -1 };
+}
+// (검증·하네스용) 타이틀 꾸미기 요소들의 가상좌표 바운딩 박스 — DOM 버튼과 겹침 0 을 수치로 확인한다
+function titlePropsRects(vw) {
+  var rcx = vw - 72;
+  var crabHi = clamp(vw / 2 - 204, 250, 380), crabLo = Math.min(262, crabHi - 34);
+  var cheer = titleCheerLayout(vw);
+  return [
+    { name: 'parasolL_canopy', l: 34, t: 376, r: 190, b: 450 },
+    { name: 'parasolL_pole', l: 106, t: 436, r: 118, b: 499 },
+    { name: 'iceboxL', l: 34, t: 474, r: 88, b: 502 },
+    { name: 'surfboardL', l: 138, t: 446, r: 190, b: 538 },
+    { name: 'shell1', l: 201, t: 515, r: 215, b: 528 },
+    { name: 'shell2', l: 223, t: 508, r: 233, b: 518 },
+    { name: 'crab', l: crabLo - 27, t: 495, r: crabHi + 27, b: 533 },
+    { name: 'cheer1', l: cheer[0].x - 19.5, t: GT_CHEER_TOP, r: cheer[0].x + 19.5, b: GROUNDY + 8 },
+    { name: 'cheer2', l: cheer[1].x - 19.5, t: GT_CHEER_TOP, r: cheer[1].x + 19.5, b: GROUNDY + 8 },
+    { name: 'cheer3', l: cheer[2].x - 19.5, t: GT_CHEER_TOP, r: cheer[2].x + 19.5, b: GROUNDY + 8 },
+    { name: 'cheer4', l: cheer[3].x - 19.5, t: GT_CHEER_TOP, r: cheer[3].x + 19.5, b: GROUNDY + 8 },
+    { name: 'parasolR_canopy', l: rcx - 49, t: 289, r: rcx + 49, b: 362 },
+    { name: 'parasolR_pole', l: rcx - 5, t: 341, r: rcx + 5, b: 444 },
+    { name: 'iceboxR', l: rcx - 124, t: 470, r: rcx - 78, b: 494 },
+    { name: 'matR', l: rcx - 160, t: 502, r: rcx - 74, b: 521 }
+  ];
+}
+var GT_CHEER_TOP = GROUNDY - 38;   // 미니 젤리 머리 끝(잎·왕관 장식 포함) 대략
+// 2026-12-31: 구경 젤리 2마리 → 4마리 (왼쪽 무리 2 + 오른쪽 무리 2).
+// 왼쪽 무리 = [데모 P1 홈 몸통 오른끝 … ⚡ 튜토리얼 버튼 왼쪽], 오른쪽 무리 = [튜토리얼 버튼 오른쪽 … 데모 P2 홈 몸통 왼끝] 사이의 빈 모래밭에
+// 가운데 정렬로 앉힌다. 타이틀 관전 데모는 하드 AI 라서 홈(서브 대기) 자리(중앙 ± 0.44C)에 오래 머물기 때문에, 그 몸통 반폭(PW/2)을
+// 피해 두면 폰 가로(844×390, vw 1168.6)에서는 홈 자리와 한 번도 겹치지 않는다. 간격은 빈 구간이 넓으면 44, 좁으면(16:9, vw 960)
+// 배지가 살짝 닿을 정도로만 좁혀서 두 마리가 버튼·홈 자리 밖을 벗어나지 않게 한다.
+function titleCheerLayout(vw) {
+  var r = 15.5, C = vw / 2, half = 19.5;
+  var homeFrac = (typeof AI_CFG !== 'undefined' && AI_CFG && AI_CFG.hard && AI_CFG.hard.home) || 0.44;   // AI_CFG.hard.home
+  var gapL0 = C - C * homeFrac + PW / 2, gapL1 = C - 118;      // 왼쪽 빈 구간 (데모 P1 홈 몸통 끝 → 튜토리얼 버튼 왼쪽)
+  var gapR0 = C + 118, gapR1 = C + C * homeFrac - PW / 2;      // 오른쪽 빈 구간 (튜토리얼 버튼 오른쪽 → 데모 P2 홈 몸통 끝)
+  var gapW = Math.min(gapL1 - gapL0, gapR1 - gapR0);
+  var sp = clamp(gapW - 2 * half - 1, 30, 44);                 // 두 마리 중심 간격
+  var pairW = sp + 2 * half;
+  function pair(g0, g1) {
+    var mid = (g0 + g1) / 2;
+    if (g1 - g0 > pairW) mid = clamp(mid, g0 + pairW / 2, g1 - pairW / 2);   // 구간 안에 들어오면 가운데 정렬
+    return [{ x: mid - sp / 2, r: r }, { x: mid + sp / 2, r: r }];
+  }
+  var L = pair(gapL0, gapL1), R = pair(gapR0, gapR1);
+  return [L[0], L[1], R[0], R[1]];
+}
+function drawTitleCrab(ctx, vw, t, pal) {
+  var pos = titleCrabPos(t);
+  var x = pos.x, dir = pos.dir, baseY = 529;
+  var line = titleMoodColor('#4a1614', pal);
+  var red = titleMoodColor('#e2483c', pal), redHi = titleMoodColor('#ff8168', pal), redLo = titleMoodColor('#b62f2a', pal);
+  var walk = t * 9.5, step = Math.sin(walk), bob = Math.abs(step) * 1.6;
+  var pinch = 0.5 + 0.5 * Math.sin(t * 7.2);
+  ctx.fillStyle = 'rgba(70,40,14,0.24)';
+  ctx.beginPath(); ctx.ellipse(x, baseY + 1, 20, 4.5, 0, 0, TAU); ctx.fill();
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(baseY - bob));
+  ctx.scale(dir, 1);
+  // 다리 3쌍 (교대로 살짝 들썩)
+  ctx.strokeStyle = line; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  for (var side = -1; side <= 1; side += 2) {
+    for (var i = 0; i < 3; i++) {
+      var lift = ((i % 2 === 0) === (step > 0)) ? Math.max(0, step) * 2.6 : 0;
+      var lx = side * (10 + i * 4), ly = -6 - lift;
+      ctx.beginPath(); ctx.moveTo(lx, -8); ctx.lineTo(lx + side * 4, ly + 1); ctx.lineTo(lx + side * 3, 1); ctx.stroke();
+    }
+  }
+  // 집게 2개 (까닥까닥)
+  for (var cs = -1; cs <= 1; cs += 2) {
+    var armX = cs * 17, armY = -22 + Math.sin(t * 5.4 + cs) * 1.2;
+    ctx.strokeStyle = line; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(cs * 11, -14); ctx.lineTo(armX, armY + 2); ctx.stroke();
+    ctx.strokeStyle = red; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(cs * 11, -14); ctx.lineTo(armX, armY + 2); ctx.stroke();
+    var open = 1.6 + pinch * 3.4;
+    ctx.fillStyle = red; ctx.strokeStyle = line; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(armX + cs * 3, armY - 2 - open * 0.5, 5.6, 3.1, cs * (-0.55 - pinch * 0.35), 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(armX + cs * 3, armY + 2 + open * 0.5, 5.6, 3.1, cs * (0.55 + pinch * 0.35), 0, TAU); ctx.fill(); ctx.stroke();
+  }
+  // 몸통
+  roundRect(ctx, -15, -22, 30, 20, 9);
+  ctx.fillStyle = red; ctx.fill();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = line; ctx.stroke();
+  ctx.fillStyle = redHi;
+  ctx.beginPath(); ctx.ellipse(-6, -17, 6.5, 2.6, -0.2, 0, TAU); ctx.fill();
+  ctx.fillStyle = redLo; ctx.fillRect(-1, -21, 2, 17);
+  // 눈꼬리 + 눈 + 웃는 입
+  for (var e = -1; e <= 1; e += 2) {
+    ctx.strokeStyle = line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(e * 6, -21); ctx.lineTo(e * 6, -27); ctx.stroke();
+    ctx.beginPath(); ctx.arc(e * 6, -29, 3.4, 0, TAU);
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(e * 6 + 1.2, -29, 1.5, 0, TAU); ctx.fillStyle = '#2a1b3d'; ctx.fill();
+  }
+  ctx.strokeStyle = line; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(0, -12, 4.2, PI * 0.15, PI * 0.85); ctx.stroke();
+  ctx.restore();
+}
+// 코트 라인 뒤에서 구경하는 미니 젤리 4마리 (현재 대결 캐릭터 2마리를 뺀 나머지 4종 — 기본 베리·말차·포도·피치, ~0.55× 크기)
+// → 대결 중인 2마리와 합쳐 6종 젤리가 모두 타이틀 화면에 등장한다.
+function titleCheerIds() {
+  var a = (P[0] && P[0].char) ? P[0].char : DEFAULT_P1;
+  var b = (P[1] && P[1].char) ? P[1].char : DEFAULT_P2;
+  var order = ['berry', 'matcha', 'grape', 'peach', 'lemong', 'soda'], out = [];
+  for (var i = 0; i < order.length && out.length < 4; i++) { if (order[i] !== a && order[i] !== b) out.push(order[i]); }
+  return out;
+}
+function drawTitleCheerJellies(ctx, vw, t) {
+  var ids = titleCheerIds();
+  var b = G.ball, bx = b ? b.x : vw * 0.5;
+  var r = 15.5, baseY = GROUNDY - r + 4;
+  var lay = titleCheerLayout(vw);            // [왼쪽 2마리, 오른쪽 2마리] — 버튼·홈 자리 밖 빈 모래밭 (titleCheerLayout 참고)
+  for (var i = 0; i < lay.length && i < ids.length; i++) {
+    var R = rosterOf(ids[i]);
+    if (!R) continue;
+    var cx = lay[i].x;
+    var hop = Math.abs(Math.sin(t * 3.1 + i * 1.9));
+    var by = baseY - hop * 2.6;
+    var lean = clamp((bx - cx) / 360, -1, 1) * 2.0;   // 공 쪽으로 살짝 기웃
+    ctx.fillStyle = 'rgba(70,40,14,' + (0.22 - hop * 0.08).toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(cx, GROUNDY + 4, r * 1.0, 4.0, 0, 0, TAU); ctx.fill();
+    ctx.save();
+    ctx.translate(Math.round(lean), 0);
+    var cheer = hop > 0.55 || (b && b.y < 250);
+    drawJellyFace(ctx, cx, by, r, R, t, cheer ? 'happy' : 'normal', i + 1);
+    ctx.restore();
+    if (hop > 0.82) {
+      var sa = t * 5 + i * 2;
+      drawStar(ctx, cx + Math.cos(sa) * (r + 8), by - r * 0.7 + Math.sin(sa) * 4, 3.2, 1.4, 4, '#fff6b0', null);
+    }
+  }
+}
+// 하늘을 부드럽게 날아가는 픽셀 갈매기 (도트 블록 3포즈 날갯짓)
+function titleDrawPixelGull(ctx, x, y, u, phase, col, alpha) {
+  var f = Math.sin(phase);
+  var pose = f < -0.35 ? 0 : (f < 0.35 ? 1 : 2);
+  var X = Math.round(x), Y = Math.round(y), U = Math.round(u);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = col;
+  ctx.fillRect(X, Y, U * 2, U);                      // 몸통
+  ctx.fillRect(X + U * 2, Y - U, U, U);              // 머리
+  if (pose === 0) {                                   // 날개 위로 (∧)
+    ctx.fillRect(X - U * 2, Y - U, U * 2, U);
+    ctx.fillRect(X - U * 3, Y - U * 2, U, U);
+    ctx.fillRect(X + U * 2, Y - U * 2, U * 2, U);
+    ctx.fillRect(X + U * 4, Y - U * 3, U, U);
+  } else if (pose === 1) {                            // 활공 (─)
+    ctx.fillRect(X - U * 3, Y, U * 3, U);
+    ctx.fillRect(X + U * 3, Y, U * 3, U);
+  } else {                                            // 날개 아래로 (∨)
+    ctx.fillRect(X - U * 2, Y + U, U * 2, U);
+    ctx.fillRect(X - U * 3, Y + U * 2, U, U);
+    ctx.fillRect(X + U * 2, Y + U, U * 2, U);
+    ctx.fillRect(X + U * 4, Y + U * 2, U, U);
+  }
+  ctx.restore();
+}
+function drawTitleGulls(ctx, vw, t, pal) {
+  var w = kstBackdropWeights(pal.hour);
+  var a = clamp(1 - w.night * 0.88, 0, 1) * 0.82;
+  if (a < 0.03) return;
+  var col = titleMoodColor(w.sunset > 0.5 ? '#5c3d52' : '#35485f', pal);
+  for (var g = 0; g < 3; g++) {
+    var span = vw + 140;
+    var gx = ((hash01(g * 5.3 + 1.7) * span + t * (17 + g * 6)) % span) - 70;
+    var gy = 88 + g * 30 + Math.sin(t * 0.8 + g * 2.3) * 10;
+    titleDrawPixelGull(ctx, gx, gy, 1.9 + g * 0.25, t * (6.2 + g * 0.9) + g * 1.4, col, a);
+  }
+}
+// 바다 수면 반짝임 — 작은 십자 글린트 12개 (1프레임에 fillRect 24개뿐, 저사양 부담 최소)
+function drawTitleSeaGlints(ctx, vw, t, pal) {
+  var bw = kstBackdropWeights(pal.hour);
+  var dim = clamp(1 - 0.45 * bw.night, 0, 1);
+  for (var i = 0; i < 12; i++) {
+    var x = hash01(i * 7.31 + 2.1) * vw;
+    var y = 294 + hash01(i * 3.77 + 5.3) * 96;
+    var tw = Math.sin(t * (1.6 + hash01(i * 2.3) * 2.2) + i * 1.9);
+    if (tw <= 0.55) continue;
+    var k = (tw - 0.55) / 0.45;
+    var al = clamp(k * k * 0.85 * dim, 0, 1);
+    if (al < 0.03) continue;
+    var L = 3 + Math.round(k * 4);
+    ctx.fillStyle = (bw.sunset > 0.5 ? 'rgba(255,228,170,' : 'rgba(255,255,255,') + al.toFixed(3) + ')';
+    ctx.fillRect(Math.round(x - L), Math.round(y), L * 2 + 1, 1);
+    ctx.fillRect(Math.round(x), Math.round(y - Math.ceil(L / 2)), 1, L + 2);
   }
 }
 
@@ -4153,9 +4606,10 @@ function drawBall(ctx, b, t) {
   var skCol = b.skShot === 'thunder' ? '255,226,74' : (b.skShot === 'meteor' ? '255,90,60' : (b.skShot === 'shadow' ? '100,235,130' : (b.skShot === 'vortex' ? '176,120,255' : '')));
   for (i = 0; i < tl.length; i++) {
     var q = tl[i], a = (i + 1) / tl.length;
+    var titleTrail = G.screen === 'title' && !skCol;   // v1.0.23: 타이틀 관전 데모 — 더 길고 또렷한 흰색 모션 트레일
     ctx.beginPath();
-    ctx.arc(q.x, q.y, skCol ? BR * (0.45 + 0.75 * a) : BR * (0.35 + 0.55 * a), 0, TAU);
-    ctx.fillStyle = skCol ? 'rgba(' + skCol + ',' + (a * 0.55).toFixed(3) + ')' : (b.fiery > 0 ? 'rgba(' + fl.b + ',' + (a * 0.46).toFixed(3) + ')' : (tier > 0 ? 'rgba(' + tcol + ',' + (a * 0.42).toFixed(3) + ')' : 'rgba(255,255,255,' + (a * 0.20).toFixed(3) + ')'));
+    ctx.arc(q.x, q.y, skCol ? BR * (0.45 + 0.75 * a) : (titleTrail ? BR * (0.34 + 0.74 * a) : BR * (0.35 + 0.55 * a)), 0, TAU);
+    ctx.fillStyle = skCol ? 'rgba(' + skCol + ',' + (a * 0.55).toFixed(3) + ')' : (b.fiery > 0 ? 'rgba(' + fl.b + ',' + (a * 0.46).toFixed(3) + ')' : (tier > 0 ? 'rgba(' + tcol + ',' + (a * 0.42).toFixed(3) + ')' : (titleTrail ? 'rgba(255,255,255,' + (a * 0.58).toFixed(3) + ')' : 'rgba(255,255,255,' + (a * 0.20).toFixed(3) + ')')));
     ctx.fill();
   }
   ctx.save();
@@ -4515,7 +4969,7 @@ function drawSkillCutin(ctx, t) {
   var side = c.idx === 0 ? -1 : 1;
   if (viewMirrorOn()) side = -side;   // Beta 1.0.0: guest left-side view — own ultimates whip in from the guest's (left) side
   var slide = (1 - easeOutCubic(inK)) * side * 170;
-  var y = 106;   // clear of the scoreboard (was 78 → sat over its bottom edge)
+  var y = (G.screen === 'title') ? 212 : 106;   // clear of the scoreboard (was 78 → sat over its bottom edge) · 2026-12-31: 타이틀 데모에서는 커진 로고(하단 ~156) 아래로 내려 그린다
   ctx.save();
   ctx.font = 'bold ' + size + 'px Galmuri11, "Press Start 2P", sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4636,15 +5090,16 @@ function drawRallyRush(ctx, t) {
     var sc = lerp(0.62, 1, easeOutBack(clamp(age / 0.16, 0, 1)));
     var alpha = clamp(G.rallyPopT / 0.28, 0, 1);
     var cx = G.vw / 2;
+    var popY = (G.screen === 'title') ? 262 : 152;   // 2026-12-31: 타이틀 데모에서는 로고(하단 ~156) 아래·네트 깃발(294) 위로 내려 그린다
     ctx.save();
-    ctx.translate(cx, 152);
+    ctx.translate(cx, popY);
     ctx.scale(sc, sc);
     drawArcadeText(ctx, rallyPopupText(pn), 0, 0, curLang() === 'en' ? 40 : 46, rallyTierCol(pTier), alpha);
     ctx.restore();
     if (pTier >= 2) {
       for (var i = 0; i < 4; i++) {
         var a = t * 5 + i * TAU / 4;
-        drawStar(ctx, cx + Math.cos(a) * 200 * sc, 152 + Math.sin(a) * 26 * sc, 6 + 2 * Math.sin(t * 10 + i), 2.6, 5, pTier >= 3 ? '#ff9ac0' : '#ffc37a', null);
+        drawStar(ctx, cx + Math.cos(a) * 200 * sc, popY + Math.sin(a) * 26 * sc, 6 + 2 * Math.sin(t * 10 + i), 2.6, 5, pTier >= 3 ? '#ff9ac0' : '#ffc37a', null);
       }
     }
   }
@@ -5880,7 +6335,7 @@ function drawSelectPanel(ctx, pan, t) {
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = 'bold 14px Galmuri11, sans-serif';
   ctx.fillStyle = col;
-  var slotTxt = slot === 0 ? tr('charSlotP1') : (G.mode === '1p' ? tr('charSlotP2Ai') : tr('charSlotP2'));
+  var slotTxt = slot === 0 ? (selOnline() && onlineSide() !== 0 ? tr('charSlotP1Online') : tr('charSlotP1')) : (selOnline() ? (onlineSide() !== 1 ? tr('charSlotP2Online') : tr('charSlotP2')) : (G.mode === '1p' ? tr('charSlotP2Ai') : tr('charSlotP2')));
   ctx.fillText(slotTxt + (active ? '  ◀ ' + (slot === 0 ? tr('charPick0') : tr('charPick1')) : ''), x + 68, y + 14);
   ctx.font = 'bold 19px Galmuri11, sans-serif';
   ctx.fillStyle = '#ffffff';
@@ -6242,7 +6697,7 @@ function drawCharacterSelect(ctx, t) {
   ctx.fillStyle = 'rgba(6,22,44,0.82)'; ctx.fillRect(0, 0, G.vw, VH);
   drawArcadeText(ctx, tr(pvOnly ? 'charTitlePreview' : 'charTitle'), cx, 20, curLang() === 'en' ? 23 : 27, '#ffe066', 1);
   drawArchLegend(ctx, lay.legend);
-  if (!pvOnly && G.mode === '2p') drawBlindToggle(ctx, lay.blind);
+  if (!pvOnly && !selOnline() && G.mode === '2p') drawBlindToggle(ctx, lay.blind);
   if (!pvOnly) for (i = 0; i < lay.panels.length; i++) drawSelectPanel(ctx, lay.panels[i], t);
   // ◀ / ▶ arrows
   drawSelectArrow(ctx, lay.prev, '◀', cur > 0, t);
@@ -6266,10 +6721,10 @@ function drawCharacterSelect(ctx, t) {
   // 6-face quick-jump icon bar
   drawSelectFaceBar(ctx, lay, t, cur);
   drawSelectButton(ctx, selectBackRect(lay), tr('charBack'), false);
-  if (!pvOnly) drawSelectButton(ctx, lay.go, tr('charGo'), true);
-  // hint line (switches to the blind-pick sequence copy · the 도감 has its own hint)
+  if (!pvOnly) drawSelectButton(ctx, lay.go, tr(selOnline() ? 'charGoOnline' : 'charGo'), true);
+  // hint line (switches to the blind-pick sequence copy · the 도감 / 온라인 선택 has its own hint)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  var hint = blindActive() ? tr('blindHint') : (pvOnly ? tr('charHintPreview') : tr('charHint'));
+  var hint = blindActive() ? tr('blindHint') : (pvOnly ? tr('charHintPreview') : (selOnline() ? tr('charHintOnline') : tr('charHint')));
   setFitFont(ctx, hint, G.vw - 24, 12);
   ctx.fillStyle = 'rgba(235,248,255,0.88)';
   ctx.fillText(hint, cx, lay.hintY);
@@ -7475,13 +7930,18 @@ function drawWorld(ctx, t) {
   if (!mir) drawBackground(ctx, vw, t, bw);
   var nightArt = bw.night > 0.01 && bgNightReady && !!bgNightImg;
   var sunsetArt = bw.sunset > 0.01 && bgSunsetReady && !!bgSunsetImg;
+  var titleScr = G.screen === 'title';   // v1.0.23: 해변 꾸미기·생명체는 타이틀 화면 전용
   if ((bw.night > 0.01 && nightArt) || pal.dawn > 0.02) drawKstSky(ctx, vw, t, pal);
   drawSkyLife(ctx, vw, t, pal);
+  if (titleScr) drawTitleGulls(ctx, vw, t, pal);
   drawSeaSparkle(ctx, vw, t, clamp(1 - 0.55 * bw.night, 0, 1));
+  if (titleScr) drawTitleSeaGlints(ctx, vw, t, pal);
   // graceful fallback only if a genuine backdrop image failed to load
   if ((bw.night > 0.01 && !nightArt) || (bw.sunset > 0.01 && !sunsetArt)) drawKstTint(ctx, vw, pal);
   drawKstWater(ctx, vw, t, pal);
+  if (titleScr) drawTitleCheerJellies(ctx, vw, t);   // 코트 라인 뒤에서 구경하는 미니 젤리 4마리
   drawCourt(ctx, vw, t);
+  if (titleScr) { drawTitleProps(ctx, vw, pal); drawTitleCrab(ctx, vw, t, pal); }   // 해변 소품(캐시 레이어) + 아기 빨간 게
   drawShadows(ctx);
   drawNet(ctx, t);
   drawAfterimages(ctx, t);
@@ -8698,8 +9158,8 @@ function onKeyDown(e) {
       if (code === 'Escape' || code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { if (e.preventDefault) e.preventDefault(); closeSkillPreview(); }
       return;
     }
-    if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); goTitle(); }
-    else if (code === 'Enter' || code === 'NumpadEnter') { if (e.preventDefault) e.preventDefault(); if (!selPreview() && !(blindActive() && G.blindStage < 2)) startMatch(); }
+    if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); if (selOnline()) { sfx('ui'); onlineSelectReturn(); } else goTitle(); }
+    else if (code === 'Enter' || code === 'NumpadEnter') { if (e.preventDefault) e.preventDefault(); if (selOnline()) onlineSelectConfirm(); else if (!selPreview() && !(blindActive() && G.blindStage < 2)) startMatch(); }
     else if (code === 'ArrowLeft') { if (e.preventDefault) e.preventDefault(); selectBrowseStep(-1); }
     else if (code === 'ArrowRight') { if (e.preventDefault) e.preventDefault(); selectBrowseStep(1); }
     return;
@@ -10028,6 +10488,7 @@ function updatePlayer(p, dt) {
     p.vy = -JUMPV * jumpVelMul(p); p.onGround = false; p.coyote = 0; p.jumpBuf = 0;
     p.sq = -0.28; sfx('jump');
     spawnDust(p.x, GROUNDY - 2, 3, 0);
+    if (G.screen === 'title') { var _tsd = G.uiTime * 37.1 + p.idx * 9.7; spawnTitleDust(p.x - 8, GROUNDY - 2, 2, -1, _tsd); spawnTitleDust(p.x + 8, GROUNDY - 2, 2, 1, _tsd + 5.1); }   // v1.0.23: 타이틀 관전 데모 — 점프 도약 모래 먼지
     if (p.char === 'matcha' && skyJumpActive(p)) passiveCallout(p, p.x, p.y - 92);   // Matcha: 하늘 점프 (Beta 1.0.13: off during serve / first serve return)
     // 지상 점프가 실제로 실행된 순간에만 더블탭(→슬라이딩) 창을 무장한다 — 공중 점프 탭은 창을 열지 않는다.
     if (p.jumpTapFresh) { p.jumpDblT = JUMP_DBL_T; p.jumpDblArmed = true; p.jumpTapFresh = false; }
@@ -10049,6 +10510,12 @@ function updatePlayer(p, dt) {
       p.y = GROUNDY; p.vy = 0; p.onGround = true; p.coyote = 0; p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; p.sq = 0.34;
       p.spikeWinT = 0; p.spikePre = false; p.spikePreBuf = 0;
       spawnDust(p.x, GROUNDY - 2, 2, 0);
+      if (G.screen === 'title') {   // v1.0.23: 타이틀 관전 데모 — 착지 모래 먼지 + 작은 모래 링
+        var _tsl = G.uiTime * 53.3 + p.idx * 11.3;
+        spawnTitleDust(p.x - 7, GROUNDY - 2, 3, -1, _tsl);
+        spawnTitleDust(p.x + 7, GROUNDY - 2, 3, 1, _tsl + 6.7);
+        addPart({ type: 'ring', x: p.x, y: GROUNDY, vx: 0, vy: 0, life: 0.30, max: 0.30, size: 5, grow: 24, color: 'rgba(250,232,190,0.55)' });
+      }
     }
   } else {
     p.coyote = 0.07;
@@ -10276,7 +10743,9 @@ function stepBall(dt) {
 
   // trail + flame (v3.1: comet-length trail at rally 5+)
   var tmax = rallyTier(G.rally) >= 2 ? 11 : 7;
-  if (sp > 260) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > tmax) b.trail.shift(); }
+  var trailMinSpd = 260;
+  if (G.screen === 'title') { tmax = 14; trailMinSpd = 140; }   // v1.0.23: 타이틀 관전 데모 전용 — 길고 부드러운 흰색 잔상
+  if (sp > trailMinSpd) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > tmax) b.trail.shift(); }
   else if (b.trail.length) b.trail.shift();
   if (b.fiery > 0 && sp > 180) {
     spawnFlame(b.x - b.vx * 0.018, b.y - b.vy * 0.018, b.flame);
@@ -12615,6 +13084,44 @@ function onlinePickChar(id) {
   applyChars(); updateCharUI(); netRenderLobby(); sfx('ui');
   return true;
 }
+/* ---------------- 2026-12-31: 온라인 방 → 통합 캐릭터 선택 화면(openSelect('online')) -------------
+   방 만들기/입장(초대코드·PeerJS 연결·hi/hello·lock) 흐름은 그대로 두고, 캐릭터 고르기만
+   모든 모드가 공유하는 캐릭터 선택 화면으로 통일한다. 확정하면 기존 onlinePickChar() 를 그대로 호출(own slot + lock 전송)하고
+   로비 방으로 돌아간다. pickLock → reveal → go 경기 시작 핸드셰이크는 한 글자도 바꾸지 않는다. */
+function openOnlineSelect() {
+  var net = G.net;
+  if (!net || (net.role !== 'host' && net.role !== 'guest')) return false;
+  if (net.state !== 'waiting' && net.state !== 'lobby' && net.state !== 'hostConnecting') return false;
+  if (net.pendingStart) return false;
+  if (G.screen !== 'title') return false;
+  onlineSaveTitle();
+  return openSelect('online') === 'select';
+}
+function onlineSelectConfirm() {
+  var net = G.net;
+  if (!selOnline() || !net || (net.role !== 'host' && net.role !== 'guest')) return false;
+  var cur = clamp((G.selBrowse | 0), 0, ROSTER.length - 1);
+  var id = ROSTER[cur].id;
+  var own = onlineSide();
+  var ownId = own === 0 ? G.p1Char : G.p2Char;
+  if (id !== ownId || !net.myLock) onlinePickChar(id);   // 기존 경로 그대로: own 캐릭터 저장 + lock 메시지
+  sfx('ui');
+  return onlineSelectReturn();
+}
+function onlineSelectReturn() {
+  var net = G.net;
+  if (!net || (net.role !== 'host' && net.role !== 'guest')) { goTitle(); return false; }
+  G.selMode = 'start'; G.blindRevealT = 0; G.skillPrev = null; G.skillPrevStart = 0; G.charDetail = null; G.pickSlot = 0;
+  G.screen = 'title'; G.attract = true; G.paused = false;
+  if (el.title) el.title.classList.remove('hidden');
+  if (el.hud) el.hud.classList.add('hidden');
+  if (el.online) el.online.classList.remove('hidden');
+  clearInputs();
+  applyLayout();
+  updateTitleUI();
+  netRenderLobby();
+  return true;
+}
 function onlineCopyCode() {
   var net = G.net;
   if (!net || !net.code) return false;
@@ -12718,6 +13225,11 @@ function netRenderLobby() {
   if (el.btnOnlineStart) {
     el.btnOnlineStart.classList.toggle('hidden', !canStart);
     el.btnOnlineStart.textContent = tr('onStartHost');
+  }
+  // 2026-12-31: 방 안의 캐릭터 선택 버튼 — 아직 안 골랐으면 펄스, 골랐으면 "캐릭터 변경"
+  if (el.btnOnlinePick) {
+    el.btnOnlinePick.textContent = tr(net.myLock ? 'onPickCharChange' : 'onPickChar');
+    if (el.btnOnlinePick.classList) el.btnOnlinePick.classList.toggle('onPulse', !net.myLock && !net.pendingStart);
   }
   if (el.btnOnlineCancel) el.btnOnlineCancel.textContent = tr('btnCancel');
 }
@@ -14010,6 +14522,7 @@ function onlineCodeKeyEvent(ev) {
 /* ---------------- DOM bindings for the online lobby ---------------- */
 function initOnlineUI() {
   bindButton('btnOnline', function () { closeTitleModals(); openOnline(); });
+  bindButton('btnOnlinePick', function () { openOnlineSelect(); });   // 2026-12-31: 방 안 → 통합 캐릭터 선택 화면(openSelect('online'))
   // Beta 1.0.0 UI v2: 초대코드 대전 목표 점수 (7/11/15) — lobby row shares G.pts with the PLAY modal
   bindButton('onPt-7', function () { setPts(7); });
   bindButton('onPt-11', function () { setPts(11); });
@@ -14088,13 +14601,13 @@ function grabEls() {
     // Beta 1.0.15: nickname inputs / labels (title pill · online lobby · ⚙ 조작 설정)
     'nickRow', 'nickPillTitle', 'nickTag', 'nickInputTitle', 'onNickRow', 'onNickLbl', 'nickInputOnline',
     'onSlot0Nick', 'onSlot1Nick', 'ctrlNickLabel', 'ctrlNickHint', 'nickInputCtrl',
-    'm-1p', 'm-2p', 'ai-easy', 'ai-normal', 'ai-hard', 'pt-7', 'pt-11', 'pt-15',
+    'm-1p', 'm-2p', 'playHint', 'ai-easy', 'ai-normal', 'ai-hard', 'pt-7', 'pt-11', 'pt-15',
     // v3.0 online invite-code lobby + disconnect overlay + toast
     'btnOnline', 'online', 'onClose', 'onMenu', 'onRoom', 'onTitle', 'onHostTitle', 'onHostSub', 'btnHost',
     'onJoinTitle', 'onJoinSub', 'onJoinRow', 'onJoinBox', 'onCodeInput', 'btnJoin', 'onErr', 'onCodeWrap', 'onCodeLbl', 'onCodeBig',
     'onKeypad', 'onKey-0', 'onKey-1', 'onKey-2', 'onKey-3', 'onKey-4', 'onKey-5', 'onKey-6', 'onKey-7', 'onKey-8', 'onKey-9', 'onKeyDel',
     'btnCopyCode', 'onWaiting', 'onSlot0', 'onSlot0Tag', 'onSlot0Name', 'onSlot1', 'onSlot1Tag', 'onSlot1Name',
-    'onPickRow', 'onRoomStatus', 'btnOnlineStart', 'btnOnlineCancel', 'netDown', 'netDownTitle', 'netDownSub', 'btnNetDownTitle', 'toast',
+    'onPickRow', 'onRoomStatus', 'btnOnlinePick', 'btnOnlineStart', 'btnOnlineCancel', 'netDown', 'netDownTitle', 'netDownSub', 'btnNetDownTitle', 'toast',
     'onPick-lemong', 'onPick-soda', 'onPick-berry', 'onPick-matcha', 'onPick-grape', 'onPick-peach',
     // Beta 1.0.8/1.0.9: top HUD 패드 ON/OFF toggle + 15-second tutorial chrome + PC keyboard hint bar
     'btnPadH', 'btnTutT', 'btnTutSkip', 'tutDone', 'tutDoneTitle', 'tutDoneSub', 'btnTutPlay', 'btnTutHome',
@@ -14223,6 +14736,7 @@ function setCharacter(slot, id) {
 function selectPickSlot(slot) {
   slot = slot === 1 ? 1 : 0;
   if (selPreview()) return G.pickSlot;             // 도감(preview): P1/P2 panels are hidden — ignore
+  if (selOnline()) return G.pickSlot;              // 온라인: 내 슬롯(host=P1 · guest=P2) 고정 — 상대 슬롯은 편집 불가
   if (blindActive()) {
     if (G.blindStage < 2) return G.pickSlot;       // locked while the blind sequence runs
     G.pickSlot = slot;
@@ -14238,6 +14752,7 @@ function selectPickSlot(slot) {
 // v3.2 blind pick toggle (local 2P): ON by default, persisted as jv_blind when toggled
 function toggleBlindPick(force) {
   if (selPreview()) return false;                  // 도감(preview): blind pick does not exist here
+  if (selOnline()) return false;                   // 2026-12-31: 온라인은 항상 블라인드(상대 숨김) — 토글 없음
   var to = force === undefined ? !blindActive() : !!force;
   G.blindPref = to ? '1' : '0';
   store.set(KEYS.blind, G.blindPref);
@@ -14251,6 +14766,11 @@ function toggleBlindPick(force) {
 function pickCharInUI(id) {
   if (!ROSTER_BY_ID[id]) return false;
   if (selPreview()) return false;                  // 도감(preview) is read-only — G.p1Char / G.p2Char never change here
+  if (selOnline()) {                               // 온라인: own slot 에 바로 적용 (기존 onlinePickChar → lock 메시지)
+    var _ob = selectBrowseIndex(id);
+    if (_ob >= 0 && G.screen === 'select') { G.selPrevBrowse = (G.selBrowse | 0) === _ob ? -1 : (G.selBrowse | 0); G.selBrowse = _ob; G.selSlideT0 = G.uiTime || 0; }
+    return onlinePickChar(id);
+  }
   var _bi = selectBrowseIndex(id);
   if (_bi >= 0 && G.screen === 'select') { G.selPrevBrowse = (G.selBrowse | 0) === _bi ? -1 : (G.selBrowse | 0); G.selBrowse = _bi; G.selSlideT0 = G.uiTime || 0; }
   if (blindActive()) {
@@ -14305,7 +14825,7 @@ function handleSelectTap(vx, vy) {
   if (hit.type === 'prev') { selectBrowseStep(-1); return 'prev'; }
   if (hit.type === 'next') { selectBrowseStep(1); return 'next'; }
   if (hit.type === 'face') { selectBrowseTo(hit.index); return 'face'; }
-  if (hit.type === 'blind') { if (G.mode === '2p') toggleBlindPick(); return 'blind'; }
+  if (hit.type === 'blind') { if (G.mode === '2p' && !selOnline()) toggleBlindPick(); return 'blind'; }
   if (hit.type === 'card') { return 'card'; }   // card body tap: browse only (pick happens with [이 캐릭터 선택!])
   if (hit.type === 'panel') {
     if (blindActive() && G.blindStage < 2) return 'panel';   // locked while the blind sequence runs
@@ -14313,12 +14833,14 @@ function handleSelectTap(vx, vy) {
   }
   if (hit.type === 'go') {
     if (selPreview()) return null;                                           // 도감(preview): no ▶ 경기 시작
+    if (selOnline()) return onlineSelectConfirm();                           // 온라인: 캐릭터 확정 → 방으로 복귀
     if (blindActive() && G.blindStage < 2) { sfx('ui'); return 'locked'; }   // both picks must lock first
     sfx('ui'); startMatch(); return 'go';
   }
   if (hit.type === 'back') {
     // 2026-12-31 click-through guard: the tap's synthesized click is dispatched at the same point AFTER goTitle() reveals
     // the title DOM → it would land straight on #btnPlay / #btnTutT. Swallow title button clicks for 0.38s (G.uiTime).
+    if (selOnline()) { sfx('ui'); onlineSelectReturn(); return 'back'; }     // 온라인: 타이틀이 아니라 방으로 돌아간다
     G.titleClickGuardUntil = (G.uiTime || 0) + 0.38;
     sfx('ui'); goTitle(); return 'back';
   }
@@ -14326,8 +14848,9 @@ function handleSelectTap(vx, vy) {
 }
 function openSelect(mode) {
   // 2026-12-31: 'preview' = main-screen 캐릭터 card → read-only 도감 (browse · [설명 보기] · [스킬 보기] only, never writes G.p1Char/G.p2Char)
-  //             'start'   = the real picker (▶ 플레이 → ▶ 시작! · victory 🧬 캐릭터 선택) → ▶ 경기 시작 → startMatch()
-  G.selMode = (mode === 'preview') ? 'preview' : 'start';
+  //             'start'   = the real picker (▶ 플레이 → 1P/2P 모드 버튼 · victory 🧬 캐릭터 선택) → ▶ 경기 시작 → startMatch()
+  //             'online'  = 초대코드 대전 방 안에서 여는 통합 선택 — own slot(host=P1 · guest=P2) 만 편집, 상대는 ❓ 숨김 → [▶ 이 캐릭터로 결정!] → 방으로 복귀
+  G.selMode = (mode === 'preview') ? 'preview' : (mode === 'online' ? 'online' : 'start');
   resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when opening character select
   resetHudMenu();             // Beta 1.0.14: collapse the ≡ menu when opening character select
   closeTitleModals();         // Beta 1.0.0 UI v2
@@ -14335,8 +14858,13 @@ function openSelect(mode) {
   G.blindRevealT = 0;
   G.skillPrev = null; G.skillPrevStart = 0; G.charDetail = null;
   G.blindStage = blindActive() ? 0 : 2;
+  if (G.selMode === 'online') {
+    G.pickSlot = onlineSide();               // host = P1 (0) · guest = P2 (1)
+    G.blindStage = 2;
+    if (el.online) el.online.classList.add('hidden');   // select 화면동안은 로비 오버레이를 잠시 숨김
+  }
   // big-card carousel starts on the active picker's current jelly
-  G.selBrowse = Math.max(0, selectBrowseIndex(G.p1Char));
+  G.selBrowse = Math.max(0, selectBrowseIndex(G.selMode === 'online' ? (G.pickSlot === 0 ? G.p1Char : G.p2Char) : G.p1Char));
   G.selPrevBrowse = -1; G.selSlideT0 = 0; G.selPtr = null;
   if (el.title) el.title.classList.add('hidden');
   if (el.hud) el.hud.classList.add('hidden');
@@ -14680,7 +15208,7 @@ function updateTitleUI() {
   on('m-1p', G.mode === '1p'); on('m-2p', G.mode === '2p');
   on('ai-easy', G.ai === 'easy'); on('ai-normal', G.ai === 'normal'); on('ai-hard', G.ai === 'hard');
   on('pt-7', G.pts === 7); on('pt-11', G.pts === 11); on('pt-15', G.pts === 15);
-  if (el.rowAi) el.rowAi.classList.toggle('off', G.mode !== '1p');
+  if (el.rowAi) el.rowAi.classList.toggle('off', G.mode !== '1p' && !(G.modal === 'play' && G.screen === 'title'));   // 2026-12-31: PLAY 모드 선택 모달에서는 AI 난이도 행을 항상 표시
   on('onPt-7', G.pts === 7); on('onPt-11', G.pts === 11); on('onPt-15', G.pts === 15);   // Beta 1.0.0 UI v2: online lobby 목표 점수 row
   if (el.tBest) el.tBest.textContent = String(G.bestWin || 0);
   updateMuteUI();
@@ -14705,6 +15233,7 @@ function applyLang() {
   setText('lblPts', tr('lblPts'));
   setText('pt-7', trf('ptsN', { n: 7 })); setText('pt-11', trf('ptsN', { n: 11 })); setText('pt-15', trf('ptsN', { n: 15 }));
   setText('btnStart', tr('btnStart'));
+  setText('playHint', tr('playHint'));
   setText('btnHelpT', tr('btnHelpT'));
   // Beta 1.0.0 UI v2 — clean main screen · PLAY / SETTINGS modals · online lobby 목표 점수
   setText('btnPlay', tr('btnPlay'));
@@ -15068,6 +15597,17 @@ function setMode(v) {
   store.set(KEYS.mode, G.mode);
   updateTitleUI();
   sfx('ui');
+}
+// 2026-12-31 (mode-first PLAY flow): ▶ 플레이 모달의 모드 버튼 = 한 번 누르면 그 모드의 캐릭터 선택으로 바로 이동.
+//  1P vs AI / 2P 친구 대전: 모드 저장 → 모달 닫기 → (첫 실행 1P면 15초 튜토리얼) 또는 openSelect('start') — onStartPress 와 같은 경로.
+//  (초대코드 대전 btnOnline 은 기존 openOnline() 로비 그대로 → 방 안 [🧬 캐릭터 선택] → openSelect('online'))
+function titleModeGo(mode) {
+  if (G.screen !== 'title') return false;
+  if (mode !== '1p' && mode !== '2p') return false;
+  closeTitleModals();
+  setMode(mode);
+  onStartPress();
+  return true;
 }
 function setAi(v) {
   if (!AI_CFG[v]) v = 'normal';
@@ -15928,8 +16468,9 @@ function initJelly() {
     });
     el.helpDeck.addEventListener('pointercancel', function () { helpSw.id = null; });
   }
-  bindButton('m-1p', function () { setMode('1p'); });
-  bindButton('m-2p', function () { setMode('2p'); });
+  // 2026-12-31 (mode-first PLAY flow): 모드 버튼을 한 번 누르면 그 모드의 캐릭터 선택으로 바로 이동
+  bindButton('m-1p', function () { titleModeGo('1p'); });
+  bindButton('m-2p', function () { titleModeGo('2p'); });
   bindButton('ai-easy', function () { setAi('easy'); });
   bindButton('ai-normal', function () { setAi('normal'); });
   bindButton('ai-hard', function () { setAi('hard'); });
@@ -16004,7 +16545,7 @@ window.__jv = {
   ROSTER: ROSTER, ROSTER_BY_ID: ROSTER_BY_ID, charMods: charMods, rosterOf: rosterOf, charName: charName, charTag: charTag,
   charNameAiShort: charNameAiShort, charNameAiParen: charNameAiParen, applyChars: applyChars, setCharacter: setCharacter,
   selectPickSlot: selectPickSlot, pickCharInUI: pickCharInUI, handleSelectTap: handleSelectTap, openSelect: openSelect,
-  selPreview: selPreview, selectBackRect: selectBackRect,
+  selPreview: selPreview, selOnline: selOnline, selectBackRect: selectBackRect, titleModeGo: titleModeGo,
   selectLayout: selectLayout, selectHitTest: selectHitTest, updateCharUI: updateCharUI, charMatchupText: charMatchupText,
   selectBrowseTo: selectBrowseTo, selectBrowseStep: selectBrowseStep, selectPickCurrent: selectPickCurrent, selectBrowseIndex: selectBrowseIndex,
   selectPickBtnRect: selectPickBtnRect, selectPickHitRect: selectPickHitRect, selectCardArtRect: selectCardArtRect, selectCardSprite: selectCardSprite,
@@ -16025,6 +16566,7 @@ window.__jv = {
   // v3.0 additions: 1v1 online invite-code battle (PeerJS P2P, host-authoritative)
   onlineSupported: onlineSupported, openOnline: openOnline, onlineCreateRoom: onlineCreateRoom, onlineJoinRoom: onlineJoinRoom,
   onlineCancel: onlineCancel, onlineCopyCode: onlineCopyCode, onlinePickChar: onlinePickChar, onlineHostStartMatch: onlineHostStartMatch,
+  openOnlineSelect: openOnlineSelect, onlineSelectConfirm: onlineSelectConfirm, onlineSelectReturn: onlineSelectReturn,
   onRematchClick: onRematchClick, hostStartRematch: hostStartRematch, netLeaveToTitle: netLeaveToTitle,
   genRoomCode: genRoomCode, roomPeerId: roomPeerId, netBlank: netBlank, netBuildSnapshot: netBuildSnapshot,
   netApplySnapshot: netApplySnapshot, netApplyEvent: handleNetEvent, handleNetData: handleNetData, handleNetEvent: handleNetEvent,
@@ -16097,6 +16639,9 @@ window.__jv = {
   onlineHostCommitStart: onlineHostCommitStart, onlineHostStartMatch: onlineHostStartMatch,
   kstHour: kstHour, kstPhase: kstPhase, kstNight: kstNight, kstSunset: kstSunset, kstDawn: kstDawn, kstPalette: kstPalette, kstTagText: kstTagText,
   drawKstSky: drawKstSky, drawKstTint: drawKstTint, drawKstWater: drawKstWater, drawKstTag: drawKstTag,
+  // v1.0.23 title beach life (타이틀 전용 꾸미기·생명체)
+  titleMoodColor: titleMoodColor, titleCrabPos: titleCrabPos, titleCheerIds: titleCheerIds, titleCheerLayout: titleCheerLayout,
+  titlePropsRects: titlePropsRects, titlePropCanvas: function () { return titlePropCv; }, titlePropKeyOf: function () { return titlePropKey; },
   // v3.2.2: genuine night / sunset pixel backdrops crossfaded by continuous fractional KST hour
   kstBackdropWeights: kstBackdropWeights, kstBackdropLayers: kstBackdropLayers, bgBackdropGeom: bgBackdropGeom,
   BG_SRC_W: BG_SRC_W, BG_SRC_H: BG_SRC_H, BG_HORIZON_Y: BG_HORIZON_Y, BG_MOON_X: BG_MOON_X, BG_MOON_Y: BG_MOON_Y, BG_MOON_R: BG_MOON_R,
