@@ -562,15 +562,16 @@
     filter:drop-shadow(0 5px 0 rgba(0,0,0,.28));}
   .heroCardImg.noart{visibility:hidden;}
   .heroCardLabel{font-family:var(--f-pix);font-size:19px;line-height:1;color:#ffe066;text-shadow:2px 2px 0 var(--ink);letter-spacing:1px;}
-  /* Beta 1.0.0 polish (8513): both buttons sit low toward the sand, stacked with identical width + height (no overlap) */
+  /* 2026-12-31 size hierarchy: ▶ 플레이 = big hero button (344×68 · 34px) above the smaller ⚡ 튜토리얼 sub button (236×48 · 23px).
+     Both stay docked low toward the sand in .mainCenter (bottom 18px · gap 10px) — stack 48+10+68=126px, top y=396 (logo ends ~117) → no overlap. */
   .mainCenter{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;}
   .mainBtn{font-family:var(--f-pix);font-weight:700;border:4px solid var(--ink);border-radius:16px;color:var(--ink);
     transition:transform .06s, box-shadow .06s;white-space:nowrap;letter-spacing:1px;
-    width:336px;min-width:336px;height:62px;min-height:62px;font-size:32px;line-height:1;padding:0 10px;display:flex;align-items:center;justify-content:center;}
-  #btnTutT{background:linear-gradient(180deg,#9be8ff 0%,#3aa9e6 100%);
+    line-height:1;padding:0 10px;display:flex;align-items:center;justify-content:center;}
+  #btnTutT{width:236px;min-width:236px;height:48px;min-height:48px;font-size:23px;background:linear-gradient(180deg,#9be8ff 0%,#3aa9e6 100%);
     box-shadow:0 5px 0 #1a6e9c, 0 6px 14px rgba(0,0,0,.28);}
   #btnTutT:active{transform:translateY(3px);box-shadow:0 2px 0 #1a6e9c;}
-  #btnPlay{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);
+  #btnPlay{width:344px;min-width:344px;height:68px;min-height:68px;font-size:34px;background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);
     box-shadow:0 7px 0 #9a5a12, 0 10px 20px rgba(0,0,0,.34), 0 0 22px rgba(255,214,90,.35);}
   #btnPlay:active{transform:translateY(4px);box-shadow:0 3px 0 #9a5a12;}
   .cornerBtn{position:absolute;font-family:var(--f-pix);font-weight:700;font-size:19px;line-height:1;color:#f3fbff;
@@ -7575,6 +7576,7 @@ var G = {
   charDetail: null,                                              // Beta 1.0.0: [설명 보기] character detail modal (char id)
   // Beta 1.0.0 UI v2 — STUDIO 314 splash intro (boot 1회) + 우웅~ sound state · main-screen modal ('play' | 'set' | null)
   splashOn: true, splashT: 0, splashSfxPlayed: false, splashSfxPending: false, splashSfxTried: false, splashSfxPlaying: false, splashSfxRingOut: false, splashGrace: 0, modal: null,
+  titleClickGuardUntil: 0,            // 2026-12-31: 도감 [◀ 돌아가기] → title 직후 합성 click 스루 차단 (G.uiTime + 0.38s)
   splashWait: false, splashStarted: false, splashEndT: 2.65, splashTapAt: 0,   // final splash UX: TAP TO START wait + logo timeline (30_pi_314 cue 2.60s → 2.65s timeline)
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
   // Beta 1.0.8/1.0.9: 15-second hands-on tutorial + fullscreen translucent touch pad overlay state
@@ -7770,6 +7772,9 @@ function updateBgmDuck(rdt) {
 // loop are mutually exclusive.  Only one of them can ever be audible; starting one always
 // stops the other first (see also playWebAudioBgm / bgmWebAudio).
 function startBgm() {
+  // 2026-12-31: NEVER under the splash cue / grace tail — logo sound (08) and beach BGM must never overlap.
+  // (1st of the triple guard: startBgm · bgmWebAudio · el.bgm 'playing' listener · finishSplash hard-stop)
+  if (G.splashOn || G.splashGrace > 0) return;
   if (!el || !el.bgm || bgmBlocked()) return;
   var a = el.bgm;
   bgm.priming = false;               // a real start cancels any pending silent prime-restore
@@ -7831,6 +7836,8 @@ function stopWebAudioBgm() {
 // Fallback BGM: fetch + decodeAudioData -> AudioBufferSourceNode loop via Web Audio.
 // Only runs when the <audio> element is NOT playing (and no play() promise is pending).
 function bgmWebAudio() {
+  // 2026-12-31: never under the splash cue / grace tail (see startBgm guard)
+  if (G.splashOn || G.splashGrace > 0) return;
   if (bgmBlocked() || !audio.ctx) return;
   if (el && el.bgm && el.bgm.paused === false) return;   // <audio> is playing — never layer a fallback
   if (bgm.pending) return;                               // an <audio>.play() call could still resolve
@@ -7861,6 +7868,7 @@ function bgmWebAudio() {
   } catch (e) { audio.bgmLoadTried = false; }
 }
 function playWebAudioBgm() {
+  if (G.splashOn || G.splashGrace > 0) return;   // 2026-12-31: never under the splash cue / grace tail
   if (bgmBlocked() || !audio.ctx || !audio.bgmBuf) return;
   var a = el && el.bgm;
   // <audio> is the primary source: if it is playing or a play() promise is pending, skip.
@@ -14308,7 +14316,12 @@ function handleSelectTap(vx, vy) {
     if (blindActive() && G.blindStage < 2) { sfx('ui'); return 'locked'; }   // both picks must lock first
     sfx('ui'); startMatch(); return 'go';
   }
-  if (hit.type === 'back') { sfx('ui'); goTitle(); return 'back'; }
+  if (hit.type === 'back') {
+    // 2026-12-31 click-through guard: the tap's synthesized click is dispatched at the same point AFTER goTitle() reveals
+    // the title DOM → it would land straight on #btnPlay / #btnTutT. Swallow title button clicks for 0.38s (G.uiTime).
+    G.titleClickGuardUntil = (G.uiTime || 0) + 0.38;
+    sfx('ui'); goTitle(); return 'back';
+  }
   return null;
 }
 function openSelect(mode) {
@@ -15188,6 +15201,9 @@ function bindButton(id, fn) {
     if (ev && ev.preventDefault) ev.preventDefault();
     if (ev && ev.stopPropagation) ev.stopPropagation();
     if (ev && ev.currentTarget && ev.currentTarget.blur) { try { ev.currentTarget.blur(); } catch (e) {} }
+    // 2026-12-31 click-through guard: right after 도감 [◀ 돌아가기] the canvas tap's synthesized click lands on the freshly
+    // revealed title buttons (#btnPlay etc.) → ignore title-screen button clicks inside the 0.38s guard window.
+    if (G.titleClickGuardUntil > 0 && (G.uiTime || 0) < G.titleClickGuardUntil && G.screen === 'title') return;
     fn(ev);
   });
 }
@@ -15450,20 +15466,21 @@ function splashBootTry() {
     started(); return 'playing';
   } catch (e) { blocked(); return 'wait'; }
 }
-// 2026-12-31: TAP TO START is the player's ONE gesture — unlock the AudioContext AND the BGM <audio> element right
-// here, so the beach BGM starts by itself when the splash (2.65s) + grace (0.55s) end. No second tap on the main screen.
+// 2026-12-31: TAP TO START is the player's ONE gesture — unlock the AudioContext and preload the BGM buffer right
+// here. It NEVER calls el.bgm.play(): a silent muted play() inside the gesture raced the splash cue on mobile WebViews
+// (logo sound + BGM overlapping). The BGM starts by itself ONLY when the grace window ends (tickSplash → startBgm).
 function splashArmBgm() {
+  if (!G.bgmOn) return false;               // BGM OFF — never unlock, preload or start
   initAudio();
   audioCtxResume();
-  if (!G.bgmOn) return false;               // BGM OFF — never unlock, prime or start
   bgm.unlocked = true;
-  splashPrimeBgmAudio();                    // silent play()→pause() inside the gesture unlocks <audio> for later play()
-  splashPreloadBgmBuffer();                 // decoded Web Audio fallback ready if <audio>.play() is refused later
+  splashPreloadBgmBuffer();                 // background fetch → decodeAudioData only (never plays)
   return true;
 }
-// Silent prime: play muted, then pause the moment the play() promise settles. Inaudible (muted) so the splash cue
-// stays the only sound; afterwards the element may be played without a fresh gesture (iOS / Android WebView unlock).
+// LEGACY (never called during the splash anymore — kept only for API compatibility): silent play()→pause() <audio> prime.
+// Guarded so it can never touch the BGM under the splash cue / grace tail either.
 function splashPrimeBgmAudio() {
+  if (G.splashOn || G.splashGrace > 0) return false;
   if (!el || !el.bgm || !el.bgm.play) return false;
   var a = el.bgm;
   if (!G.bgmOn || bgm.primed || bgm.priming || a.paused === false) return false;
@@ -15502,7 +15519,12 @@ function splashPreloadBgmBuffer() {
       .then(function (r) { return r.arrayBuffer(); })
       .then(function (ab) {
         var ac = audio.ctx;
-        var done = function (buf) { if (buf && !audio.bgmBuf) audio.bgmBuf = buf; };
+        var done = function (buf) {
+          if (buf && !audio.bgmBuf) audio.bgmBuf = buf;
+          // 2026-12-31: if the grace window already ended while the mp3 was still decoding (and <audio> was refused),
+          // start the decoded loop now — still never under the splash / grace (bgmWebAudio re-checks everything).
+          if (audio.bgmBuf && bgm.unlocked && !bgmBlocked() && !G.splashOn && G.splashGrace <= 0 && !bgm.playing && !bgm.pending && !audio.bgmSrc && !(el && el.bgm && el.bgm.paused === false)) bgmWebAudio();
+        };
         var fail = function () { audio.bgmLoadTried = false; };
         try {
           var ret = ac.decodeAudioData(ab, done, fail);
@@ -15522,7 +15544,7 @@ function splashTapStart() {
   splashSfxWaitT = 0;
   splashStartLogo();
   playSplashSfx();
-  splashArmBgm();     // 2026-12-31: unlock + prime the BGM inside this gesture → auto startBgm() at the end of the grace window
+  splashArmBgm();     // 2026-12-31: unlock AudioContext + preload the BGM buffer only (NEVER play) → startBgm() at grace 0
   return true;
 }
 function splashSfxBlocked() {
@@ -15585,6 +15607,12 @@ function finishSplash(skipped) {
   G.splashGrace = 0.55;                   // 0.4–0.6s BGM grace after the splash ends → the cue tail rings out cleanly
   if (el.splash && el.splash.classList) { el.splash.classList.add('hidden'); el.splash.classList.remove('wait'); }
   if (!skipped) stopSplashAudio();
+  // 2026-12-31: hard stop — if a BGM source somehow started under the splash, kill it before the grace tail begins.
+  try { if (el && el.bgm && el.bgm.paused === false) { if (el.bgm.pause) el.bgm.pause(); el.bgm.currentTime = 0; } } catch (eB) {}
+  stopWebAudioBgm();
+  bgm.pending = false; bgm.priming = false;
+  if (!audio.bgmSrc && (!el || !el.bgm || el.bgm.paused !== false)) { bgm.playing = false; bgm.src = 'none'; }
+  updateBgmUI();
   return true;
 }
 // Logo playback can never be skipped: touches/clicks/keys are ignored while the logo is playing.
@@ -15592,8 +15620,9 @@ function splashSkip() { return false; }
 function tickSplash(rdt) {
   if (G.splashGrace > 0) {
     G.splashGrace -= rdt; if (G.splashGrace < 0) G.splashGrace = 0;
-    // 2026-12-31: the splash cue tail has rung out → the beach BGM starts by itself (once) when the BGM was unlocked
-    // by the TAP TO START gesture — no extra tap on the main screen.
+    // 2026-12-31: the splash cue tail has rung out → the beach BGM starts by itself (exactly ONCE) when the BGM was unlocked
+    // by the TAP TO START gesture — no extra tap on the main screen. If <audio>.play() is refused 3.2s after the tap
+    // (user activation expired), the already-unlocked AudioContext plays the preloaded Web Audio loop at once.
     if (G.splashGrace === 0 && bgm.unlocked && !bgmBlocked() && !bgm.playing && !G.splashOn) startBgm();
   }
   if (splashSfxFadeT > 0) {
@@ -15778,7 +15807,16 @@ function initJelly() {
     });
   }
   if (el.bgm && el.bgm.addEventListener) {
-    el.bgm.addEventListener('playing', function () { bgm.playing = true; bgm.pending = false; bgm.fail = 0; bgm.src = 'audio'; stopWebAudioBgm(); updateBgmUI(); });
+    el.bgm.addEventListener('playing', function () {
+      // 2026-12-31: absolute guard — the <audio> element can NEVER be audible under the splash cue / grace tail.
+      if (G.splashOn || G.splashGrace > 0) {
+        try { el.bgm.pause(); el.bgm.currentTime = 0; } catch (e) {}
+        bgm.playing = false; bgm.pending = false; bgm.src = 'none';
+        updateBgmUI();
+        return;
+      }
+      bgm.playing = true; bgm.pending = false; bgm.fail = 0; bgm.src = 'audio'; stopWebAudioBgm(); updateBgmUI();
+    });
     el.bgm.addEventListener('pause', function () { if (el.bgm.paused !== false && !audio.bgmSrc) { bgm.playing = false; bgm.src = 'none'; } updateBgmUI(); });
     el.bgm.addEventListener('error', function () { bgm.playing = false; bgm.pending = false; bgmWebAudio(); updateBgmUI(); });
     el.bgm.addEventListener('canplay', function () { if (bgm.unlocked && !bgmBlocked() && !G.splashOn && G.splashGrace <= 0 && el.bgm.paused !== false) startBgm(); });   // 2026-12-31: never under the splash cue
@@ -15938,7 +15976,7 @@ function onUserGesture(ev) {
     initAudio(); audioCtxResume();
     if (G.splashWait) { splashTapStart(); return; }
     if (!G.splashSfxPlayed && G.sfxOn && SPLASH_RETRY_EVENTS[gtype] === 1) playSplashSfx();   // pointerdown refused → retry on the real activation event
-    if (SPLASH_RETRY_EVENTS[gtype] === 1 && bgm.unlocked && G.bgmOn && !bgm.priming && !bgm.primed && el.bgm && el.bgm.paused !== false) splashPrimeBgmAudio();   // same retry for the silent BGM <audio> unlock
+    // 2026-12-31: no BGM <audio>.play() retry here anymore — the splash cue is the ONLY sound until the grace tail ends.
     return;
   }
   if (G.splashGrace > 0) { initAudio(); audioCtxResume(); return; }
