@@ -512,12 +512,12 @@
   /* ================= Beta 1.0.0 UI v2 — STUDIO 314 splash intro =================
      Container is ALWAYS opaque #000 (never animates) → no first-frame bleed; applyLayout() mirrors the stage rect +
      90° rotation onto #splash so a portrait phone (stage rotated) shows the logo in game orientation.
-     Timeline synced to assets/sfx-splash.mp3 (08_glass_pulse_mono, 2.10s — glass pulses at 0.06s / 0.40s):
-       0.00–0.06s  black hold · 0.06s 1st pulse → π fades in
-       0.40s       2nd pulse → STUDIO 314 · piegame settle (scale 0.97 → 1.00)
-       0.45–1.65s  airy pad → centred hold
-       1.65–2.15s  reverb tail → fade out → main screen
-     Percent of 2.15s: 0.06s=2.8% · 0.40s=18.6% · 0.54s=25% · 1.65s=76.7% */
+     Timeline synced to assets/sfx-splash.mp3 (30_pi_314_sonic_logo, 2.60s — 3-1-4 motif E4@0.08s → C4@0.36s → F4@0.66s → Fmaj9/C bloom):
+       0.00–0.08s  black hold · 0.08s E4 "3" → π fades in
+       0.66s       F4 "4" → STUDIO 314 · piegame settle (scale 0.97 → 1.00) + cathedral bloom
+       0.70–2.05s  Fmaj9/C bloom hold → centred hold
+       2.05–2.65s  hall decay → fade out → main screen
+     Percent of 2.65s: 0.08s=3.0% · 0.36s=13.6% · 0.66s=24.9% · 2.05s=77.4% */
   #splash{position:absolute;left:0;top:0;right:0;bottom:0;z-index:9999;background:#000;
     display:flex;align-items:center;justify-content:center;pointer-events:auto;overflow:hidden;opacity:1;transform-origin:0 0;}
   #splash.hidden{display:none !important;}
@@ -533,12 +533,12 @@
     font-weight:600;font-size:28px;line-height:1;letter-spacing:.44em;padding-left:.44em;color:#ffffff;white-space:nowrap;text-align:center;opacity:0;transform-origin:50% 50%;}
   .splashSub{margin-top:12px;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans CJK KR","Liberation Sans","Helvetica Neue",Arial,"FreeSans",sans-serif;
     font-weight:400;font-size:13px;line-height:1;letter-spacing:.36em;padding-left:.36em;color:rgba(206,216,232,.72);white-space:nowrap;text-align:center;opacity:0;transform-origin:50% 50%;}
-  #splash.go .splashPi{animation:splashPiSeq 2.15s linear forwards;}
-  #splash.go .splashName{animation:splashNameSeq 2.15s cubic-bezier(.22,.7,.3,1) forwards;}
-  #splash.go .splashSub{animation:splashSubSeq 2.15s cubic-bezier(.22,.7,.3,1) forwards;}
-  @keyframes splashPiSeq{0%,2.8%{opacity:0;transform:scale(.94)}18.6%{opacity:.9;transform:scale(1)}27%{opacity:1;transform:scale(1)}76.7%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
-  @keyframes splashNameSeq{0%,18.6%{opacity:0;transform:scale(.97)}25%{opacity:1;transform:scale(1)}76.7%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
-  @keyframes splashSubSeq{0%,19.5%{opacity:0;transform:scale(.97)}26.5%{opacity:1;transform:scale(1)}76.7%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
+  #splash.go .splashPi{animation:splashPiSeq 2.65s linear forwards;}
+  #splash.go .splashName{animation:splashNameSeq 2.65s cubic-bezier(.22,.7,.3,1) forwards;}
+  #splash.go .splashSub{animation:splashSubSeq 2.65s cubic-bezier(.22,.7,.3,1) forwards;}
+  @keyframes splashPiSeq{0%,3%{opacity:0;transform:scale(.94)}13.6%{opacity:.9;transform:scale(1)}24.9%{opacity:1;transform:scale(1)}77.4%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+  @keyframes splashNameSeq{0%,21%{opacity:0;transform:scale(.97)}24.9%{opacity:1;transform:scale(1)}77.4%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
+  @keyframes splashSubSeq{0%,22.5%{opacity:0;transform:scale(.97)}26.5%{opacity:1;transform:scale(1)}77.4%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
   @media (min-width:900px){
     .splashPi{width:104px;height:100px;}
     .splashName{margin-top:20px;font-size:38px;}
@@ -1253,7 +1253,7 @@ function ballGravMul(r) { return rallyGravMul(r) * (earlyRallyOn(r) ? EARLY_GRAV
 
 /* ---------------- Beta 1.0.8/1.0.9: touch pad overlay + 15-second tutorial ---------------- */
 var TUT_KEY = 'js314_tut_done_v1';   // "tutorial finished or skipped" flag (written ONLY on finish/skip, never at boot)
-var TUT_STEPS = 10;             // Beta 1.0.0: Move&Receive → TOSS → Jump+SpiKE(center) → angle SHORT → angle DEEP → net SHORT → net LONG → net BACK-TOSS → Dive dig → SKILL
+var TUT_STEPS = 15;             // Beta 1.0.0 hotfix: Move&Receive → TOSS → Jump+SPIKE(center) → 4 serves (normal · power · floater · miss) → angle SHORT → angle DEEP → net SHORT → net LONG → net BACK-TOSS → Dive dig → SKILL ground → SKILL air
 var TUT_DONE_DELAY = 0.95;      // green-check celebration before the next step (s)
 var TUT_RETRY_DELAY = 0.62;     // short pause before the ball is re-fed after a miss (s)
 // Beta 1.0.9: the Beta 1.0.8 dedicated bottom pad bar is GONE — the court is 100% fullscreen again and the
@@ -1980,16 +1980,21 @@ var I18N = {
     keyDiveVal: '점프 두 번 (W·W / ↑·↑)',
     btnTutT: '⚡ 튜토리얼', tutSkip: '건너뛰기 ▶', tutSkipAria: '튜토리얼 건너뛰기',
     tutBadge: '⚡ 기초 튜토리얼',
-    tut1Title: '1. 이동 & 리시브', tut1Hint: '조이스틱 (PC: A · D)으로 공에 다가가! 몸에 닿으면 자동 리시브!',
-    tut2Title: '2. 띄우기 (TOSS)', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가! 서브도 띄우기로 토스 → 제자리 강서브 / 점프 플로터!',
+    tut1Title: '1. 이동 & 리시브', tut1Hint: '조이스틱 (PC: A · D)으로 공에 다가가! 몸에 닿아야 리시브! 닿지 않으면 넘어가지 않아!',
+    tut2Title: '2. 띄우기 (TOSS)', tut2Hint: '가까이 오는 공에 띄우기(PC: S)! 높~이 올라가! 이제 서브도 띄우기(토스)로 시작해!',
     tut3Title: '3. 점프 스파이크 (가운데)', tut3Hint: '점프(PC: W) → 공중에서 스파이크(PC: F)! 방향 없이 치면 상대 코트 가운데(52~58%)로!',
-    tut4Title: '4. 스파이크 각도 · 짧게! (앞+스파이크)', tut4Hint: '공중에서 ▶(네트 쪽)를 누른 채 스파이크(PC: F)! → 네트 바로 뒤 26~38%로 짧고 가파르게 뚝! (상대가 뒤에 있을 때!)',
-    tut5Title: '5. 스파이크 각도 · 깊게! (뒤+스파이크)', tut5Hint: '공중에서 ◀(우리 쪽)을 누른 채 스파이크(PC: F)! → 상대 뒷줄 구석 80~92%로 길고 깊게 쭉! (상대가 앞에 붙었을 때!)',
-    tut6Title: '6. 네트 앞 띄우기 · 짧게! (중립+띄우기)', tut6Hint: '네트 앞에서 방향 없이 띄우기(PC: S)! → 누르는 즉시 네트 너머 24~32%로 짧게 넘어가!',
-    tut7Title: '7. 네트 앞 넘기기 · 길게! (앞+띄우기)', tut7Hint: '네트 앞에서 ▶(네트 쪽)를 누른 채 띄우기! → 누르는 즉시 상대 뒷줄 76~88%로 길게 넘어가!',
-    tut8Title: '8. 네트 앞 뒤로 띄우기 (뒤+띄우기)', tut8Hint: '네트 앞에서 ◀(우리 쪽)을 누른 채 띄우기! → 네트를 넘지 않고 우리 코트 위로 살짝 뒤로 높게! 점프 스파이크 각 잡기!',
-    tut9Title: '9. 점프 두 번 → 슬라이딩', tut9Hint: '공 쪽 방향(◀)을 누른 채 <b>점프를 빠르게 두 번</b>(PC: W 두 번)! → 슬라이딩으로 먼 공 살리기!',
-    tut10Title: '10. 스킬 (MAX!)', tut10Hint: '게이지 MAX! — 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
+    tut4Title: '4. 일반 서브 (띄우기 토스만)', tut4Hint: '서브는 띄우기(PC: S)로 토스부터! 토스한 공이 떨어지면 가만히 서서 몸으로 받아 → 일반 서브!',
+    tut5Title: '5. 강서브 (제자리 스파이크)', tut5Hint: '띄우기(PC: S)로 토스 → 공이 떨어질 때 제자리에서 스파이크(PC: F)! → 빠르고 묵직한 강서브!',
+    tut6Title: '6. 점프 플로터 서브 (점프+스파이크)', tut6Hint: '띄우기(PC: S)로 토스 → 점프(PC: W)로 뛰어올라 공중에서 스파이크(PC: F)! → 흔들리며 뚝 떨어지는 플로터!',
+    tut7Title: '7. 서브 미스 주의 (점프만 = 미스!)', tut7Hint: '띄우기(PC: S)로 토스 → 점프만 하고 스파이크를 안 누르면 힘 빠진 미스! 직접 확인해 보자!',
+    tut8Title: '8. 스파이크 각도 · 짧게! (앞+스파이크)', tut8Hint: '공중에서 ▶(네트 쪽)를 누른 채 스파이크(PC: F)! → 네트 바로 뒤 26~38%로 짧고 가파르게 뚝! (상대가 뒤에 있을 때!)',
+    tut9Title: '9. 스파이크 각도 · 깊게! (뒤+스파이크)', tut9Hint: '공중에서 ◀(우리 쪽)을 누른 채 스파이크(PC: F)! → 상대 뒷줄 구석 80~92%로 길고 깊게 쭉! (상대가 앞에 붙었을 때!)',
+    tut10Title: '10. 네트 앞 띄우기 · 짧게! (중립+띄우기)', tut10Hint: '네트 앞에서 방향 없이 띄우기(PC: S)! → 누르는 즉시 네트 너머 24~32%로 짧게 넘어가!',
+    tut11Title: '11. 네트 앞 넘기기 · 길게! (앞+띄우기)', tut11Hint: '네트 앞에서 ▶(네트 쪽)를 누른 채 띄우기! → 누르는 즉시 상대 뒷줄 76~88%로 길게 넘어가!',
+    tut12Title: '12. 네트 앞 뒤로 띄우기 (뒤+띄우기)', tut12Hint: '네트 앞에서 ◀(우리 쪽)을 누른 채 띄우기! → 네트를 넘지 않고 우리 코트 위로 살짝 뒤로 높게! 점프 스파이크 각 잡기!',
+    tut13Title: '13. 점프 두 번 → 슬라이딩', tut13Hint: '공 쪽 방향(◀)을 누른 채 <b>점프를 빠르게 두 번</b>(PC: W 두 번)! → 슬라이딩으로 먼 공 살리기!',
+    tut14Title: '14. 스킬 · 지상 (MAX!)', tut14Hint: '게이지 MAX! — 지상에서 스킬(PC: E)을 눌러 필살기를 쏴 봐!',
+    tut15Title: '15. 스킬 · 공중 (점프 후!)', tut15Hint: '게이지 MAX! — 점프(PC: W)로 뛰어올라 공중에서 스킬(PC: E)! 공중에서도 써 보자!',
     tutSuccess: '좋아! 성공!', tutRetry2: '괜찮아, 한 번 더!', tutRetry3: '아쉽다! 다시 한 번!',
     tutRetryShort: '방향 없이 띄우기! → 24~32% 짧게 넘어가!',
     tutRetryLong: '▶(네트 쪽) 누른 채 띄우기! → 76~88% 길게!',
@@ -1998,7 +2003,14 @@ var I18N = {
     tutRetrySpikeShort: '▶(앞) 누른 채 스파이크! → 짧게!(26~38%)',
     tutRetrySpikeDeep: '◀(뒤) 누른 채 스파이크! → 깊게!(80~92%)',
     tutRetryDive: '점프를 빠르게 두 번(PC: W·W) → 슬라이딩! 방향(◀)도 함께!',
-    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동·리시브 → 띄우기 → 스파이크(가운데) → 짧게 → 깊게 → 짧게 넘기기 → 길게 넘기기 → 뒤로 띄우기 → 슬라이딩(점프 두 번) → 스킬 · 10단계 완료!',
+    tutRetryServeNormal: '토스만 하고 가만히! 떨어지는 공을 몸으로 받으면 일반 서브!',
+    tutRetryServePower: '토스가 떨어질 때 제자리에서 스파이크(PC: F)! → 강서브!',
+    tutRetryServeFloater: '토스 후 점프(PC: W) → 공중에서 스파이크(PC: F)! → 점프 플로터!',
+    tutRetryServeWeak: '점프만 하고 스파이크는 빼야 힘 빠진 미스! 다시 해 보자!',
+    tutRetryServeMiss: '공이 몸에 닿아야 서브가 돼! 토스가 떨어질 때 점프만 해 봐!',
+    tutRetrySkillGround: '지상에서 스킬(PC: E)을 눌러!',
+    tutRetrySkillAir: '점프(PC: W) 후 공중에서 스킬(PC: E)을 눌러!',
+    tutDoneTitle: '튜토리얼 완료! 이제 진짜 배구 시작!', tutDoneSub: '이동·리시브 → 띄우기 → 스파이크(가운데) → 서브 4종(일반·강·플로터·미스) → 각도(짧게·깊게) → 네트 앞 3종 → 슬라이딩 → 스킬(지상·공중) · 15단계 완료!',
     tutPlay: '▶ 바로 경기 시작', tutHome: '타이틀'
   },
   en: {
@@ -2170,16 +2182,21 @@ var I18N = {
     keyDiveVal: 'double-tap Jump (W·W / ↑·↑)',
     btnTutT: '⚡ Tutorial', tutSkip: 'Skip ▶', tutSkipAria: 'Skip tutorial',
     tutBadge: '⚡ BASIC TUTORIAL',
-    tut1Title: '1. Move & Receive', tut1Hint: 'Move with the JOYSTICK (PC: A · D) to meet the ball — body contact = auto receive!',
-    tut2Title: '2. Toss (TOSS)', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high! On serve: TOSS first → grounded POWER SERVE / jump FLOATER!',
+    tut1Title: '1. Move & Receive', tut1Hint: 'Move with the JOYSTICK (PC: A · D) to meet the ball — touch it with your body to clear the step!',
+    tut2Title: '2. Toss (TOSS)', tut2Hint: 'Tap TOSS (PC: S) when the ball comes near — pop it high! Every serve also starts with TOSS!',
     tut3Title: '3. Jump + SPIKE (center)', tut3Hint: 'Jump (PC: W) → SPIKE in mid-air (PC: F)! With no direction it flies to the opponent center (52–58%)!',
-    tut4Title: '4. Spike angle · SHORT! (front+SPIKE)', tut4Hint: 'In mid-air hold ▶ (toward the net) + SPIKE (PC: F)! → short, steep cut right behind the net 26–38%! (use it when the opponent is deep!)',
-    tut5Title: '5. Spike angle · DEEP! (back+SPIKE)', tut5Hint: 'In mid-air hold ◀ (toward your court) + SPIKE (PC: F)! → long drive to the back corner 80–92%! (use it when the opponent is at the net!)',
-    tut6Title: '6. Net-front SHORT send (neutral+TOSS)', tut6Hint: 'At the net, press TOSS (PC: S) with NO direction! → it fires instantly 24–32% past the net!',
-    tut7Title: '7. Net-front LONG send (front+TOSS)', tut7Hint: 'At the net, hold ▶ (toward the net) + TOSS! → it fires instantly deep 76–88%!',
-    tut8Title: '8. Net-front BACK-TOSS (back+TOSS)', tut8Hint: 'At the net, hold ◀ (your court) + TOSS! → never crosses the net: pops high and slightly back on your own court! Great setup for a jump spike!',
-    tut9Title: '9. Double-tap JUMP → SLIDE', tut9Hint: 'Hold toward the ball (◀) and tap JUMP twice quickly (PC: W twice)! → slide to save the far ball!',
-    tut10Title: '10. Skill (MAX!)', tut10Hint: 'Gauge is MAX! — tap SKILL (PC: E) to fire your ultimate!',
+    tut4Title: '4. Normal serve (TOSS only)', tut4Hint: 'Serves start with TOSS (PC: S)! Let the tossed ball drop and just stand still — body contact = normal serve!',
+    tut5Title: '5. Power serve (grounded SPIKE)', tut5Hint: 'TOSS (PC: S) → as the ball drops, press SPIKE (PC: F) on the ground! → fast, heavy POWER SERVE!',
+    tut6Title: '6. Jump Floater serve (jump+SPIKE)', tut6Hint: 'TOSS (PC: S) → jump (PC: W) and press SPIKE (PC: F) in mid-air! → a wobbly FLOATER!',
+    tut7Title: '7. Serve miss warning (jump only = miss!)', tut7Hint: 'TOSS (PC: S) → jumping without pressing SPIKE gives a weak miss! Try it once to see!',
+    tut8Title: '8. Spike angle · SHORT! (front+SPIKE)', tut8Hint: 'In mid-air hold ▶ (toward the net) + SPIKE (PC: F)! → short, steep cut right behind the net 26–38%! (use it when the opponent is deep!)',
+    tut9Title: '9. Spike angle · DEEP! (back+SPIKE)', tut9Hint: 'In mid-air hold ◀ (toward your court) + SPIKE (PC: F)! → long drive to the back corner 80–92%! (use it when the opponent is at the net!)',
+    tut10Title: '10. Net-front SHORT send (neutral+TOSS)', tut10Hint: 'At the net, press TOSS (PC: S) with NO direction! → it fires instantly 24–32% past the net!',
+    tut11Title: '11. Net-front LONG send (front+TOSS)', tut11Hint: 'At the net, hold ▶ (toward the net) + TOSS! → it fires instantly deep 76–88%!',
+    tut12Title: '12. Net-front BACK-TOSS (back+TOSS)', tut12Hint: 'At the net, hold ◀ (your court) + TOSS! → never crosses the net: pops high and slightly back on your own court! Great setup for a jump spike!',
+    tut13Title: '13. Double-tap JUMP → SLIDE', tut13Hint: 'Hold toward the ball (◀) and tap JUMP twice quickly (PC: W twice)! → slide to save the far ball!',
+    tut14Title: '14. Skill · Ground (MAX!)', tut14Hint: 'Gauge is MAX! — tap SKILL (PC: E) on the ground to fire your ultimate!',
+    tut15Title: '15. Skill · Air (after a jump!)', tut15Hint: 'Gauge is MAX! — jump (PC: W) and tap SKILL (PC: E) in mid-air! Use it in the air too!',
     tutSuccess: 'Nice! Success!', tutRetry2: 'No worries, try again!', tutRetry3: 'Almost! One more try!',
     tutRetryShort: 'No direction + TOSS! → 24–32% SHORT send!',
     tutRetryLong: 'Hold ▶ (toward the net) + TOSS! → 76–88% LONG send!',
@@ -2188,7 +2205,14 @@ var I18N = {
     tutRetrySpikeShort: 'Hold ▶ (front) + SPIKE! → SHORT! (26–38%)',
     tutRetrySpikeDeep: 'Hold ◀ (back) + SPIKE! → DEEP! (80–92%)',
     tutRetryDive: 'Tap JUMP twice quickly (PC: W·W) → SLIDE! Hold ◀ too!',
-    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Spike (center) → Short → Deep → Short send → Long send → Back-toss → Slide (double-tap Jump) → Skill — all 10 steps cleared!',
+    tutRetryServeNormal: 'TOSS only, then stand still! Body contact with the dropping ball = normal serve!',
+    tutRetryServePower: 'As the toss drops, press SPIKE (PC: F) on the ground! → POWER SERVE!',
+    tutRetryServeFloater: 'TOSS → jump (PC: W) → SPIKE (PC: F) in mid-air! → JUMP FLOATER!',
+    tutRetryServeWeak: 'Jump only, no SPIKE — that is the weak miss! Try again!',
+    tutRetryServeMiss: 'The ball must touch your body! Toss, then jump as it drops!',
+    tutRetrySkillGround: 'Press SKILL (PC: E) on the ground!',
+    tutRetrySkillAir: 'Jump (PC: W), then press SKILL (PC: E) in mid-air!',
+    tutDoneTitle: 'Tutorial complete! Now the real volleyball starts!', tutDoneSub: 'Move → Toss → Spike (center) → Serves (normal · power · floater · miss) → Angles (short · deep) → Net play (3) → Slide → Skill (ground · air) — all 15 steps cleared!',
     tutPlay: '▶ Play now', tutHome: 'Title'
   }
 };
@@ -3152,7 +3176,12 @@ function kstBackdropLayers(bw) {
 // into an offscreen canvas at device resolution (bgCacheCv) and then blitted 1:1 every frame — the per-frame high-quality
 // upscaling of 1–3 photos (68–114ms/frame on the mobile profile) becomes a single exact-size copy.
 var bgCacheCv = null, bgCacheCtx = null, bgCacheKey = '';
-function drawBackground(ctx, vw, t, bw) {
+// Beta 1.0.0 G4: the mirrored guest view needs a horizontally mirrored backdrop. Pre-mirroring the composed backdrop ONCE
+// into this cache (key + '|m') and blitting it 1:1 aligned avoids a reflected full-screen image sample every frame
+// (~4.5ms in the mobile profile — measured as the real cost behind the 44 vs 54fps guest gap; paths/gradients/rects/text
+// under the world flip rasterize at the same cost as unflipped).
+var bgCacheMirCv = null, bgCacheMirCtx = null, bgCacheMirKey = '';
+function drawBackground(ctx, vw, t, bw, mirror) {
   if (bgReady && bgImg) {
     var g = bgBackdropGeom(vw);
     var ox = g.ox, cut = g.cut, dw = g.dw, dh = g.dh;
@@ -3169,22 +3198,33 @@ function drawBackground(ctx, vw, t, bw) {
     if (qS > 1) qS = 1; if (qN > 1) qN = 1;
     var key = CW + 'x' + CH + '|' + vw.toFixed(2) + '|' + qS + '|' + qN + '|' + (bgSunsetReady ? 1 : 0) + (bgNightReady ? 1 : 0);
     if (CW > 0 && CH > 0) {
-      if (!bgCacheCv && typeof document !== 'undefined' && document.createElement) {
-        bgCacheCv = document.createElement('canvas');
-        bgCacheCtx = bgCacheCv.getContext('2d');
+      var ccv = null, cctx = null, ckey = key;
+      if (mirror) {
+        if (!bgCacheMirCv && typeof document !== 'undefined' && document.createElement) {
+          bgCacheMirCv = document.createElement('canvas');
+          bgCacheMirCtx = bgCacheMirCv.getContext('2d');
+        }
+        ccv = bgCacheMirCv; cctx = bgCacheMirCtx; ckey = key + '|m';
+      } else {
+        if (!bgCacheCv && typeof document !== 'undefined' && document.createElement) {
+          bgCacheCv = document.createElement('canvas');
+          bgCacheCtx = bgCacheCv.getContext('2d');
+        }
+        ccv = bgCacheCv; cctx = bgCacheCtx;
       }
-      if (bgCacheCv && bgCacheCtx) {
-        if (bgCacheKey !== key) {
-          if (bgCacheCv.width !== CW) bgCacheCv.width = CW;
-          if (bgCacheCv.height !== CH) bgCacheCv.height = CH;
-          bgCacheKey = key;
-          var bc = bgCacheCtx;
+      if (ccv && cctx) {
+        if ((mirror ? bgCacheMirKey : bgCacheKey) !== ckey) {
+          if (ccv.width !== CW) ccv.width = CW;
+          if (ccv.height !== CH) ccv.height = CH;
+          if (mirror) bgCacheMirKey = ckey; else bgCacheKey = ckey;
+          var bc = cctx;
           bc.setTransform(1, 0, 0, 1, 0, 0);
           bc.globalAlpha = 1;
           try { bc.clearRect(0, 0, CW, CH); } catch (eBc) {}
           bc.imageSmoothingEnabled = true;
           bc.imageSmoothingQuality = 'high';
-          bc.setTransform(CW / vw, 0, 0, CH / VH, 0, 0);
+          if (mirror) bc.setTransform(-CW / vw, 0, 0, CH / VH, CW, 0);     // G4: mirror once while composing the cache
+          else bc.setTransform(CW / vw, 0, 0, CH / VH, 0, 0);
           // the sunny day painting is the base unless an opaque sunset/night painting already covers it
           if (!(qN >= 0.999) && !(qS >= 0.999)) bc.drawImage(bgImg, ox, -cut, dw, dh);
           if (qS > 0 && !(qN >= 0.999)) {
@@ -3205,7 +3245,7 @@ function drawBackground(ctx, vw, t, bw) {
         }
         // exact 1:1 device-pixel copy (the current transform maps 0..vw → 0..CW, 0..VH → 0..CH)
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(bgCacheCv, 0, 0, vw, VH);
+        ctx.drawImage(mirror ? bgCacheMirCv : bgCacheCv, 0, 0, vw, VH);   // G4: mirrored cache blitted ALIGNED (no reflected sample)
         return;
       }
     }
@@ -7322,44 +7362,46 @@ function drawTutorial(ctx, t) {
   if (!tut || tut.complete) return;
   var cx = G.vw / 2;
   var step = clamp(tut.step | 0, 1, TUT_STEPS);
-  var w = Math.min(820, Math.round(G.vw * 0.66)), h = 94, x = Math.round(cx - w / 2), y = 8;
+  // Beta 1.0.0 hotfix (user screenshot 8547): the banner sat at y=8 and the progress dots overlapped the centred title.
+  // Now: a touch lower (y=20) and the progress lives on ITS OWN ROW — a "n / 15" capsule top-right + a thin bar at the
+  // bottom of the card — so the title and hint can never collide with it (KO / EN long titles included).
+  var w = Math.min(820, Math.round(G.vw * 0.66)), h = 94, x = Math.round(cx - w / 2), y = 20;
   var title = tr('tut' + step + 'Title'), hint = tr('tut' + step + 'Hint');
+  var dotsDone = (step - 1) + (tut.successT > 0 ? 1 : 0);
   ctx.save();
   // card
   ctx.fillStyle = 'rgba(0,0,0,0.28)'; roundRect(ctx, x + 4, y + 6, w, h, 16); ctx.fill();
   ctx.fillStyle = '#33204a'; roundRect(ctx, x - 3, y - 3, w + 6, h + 6, 18); ctx.fill();
   ctx.fillStyle = '#fff6dc'; roundRect(ctx, x, y, w, h, 15); ctx.fill();
   ctx.strokeStyle = '#f0b64a'; ctx.lineWidth = 3; roundRect(ctx, x + 5, y + 5, w - 10, h - 10, 11); ctx.stroke();
-  // badge (top-left) + progress dots (top-right)
+  // row 1: badge (top-left) + "n / N" capsule (top-right, separate row above the title)
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 14px Galmuri11, sans-serif';
+  ctx.font = 'bold 13px Galmuri11, sans-serif';
   ctx.fillStyle = '#b06a00';
-  ctx.fillText(tr('tutBadge'), x + 18, y + 20);
-  var dotsDone = (step - 1) + (tut.successT > 0 ? 1 : 0);
-  for (var i = 0; i < TUT_STEPS; i++) {
-    var dxp = x + w - 26 - (TUT_STEPS - 1 - i) * 24, dyp = y + 20;
-    var isDone = i < dotsDone, isCur = (i === step - 1) && !tut.complete && tut.successT <= 0;
-    ctx.beginPath(); ctx.arc(dxp, dyp, 9, 0, TAU);
-    ctx.fillStyle = isDone ? '#3fbf6a' : (isCur ? '#ffb433' : 'rgba(51,32,74,0.18)');
-    ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = isDone ? '#1d6b3a' : (isCur ? '#9a5a12' : 'rgba(51,32,74,0.35)');
-    ctx.stroke();
-    if (isDone) {
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Galmuri11, sans-serif';
-      ctx.textAlign = 'center'; ctx.fillText('✓', dxp, dyp + 1); ctx.textAlign = 'left';
-      ctx.font = 'bold 14px Galmuri11, sans-serif';
-    }
-  }
-  // step title + hint
+  ctx.fillText(tr('tutBadge'), x + 18, y + 17);
+  var capTxt = step + ' / ' + TUT_STEPS;
+  ctx.font = 'bold 13px Galmuri11, sans-serif';
+  var capW = Math.max(58, Math.round((ctx.measureText(capTxt).width || capTxt.length * 8) + 22)), capH = 20;
+  var capX = x + w - 16 - capW, capY = y + 7;
+  ctx.fillStyle = '#33204a'; roundRect(ctx, capX, capY, capW, capH, 10); ctx.fill();
+  ctx.fillStyle = (tut.successT > 0) ? '#7be08a' : '#ffcf5c';
   ctx.textAlign = 'center';
-  var ts = fitTextSize(ctx, title, w - 40, 28, 16);
+  ctx.fillText(capTxt, capX + capW / 2, capY + capH / 2 + 1);
+  // step title + hint (centred, never overlapped by the progress UI)
+  ctx.textAlign = 'center';
+  var ts = fitTextSize(ctx, title, w - 36, 23, 15);
   ctx.font = 'bold ' + ts + 'px Galmuri11, sans-serif';
   ctx.fillStyle = '#2d1b45';
-  ctx.fillText(title, cx, y + 42);
-  var hs = fitTextSize(ctx, hint, w - 36, 21, 12);
+  ctx.fillText(title, cx, y + 43);
+  var hs = fitTextSize(ctx, hint, w - 32, 17, 11);
   ctx.font = 'bold ' + hs + 'px Galmuri11, sans-serif';
   ctx.fillStyle = '#4a3566';
-  ctx.fillText(hint, cx, y + 72);
+  ctx.fillText(hint, cx, y + 66);
+  // bottom progress bar: thin track + filled share (completed steps, +1 while the success card shows)
+  var barX = x + 18, barY = y + h - 17, barW = w - 36, barH = 6;
+  ctx.fillStyle = 'rgba(51,32,74,0.16)'; roundRect(ctx, barX, barY, barW, barH, 3); ctx.fill();
+  var frac = clamp(dotsDone / TUT_STEPS, 0, 1);
+  if (frac > 0) { ctx.fillStyle = (tut.successT > 0) ? '#3fbf6a' : '#ffb433'; roundRect(ctx, barX, barY, Math.max(barH, barW * frac), barH, 3); ctx.fill(); }
   // success pop (green check pill) / retry pop (soft orange pill)
   if (tut.successT > 0) {
     var age = tut.successT;
@@ -7402,10 +7444,15 @@ function drawWorld(ctx, t) {
   // Beta 1.0.0 guest left-side view: everything anchored in WORLD space (court, jellies, ball, scoreboard, banners,
   // callouts, badges) is drawn under a horizontal flip so the guest's own jelly sits on the LEFT. HUD panels that belong
   // to the screen (touch pads, ping badge, cut-in, reveal) are drawn outside the flip in normal coordinates.
+  // Beta 1.0.0 G4: the ONE draw that is expensive under a reflected transform is the full-screen backdrop photo sample.
+  // In the mirrored view the backdrop now comes from the pre-mirrored bg cache (drawBackground(..., true)) and is blitted
+  // ALIGNED before the flip block; the rest of the world (paths, gradients, rects, upright-counter-flipped glyphs) runs
+  // under the same ctx.scale(-1,1) as before at the same raster cost as the host.
   var mir = viewMirrorOn();
   G._mirrorTxt = false;
+  if (mir) drawBackground(ctx, vw, t, bw, true);
   if (mir) { G._mirrorTxt = true; ctx.save(); ctx.translate(vw, 0); ctx.scale(-1, 1); }
-  drawBackground(ctx, vw, t, bw);
+  if (!mir) drawBackground(ctx, vw, t, bw);
   var nightArt = bw.night > 0.01 && bgNightReady && !!bgNightImg;
   var sunsetArt = bw.sunset > 0.01 && bgSunsetReady && !!bgSunsetImg;
   if ((bw.night > 0.01 && nightArt) || pal.dawn > 0.02) drawKstSky(ctx, vw, t, pal);
@@ -7508,7 +7555,7 @@ var G = {
   charDetail: null,                                              // Beta 1.0.0: [설명 보기] character detail modal (char id)
   // Beta 1.0.0 UI v2 — STUDIO 314 splash intro (boot 1회) + 우웅~ sound state · main-screen modal ('play' | 'set' | null)
   splashOn: true, splashT: 0, splashSfxPlayed: false, splashSfxPending: false, splashSfxTried: false, splashSfxPlaying: false, splashSfxRingOut: false, splashGrace: 0, modal: null,
-  splashWait: false, splashStarted: false, splashEndT: 2.15, splashTapAt: 0,   // final splash UX: TAP TO START wait + logo timeline
+  splashWait: false, splashStarted: false, splashEndT: 2.65, splashTapAt: 0,   // final splash UX: TAP TO START wait + logo timeline (30_pi_314 cue 2.60s → 2.65s timeline)
   net: null, toastT: 0,              // v3.0: online invite-code battle state (part 4b) + toast lifetime
   // Beta 1.0.8/1.0.9: 15-second hands-on tutorial + fullscreen translucent touch pad overlay state
   tut: null,                        // tutorial state (null when not in the tutorial)
@@ -7646,6 +7693,7 @@ function initAudio() {
     for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     audio.noise = buf;
     audio.ready = true;
+    try { if (typeof splashTryDecodeSplash === 'function') splashTryDecodeSplash(); } catch (eSP) {}
   } catch (e) { audio.ctx = null; audio.ready = false; }
 }
 function audioCtxResume() {
@@ -8868,7 +8916,10 @@ function finishImmediateSkillContact(p, touchNo) {
   registerSideTouch(p, touchNo);
   spawnTouchBadge(p.idx, touchNo);
   addSkillCharge(p, SKILL_GAIN_SPIKE);
-  if (G.tut && p.idx === 0 && G.tut.step === 10 && !G.tut.spiked) { G.tut.spiked = true; tutMarkSuccess(); }
+  // Beta 1.0.0 hotfix: SKILL is two drills — 14 스킬 · 지상 (grounded) and 15 스킬 · 공중 (after a jump, mid-air)
+  if (G.tut && p.idx === 0 && (G.tut.step === 14 || G.tut.step === 15) && !G.tut.spiked && G.tut.successT <= 0) {
+    if ((G.tut.step === 14 && p.onGround) || (G.tut.step === 15 && !p.onGround)) { G.tut.spiked = true; tutMarkSuccess(); }
+  }
 }
 function fireSkill(idx) {
   var p = P[idx];
@@ -8886,7 +8937,11 @@ function fireSkill(idx) {
   }
   p.sg = 0; p.sk = p.char; p.skT = d.dur * pm; p.skPow = pm; p.skTipT = 0;
   skillAnnounce(p);
-  if (G.tut && idx === 0 && G.tut.step === 10) tutMarkSuccess();   // Beta 1.0.0: SKILL is step 10
+  // Beta 1.0.0 hotfix: SKILL is now two drills — 14 스킬 · 지상 (grounded) and 15 스킬 · 공중 (after a jump, mid-air)
+  if (G.tut && idx === 0 && (G.tut.step === 14 || G.tut.step === 15)) {
+    if (G.tut.step === 14) { if (p.onGround) tutMarkSuccess(); else tutMarkRetry('tutRetrySkillGround'); }
+    else { if (!p.onGround) tutMarkSuccess(); else tutMarkRetry('tutRetrySkillAir'); }
+  }
   if (skillIsGuard(d.kind)) {
     // Soda Aqua Shield / Peach Rewind Guard — the giant bubble / pink clock ring unfolds on the tap itself
     spawnGuardOpenFx(p, d);
@@ -9317,11 +9372,14 @@ function tutActive() { return !!(G.tut && !G.tut.complete); }
 // Slow-mo gravity for the auto-fed tutorial balls (returns to 1.0 the instant a step succeeds or outside the tutorial)
 function tutGravScale() {
   if (!G.tut || G.tut.complete || G.tut.successT > 0) return 1;
-  // Beta 1.0.0 10-step tutorial: steps 3·4·5 (jump spike + angle drills) keep a slow hanging ball so the jump → SPIKE timing
-  // feels real; every other drill ball (1 receive · 2 TOSS · 6/7/8 net-front TOSS · 9 dive · 10 SKILL) sits still.
-  if (G.tut.step === 3 || G.tut.step === 4 || G.tut.step === 5) return 0.32;
+  // 15-step tutorial: the three jump-spike drills (3 center · 8 SHORT · 9 DEEP) keep a slow hanging ball so the jump → SPIKE
+  // timing feels real; the four serve drills (4–7) use REAL gravity (live toss → normal / power / floater / weak miss);
+  // the other drill balls (1 receive · 2 TOSS · 10/11/12 net-front TOSS · 13 dive · 14/15 SKILL) sit still.
+  if (G.tut.step === 3 || G.tut.step === 8 || G.tut.step === 9) return 0.32;
+  if (G.tut.step >= 4 && G.tut.step <= 7) return 1;
   return 0;
 }
+function isTutServeStep(step) { return step >= 4 && step <= 7; }
 function tutFeedBall(step) {
   var b = ball, p = P[0];
   b.trail.length = 0; b.fiery = 0; b.spin = 0; b.flame = null; b.skShot = ''; b.skDropped = false;
@@ -9334,25 +9392,49 @@ function tutFeedBall(step) {
   } else if (step === 2) {
     // a soft ball drifting into the TOSS reach and hovering there (never drops, never scores)
     b.x = clamp(p.x + 24, 60, leftLimit); b.y = GROUNDY - 80; b.vx = 0; b.vy = 0;
-  } else if (step === 3 || step === 4 || step === 5) {
-    // 3 center · 4 SHORT (front) · 5 DEEP (back): a slow hanging ball high above the (pinned) player — jump and spike it
+  } else if (step === 3 || step === 8 || step === 9) {
+    // 3 center · 8 SHORT (front) · 9 DEEP (back): a slow hanging ball high above the (pinned) player — jump and spike it
     b.x = clamp(p.x + 6, 60, leftLimit); b.y = GROUNDY - 259; b.vx = 0; b.vy = 0;
-  } else if (step === 6 || step === 7) {
-    // 6 SHORT (neutral) · 7 LONG (front): net-front drill — a ball hovering in TOSS reach right beside the net
+  } else if (step === 10 || step === 11) {
+    // 10 SHORT (neutral) · 11 LONG (front): net-front drill — a ball hovering in TOSS reach right beside the net
     // (cx−66 → both the 24–32% drop and the 76–88% deep arc are physically valid)
     b.x = cx - 66; b.y = GROUNDY - 78; b.vx = 0; b.vy = 0;
-  } else if (step === 8) {
-    // 8 BACK-TOSS (back): a little further from the net (cx−110) so the gentle backward nudge has room on OUR court
+  } else if (step === 12) {
+    // 12 BACK-TOSS (back): a little further from the net (cx−110) so the gentle backward nudge has room on OUR court
     b.x = cx - 110; b.y = GROUNDY - 78; b.vx = 0; b.vy = 0;
-  } else if (step === 9) {
+  } else if (step === 13) {
     // sliding drill: a ball hovering low and 150px to the player's left — hold toward it and double-tap JUMP to slide-save
     b.x = (G.tut && G.tut.anchorX) ? G.tut.anchorX : clamp(p.x - 150, 60, leftLimit); b.y = GROUNDY - 42; b.vx = 0; b.vy = 0;
   } else {
-    // step 10 (SKILL): a floating ball beside the player while the gauge is MAX! — press SKILL and the ultimate fires it
+    // 14·15 (SKILL ground / air): a floating ball beside the player while the gauge is MAX! — press SKILL and the ultimate fires it
     b.x = clamp(p.x + 26, 60, leftLimit); b.y = GROUNDY - 236; b.vx = 0; b.vy = 0;
   }
   G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
   if (G.tut) { G.tut.attemptT = 0; G.tut.spiked = false; }
+}
+// Beta 1.0.0 hotfix — steps 4–7 are REAL serves on the 3-way TOSS-UP serve engine (Beta 1.0.21 2×2 rules):
+//   4 normal  (TOSS → grounded, no SPIKE)    5 power  (TOSS → grounded + SPIKE)
+//   6 floater (TOSS → jump + SPIKE)          7 miss warning (TOSS → jump only = weak miss)
+function tutServeSetup() {
+  var p = P[0], q = P[1];
+  p.x = clamp(serverHome(0), 34, G.vw / 2 - 70); p.y = GROUNDY; p.vx = 0; p.vy = 0; p.onGround = true;
+  p.sg = 0; p.sk = null; p.skT = 0; p.skPow = 1; p.holdL = false; p.holdR = false;
+  p.serveSpikeBuf = 0; p.spikeT = 0; p.spikeBuf = 0; p.spikeWinT = 0; p.spikePre = false; p.spikePreBuf = 0; p.pendingSpike = false;
+  p.jumpBuf = 0; p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.skillEdge = false; p.diveT = 0; p.recoverT = 0;
+  p.tossBuf = 0; p.tossIntentT = 0; p.sendBufT = 0; p.sendDeep = false; p.sendBufDeep = false; p.tossInputCd = 0; p.tossDenyT = 0; p.hitFlash = 0; p.sq = 0;
+  q.x = G.vw * 0.84; q.y = GROUNDY; q.vx = 0; q.vy = 0; q.onGround = true; q.spikeT = 0; q.diveT = 0; q.recoverT = 0; q.spikeBuf = 0; q.tossBuf = 0;
+  G.phase = 'serve'; G.servePhase = 'ready'; G.server = 0; G.readyT = 0; G.stateT = 0;
+  G.serveTossT = 0; G.serveTossQueued = false; G.serveKind = '';
+  G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0; G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0; G.lastPointKind = 'normal';
+  G.sideTouches = [0, 0]; G.touchBadge = [null, null]; G.tossTele = [false, false];
+  resetBallForServe();
+}
+// re-arm a drill step after a retry without losing the fading retry pop
+function tutResetStep(step) {
+  var t = G.tut; if (!t) return;
+  var rT = t.retryT, rK = t.retryKey;
+  setupTutStep(step);
+  t.retryT = rT; t.retryKey = rK;
 }
 function setupTutStep(step) {
   var t = G.tut; if (!t) return;
@@ -9364,13 +9446,13 @@ function setupTutStep(step) {
   q.holdL = false; q.holdR = false; q.jumpEdge = false; q.spikeEdge = false; q.tossEdge = false; q.diveT = 0; q.spikeT = 0; q.recoverT = 0; q.spikeBuf = 0; q.tossBuf = 0; q.sendDeep = false; q.sendBufDeep = false; q.sendFlashT = 0; q.tossIntentT = 0;
   p.holdL = false; p.holdR = false; p.jumpEdge = false; p.spikeEdge = false; p.tossEdge = false; p.pendingSpike = false; p.skillEdge = false;
   p.diveEdge = false; p.jumpDblT = 0; p.jumpDblArmed = false; p.jumpTapFresh = false; p.jumpQueued = 0;
-  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.sendBufT = 0; p.sendIntent = 0; p.sendDir = 0; p.lastSpike = null; p.lastTossKind = '';
+  p.diveT = 0; p.spikeT = 0; p.spikeBuf = 0; p.recoverT = 0; p.jumpBuf = 0; p.tossInputCd = 0; p.tossDenyT = 0; p.tossMashN = 0; p.tossPressAt = -9; p.tossBuf = 0; p.sendDeep = false; p.sendBufDeep = false; p.sendFlashT = 0; p.tossIntentT = 0; p.sendBufT = 0; p.sendIntent = 0; p.sendDir = 0; p.lastSpike = null; p.lastTossKind = ''; p.serveSpikeBuf = 0; p.spikeWinT = 0; p.spikePre = false; p.spikePreBuf = 0;
   p.knockT = 0; p.vx = 0; p.vy = 0; p.onGround = true; p.y = GROUNDY;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0; G.serveActive = false; G.serveReturnPending = false; G.serveFaults = 0; G.lastPointKind = 'normal';
   // every step is a live rally (ball hover handled by tickTutorial); no serve state, no scoring
   G.phase = 'rally'; G.servePhase = 'toss'; G.server = 0;
   if (step === 1) {
-    // 1. move & auto-receive: a soft ball hovers to the right — move into it (or just move 46px)
+    // 1. move & auto-receive: a soft ball hovers to the right — the player MUST touch it with the body (no move-only pass)
     p.x = G.vw * 0.30; p.sg = 0; p.sk = null; p.skT = 0;
     t.anchorX = clamp(p.x + 74, 60, leftLimit);
     t.startX = p.x;
@@ -9379,34 +9461,37 @@ function setupTutStep(step) {
     // 2. TOSS: ball hovers in TOSS reach far from the net (pure vertical 띄우기)
     p.sg = 0; p.sk = null; p.skT = 0;
     tutFeedBall(2);
-  } else if (step === 3 || step === 4 || step === 5) {
-    // 3 center · 4 SHORT (hold ▶ + SPIKE) · 5 DEEP (hold ◀ + SPIKE): the player position is pinned so holding a direction never
+  } else if (step === 3 || step === 8 || step === 9) {
+    // 3 center · 8 SHORT (hold ▶ + SPIKE) · 9 DEEP (hold ◀ + SPIKE): the player position is pinned so holding a direction never
     // runs them out from under the hanging drill ball — the whole point is the angle!
     p.x = G.vw * 0.30; p.sg = 0; p.sk = null; p.skT = 0;
     t.pinX = p.x;
     t.anchorX = clamp(p.x + 6, 60, leftLimit);
     tutFeedBall(step);
-  } else if (step === 6 || step === 7) {
-    // 6 SHORT (neutral + TOSS) · 7 LONG (hold ▶ + TOSS) — stand inside NET_PASS_ZONE (cx−86); pinned so the direction never walks out of the zone
+  } else if (step >= 4 && step <= 7) {
+    // 4–7. serve drills: live 3-way TOSS-UP serve from our own baseline (ready → TOSS → 2×2 outcome table)
+    tutServeSetup();
+  } else if (step === 10 || step === 11) {
+    // 10 SHORT (neutral + TOSS) · 11 LONG (hold ▶ + TOSS) — stand inside NET_PASS_ZONE (cx−86); pinned so the direction never walks out of the zone
     p.x = cx - 86; p.sg = 0; p.sk = null; p.skT = 0;
     t.pinX = p.x;
     t.anchorX = cx - 66;
     tutFeedBall(step);
-  } else if (step === 8) {
-    // 8 BACK-TOSS (hold ◀ + TOSS) — stand inside the net zone (cx−84); pinned; ball hovers at cx−110 so the backward nudge has room
+  } else if (step === 12) {
+    // 12 BACK-TOSS (hold ◀ + TOSS) — stand inside the net zone (cx−84); pinned; ball hovers at cx−110 so the backward nudge has room
     p.x = cx - 84; p.sg = 0; p.sk = null; p.skT = 0;
     t.pinX = p.x;
     t.anchorX = cx - 110;
-    tutFeedBall(8);
-  } else if (step === 9) {
-    // 9. slide save: ball hovers low 150px to the left; hold ◀ + double-tap JUMP to slide-save
+    tutFeedBall(12);
+  } else if (step === 13) {
+    // 13. slide save: ball hovers low 150px to the left; hold ◀ + double-tap JUMP to slide-save
     p.x = G.vw * 0.36; p.sg = 0; p.sk = null; p.skT = 0;
     t.anchorX = clamp(p.x - 150, 60, leftLimit);
-    tutFeedBall(9);
+    tutFeedBall(13);
   } else {
-    // 10. SKILL: gauge pre-filled to MAX!, floating ball beside the player
+    // 14 SKILL · ground · 15 SKILL · air (after a jump): gauge pre-filled to MAX!, floating ball beside the player
     p.sg = SKILL_MAX; p.sk = null; p.skT = 0; p.skTipT = 0; p.skTipShown = true;
-    tutFeedBall(10);
+    tutFeedBall(step);
   }
   t.prevX = p.x;
 }
@@ -9463,7 +9548,8 @@ function tutMarkRetry(key) {
 // the ball died on the sand / left the play field during a tutorial step: no point, just re-feed it
 function tutOnBallDead() {
   var t = G.tut; if (!t || t.complete || t.successT > 0 || t.resetting > 0) return;
-  tutMarkRetry(t.step === 2 ? 'tutRetry2' : 'tutRetry3');
+  if (isTutServeStep(t.step)) tutMarkRetry('tutRetryServeMiss');
+  else tutMarkRetry(t.step === 2 ? 'tutRetry2' : 'tutRetry3');
 }
 function tickTutorial(dt) {
   var t = G.tut; if (!t) return;
@@ -9479,56 +9565,63 @@ function tickTutorial(dt) {
     return;
   }
   var p = P[0], b = ball, cx = G.vw / 2, leftLimit = cx - 70;
-  // steps 3–8 pin the player's x: the drill is the held direction + button, never a chase across the court
-  if (t.pinX !== null && t.pinX !== undefined && t.step >= 3 && t.step <= 8) { p.x = t.pinX; }
+  // pinned drills: 3 (center spike) · 8·9 (angle SHORT / DEEP) · 10·11·12 (net-front TOSS) — the drill is the held direction + button
+  if (t.pinX !== null && t.pinX !== undefined && (t.step === 3 || (t.step >= 8 && t.step <= 12))) { p.x = t.pinX; }
   if (t.resetting > 0) {
     t.resetting -= dt;
-    if (t.resetting <= 0) { t.resetting = 0; tutFeedBall(t.step); }
+    if (t.resetting <= 0) {
+      t.resetting = 0;
+      if (isTutServeStep(t.step) || t.step >= 14) tutResetStep(t.step);   // re-arm the serve / SKILL drill (keeps the retry pop fading)
+      else tutFeedBall(t.step);
+    }
     return;
   }
   if (t.step === 1) {
-    // 1. move & auto-receive: the soft ball hovers just to the right (walk into it = auto receive)
+    // 1. move & auto-receive: the soft ball hovers just to the right — ONLY a real body contact clears the step
+    //    (Beta 1.0.0 hotfix: the old "moved >= 46px → success" shortcut let players pass without ever touching the ball)
     t.moved += Math.abs(p.x - t.prevX); t.prevX = p.x;
     var hx1 = clamp(p.x + 74, 60, leftLimit), hy1 = GROUNDY - 32 + Math.sin(t.t * 2.6) * 3;
     b.vx = clamp((hx1 - b.x) * 3.2, -160, 160);
     b.vy = clamp((hy1 - b.y) * 3.2, -120, 120);
     if (Math.abs(b.x - p.x) > 260 || b.y > GROUNDY + 20) tutFeedBall(1);
-    if (t.moved >= 46) tutMarkSuccess();
   } else if (t.step === 2) {
     // the ball softly hovers in TOSS reach beside the player's hand and follows them
     var hx2 = clamp(p.x + 24, 60, leftLimit), hy2 = GROUNDY - 80 + Math.sin(t.t * 2.6) * 3;
     b.vx = clamp((hx2 - b.x) * 3.2, -140, 140);
     b.vy = clamp((hy2 - b.y) * 3.2, -110, 110);
     if (Math.abs(b.x - p.x) > 240 || b.y > GROUNDY + 20) tutFeedBall(2);
-  } else if (t.step === 3 || t.step === 4 || t.step === 5) {
-    // 3/4/5 jump-spike + angle drills: the hanging ball keeps drifting over the pinned player until it is spiked
+  } else if (t.step === 3 || t.step === 8 || t.step === 9) {
+    // 3/8/9 jump-spike + angle drills: the hanging ball keeps drifting over the pinned player until it is spiked
     t.attemptT += dt;
     if (!t.spiked) b.x += (clamp(p.x + 6, 60, leftLimit) - b.x) * Math.min(1, dt * 10);
-  } else if (t.step === 6 || t.step === 7) {
-    // 6/7. net-front SHORT / LONG drill: the ball hovers at a fixed spot right beside the net (cx−66) until TOSS resolves it
+  } else if (t.step >= 4 && t.step <= 7) {
+    // 4–7 serve drills: the live serve engine drives the ball (ready hover → TOSS → 2×2 outcome table). Nothing to re-feed here.
+    t.attemptT += dt;
+  } else if (t.step === 10 || t.step === 11) {
+    // 10/11. net-front SHORT / LONG drill: the ball hovers at a fixed spot right beside the net (cx−66) until TOSS resolves it
     var hxN = cx - 66, hyN = GROUNDY - 78 + Math.sin(t.t * 2.6) * 2.5;
     b.vx = clamp((hxN - b.x) * 3.2, -160, 160);
     b.vy = clamp((hyN - b.y) * 3.2, -120, 120);
     if (Math.abs(b.x - hxN) > 220 || b.y > GROUNDY + 20) tutFeedBall(t.step);
-  } else if (t.step === 8) {
-    // 8. net-front BACK-TOSS drill: the ball hovers at cx−110 until the backward TOSS pops it back over our court
+  } else if (t.step === 12) {
+    // 12. net-front BACK-TOSS drill: the ball hovers at cx−110 until the backward TOSS pops it back over our court
     var hx8 = cx - 110, hy8 = GROUNDY - 78 + Math.sin(t.t * 2.6) * 2.5;
     b.vx = clamp((hx8 - b.x) * 3.2, -160, 160);
     b.vy = clamp((hy8 - b.y) * 3.2, -120, 120);
-    if (Math.abs(b.x - hx8) > 220 || b.y > GROUNDY + 20) tutFeedBall(8);
-  } else if (t.step === 9) {
-    // 9. diving dig: the ball hovers low at the saved anchor 150px to the left — dive into it
+    if (Math.abs(b.x - hx8) > 220 || b.y > GROUNDY + 20) tutFeedBall(12);
+  } else if (t.step === 13) {
+    // 13. diving dig: the ball hovers low at the saved anchor 150px to the left — dive into it
     var hx9 = (t.anchorX || clamp(p.x - 150, 60, leftLimit)), hy9 = GROUNDY - 42 + Math.sin(t.t * 2.6) * 2.5;
     b.vx = clamp((hx9 - b.x) * 3.2, -180, 180);
     b.vy = clamp((hy9 - b.y) * 3.2, -140, 140);
-    if (Math.abs(b.x - hx9) > 220 || b.y > GROUNDY + 20) tutFeedBall(9);
-  } else if (t.step === 10) {
-    // MAX! gauge is held full while the ball floats beside the player until SKILL is pressed
+    if (Math.abs(b.x - hx9) > 220 || b.y > GROUNDY + 20) tutFeedBall(13);
+  } else if (t.step === 14 || t.step === 15) {
+    // 14 ground · 15 air: MAX! gauge is held full while the ball floats beside the player until SKILL is pressed
     if (p.sg < SKILL_MAX && !p.sk) p.sg = SKILL_MAX;
     var hx10 = clamp(p.x + 26, 60, leftLimit), hy10 = GROUNDY - 236 + Math.sin(t.t * 2.4) * 4;
     b.vx = clamp((hx10 - b.x) * 3.0, -140, 140);
     b.vy = clamp((hy10 - b.y) * 3.0, -110, 110);
-    if (Math.abs(b.x - p.x) > 240) tutFeedBall(10);
+    if (Math.abs(b.x - p.x) > 240) tutFeedBall(t.step);
   }
 }
 function tutComplete() {
@@ -9604,6 +9697,13 @@ function scorePoint(scorer, kind) {
 // 1st fault → "폴트! 한 번 더" and the SAME server serves again.
 // 2nd consecutive fault → double fault: opponent +1 point and takes over the serve.
 function serveFaultOnFloor() {
+  if (G.tut) {
+    // Beta 1.0.0 hotfix: tutorial serve drills (4–7) never fault / double-fault — just re-arm the same serve drill
+    G.serveActive = false;
+    var tt = G.tut;
+    if (!tt.complete && tt.successT <= 0 && tt.resetting <= 0 && isTutServeStep(tt.step)) tutMarkRetry('tutRetryServeMiss');
+    return;
+  }
   G.serveActive = false;
   G.rally = 0; G.rallyPopN = 0; G.rallyPopT = 0;   // v3.1: a serve fault resets RALLY RUSH
   if (G.serveFaults === 0) {
@@ -10435,9 +10535,9 @@ function applyTossPop(p, touchNo) {
   if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'toss', i: p.idx, x: c.x, y: c.y });
   if (G.tut && p.idx === 0) {
     if (G.tut.step === 2) tutMarkSuccess();
-    else if (G.tut.step === 6) tutMarkRetry('tutRetryShort');   // 6 = net-front neutral SHORT send (a plain toss missed it)
-    else if (G.tut.step === 7) tutMarkRetry('tutRetryLong');    // 7 = net-front front LONG send
-    else if (G.tut.step === 8) {                                // 8 = net-front BACK-TOSS (back + TOSS, stays on our court)
+    else if (G.tut.step === 10) tutMarkRetry('tutRetryShort');   // 10 = net-front neutral SHORT send (a plain toss missed it)
+    else if (G.tut.step === 11) tutMarkRetry('tutRetryLong');    // 11 = net-front front LONG send
+    else if (G.tut.step === 12) {                                // 12 = net-front BACK-TOSS (back + TOSS, stays on our court)
       if (wasBack && wasNet) tutMarkSuccess(); else tutMarkRetry('tutRetryBack');
     }
   }
@@ -10584,9 +10684,9 @@ function sendOverNet(p, deep) {
   if (c && G.net && G.net.role === 'host' && G.net.inMatch) netSendEvent({ k: 'toss', i: p.idx, x: c.x, y: c.y, snd: deep ? 2 : 1 });
   if (G.tut && p.idx === 0) {
     if (G.tut.step === 2) tutMarkSuccess();
-    else if (G.tut.step === 6) { if (!deep) tutMarkSuccess(); else tutMarkRetry('tutRetryShort'); }   // 6 = neutral + TOSS → SHORT (24~32%)
-    else if (G.tut.step === 7) { if (deep) tutMarkSuccess(); else tutMarkRetry('tutRetryLong'); }    // 7 = front + TOSS → LONG (76~88%)
-    else if (G.tut.step === 8) tutMarkRetry('tutRetryBack');                                         // 8 = back + TOSS → BACK-TOSS (plain toss, not a send)
+    else if (G.tut.step === 10) { if (!deep) tutMarkSuccess(); else tutMarkRetry('tutRetryShort'); }   // 10 = neutral + TOSS → SHORT (24~32%)
+    else if (G.tut.step === 11) { if (deep) tutMarkSuccess(); else tutMarkRetry('tutRetryLong'); }    // 11 = front + TOSS → LONG (76~88%)
+    else if (G.tut.step === 12) tutMarkRetry('tutRetryBack');                                         // 12 = back + TOSS → BACK-TOSS (plain toss, not a send)
   }
   return true;
 }
@@ -10771,6 +10871,15 @@ function doHit(p) {
     else { normalHit(p, out); p.spikeT = 0; p.spikeBuf = 0; p.spikeAim = 0; }
   } else if (p.diveT > 0) { kind = 'dig'; digHit(p, out); }
   else normalHit(p, out);
+  // Beta 1.0.0 hotfix — tutorial serve drills (steps 4–7): grade the REAL 2×2 serve outcome of this serve touch
+  if (G.tut && p.idx === 0 && serveTouch && isTutServeStep(G.tut.step) && G.tut.successT <= 0 && G.tut.resetting <= 0) {
+    var wantSrv = G.tut.step === 4 ? 'normal' : (G.tut.step === 5 ? 'power' : (G.tut.step === 6 ? 'floater' : 'weak'));
+    if (G.serveKind === wantSrv) { if (G.tut.step === 7) G.tut.spiked = true; tutMarkSuccess(); }
+    else if (G.tut.step === 4) tutMarkRetry('tutRetryServeNormal');
+    else if (G.tut.step === 5) tutMarkRetry('tutRetryServePower');
+    else if (G.tut.step === 6) tutMarkRetry('tutRetryServeFloater');
+    else tutMarkRetry('tutRetryServeWeak');
+  }
   // Beta 1.0.22 FIX (jump-floater 100% exploit): the flutter belongs to the SERVE FLIGHT ONLY. As soon as ANY other
   // contact happens (the receiver's first return, a block, a dig, a spike, a skill …) the floater state is released —
   // otherwise stepBall keeps overwriting the return's vx with the floater formula every step (ball swings back to
@@ -10788,12 +10897,12 @@ function doHit(p) {
   G.lastHitter = p.idx;
   // Beta 1.0.0 tutorial steps 3·4·5 (jump-spike center / angle SHORT / angle DEEP): an airborne spike whose recorded aim + landing
   // fraction match the step clears it; a wrong angle reminds + re-feeds the same hanging ball
-  if (G.tut && p.idx === 0 && (G.tut.step === 3 || G.tut.step === 4 || G.tut.step === 5) && kind === 'spike' && !G.tut.spiked) {
+  if (G.tut && p.idx === 0 && (G.tut.step === 3 || G.tut.step === 8 || G.tut.step === 9) && kind === 'spike' && !G.tut.spiked) {
     var spi = p.lastSpike || { aim: 0, frac: 0 };
     if (G.tut.step === 3) {
       if (spi.aim === 0 && spi.frac >= 0.49 && spi.frac <= 0.61) { G.tut.spiked = true; tutMarkSuccess(); }
       else tutMarkRetry('tutRetrySpikeCenter');
-    } else if (G.tut.step === 4) {
+    } else if (G.tut.step === 8) {
       if (spi.aim > 0 && spi.frac >= 0.25 && spi.frac <= 0.39) { G.tut.spiked = true; tutMarkSuccess(); }
       else tutMarkRetry('tutRetrySpikeShort');
     } else {
@@ -10802,7 +10911,7 @@ function doHit(p) {
     }
   }
   // Beta 1.0.0 tutorial step 9 (점프 두 번 = 슬라이딩): a real slide dig clears the step; a plain bump reminds + re-feeds
-  if (G.tut && p.idx === 0 && G.tut.step === 9) {
+  if (G.tut && p.idx === 0 && G.tut.step === 13) {
     if (kind === 'dig') tutMarkSuccess();
     else if (kind !== 'spike' && kind !== 'cushion') tutMarkRetry('tutRetryDive');
   }
@@ -11471,10 +11580,13 @@ function stepSim(dt) {
         }
       }
     } else if (G.servePhase === 'toss') {
-      stepBall(dt);
-      if (G.phase === 'serve' && G.servePhase === 'toss') {
-        collidePlayersBall();
-        if (G.stateT > 3.0 && G.phase === 'serve') doToss();
+      // Beta 1.0.0 hotfix: the tutorial freezes the serve ball during its retry pause / completion card (like the rally branch)
+      if (!(G.tut && (G.tut.complete || G.tut.resetting > 0))) {
+        stepBall(dt);
+        if (G.phase === 'serve' && G.servePhase === 'toss') {
+          collidePlayersBall();
+          if (G.stateT > 3.0 && G.phase === 'serve') doToss();
+        }
       }
     } else if (G.servePhase === 'fault') {
       // let the dead ball bounce while the "폴트! 한 번 더" banner shows, then re-serve
@@ -11497,7 +11609,7 @@ function stepSim(dt) {
   G.spikeTele[1] = spikeTelegraph(P[1]);
   // Beta 1.0.8: during the guided tutorial only the step's own control glows — the hover/TOSS/SKILL steps
   // (Beta 1.0.18: 2 TOSS · 4 DROP · 5 DEEP · 7 SKILL) never flash 지금! on the SPIKE button.
-  if (G.tut && (G.tut.step === 2 || G.tut.step === 6 || G.tut.step === 7 || G.tut.step === 8 || G.tut.step === 10)) { G.spikeTele[0] = { on: false, level: 0 }; G.spikeTele[1] = { on: false, level: 0 }; }
+  if (G.tut && (G.tut.step === 2 || G.tut.step === 10 || G.tut.step === 11 || G.tut.step === 12 || G.tut.step === 14 || G.tut.step === 15)) { G.spikeTele[0] = { on: false, level: 0 }; G.spikeTele[1] = { on: false, level: 0 }; }
   // v1.0.1: TOSS pad glow when the ball is on my side inside the TOSS reach (and a 4th touch isn't coming)
   G.tossTele[0] = !!(G.phase === 'rally' && (G.sideTouches[0] | 0) < TOUCH_MAX && canTossNow(P[0])) || (G.phase === 'serve' && G.servePhase === 'ready' && G.server === 0);
   G.tossTele[1] = !!(G.phase === 'rally' && (G.sideTouches[1] | 0) < TOUCH_MAX && canTossNow(P[1])) || (G.phase === 'serve' && G.servePhase === 'ready' && G.server === 1);
@@ -11532,6 +11644,7 @@ function update(rdt) {
   var tscale = 1;
   if (G.phase === 'point') tscale = G.stateT < 0.28 ? 0.45 : 1;
   else if (G.phase === 'rally' && ball.vy > 106 && ball.y > GROUNDY - 73) tscale = 0.5;   // Beta 1.0.20: 120/82 × 0.8867
+  G.lastTscale = tscale;          // Beta 1.0.0 G5: sent in the snapshot so the guest predicts its own jelly at the same clock speed
   acc += rdt * tscale;
   var steps = 0;
   while (acc >= FIXED && steps < 10) { stepSim(FIXED); acc -= FIXED; steps++; }
@@ -11651,11 +11764,23 @@ var ONLINE_STATE_RETRY_STABLE = 5.0;      // s — an opened channel that surviv
 var ONLINE_BALL_EXTRAP_MAX = 0.16;        // s max age the guest extrapolates the ball ahead of the last snapshot (was 0.09 → mobile frame gap + jitter)
 // Beta 1.0.0 FINAL ②: 서브스텝 외삽(지면 바운드·벽·천장·네트·슬로모 경계 예측) + 고지연/고손실 자동 보간 버퍼
 var ONLINE_EXTRAP_SUBSTEP = 0.01;         // s — 외삽 적분 서브스텝 (0.01s 씩 쪼개 경계 이벤트를 예측)
-var ONLINE_INTERP_DELAY = 0.09;           // s — 보간 버퍼 지연: (지금 − 0.09s) 시점을 스냅샷 2개 사이 lerp
+var ONLINE_INTERP_DELAY = 0.09;           // s — 보간 타임라인 지연의 폴백 기본값; 실제 값은 지터 적응형 net.interpDelay 사용
 var ONLINE_INTERP_RTT_ON = 90;            // ms — 측정 RTT 가 이 이상이면 보간 버퍼 자동 ON (고지연 링크)
-var ONLINE_INTERP_GAP_MS = 70;            // ms — 스냅샷 도착 간격이 이보다 크면 유실/지터로 보고 보간 버퍼 자동 ON
-var ONLINE_INTERP_HOLD = 2.0;             // s — 마지막 고지연/손실 감지 뒤 보간 버퍼 유지 시간 (히스테리시스)
-var ONLINE_INTERP_HIST_MAX = 24;          // 보관하는 최근 스냅샷 수 (0.09s 지연을 30–60Hz 스냅샷으로 덮고 남음)
+var ONLINE_INTERP_GAP_MS = 70;            // ms — (legacy) 도착 간격 트리거 — G3 부터는 호스트 캡처시각(ht) 간격 ONLINE_INTERP_GAP_HT_MS 사용
+var ONLINE_INTERP_HOLD = 0.5;             // s — 마지막 손실/고지터 감지 뒤 보간 버퍼 유지 시간 (2.0 → 0.5: 꼬리만 덮는다)
+var ONLINE_INTERP_HIST_MAX = 24;          // 보관하는 최근 스냅샷 수 (ht 정렬 타임라인 · 최대 지연 0.15s 를 덮고 남음)
+// Beta 1.0.0 G3 (게스트 렉 G1~G5 근본 수정): ht 간격 기반 트리거 + 지터 적응형 지연 + 외삽 이어그리기 + 정확 RTT
+var ONLINE_INTERP_DELAY_MIN = 0.03;       // s — 지터 적응형 보간 지연 하한
+var ONLINE_INTERP_DELAY_MAX = 0.15;       // s — 지터 적응형 보간 지연 상한
+var ONLINE_INTERP_JIT_ON = 24;            // ms — OWD 편차 p95 가 이 이상이면 보간 버퍼 ON (깨끗한 링크는 외삽 유지)
+var ONLINE_INTERP_GAP_HT_MS = 40;         // ms — 호스트 캡처시각(ht) 간격이 이보다 벌어지면(≈2프레임 누락) 손실로 기록
+var ONLINE_INTERP_EXTRAP_MAX = 0.12;      // s — 보간 타임라인이 최신 스냅샷을 지나갈 때 외삽 상한 (얼음 정지 대신 매끄럽게 이어 그림)
+var ONLINE_INTERP_JIT_WIN = 30;           // 최근 OWD 편차 표본 수 (p95 지터 추정 창)
+var ONLINE_SNAP_OLD_WIN = 0.5;            // s — ht 정렬 스냅샷 버퍼: (지금 − 0.5s) 보다 오래된 ht 만 폐기
+// Beta 1.0.0 G1/G5: 무신뢰 입력 채널 3중 중복 + 실제 적용 seq ack + 게스트 본인 표시 보정 EMA
+var ONLINE_IN_REDUNDANCY = 3;             // G1: 입력 패킷마다 동봉하는 최근 입력 수 (호스트는 seq 중복 제거)  // G1_INPUT_REDUNDANCY
+var ONLINE_OWN_CORR_TAU = 0.04;           // G5: 게스트 본인 캐릭터 ack 오차를 표시 좌표에서 흡수하는 EMA 상수 (40ms)
+var ONLINE_OWN_CORR_STEP_MAX = 12;        // px — 프레임당 표시 보정 이동 상한 (큰 잔차도 최소 ~6프레임에 걸쳐 부드럽게 흡수)
 var ONLINE_AGE_BACK_MAX = 0.06;           // s — the capture timeline may lead the local clock by this much (jitter negative half);
                                           //       ballistic extrapolation is exact backwards too, so the ball glides instead of freezing
 var ONLINE_BALL_SNAP_DIST = 140;          // px ball error on a fresh snapshot → hard snap (serve reset / teleports)
@@ -11760,12 +11885,14 @@ function netBlank() {
     // Beta 1.0.0 FINAL ②: 고지연/고손실 자동 보간 버퍼 (스냅샷 2개 lerp)
     snapHist: [], interpOn: false, forceInterp: undefined, interpFrames: 0, interpDelay: ONLINE_INTERP_DELAY,
     lastLossAt: -99, lastHighRttAt: -99, prevArrAt: 0, gapMax: 0,
+    // Beta 1.0.0 G1~G5: ht-ordered snapshot timeline · jitter/loss · redundant input ring · applied-seq ack · display EMA correction
+    lastHt: undefined, jitMs: -1, jitBuf: [], inRing: [], inAppliedSeq: 0, ownCorrX: 0, ownCorrY: 0, rttEma: -1,
     tWait: 0, retried: false, errKey: '',
     myRematch: false, oppRematch: false,
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
     copyT: 0, copied: false, rejects: [],
     saved: null,                                 // pre-online title settings (restored on leave)
-    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, stale: 0, go: 0, rm: 0, rmgo: 0, pz: 0, pzq: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0, ping: 0, pong: 0 }
+    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, stale: 0, late: 0, inDup: 0, go: 0, rm: 0, rmgo: 0, pz: 0, pzq: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0, ping: 0, pong: 0 }
   };
 }
 G.net = netBlank();
@@ -11924,6 +12051,7 @@ function netResetSync() {
   net.posHist = []; net.lastSnapAt = 0; net.syncReqAt = -9; net.lastInAt = 0; net.oppPv = 0; net.verWarnAt = -99;
   net.snapSlow = false; net.snapSkip = 0; net.snapSent = 0; net.snapMaxBuf = 0; net.legacyHost = false;
   net.snapHist = []; net.interpOn = false; net.interpFrames = 0; net.lastLossAt = -99; net.lastHighRttAt = -99; net.prevArrAt = 0; net.gapMax = 0;
+  net.lastHt = undefined; net.htOut = undefined; net.jitMs = -1; net.jitBuf = []; net.inRing = []; net.inAppliedSeq = 0; net.ownCorrX = 0; net.ownCorrY = 0; net.corrSum = 0; net.corrN = 0; net.corrBig = 0; net.corrMax = 0; net.rttEma = -1; net.interpDelay = ONLINE_INTERP_DELAY; net.hostTs = 1; net.hitstopT = 0;
 }
 function netTeardownPeer() {
   var net = G.net;
@@ -11939,6 +12067,18 @@ function netSend(msg) {
   var net = G.net;
   if (!net || !net.conn) return false;
   try { net.conn.send(msg); return true; } catch (e) { return false; }
+}
+// Beta 1.0.0 G1: guest INPUT packets ride the unordered unreliable DataChannel (js314-state: ordered:false, maxRetransmits:0)
+// so one late/lost packet never head-of-line blocks the inputs behind it. The reliable control channel stays the fallback
+// while the unordered channel is not open. One-shot discrete messages (go / rm / rmgo / pickLock / reveal / blindPick / pz / bye)
+// keep using netSend (reliable) unchanged.
+function netSendInput(msg) {
+  var net = G.net;
+  if (!net) return false;
+  if (net.stateConn && net.stateOpen && net.stateConn.open) {
+    try { net.stateConn.send(msg); return true; } catch (e1) {}
+  }
+  return netSend(msg);
 }
 function netSendEvent(ev) {
   var net = G.net;
@@ -12029,13 +12169,25 @@ function netGuestOpenStateChannel() {
   if (!conn) { net.stateFallback = true; return; }
   netAttachStateConn(conn);
 }
+// Beta 1.0.0 G3b: wall-clock RTT probe. performance.now() (not the frame-quantized G.uiTime) + the unreliable channel
+// (no SCTP retransmission inflation) + EMA → the reported `42ms` badge and the interp-buffer switch see the true RTT.
+function netPerfNow() {
+  if (typeof performance !== 'undefined' && performance && typeof performance.now === 'function') return performance.now();
+  return Date.now();
+}
+function netPingSend(m) {
+  var net = G.net;
+  var c = netSnapshotConn();
+  if (c) { try { c.send(m); return true; } catch (e1) {} }
+  return netSend(m);
+}
 function netPingTick(rdt) {
   var net = G.net;
   if (!net || !net.inMatch || !net.conn || !net.conn.open) return;
   net.pingT -= rdt;
   if (net.pingT <= 0) {
     net.pingT = ONLINE_PING_DT;
-    netSend({ t: 'ping', ts: Math.round(G.uiTime * 1000) });
+    netPingSend({ t: 'ping', ts: Math.round(netPerfNow() * 10) / 10, pm: 1 });
   }
 }
 // Pure ball extrapolation used by the guest: snapshot position + velocity × age + gravity,
@@ -12116,18 +12268,26 @@ function onlineInterpActive(net, now) {
   if (!net) return false;
   if (net.forceInterp === true) return true;
   if (net.forceInterp === false) return false;
-  if (net.rttMs >= ONLINE_INTERP_RTT_ON) return true;
+  // G3: triggered by real host-capture-timeline loss (ht gap) or measured OWD jitter / high RTT — never by the guest's own
+  // arrival gaps (those only reflected the guest's frame stalls → the buffer used to stay ON 96% of the time even on LAN).
   if ((now - (net.lastLossAt === undefined ? -99 : net.lastLossAt)) < ONLINE_INTERP_HOLD) return true;
   if ((now - (net.lastHighRttAt === undefined ? -99 : net.lastHighRttAt)) < ONLINE_INTERP_HOLD) return true;
+  if (typeof net.jitMs === 'number' && net.jitMs >= ONLINE_INTERP_JIT_ON) return true;
+  if (typeof net.rttMs === 'number' && net.rttMs >= ONLINE_INTERP_RTT_ON) return true;
   return false;
 }
 function onlineInterpSample(net, tRender) {
   var H = net && net.snapHist;
   if (!H || H.length < 2) return null;
   var last = H[H.length - 1];
-  if (tRender >= last.tcap) return last;                        // stall / newest only: hold (next snapshot lerps smoothly)
   var first = H[0];
   if (tRender <= first.tcap) return first;
+  if (tRender >= last.tcap) {
+    // G3: the delayed render time passed the newest snapshot → EXTRAPOLATE (capped 120ms) instead of freezing on the last frame
+    var ageE = tRender - last.tcap;
+    if (ageE > ONLINE_INTERP_EXTRAP_MAX) ageE = ONLINE_INTERP_EXTRAP_MAX;
+    return { extrap: ageE, A: last, B: last, u: 0 };
+  }
   for (var i = H.length - 1; i > 0; i--) {
     var A = H[i - 1], B = H[i];
     if (A.tcap <= tRender && tRender <= B.tcap) {
@@ -12141,12 +12301,19 @@ function onlineInterpSample(net, tRender) {
 function onlineInterpBall(net, tRender) {
   var s = onlineInterpSample(net, tRender);
   if (!s) return null;
+  if (s.extrap !== undefined) {
+    var tgt = onlineBallExtrapTarget(s.A.bx, s.A.by, s.A.vx || 0, s.A.vy || 0, s.extrap, G.vw);
+    return { x: tgt.x, y: tgt.y, extrap: true };
+  }
   if (s.bx !== undefined) return { x: s.bx, y: s.by };
   return { x: s.A.bx + (s.B.bx - s.A.bx) * s.u, y: s.A.by + (s.B.by - s.A.by) * s.u };
 }
 function onlineInterpP0(net, tRender) {
   var s = onlineInterpSample(net, tRender);
   if (!s) return null;
+  if (s.extrap !== undefined) {
+    return { x: clamp(s.A.p0x + (s.A.p0vx || 0) * s.extrap, 0, G.vw), y: clamp(s.A.p0y, 0, GROUNDY), extrap: true };
+  }
   if (s.p0x !== undefined) return { x: s.p0x, y: s.p0y };
   return { x: s.A.p0x + (s.B.p0x - s.A.p0x) * s.u, y: s.A.p0y + (s.B.p0y - s.A.p0y) * s.u };
 }
@@ -12559,7 +12726,7 @@ function onlineHostCommitStart() {
   net.inMatch = true; net.state = 'match'; net.snapT = 0; net.lastInKey = '';
   net.pingT = 0; net.rttMs = -1;
   net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
-  net.inSeqRx = 0;
+  net.inSeqRx = 0; net.inAppliedSeq = 0; net.inRing = []; net.htOut = undefined;
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
   net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false;
   net.nicks = net.nicks || ['', ''];
@@ -12583,6 +12750,7 @@ function onlineGuestApplyMatch(m) {
   net.inSeq = 0; net.inSeqRx = 0; net.inHist = []; net.hostIa = 0; net.smooth = { tx: 0, ty: 0 };   // Beta 1.0.0 guest reconciliation reset
   net.snapTcap = undefined; net.snapHt = undefined;
   net.snapHist = []; net.interpOn = false; net.interpFrames = 0; net.lastLossAt = -99; net.lastHighRttAt = -99; net.prevArrAt = 0; net.gapMax = 0;
+  net.lastHt = undefined; net.htOut = undefined; net.jitMs = -1; net.jitBuf = []; net.inRing = []; net.inAppliedSeq = 0; net.ownCorrX = 0; net.ownCorrY = 0; net.corrSum = 0; net.corrN = 0; net.corrBig = 0; net.corrMax = 0; net.rttEma = -1; net.interpDelay = ONLINE_INTERP_DELAY; net.hostTs = 1; net.hitstopT = 0;
   net.state = 'match'; net.down = false; net.leaving = false; net.errKey = '';
   net.oppLeftEnd = false; net.pauseBy = null; net.applyingPause = false; net.rx.pzq = net.rx.pzq || 0;
   net.nicks = net.nicks || ['', ''];
@@ -12663,7 +12831,7 @@ function hostStartRematch() {
   net.myRematch = false; net.oppRematch = false;
   netSend({ t: 'rmgo' });
   net.snapT = 0; net.lastInKey = ''; net.pingT = 0; net.rttMs = -1; net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
-  net.inSeqRx = 0;
+  net.inSeqRx = 0; net.inAppliedSeq = 0; net.inRing = []; net.htOut = undefined;
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   startMatch({ reveal: true });
   return true;
@@ -12687,6 +12855,25 @@ function applyGuestInput() {
     P[1].tossEdge = true; g.o = 0;
   }
   if (g.u) { P[1].skillEdge = true; g.u = 0; }   // v3.2 guest SKILL press → host fires P2's ultimate
+  net.inAppliedSeq = net.inSeqRx | 0;            // Beta 1.0.0 G5: `ia` acks only the seq consumed by THIS physics step (not mere receipt)
+}
+// Beta 1.0.0 G1: apply one sequenced guest input record to the host's gin accumulator.
+// rec = [n, l, r, j, s, u, o, od, si, sdir, aim, oh]; redundant packets overlap the previous inputs → deduped by inSeqRx.
+function netApplyGuestInputRec(rec) {
+  var net = G.net;
+  if (!net || net.role !== 'host' || !net.inMatch || !rec) return false;
+  var n = rec[0] | 0;
+  if (n <= (net.inSeqRx | 0)) return false;
+  var g = net.gin;
+  g.l = rec[1] ? 1 : 0; g.r = rec[2] ? 1 : 0;
+  if (rec[3]) g.j = Math.min(4, (g.j | 0) + 1);       // 탭 횟수 누적 (같은 프레임에 몰려 도착해도 더블탭 유지)
+  if (rec[4]) g.s = 1;
+  if (rec[5]) g.u = 1;
+  if (rec[6]) { g.o = 1; g.od = rec[7] ? 1 : 0; g.si = rec[8] ? 1 : 0; g.sdir = (rec[9] > 0 ? 1 : (rec[9] < 0 ? -1 : 0)); }
+  g.oh = rec[11] ? 1 : 0;
+  g.aim = rec[10] > 0 ? 1 : (rec[10] < 0 ? -1 : 0);
+  net.inSeqRx = n;
+  return true;
 }
 function netPackPlayerSnap(p) {
   return [
@@ -12702,6 +12889,13 @@ function netBuildSnapshot() {
   // Beta 1.0.7: monotonically increasing sequence number — the guest drops any snapshot with seq <= lastSeq.
   var seq = 0;
   if (net) { net.snapSeq = (net.snapSeq | 0) + 1; seq = net.snapSeq; }
+  // Beta 1.0.0 G2: host capture time must be STRICTLY increasing — the guest's snapshot timeline is ordered by it. Two
+  // snapshots built in the same host frame (regular tick + immediate sync reply) get +1ms so neither is a duplicate.
+  var htOut = Math.round((G.uiTime || 0) * 1000);
+  if (net) {
+    if (typeof net.htOut === 'number' && htOut <= net.htOut) htOut = net.htOut + 1;
+    net.htOut = htOut;
+  }
   // Compact payload: every float is r1-rounded (1 decimal), arrays stay positional, no redundant keys.
   return {
     t: 'st', seq: seq, ph: G.phase, sv: G.server, sf: G.servePhase, svA: G.serveActive ? 1 : 0,
@@ -12720,9 +12914,11 @@ function netBuildSnapshot() {
     mr: G.maxRally | 0, sk: [G.skillUses[0] | 0, G.skillUses[1] | 0],
     ac: [G.aceCount[0] | 0, G.aceCount[1] | 0], br: [G.bestRun[0] | 0, G.bestRun[1] | 0],
     // Beta 1.0.0: the highest guest input sequence the host has processed (guest reconciles its own jelly against it)
-    ia: net ? (net.inSeqRx | 0) : 0,
+    ia: net ? (net.inAppliedSeq | 0) : 0,   // Beta 1.0.0 G5: highest guest input seq APPLIED in the host physics step (not just received)
     // Beta 1.0.0: host capture timestamp (ms) → lets the guest rebuild a jitter-free snapshot timeline (see netSnapTcap)
-    ht: Math.round((G.uiTime || 0) * 1000),
+    ht: htOut,
+    // Beta 1.0.0 G5: host global time scale + remaining hitstop → the guest's own-jelly prediction runs at the same clock
+    ts: (G.lastTscale === undefined) ? 1 : G.lastTscale, hs: r1(G.hitstop || 0),
     // hotfix: coordinate space the snapshot's Y values are expressed in (host GROUNDY) + protocol revision.
     // A guest on another GROUNDY (e.g. a stale pre-1.0.20 host at 476) rescales Y by (GROUNDY-CEIL_Y)/(gy-CEIL_Y).
     gy: GROUNDY, pv: GAME_PROTO
@@ -12865,33 +13061,32 @@ function netApplySnapPlayer(p, a, kx, first, self, ia, ky) {
       net.hostIa = iaN;
       ex = hRef.x - p._tx; ey = hRef.y - p._ty;
       var dist = Math.sqrt(ex * ex + ey * ey);
-      var shiftX = 0, shiftY = 0;
       if (dist > ONLINE_PLAYER_SNAP_ERR) {
         // large mismatch (teleport / reset / mis-predicted dive): shift the prediction by the full error — keeping the
         // guest's own in-flight input displacement intact instead of jumping back to the RTT-old host position
-        shiftX = -ex; shiftY = -ey;
-        p.x += shiftX; p.y += shiftY; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
-      } else {
-        // Beta 1.0.0 (다환경 검증): the dead-zone scales with the guest's travel speed — the systematic offset
-        // between the send-time prediction and the host-capture-time position is v×(heartbeat/capture phase ≤ 33ms),
-        // so a moving jelly is no longer micro-pulled every snapshot (gentler 22% blend above the threshold).
-        var ackSpd = Math.abs(p.vx || 0);
-        var dead = ONLINE_RECON_DEAD + ackSpd * ONLINE_RECON_SPD_DEAD;
-        if (dist > dead) {
-          var rg = ONLINE_PLAYER_SOFT_ERR * clamp((dist - dead) / (44 - ONLINE_RECON_DEAD), 0.10, 1);
-          shiftX = -ex * rg; shiftY = -ey * rg;
-          p.x += shiftX; p.y += shiftY;
+        net.ownCorrX = 0; net.ownCorrY = 0;
+        p.x -= ex; p.y -= ey; p.vy = 0; p.onGround = hostGround; p._predJumpAt = undefined;
+        if (net.inHist) {
+          for (var hj = net.inHist.length - 1; hj >= 0; hj--) {
+            if (net.inHist[hj].n <= iaN) break;
+            net.inHist[hj].x -= ex; net.inHist[hj].y -= ey;
+          }
         }
+        return;
       }
-      // shift every still-in-flight history entry by the same correction, so a later ack compares against the corrected
-      // prediction path (otherwise old/new history generations keep disagreeing → feedback oscillation / teleport jumps)
-      if ((shiftX || shiftY) && net.inHist) {
-        for (var hj = net.inHist.length - 1; hj >= 0; hj--) {
-          if (net.inHist[hj].n <= iaN) break;
-          net.inHist[hj].x += shiftX; net.inHist[hj].y += shiftY;
-        }
-      }
-      if (dist > ONLINE_PLAYER_SNAP_ERR) return;
+      // Beta 1.0.0 G5: small ack error (dead-zone .. snap limit) → DO NOT teleport on the snapshot frame. The residual is
+      // recorded and absorbed smoothly in the display coordinates with a 40ms EMA (updateGuest), while the un-acked inputs
+      // keep replaying on top (+ the same shift is applied to their inHist entries frame by frame, so the next ack compares
+      // against the corrected prediction path).
+      // Beta 1.0.0 G5: the ack-point offset is v×(OWD + one host frame): the host captures its P2 one transport delay + frame
+      // after the guest recorded that prediction, so its position is systematically behind by speed·phase. That is a phase
+      // bias (own-jelly prediction is intentionally ahead by one OWD), NOT prediction error — dead-zone it with the full
+      // send-time speed (vx AND vy — a jump at ~600px/s would otherwise be "corrected" 10–50px every ack).
+      var ackSpd = Math.sqrt((hRef.v || 0) * (hRef.v || 0) + (hRef.vy || 0) * (hRef.vy || 0));
+      var owdE = (typeof net.snapOff === 'number' && net.snapOff > 0) ? net.snapOff : 0.034;
+      var phase = clamp(owdE + 0.02, ONLINE_RECON_SPD_DEAD, 0.13);
+      var dead = ONLINE_RECON_DEAD + ackSpd * phase;
+      if (dist > dead) { net.ownCorrX = ex; net.ownCorrY = ey; }
     }
   } else {
     // legacy path (no ack in this snapshot: synthetic snapshots / first frames before any input reached the host)
@@ -12931,22 +13126,94 @@ function netApplySnapPlayer(p, a, kx, first, self, ia, ky) {
   var hostSawJump = !!(iaN > 0 && p._predJumpSeq && iaN >= p._predJumpSeq);   // the host snapshot already includes our jump input
   var jumpGrace = (p._predJumpAt !== undefined) && !hostSawJump && (net.clkLocal - p._predJumpAt < ONLINE_PRED_JUMP_GRACE) && (Math.abs(ey) < ONLINE_PRED_JUMP_TOL) && p.vy <= 0;
   if (hostGround) {
-    if (jumpGrace && p.y < GROUNDY - 1) { p.onGround = false; }   // a jump the host hasn't processed yet stays predicted locally
+    // Beta 1.0.0 G5: also keep the grace while the freshly predicted jump is still at GROUNDY with upward velocity — the instant
+    // input flush predicts the hop with rdt = 0 (no displacement yet), so a stale host snapshot arriving before the next frame
+    // used to cancel the local hop and leave the guest jelly ~RTT behind the host arc.
+    if (jumpGrace && (p.y < GROUNDY - 1 || p.vy < -50)) { p.onGround = false; }
     else { p.onGround = true; p.vy = 0; p.y = GROUNDY; p._predJumpAt = undefined; }
   } else {
     p.onGround = false;                           // host says airborne → keep the local vertical velocity
   }
   if (p.y > GROUNDY) p.y = GROUNDY;               // hotfix: the guest's own jelly can never sink below the court line
 }
+// Beta 1.0.0 G2/G3: snapshot timeline helpers (ht-ordered history · capture-gap loss detection · jitter estimate)
+function netSnapHistEntry(s, tcap, htMs, kx, ky) {
+  var hb = s.b || [], hp0 = s.p0 || [];
+  var hky = (Math.abs(ky - 1) > 0.002) ? ky : 1;
+  var hbx = (hb[0] || 0) * kx, hby = hb[1] || 0;
+  var hp0y = hp0[1] || 0;
+  if (hky !== 1) { hby = CEIL_Y + (hby - CEIL_Y) * hky; hp0y = CEIL_Y + (hp0y - CEIL_Y) * hky; }
+  return { tcap: tcap, ht: (typeof htMs === 'number' ? htMs : -1), bx: hbx, by: hby, vx: hb[2] || 0, vy: (hb[3] || 0) * hky,
+    p0x: (hp0[0] || 0) * kx, p0y: hp0y, p0vx: hp0[2] || 0, p0ground: !!hp0[4] };
+}
+// sorted (ascending tcap = ht + capture offset) insert; oldest dropped from the front (24-entry cap)
+function netSnapHistInsert(net, htMs, tcap, s, kx, ky) {
+  var H = net.snapHist;
+  var e = netSnapHistEntry(s, tcap, htMs, kx, ky);
+  var pos = H.length;
+  while (pos > 0 && H[pos - 1].tcap > tcap) pos--;
+  H.splice(pos, 0, e);
+  while (H.length > ONLINE_INTERP_HIST_MAX) H.shift();
+  return e;
+}
+// G3: true loss = a hole between consecutive host capture times (ht) inside the recent timeline that stayed unfilled
+function netSnapCheckGaps(net, now) {
+  var H = net.snapHist;
+  if (!H || H.length < 2) return;
+  var recent = now - ONLINE_INTERP_HOLD - 0.2;
+  for (var i = H.length - 1; i > 0; i--) {
+    if (H[i].tcap < recent) break;
+    var a = H[i - 1], b = H[i];
+    if (a.ht >= 0 && b.ht >= 0) {
+      if ((b.ht - a.ht) > ONLINE_INTERP_GAP_HT_MS) { net.lastLossAt = now; break; }
+    } else if ((b.tcap - a.tcap) * 1000 > ONLINE_INTERP_GAP_HT_MS) { net.lastLossAt = now; break; }
+  }
+}
+// G3: OWD deviation p95 (jitter in ms) → adaptive interpolation delay 0.03..0.15s
+function netSnapUpdateJitter(net, off) {
+  if (typeof net.snapOff !== 'number') return;
+  var dev = Math.abs((off - net.snapOff) * 1000);
+  if (!net.jitBuf) net.jitBuf = [];
+  net.jitBuf.push(dev);
+  if (net.jitBuf.length > ONLINE_INTERP_JIT_WIN) net.jitBuf.shift();
+  var arr = net.jitBuf.slice().sort(function (a, b) { return a - b; });
+  var p95 = arr[Math.min(arr.length - 1, Math.floor((arr.length - 1) * 0.95))] || 0;
+  net.jitMs = Math.round(p95 * 10) / 10;
+  net.interpDelay = clamp((net.jitMs + 25) / 1000, ONLINE_INTERP_DELAY_MIN, ONLINE_INTERP_DELAY_MAX);
+}
 function netApplySnapshot(s) {
   var net = G.net, i;
   if (!net || net.role !== 'guest' || !s) return false;
-  // Beta 1.0.7: monotonically increasing seq — drop late / reordered stale snapshots outright
-  if (typeof s.seq === 'number') {
-    if (s.seq <= (net.lastSeq | 0)) { net.rx.stale++; return false; }
-    net.lastSeq = s.seq;
-  }
   var now = net.clkLocal;
+  // Beta 1.0.0 G2: freshness by the HOST CAPTURE TIME `ht`, not by arrival seq. The unordered channel reorders snapshots
+  // whenever jitter > 16.7ms; the old `seq <= lastSeq` gate discarded 38–53% of perfectly good late snapshots. Now every
+  // snapshot is inserted into the timeline ordered by ht: the newest ht updates the live state (targets / score / ack),
+  // and a late snapshot from the recent past is accepted for interpolation (only duplicates / ht older than 0.5s drop).
+  if (!net.snapHist) net.snapHist = [];
+  var hasHt = (typeof s.ht === 'number' && isFinite(s.ht) && s.ht >= 0);
+  var htMs = hasHt ? Math.round(s.ht) : -1;
+  if (hasHt) {
+    var H0 = net.snapHist;
+    for (i = 0; i < H0.length; i++) { if (H0[i].ht === htMs) { net.rx.stale++; return false; } }
+    if (net.lastHt !== undefined && htMs < net.lastHt) {
+      // late snapshot (arrived after a newer one) → timeline only, never touches the live state below
+      var lTcap = (typeof net.snapOff === 'number') ? (htMs / 1000 + net.snapOff) : now;
+      if (lTcap < now - ONLINE_SNAP_OLD_WIN) { net.rx.stale++; return false; }
+      var lkx = (s.w && s.w > 0) ? (G.vw / s.w) : 1;
+      var lhostGy = (typeof s.gy === 'number' && s.gy > CEIL_Y + 40 && s.gy < VH) ? s.gy : LEGACY_GROUNDY;
+      var lky = (GROUNDY - CEIL_Y) / (lhostGy - CEIL_Y);
+      if (!(lky > 0.5 && lky < 2)) lky = 1;
+      netSnapHistInsert(net, htMs, lTcap, s, lkx, lky);
+      net.rx.late = (net.rx.late | 0) + 1;
+      netSnapCheckGaps(net, now);
+      net.interpOn = onlineInterpActive(net, now);
+      return true;
+    }
+  } else if (typeof s.seq === 'number') {
+    // legacy host (no ht): keep the monotonic seq gate
+    if (s.seq <= (net.lastSeq | 0)) { net.rx.stale++; return false; }
+  }
+  if (typeof s.seq === 'number' && (s.seq | 0) > (net.lastSeq | 0)) net.lastSeq = s.seq | 0;
   var kx = (s.w && s.w > 0) ? (G.vw / s.w) : 1;
   net.hostVw = s.w || G.vw;
   // hotfix: coordinate-space compatibility. Every Y in a snapshot belongs to the HOST's ground line (`gy`). A guest on another
@@ -12963,26 +13230,26 @@ function netApplySnapshot(s) {
   }
   net.lastSnapAt = now;
   netSnapTcap(net, s, now);   // Beta 1.0.0 jitter-free capture timeline (before any entity reads net.snapTcap)
-  // Beta 1.0.0 FINAL ②: 2-snapshot interpolation history (ball + opponent) + loss/jitter detection for the auto buffer
-  if (!net.snapHist) net.snapHist = [];
-  var hb = s.b || [], hp0 = s.p0 || [];
-  var hkx = kx, hky = (Math.abs(ky - 1) > 0.002) ? ky : 1;
-  var hbx = (hb[0] || 0) * hkx, hby = hb[1] || 0;
-  var hp0y = hp0[1] || 0;
-  if (hky !== 1) { hby = CEIL_Y + (hby - CEIL_Y) * hky; hp0y = CEIL_Y + (hp0y - CEIL_Y) * hky; }
-  net.snapHist.push({ tcap: net.snapTcap, bx: hbx, by: hby, vx: hb[2] || 0, vy: (hb[3] || 0) * hky,
-    p0x: (hp0[0] || 0) * hkx, p0y: hp0y, p0vx: hp0[2] || 0, p0ground: !!hp0[4] });
-  if (net.snapHist.length > ONLINE_INTERP_HIST_MAX) net.snapHist.shift();
-  if (net.prevArrAt > 0) {
+  // Beta 1.0.0 G2: ht-ordered timeline insert (replaces the plain push — late snapshots slot in before older entries)
+  netSnapHistInsert(net, htMs, net.snapTcap, s, kx, ky);
+  // Beta 1.0.0 G3: loss / jitter from the HOST capture timeline (ht gaps, OWD jitter) — not from the guest's arrival gaps
+  if (hasHt) {
+    if (typeof net.snapOff === 'number') netSnapUpdateJitter(net, now - htMs / 1000);
+    if (net.lastHt !== undefined && (htMs - net.lastHt) / 1000 > (net.gapMax || 0)) net.gapMax = (htMs - net.lastHt) / 1000;
+    net.lastHt = htMs;
+  } else if (net.prevArrAt > 0) {
     var arrGap = now - net.prevArrAt;
-    if (arrGap > ONLINE_INTERP_GAP_MS / 1000) net.lastLossAt = now;   // 60Hz 스냅샷 3개 이상 밀림 = 유실/지터 → 보간 버퍼
+    if (arrGap > ONLINE_INTERP_GAP_MS / 1000) net.lastLossAt = now;   // legacy host without ht: behaviour unchanged
     if (arrGap > (net.gapMax || 0)) net.gapMax = arrGap;
   }
   net.prevArrAt = now;
+  netSnapCheckGaps(net, now);
   if (net.rttMs >= ONLINE_INTERP_RTT_ON) net.lastHighRttAt = now;
   net.interpOn = onlineInterpActive(net, now);
   var first = !net.snapSeen;
   net.snapSeen = true;
+  if (typeof s.ts === 'number' && s.ts > 0 && s.ts <= 1) net.hostTs = s.ts;
+  if (typeof s.hs === 'number' && s.hs > 0) net.hitstopT = Math.max(net.hitstopT || 0, s.hs);
   if (s.ph) G.phase = s.ph;
   G.servePhase = s.sf || G.servePhase;
   G.serveActive = !!s.svA;
@@ -13097,9 +13364,15 @@ function netGuestSendInput(rdt) {
     // and the guest stores the predicted jelly state at send time so that ack can be compared apples-to-apples.
     net.inSeq = (net.inSeq | 0) + 1;
     if (!net.inHist) net.inHist = [];
-    net.inHist.push({ n: net.inSeq, x: p.x, y: p.y });
+    net.inHist.push({ n: net.inSeq, x: p.x, y: p.y, v: p.vx || 0, vy: p.vy || 0 });
     if (net.inHist.length > ONLINE_GUEST_IN_HIST) net.inHist.shift();
-    netSend({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, od: od, oh: oh, aim: aim, si: si, sdir: sdir, n: net.inSeq });
+    // Beta 1.0.0 G1: every packet carries the last ONLINE_IN_REDUNDANCY inputs too ([n,l,r,j,s,u,o,od,si,sdir,aim,oh]) so a
+    // single lost/delayed packet is covered by the very next heartbeat (host applies each seq exactly once, in order).
+    if (!net.inRing) net.inRing = [];
+    net.inRing.push([net.inSeq, l, r, j, s, u, o, od, si, sdir, aim, oh]);
+    if (net.inRing.length > ONLINE_IN_REDUNDANCY + 2) net.inRing.shift();
+    var histIn = net.inRing.slice(-ONLINE_IN_REDUNDANCY);
+    netSendInput({ t: 'in', l: l, r: r, j: j, s: s, u: u, o: o, od: od, oh: oh, aim: aim, si: si, sdir: sdir, n: net.inSeq, hist: histIn });
   }
 }
 // Beta 1.0.0 (다환경 검증): immediate input flush — press/release/direction change goes out in the SAME event instead of
@@ -13158,8 +13431,11 @@ function netPredictGuest(rdt) {
   var bnd = playerBounds(1);
   p.x = clamp(p.x + p.vx * rdt, bnd.lo, bnd.hi);
   if (!p.onGround) {
-    p.vy += PGRAV * rdt;
-    p.y += p.vy * rdt;
+    // Beta 1.0.0 G5: integrate gravity in 2 substeps per frame (≈ the host's 120Hz fixed step) — the host's semi-implicit
+    // Euler arc sits g·h·T/2 (~6–12px) higher than a single 60Hz Euler step, which used to leave a vertical prediction
+    // residual at every ack during jumps.
+    var pSubN = Math.max(1, Math.ceil(rdt * 120 - 1e-6)), pH = rdt / pSubN;
+    for (var pSi = 0; pSi < pSubN; pSi++) { p.vy += PGRAV * pH; p.y += p.vy * pH; }
     // rdt = 0 is the instant keyboard/pointer flush (netGuestFlushInput): a fresh jump must stay airborne
     if (rdt > 0 && p.y >= GROUNDY) { p.y = GROUNDY; p.vy = 0; p.onGround = true; p.sq = 0.34; p._predJumpAt = undefined; }
   } else {
@@ -13170,7 +13446,42 @@ function updateGuest(rdt) {
   var net = G.net, i;
   net.clkLocal += rdt;
   gatherInputs();
-  netPredictGuest(rdt);          // Beta 1.0.7: guest P2 responds instantly to local input (host = authority)
+  // Beta 1.0.0 G5: mirror the host's global time scale on the own-jelly prediction too — rally slow-mo (ball dropping fast
+  // near the sand → tscale 0.5) and the point settle (0.45× for 0.28s). Without it the predicted jelly ran up to 2× the
+  // host's speed during those frames and the ack residual grew to tens of px right around spikes near the sand.
+  var ownTs = 1;
+  if (net.hitstopT > 0) { net.hitstopT -= rdt; if (net.hitstopT < 0) net.hitstopT = 0; ownTs = 0; }
+  else if (typeof net.hostTs === 'number' && net.hostTs > 0 && net.hostTs <= 1) ownTs = net.hostTs;
+  else if (G.phase === 'point') ownTs = G.stateT < 0.28 ? 0.45 : 1;
+  else if (G.phase === 'rally' && (ball._vy || 0) > 106 && (ball._ty || 0) > GROUNDY - 73) ownTs = 0.5;
+  netPredictGuest(rdt * ownTs);  // Beta 1.0.7: guest P2 responds instantly to local input (host = authority)
+  // Beta 1.0.0 G5: absorb the own-jelly ack residual in the DISPLAY coordinates with a ~40ms EMA (no per-snapshot teleport).
+  // The un-acked inputs above keep replaying; their inHist entries shift by the same delta so the next ack compares apples-to-apples.
+  if (net.ownCorrX || net.ownCorrY) {
+    var ck = 1 - Math.exp(-rdt / ONLINE_OWN_CORR_TAU); if (ck > 1) ck = 1;
+    var cdx = net.ownCorrX * ck, cdy = net.ownCorrY * ck;
+    if (Math.abs(net.ownCorrX) < 0.05) cdx = net.ownCorrX;
+    if (Math.abs(net.ownCorrY) < 0.05) cdy = net.ownCorrY;
+    // cap the per-frame absorption step (px) so even a large residual (up to the 120px hard-snap limit) glides over ≥6 frames
+    var cstep = Math.sqrt(cdx * cdx + cdy * cdy), cstepMax = ONLINE_OWN_CORR_STEP_MAX;
+    if (cstep > cstepMax) { var cs = cstepMax / cstep; cdx *= cs; cdy *= cs; }
+    P[1].x -= cdx; P[1].y -= cdy;
+    net.corrSum = (net.corrSum || 0) + Math.abs(cdx) + Math.abs(cdy);          // G5 stats: smooth display correction applied (px)
+    net.corrN = (net.corrN | 0) + 1;
+    if (Math.abs(cdx) + Math.abs(cdy) > 2) net.corrBig = (net.corrBig | 0) + 1;
+    if (Math.abs(cdx) + Math.abs(cdy) > (net.corrMax || 0)) net.corrMax = Math.abs(cdx) + Math.abs(cdy);
+    var pbndC = playerBounds(1); P[1].x = clamp(P[1].x, pbndC.lo, pbndC.hi);
+    if (P[1].y > GROUNDY) P[1].y = GROUNDY;
+    net.ownCorrX -= cdx; net.ownCorrY -= cdy;
+    if (Math.abs(net.ownCorrX) < 0.02) net.ownCorrX = 0;
+    if (Math.abs(net.ownCorrY) < 0.02) net.ownCorrY = 0;
+    if (net.inHist) {
+      for (var cj = net.inHist.length - 1; cj >= 0; cj--) {
+        if (net.inHist[cj].n <= (net.hostIa | 0)) break;
+        net.inHist[cj].x -= cdx; net.inHist[cj].y -= cdy;
+      }
+    }
+  }
   // Beta 1.0.0 3-way TOSS: the guest's press already fired locally with its captured intent/depth (host remote 3-way TOSS for P2)
   if (P[1].sendBufT > 0) { P[1].sendBufT -= rdt; if (P[1].sendBufT < 0) P[1].sendBufT = 0; }
   if (P[1].sendFlashT > 0) { P[1].sendFlashT -= rdt; if (P[1].sendFlashT < 0) P[1].sendFlashT = 0; }
@@ -13199,11 +13510,12 @@ function updateGuest(rdt) {
   // Beta 1.0.0: the opponent's snapshot target gets a velocity feed-forward (x + vx·age, y + implicit-vy·age) so the goal
   // moves continuously between snapshots — the jelly glides instead of stepping every time a snapshot lands.
   var k = 1 - Math.exp(-rdt * ONLINE_P0_SMOOTH); if (k > 1) k = 1;
+  var idly = (typeof net.interpDelay === 'number' && net.interpDelay > 0) ? net.interpDelay : ONLINE_INTERP_DELAY;   // G3: jitter-adaptive delay
   for (i = 0; i < 2; i++) {
     var p = P[i];
     if (i !== 1 && p._tx !== undefined) {
       var pgx, pgy;
-      var ip0 = net.interpOn ? onlineInterpP0(net, now - ONLINE_INTERP_DELAY) : null;   // Beta 1.0.0 FINAL ② 보간 버퍼
+      var ip0 = net.interpOn ? onlineInterpP0(net, now - idly) : null;   // Beta 1.0.0 FINAL ② 보간 버퍼 (G3: 지터 적응형 지연)
       if (ip0) {
         pgx = clamp(ip0.x, 0, G.vw); pgy = clamp(ip0.y, 0, GROUNDY);
       } else {
@@ -13235,8 +13547,8 @@ function updateGuest(rdt) {
     var bT = (b._tcap !== undefined) ? b._tcap : (b._snapAt || 0);
     var bt = null;
     if (net.interpOn) {
-      // Beta 1.0.0 FINAL ②: 고지연/고손실 → 스냅샷 2개 사이 lerp (now − delay). 히스토리가 모자라면 외삽 폴백.
-      bt = onlineInterpBall(net, now - ONLINE_INTERP_DELAY);
+      // Beta 1.0.0 FINAL ②: 고지연/고손실 → 스냅샷 2개 사이 lerp (now − 지터 적응형 delay). 최신 스냅샷을 지나가면 외삽(상한 120ms).
+      bt = onlineInterpBall(net, now - idly);
       if (bt) net.interpFrames = (net.interpFrames | 0) + 1;
     }
     if (!bt) {
@@ -13483,14 +13795,26 @@ function handleNetData(m) {
       if (net.role !== 'host' || !net.inMatch) return;
       net.rx.in++;
       net.lastInAt = G.uiTime || 0;
-      if (typeof m.n === 'number' && isFinite(m.n)) net.inSeqRx = m.n | 0;   // Beta 1.0.0: ack the guest input sequence (echoed as `ia`)
-      net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
-      if (m.j) net.gin.j = Math.min(4, (net.gin.j | 0) + 1);   // Beta 1.0.0 FINAL: 탭 횟수 누적 (같은 프레임에 몰려 도착해도 더블탭 유지)
-      if (m.s) net.gin.s = 1;
-      if (m.o) { net.gin.o = 1; net.gin.od = m.od ? 1 : 0; net.gin.si = m.si ? 1 : 0; net.gin.sdir = (m.sdir > 0 ? 1 : (m.sdir < 0 ? -1 : 0)); }
-      net.gin.oh = m.oh ? 1 : 0;
-      if (m.u) net.gin.u = 1;
-      net.gin.aim = m.aim > 0 ? 1 : (m.aim < 0 ? -1 : 0);
+      // Beta 1.0.0 G1: redundant input packet — apply every not-yet-seen input in ascending seq order (dedupe by seq)
+      if (m.hist && m.hist.length) {
+        for (var iHist = 0; iHist < m.hist.length; iHist++) {
+          var recIn = m.hist[iHist];
+          if (!recIn || typeof recIn[0] !== 'number' || !isFinite(recIn[0])) continue;
+          if (!netApplyGuestInputRec(recIn)) net.rx.inDup = (net.rx.inDup | 0) + 1;
+        }
+      } else if (typeof m.n === 'number' && isFinite(m.n)) {
+        // legacy single-input packet (older guest build without redundancy)
+        netApplyGuestInputRec([m.n | 0, m.l ? 1 : 0, m.r ? 1 : 0, m.j ? 1 : 0, m.s ? 1 : 0, m.u ? 1 : 0, m.o ? 1 : 0, m.od ? 1 : 0, m.si ? 1 : 0, m.sdir | 0, m.aim | 0, m.oh ? 1 : 0]);
+      } else {
+        // pre-sequence input packet: no seq → live state only
+        net.gin.l = m.l ? 1 : 0; net.gin.r = m.r ? 1 : 0;
+        if (m.j) net.gin.j = Math.min(4, (net.gin.j | 0) + 1);
+        if (m.s) net.gin.s = 1;
+        if (m.o) { net.gin.o = 1; net.gin.od = m.od ? 1 : 0; net.gin.si = m.si ? 1 : 0; net.gin.sdir = (m.sdir > 0 ? 1 : (m.sdir < 0 ? -1 : 0)); }
+        net.gin.oh = m.oh ? 1 : 0;
+        if (m.u) net.gin.u = 1;
+        net.gin.aim = m.aim > 0 ? 1 : (m.aim < 0 ? -1 : 0);
+      }
       break;
     case 'st':
       if (net.role !== 'guest' || !net.inMatch) return;
@@ -13543,13 +13867,23 @@ function handleNetData(m) {
     case 'ping':
       // Beta 1.0.7 lightweight RTT probe: bounce the timestamp straight back
       net.rx.ping++;
-      if (net.conn && net.conn.open) netSend({ t: 'pong', ts: m.ts });
+      if (m.pm) netPingSend({ t: 'pong', ts: m.ts, pm: 1 });            // G3b: performance.now() probe → reply on the fast channel
+      else if (net.conn && net.conn.open) netSend({ t: 'pong', ts: m.ts });
       break;
     case 'pong':
       net.rx.pong++;
       if (typeof m.ts === 'number' && isFinite(m.ts)) {
-        var rtt = Math.round(G.uiTime * 1000 - m.ts);
-        if (rtt >= 0) net.rttMs = Math.min(999, rtt);
+        if (m.pm) {
+          // G3b: wall-clock RTT (not frame-quantized) with EMA smoothing
+          var rttP = netPerfNow() - m.ts;
+          if (rttP >= 0 && rttP < 4000) {
+            net.rttEma = (typeof net.rttEma === 'number' && net.rttEma >= 0) ? (net.rttEma * 0.65 + rttP * 0.35) : rttP;
+            net.rttMs = Math.min(999, Math.round(net.rttEma));
+          }
+        } else {
+          var rtt = Math.round(G.uiTime * 1000 - m.ts);
+          if (rtt >= 0) net.rttMs = Math.min(999, rtt);
+        }
       }
       break;
     case 'bye':
@@ -14912,42 +15246,116 @@ function showTutDoneUI() {
    · #splash is an #app child whose rect + 90° rotation are mirrored from the stage in applyLayout(), so on a portrait
      phone the π / STUDIO 314 / piegame logo reads in game orientation — dead-centre on every viewport.
    · The container is ALWAYS opaque #000 (never animates) → the main screen cannot bleed through on the first frames.
-   · Sound: assets/sfx-splash.mp3 (08_glass_pulse_mono — 2.10s, 100% original synth: glass pulses at 0.06s / 0.40s,
-     airy pad + hall tail). Plain <audio id="sfxSplash">; follows G.muted; autoplay-blocked → one clean retry on the
-     first gesture; a mid-play skip fades out quickly (0.12s); BGM waits 0.55s (G.splashGrace) after skip / end.
-   · Timeline (CSS + SPLASH_TOTAL = 2.15s, synced to the 2.10s cue):
-       0.00–0.06s  static black · 0.06s 1st glass pulse → π fades in
-       0.40s       2nd pulse → STUDIO 314 · piegame settle (scale 0.97 → 1.00)
-       0.45–1.65s  airy pad → centred hold
-       1.65–2.15s  reverb decay → fade out → main screen appears
+   · Sound: assets/sfx-splash.mp3 (30_pi_314_sonic_logo — 2.60s, 100% original synth: 3-1-4 motif E4@0.08s → C4@0.36s
+     → F4@0.66s → Fmaj9/C cathedral bloom + hall tail). Plain <audio id="sfxSplash">; follows G.muted; autoplay-blocked →
+     one clean retry on the first gesture; a mid-play skip fades out quickly (0.12s); BGM waits 0.55s (G.splashGrace) after skip / end.
+   · Timeline (CSS + SPLASH_TOTAL = 2.65s, synced to the 2.60s cue):
+       0.00–0.08s  static black · 0.08s E4 "3" → π fades in
+       0.36s       C4 "1"
+       0.66s       F4 "4" → STUDIO 314 · piegame settle (scale 0.97 → 1.00) + Fmaj9/C bloom
+       0.70–2.05s  cathedral bloom → centred hold
+       2.05–2.65s  hall decay → fade out → main screen appears
    · Plays ONCE per page load (boot only — goTitle / rematch never re-show it). Any tap / click / key skips it.
    ============================================================ */
-var SPLASH_TOTAL = 2.15;           // s — 0.06 π · 0.40 text · hold → 1.65 · fade-out → 2.15 (matches the CSS 2.15s keyframes)
-var SPLASH_AUDIO_DUR = 2.10;       // assets/sfx-splash.mp3 length (08_glass_pulse_mono)
+var SPLASH_TOTAL = 2.65;           // s — 0.08 π · 0.66 text/bloom · hold → 2.05 · fade-out → 2.65 (matches the CSS 2.65s keyframes)
+var SPLASH_AUDIO_DUR = 2.60;       // assets/sfx-splash.mp3 length (30_pi_314_sonic_logo)
 var SPLASH_SFX_SRC = 'assets/sfx-splash.mp3';
 var SPLASH_VOL = 0.9;              // cue gain (file mastered at -14 LUFS / -2.5 dBTP → no clipping)
 var SPLASH_SKIP_FADE = 0.12;       // quick fade-out when the user skips mid-play (s)
-var SPLASH_CUES = { pi: 0.06, text: 0.40, holdEnd: 1.65, end: 2.15 };   // keep in sync with the CSS keyframes
+var SPLASH_CUES = { pi: 0.08, text: 0.66, holdEnd: 2.05, end: 2.65 };   // keep in sync with the CSS keyframes (30_pi_314_sonic_logo)
 var splashSfxFadeT = 0, splashSfxFadeDur = SPLASH_SKIP_FADE;
+var splashSfxWaitT = 0;
+// Beta 1.0.0 hotfix — Web Audio backup for the 08 splash cue. Mobile web (Android Chrome / Samsung / in-app WebView)
+// refuses <audio>.play() from pointerdown / touchstart (no user activation) and some WebViews stay silent after
+// pause() + currentTime = 0 + play(). We fetch the very same mp3 at boot, decode it into an AudioBuffer on the first
+// gesture, and play it through the AudioContext (already unlocked by that gesture) when the <audio> path fails or
+// stays paused. The two paths are mutually exclusive: splashWa.active marks the buffer source and every start stops
+// the other one, so the cue can never double-play.
+var splashWa = { ab: null, buf: null, fetching: false, decoding: false, failed: false, src: null, active: false };
 function splashAudioEl() { return (typeof el !== 'undefined' && el && el.sfxSplash) ? el.sfxSplash : null; }
+function splashStopWebAudio() {
+  if (splashWa.src) {
+    try { splashWa.src.onended = null; } catch (e0) {}
+    try { if (splashWa.src.stop) splashWa.src.stop(0); } catch (e1) {}
+    try { if (splashWa.src.disconnect) splashWa.src.disconnect(); } catch (e2) {}
+    splashWa.src = null;
+  }
+  if (splashWa.active) { splashWa.active = false; G.splashSfxPlaying = false; }
+}
 function stopSplashAudio() {
   var a = splashAudioEl();
   splashSfxFadeT = 0;
   G.splashSfxPlaying = false;
+  splashStopWebAudio();
   if (!a) return;
   try { if (a.pause) a.pause(); } catch (e) {}
   try { a.currentTime = 0; } catch (e2) {}
   try { a.volume = SPLASH_VOL; } catch (e3) {}
 }
-function splashAudioEl() { return (typeof el !== 'undefined' && el && el.sfxSplash) ? el.sfxSplash : null; }
-function stopSplashAudio() {
+// Boot: fetch the same mp3 so a decoded AudioBuffer is ready the moment the first gesture arrives (failure is harmless).
+function splashPreload() {
+  if (splashWa.buf || splashWa.ab || splashWa.fetching || splashWa.failed) return false;
+  if (typeof fetch !== 'function') return false;
+  splashWa.fetching = true;
+  try {
+    var pr = fetch(SPLASH_SFX_SRC);
+    if (pr && typeof pr.then === 'function') {
+      pr.then(function (r) { return (r && r.arrayBuffer) ? r.arrayBuffer() : null; })
+        .then(function (ab) {
+          splashWa.fetching = false; splashWa.ab = ab || null;
+          if (!ab) { splashWa.failed = true; }   // decoded lazily with the first-gesture AudioContext (no AudioContext before a gesture)
+        }, function () { splashWa.fetching = false; splashWa.failed = true; });
+      return true;
+    }
+  } catch (e) {}
+  splashWa.fetching = false; splashWa.failed = true;
+  return false;
+}
+// Decode the fetched mp3 with the AudioContext created by the first gesture (async; the frame tick picks it up when ready).
+function splashTryDecodeSplash() {
+  if (splashWa.buf || splashWa.decoding || !splashWa.ab) return false;
+  if (typeof initAudio === 'function') initAudio();
+  if (!audio.ctx || !audio.ctx.decodeAudioData) return false;
+  splashWa.decoding = true;
+  var okDecode = function (buf) { splashWa.decoding = false; if (buf) { splashWa.buf = buf; splashWa.ab = null; } else splashWa.failed = true; };
+  var badDecode = function () { splashWa.decoding = false; splashWa.failed = true; };
+  try {
+    var pr = audio.ctx.decodeAudioData(splashWa.ab, okDecode, badDecode);
+    if (pr && typeof pr.then === 'function') pr.then(okDecode, badDecode);
+    return true;
+  } catch (e) { badDecode(); return false; }
+}
+// Play the backup buffer through the unlocked AudioContext (only when <audio> is NOT audibly playing → never double-play).
+function splashPlayWebAudio() {
+  if (!G.sfxOn || !G.splashOn) return false;
+  if (splashWa.active || splashWa.src) return true;
+  if (!splashWa.buf || !audio.ctx || !audio.ctx.createBufferSource) return false;
+  if (G.splashSfxPlaying && G.splashSfxPlayed) return false;    // the <audio> element is already the single audible source
   var a = splashAudioEl();
-  splashSfxFadeT = 0;
-  G.splashSfxPlaying = false;
-  if (!a) return;
-  try { if (a.pause) a.pause(); } catch (e) {}
-  try { a.currentTime = 0; } catch (e2) {}
-  try { a.volume = SPLASH_VOL; } catch (e3) {}
+  if (a) { try { if (a.pause) a.pause(); } catch (e0) {} try { a.currentTime = 0; } catch (e1) {} }
+  try {
+    audioCtxResume();
+    var src = audio.ctx.createBufferSource();
+    src.buffer = splashWa.buf;
+    var g = audio.ctx.createGain ? audio.ctx.createGain() : null;
+    if (g) { g.gain.value = SPLASH_VOL; src.connect(g); g.connect(audio.ctx.destination); }
+    else src.connect(audio.ctx.destination);
+    splashWa.src = src; splashWa.active = true;
+    src.onended = function () { if (splashWa.src === src) { splashWa.src = null; splashWa.active = false; G.splashSfxPlaying = false; } };
+    src.start(0);
+    splashSfxFadeT = 0;
+    G.splashSfxPlayed = true; G.splashSfxPending = false; G.splashSfxPlaying = true;
+    splashSfxWaitT = 0;
+    splashNoteAudioStart();
+    return true;
+  } catch (e2) { splashWa.src = null; splashWa.active = false; return false; }
+}
+// The <audio> attempt failed (rejected promise / stayed paused / missing element) → play the decoded backup right now if ready.
+function splashTryBackupNow() {
+  if (!G.sfxOn || !G.splashOn || splashWa.active) return false;
+  if (splashWa.buf) return splashPlayWebAudio();
+  splashTryDecodeSplash();
+  return false;
 }
 function splashSetPrompt(on) {
   G.splashWait = !!on;
@@ -14955,7 +15363,7 @@ function splashSetPrompt(on) {
   var tp = el.splashTap;
   if (tp) { var txt = tr('splashTap'); if (tp.textContent !== txt) tp.textContent = txt; }
 }
-// Start the π / STUDIO 314 / piegame logo animation (resets the 2.15s timeline). Runs exactly once.
+// Start the π / STUDIO 314 / piegame logo animation (resets the 2.65s timeline). Runs exactly once.
 function splashStartLogo() {
   if (G.splashStarted) return false;
   G.splashStarted = true; G.splashWait = false; G.splashT = 0; G.splashEndT = SPLASH_TOTAL;
@@ -14971,18 +15379,19 @@ function splashEnterWait() {
   return true;
 }
 // The cue started while the logo is already on screen → let the 08 sound ring out fully:
-// end timeline = max(remaining logo time, 2.15s from now).
+// end timeline = max(remaining logo time, 2.65s from now).
 function splashNoteAudioStart() {
   if (!G.splashOn || !G.splashStarted) return;
   G.splashEndT = Math.max(G.splashEndT || SPLASH_TOTAL, G.splashT + SPLASH_TOTAL);
 }
 // Boot: SFX ON → try autoplay IMMEDIATELY (no touch). Success → logo + 08 cue start together.
 // Blocked (NotAllowedError) → opaque black + "화면을 터치해서 시작 / TAP TO START" waits for ONE tap.
-// SFX OFF → the logo plays silently for 2.15s (no prompt, no waiting).
+// SFX OFF → the logo plays silently for 2.65s (no prompt, no waiting).
 function splashBootTry() {
   G.splashOn = true; G.splashT = 0; G.splashEndT = SPLASH_TOTAL;
   G.splashStarted = false; G.splashWait = false;
   G.splashSfxPlayed = false; G.splashSfxPending = false; G.splashSfxTried = false; G.splashSfxPlaying = false; G.splashSfxRingOut = false;
+  splashSfxWaitT = 0;
   if (el.splash && el.splash.classList) { el.splash.classList.remove('hidden', 'go', 'wait'); }
   splashSetPrompt(false);
   if (!G.sfxOn) { splashStartLogo(); return 'silent'; }
@@ -14994,6 +15403,8 @@ function splashBootTry() {
   try { a.volume = SPLASH_VOL; } catch (e2) {}
   var started = function () {
     if (G.splashStarted || G.splashWait) return;
+    if (splashWa.active) return;
+    if (a.paused) { blocked(); return; }   // resolved but still paused (silent WebView) → TAP TO START, backup armed on the tap
     G.splashSfxPlayed = true; G.splashSfxPending = false; G.splashSfxPlaying = true; G.splashSfxTried = true;
     splashStartLogo();
     if (G.splashOn) { try { a.volume = SPLASH_VOL; } catch (e3) {} }
@@ -15015,37 +15426,49 @@ function splashTapStart() {
   G.splashWait = false; G.splashTapAt = G.uiTime || 0;
   if (el.splash && el.splash.classList) el.splash.classList.remove('wait');
   splashSetPrompt(false);
+  splashSfxWaitT = 0;
   splashStartLogo();
   playSplashSfx();
   return true;
 }
 function splashSfxBlocked() {
-  if (G.splashSfxPlayed) return;
+  if (G.splashSfxPlayed && !splashWa.active) return;
   G.splashSfxPending = true; G.splashSfxPlaying = false;   // autoplay refused
+  splashSfxWaitT = 0;
+  splashTryBackupNow();
 }
 // Play the splash cue from the top. Returns true when the attempt started (promise may still reject).
+// Beta 1.0.0 hotfix: a rejected / paused <audio>.play() (mobile pointerdown without user activation) falls back to the
+// decoded Web Audio buffer, and onUserGesture() retries this on touchend / click / pointerup / keydown.
 function playSplashSfx() {
   if (!G.sfxOn) return false;
+  if (splashWa.active) return true;                                    // the backup buffer is already the single audible source
   var a = splashAudioEl();
-  if (!a || !a.play) return false;
-  if (G.splashSfxPlaying && splashSfxFadeT <= 0) return true;
+  if (!a || !a.play) { G.splashSfxTried = true; return splashTryBackupNow(); }
+  if (G.splashSfxPlaying && splashSfxFadeT <= 0 && !a.paused) return true;   // already audibly playing
   G.splashSfxTried = true;
   splashSfxFadeT = 0;
+  splashSfxWaitT = 0;
   try {
     if (a.pause) a.pause();
     try { a.currentTime = 0; } catch (e1) {}
     try { a.volume = SPLASH_VOL; } catch (e2) {}
   } catch (e) {}
   var started = function () {
+    if (splashWa.active) { try { if (a.pause) a.pause(); } catch (ee) {} return; }   // backup won the race — never double-play
+    if (a.paused) { splashSfxBlocked(); return; }                                    // resolved but still paused (silent WebView) → backup
     G.splashSfxPlayed = true; G.splashSfxPending = false; G.splashSfxPlaying = true;
+    splashSfxWaitT = 0;
     splashNoteAudioStart();
   };
+  var failed = function () { splashSfxBlocked(); };
   try {
     var pr = a.play();
     if (pr && typeof pr.then === 'function') {
-      pr.then(started, function () { splashSfxBlocked(); });
+      pr.then(started, failed);
       return true;
     }
+    if (a.paused) { splashSfxBlocked(); return false; }
     started();
     return true;
   } catch (e3) { splashSfxBlocked(); return false; }
@@ -15082,6 +15505,12 @@ function tickSplash(rdt) {
   }
   if (!G.splashOn) return;
   if (G.splashWait || !G.splashStarted) return;   // waiting for TAP TO START (or the autoplay promise)
+  // Beta 1.0.0 hotfix: the logo is running but the 08 cue has not actually started (gesture refused / promise never
+  // settled) → the moment the decoded backup buffer is ready, play it through the unlocked AudioContext.
+  if (G.sfxOn && !G.splashSfxPlayed && G.splashSfxTried && !splashWa.active) {
+    splashSfxWaitT += rdt;
+    if (splashSfxWaitT >= 0.30) { splashSfxWaitT = 0; splashTryBackupNow(); }
+  }
   G.splashT += rdt;
   if (G.splashT >= (G.splashEndT || SPLASH_TOTAL)) finishSplash(false);
 }
@@ -15229,7 +15658,7 @@ function initJelly() {
   if (document.addEventListener) {
     // Unlock BOTH the AudioContext and the BGM <audio> on the VERY FIRST touch anywhere —
     // the title backdrop (which covers the canvas), the canvas itself, or any button.
-    var gestureTypes = ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'];
+    var gestureTypes = ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'mouseup', 'mousedown', 'click', 'keydown'];
     for (var gi = 0; gi < gestureTypes.length; gi++) document.addEventListener(gestureTypes[gi], onUserGesture, true);
     // Beta 1.0.14: tapping anywhere outside the ≡ button / popover collapses the ≡ HUD menu
     document.addEventListener('pointerdown', function (ev) {
@@ -15392,16 +15821,24 @@ function initJelly() {
   if (el.setModal) el.setModal.classList.add('hidden');
   resetMatch();     // attract mode: both mascots rally behind the title (no score)
   splashBootTry();  // final splash UX: immediate autoplay attempt → progress or TAP TO START
+  splashPreload();  // Beta 1.0.0 hotfix: fetch the 08 cue at boot → Web Audio backup buffer ready on the first gesture
   requestAnimationFrame(frame);
 }
 
 /* ---------------- audio unlock (first gesture anywhere) ---------------- */
-function onUserGesture() {
+// Beta 1.0.0 hotfix: events that grant user activation for media playback on mobile web. pointerdown / touchstart do
+// NOT (Android Chrome / Samsung Internet / in-app WebViews reject <audio>.play() from them with NotAllowedError), so when
+// the first pointerdown only started the logo, the following touchend / click / pointerup / keydown must retry the 08 cue.
+var SPLASH_RETRY_EVENTS = { touchend: 1, click: 1, pointerup: 1, mouseup: 1, keydown: 1 };
+function onUserGesture(ev) {
   // Final splash UX: while the TAP TO START screen is up, the first gesture starts the logo + 08 cue together at 0.00s.
-  // While the logo is playing, gestures are ignored (never skipped). Never touches the BGM/SFX on/off settings.
+  // While the logo is playing, gestures are ignored (never skipped) — except the retry below when the cue never started.
+  // Never touches the BGM/SFX on/off settings.
+  var gtype = (ev && ev.type) ? String(ev.type) : '';
   if (G.splashOn) {
     initAudio(); audioCtxResume();
-    if (G.splashWait) splashTapStart();
+    if (G.splashWait) { splashTapStart(); return; }
+    if (!G.splashSfxPlayed && G.sfxOn && SPLASH_RETRY_EVENTS[gtype] === 1) playSplashSfx();   // pointerdown refused → retry on the real activation event
     return;
   }
   if (G.splashGrace > 0) { initAudio(); audioCtxResume(); return; }
@@ -15486,6 +15923,15 @@ window.__jv = {
   netSnapshotConn: netSnapshotConn, netIsStateConn: netIsStateConn,
   netSendSnapshot: netSendSnapshot, netPingTick: netPingTick, netPredictGuest: netPredictGuest, drawNetPing: drawNetPing,
   netResetSync: netResetSync,
+  // Beta 1.0.0 G1~G5: 불신뢰 입력 채널 중복 · ht 정렬 스냅샷 타임라인 · 지터 적응형 보간 · 정확 RTT · 표시 EMA 보정
+  netSendInput: netSendInput, netApplyGuestInputRec: netApplyGuestInputRec, netSnapHistInsert: netSnapHistInsert,
+  netSnapCheckGaps: netSnapCheckGaps, netSnapUpdateJitter: netSnapUpdateJitter, onlineInterpSample: onlineInterpSample,
+  netPerfNow: netPerfNow, netPingSend: netPingSend, bgCacheMirCanvas: function () { return bgCacheMirCv; }, bgCacheMirKeyOf: function () { return bgCacheMirKey; },
+  ONLINE_IN_REDUNDANCY: ONLINE_IN_REDUNDANCY, ONLINE_OWN_CORR_TAU: ONLINE_OWN_CORR_TAU, ONLINE_OWN_CORR_STEP_MAX: ONLINE_OWN_CORR_STEP_MAX,
+  ONLINE_INTERP_DELAY_MIN: ONLINE_INTERP_DELAY_MIN, ONLINE_INTERP_DELAY_MAX: ONLINE_INTERP_DELAY_MAX,
+  ONLINE_INTERP_JIT_ON: ONLINE_INTERP_JIT_ON, ONLINE_INTERP_GAP_HT_MS: ONLINE_INTERP_GAP_HT_MS,
+  ONLINE_INTERP_EXTRAP_MAX: ONLINE_INTERP_EXTRAP_MAX, ONLINE_INTERP_JIT_WIN: ONLINE_INTERP_JIT_WIN,
+  ONLINE_SNAP_OLD_WIN: ONLINE_SNAP_OLD_WIN,
   // v3.0.1 additions: landscape-safe built-in keypad (readonly input, no OS keyboard)
   ONLINE_CODE_LEN: ONLINE_CODE_LEN, onlineCodeValue: onlineCodeValue, onlineCodeSet: onlineCodeSet, onlineCodePaint: onlineCodePaint,
   onlineKeypadPress: onlineKeypadPress, onlineCodeKeyEvent: onlineCodeKeyEvent, onlineMenuOpen: onlineMenuOpen,
@@ -15660,6 +16106,7 @@ window.__jv = {
   SPLASH_SKIP_FADE: SPLASH_SKIP_FADE, SPLASH_CUES: SPLASH_CUES,
   splashSkip: splashSkip, finishSplash: finishSplash, tickSplash: tickSplash, playSplashSfx: playSplashSfx, splashBootTry: splashBootTry, splashTapStart: splashTapStart, splashNoteAudioStart: splashNoteAudioStart, splashEnterWait: splashEnterWait, splashStartLogo: splashStartLogo, splashSfxHalt: splashSfxHalt, splashSfxFadeOut: splashSfxFadeOut,
   splashSfxFadeOut: splashSfxFadeOut, splashSfxHalt: splashSfxHalt, stopSplashAudio: stopSplashAudio, splashAudioEl: splashAudioEl,
+  splashPreload: splashPreload, splashTryDecodeSplash: splashTryDecodeSplash, splashPlayWebAudio: splashPlayWebAudio, splashTryBackupNow: splashTryBackupNow, splashWa: splashWa, SPLASH_RETRY_EVENTS: SPLASH_RETRY_EVENTS,
   openPlayModal: openPlayModal, openSetModal: openSetModal, closeTitleModals: closeTitleModals,
   playModalOpen: playModalOpen, setModalOpen: setModalOpen,
   HERO_CARD_ART_URL: HERO_CARD_ART_URL, heroCardSource: heroCardSource, setHeroCardArt: setHeroCardArt, paintHeroCard: paintHeroCard, drawHeroSpriteDataUrl: drawHeroSpriteDataUrl,
