@@ -659,7 +659,7 @@
           <h1 class="logo-ko" id="logoKo"><span class="c1">젤리</span> <span class="c2">스파이크</span></h1>
         </div>
         <!-- ① 왼쪽: 캐릭터 카드 — 현재 P1 주인공(기본 레몽)의 인게임 스프라이트. 일러스트 교체는 JS의 HERO_CARD_ART_URL 1개(또는 assets/hero-card.png)만 바꾸면 된다 -->
-        <button id="btnChars" class="heroCard" aria-label="캐릭터 선택">
+        <button id="btnChars" class="heroCard" aria-label="캐릭터 도감">
           <img id="heroCardImg" class="heroCardImg" alt="" draggable="false">
           <span class="heroCardLabel" id="heroCardLabel">캐릭터</span>
         </button>
@@ -708,7 +708,7 @@
               </div>
             </div>
           </div>
-          <div class="playVersus" id="charNow">P1 레몽  vs  P2 소다</div>
+          <div class="playVersus hidden" id="charNow" aria-hidden="true">P1 레몽  vs  P2 소다</div>
           <button id="btnStart" class="btn-arcade big">▶ 시작!</button>
         </div>
       </div>
@@ -1895,6 +1895,7 @@ var I18N = {
     ctrlSkill: '스킬', ctrlToss: '띄우기', callToss: '띄우기!', ctrlSend: '넘기기', callSend: '넘기기!', ctrlDeep: '길게!', ctrlShort: '짧게', ctrlLong: '길게', callShort: '짧게!', callDeep: '길게!', callSpikeShort: '짧게!', callSpikeDeep: '깊게!', callOverTouch: '4터치!', bannerOverTouch: '4터치!', touchLast: '마지막!', touchWarnSub: '다음 터치가 마지막!',
     skillTip: '한 번만 누르면 즉시 발동!',
     btnChars: '🧬 캐릭터 선택', charTitle: '캐릭터 선택', charPickBtn: '이 캐릭터 선택!',
+    charTitlePreview: '캐릭터 도감', charHintPreview: '◀ ▶ 로 캐릭터를 넘겨보고 [설명 보기]·[스킬 보기]로 미리 보세요! (캐릭터는 ▶ 시작! 후에 골라요)',
     charCurrently: '지금: ', charPick0: 'P1 선택 중', charPick1: 'P2 선택 중',
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
     charTapSwitch: '눌러서 바꾸기', charTapPick: '카드를 눌러 선택',
@@ -2097,6 +2098,7 @@ var I18N = {
     ctrlSkill: 'SKILL', ctrlToss: 'TOSS', callToss: 'TOSS!', ctrlSend: 'SEND', callSend: 'SEND!', ctrlDeep: 'DEEP!', ctrlShort: 'SHORT', ctrlLong: 'LONG', callShort: 'DROP!', callDeep: 'DEEP!', callSpikeShort: 'SHORT!', callSpikeDeep: 'DEEP!', callOverTouch: '4 TOUCHES!', bannerOverTouch: '4 TOUCHES!', touchLast: 'LAST!', touchWarnSub: 'Next touch is the LAST!',
     skillTip: 'Tap once to unleash!',
     btnChars: '🧬 Characters', charTitle: 'CHOOSE YOUR JELLY', charPickBtn: 'SELECT JELLY!',
+    charTitlePreview: 'JELLY ROSTER', charHintPreview: 'Browse with ◀ ▶ · tap [Details] / [PREVIEW] to look closer (pick your jelly after ▶ START!)',
     charCurrently: 'Now: ', charPick0: 'Picking P1', charPick1: 'Picking P2',
     charSlotP1: 'P1', charSlotP2: 'P2', charSlotP2Ai: 'P2 · AI',
     charTapSwitch: 'Tap to switch', charTapPick: 'Tap a card to pick',
@@ -2924,21 +2926,33 @@ function selectBrowseIndex(id) {
   for (var i = 0; i < ROSTER.length; i++) if (ROSTER[i].id === id) return i;
   return -1;
 }
+// 2026-12-31: read-only 캐릭터 도감 (main-screen 캐릭터 card). 'start' = the real picker.
+function selPreview() { return !!(G && G.screen === 'select' && G.selMode === 'preview'); }
+// bottom row: picker = [◀ 돌아가기][▶ 경기 시작] · 도감(preview) = [◀ 돌아가기] centred (no ▶ 경기 시작 button)
+function selectBackRect(lay) {
+  if (!selPreview()) return lay.back;
+  return { x: Math.round(lay.cxI - lay.back.w / 2), y: lay.back.y, w: lay.back.w, h: lay.back.h };
+}
 function selectHitTest(vx, vy, lay) {
   lay = lay || selectLayout(G.vw);
   var i, card = lay.card;
   var cur = clamp((G.selBrowse | 0), 0, ROSTER.length - 1);
   var curId = ROSTER[cur].id;
+  var pv = selPreview();
   // card buttons win over the card body
   if (inRect(vx, vy, selectSkillHitRect(card))) return { type: 'preview', id: curId, index: cur };
-  if (inRect(vx, vy, selectPickHitRect(card))) return { type: 'pick', id: curId, index: cur };
+  // 도감(preview): this slot is [설명 보기] only — [이 캐릭터 선택!] is hidden and ignores every tap
+  if (inRect(vx, vy, selectPickHitRect(card))) return pv ? { type: 'detail', id: curId, index: cur } : { type: 'pick', id: curId, index: cur };
   if (inRect(vx, vy, lay.prev)) return { type: 'prev', index: Math.max(0, cur - 1) };
   if (inRect(vx, vy, lay.next)) return { type: 'next', index: Math.min(ROSTER.length - 1, cur + 1) };
   for (i = 0; i < lay.faces.length; i++) if (inRect(vx, vy, lay.faces[i])) return { type: 'face', id: lay.faces[i].id, index: i };
-  for (i = 0; i < lay.panels.length; i++) if (inRect(vx, vy, lay.panels[i])) return { type: 'panel', slot: lay.panels[i].slot };
-  if (lay.blind && inRect(vx, vy, lay.blind)) return { type: 'blind' };
-  if (inRect(vx, vy, lay.go)) return { type: 'go' };
-  if (inRect(vx, vy, lay.back)) return { type: 'back' };
+  if (!pv) {
+    // picker-only controls: P1/P2 slot panels · blind toggle · ▶ 경기 시작 (hidden + hit-test ignored in 도감)
+    for (i = 0; i < lay.panels.length; i++) if (inRect(vx, vy, lay.panels[i])) return { type: 'panel', slot: lay.panels[i].slot };
+    if (lay.blind && inRect(vx, vy, lay.blind)) return { type: 'blind' };
+    if (inRect(vx, vy, lay.go)) return { type: 'go' };
+  }
+  if (inRect(vx, vy, selectBackRect(lay))) return { type: 'back' };
   if (inRect(vx, vy, card)) return { type: 'card', id: curId, index: cur };
   return null;
 }
@@ -2960,6 +2974,7 @@ function selectJumpToSlotChar(slot) {
 }
 // [이 캐릭터 선택!] — commits the browsed jelly to the active slot (blind pick keeps its P1 → P2 → reveal sequence)
 function selectPickCurrent() {
+  if (selPreview()) return false;                  // 도감(preview) is read-only — never commits a pick
   var id = ROSTER[clamp((G.selBrowse | 0), 0, ROSTER.length - 1)].id;
   if (!ROSTER_BY_ID[id]) return false;
   if (blindActive()) {
@@ -3019,6 +3034,7 @@ var REVEAL_DUR = 1.0;            // VS reveal flash lifetime before the first se
 function blindActive() {
   if (typeof G === 'undefined' || !G) return false;
   if (G.screen !== 'select' || G.mode !== '2p') return false;
+  if (G.selMode === 'preview') return false;   // 도감(preview) is read-only: no blind pick sequence / toggle
   if (G.blindPref === '0') return false;
   return true;
 }
@@ -6053,7 +6069,8 @@ function drawSelectCard(ctx, card, R, t, idx, dx) {
   var x = Math.round(card.x), y = Math.round(card.y), w = Math.round(card.w), h = Math.round(card.h);
   var A = charArchInfo(R.id);
   var p1Masked = selectSlotMasked(0), p2Masked = selectSlotMasked(1);
-  var isP1 = G.p1Char === R.id && !p1Masked, isP2 = G.p2Char === R.id && !p2Masked;
+  var pvOnly = selPreview();              // 도감(preview): no P1/P2 assignment pills on the card
+  var isP1 = !pvOnly && G.p1Char === R.id && !p1Masked, isP2 = !pvOnly && G.p2Char === R.id && !p2Masked;
   var pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + idx);
   ctx.save();
   ctx.translate(dx || 0, 0);
@@ -6148,9 +6165,10 @@ function drawSelectCard(ctx, card, R, t, idx, dx) {
     ctx.fillStyle = rows[i].col;
     ctx.fillText(String(rows[i].v), colX + colW, ry);
   }
-  // buttons: [▶ 스킬 보기] + [이 캐릭터 선택!]
+  // buttons: [▶ 스킬 보기] + ([이 캐릭터 선택!] in the picker · [설명 보기] in the read-only 도감)
   drawSkillPreviewBtn(ctx, selectSkillBtnRect(card), R, G.prevBtnPress && G.prevBtnPress.id === R.id, t);
-  drawPickBtn(ctx, selectPickBtnRect(card), R, t);
+  if (pvOnly) drawDetailBtn(ctx, selectPickBtnRect(card), R, t);
+  else drawPickBtn(ctx, selectPickBtnRect(card), R, t);
   ctx.restore();
 }
 // ◀ / ▶ big arrow buttons flanking the card (gold when active, dim at the ends)
@@ -6173,7 +6191,7 @@ function drawSelectArrow(ctx, b, glyph, enabled, t) {
 }
 // bottom 6-face quick-jump icon bar: 레몽 · 소다 · 베리 · 말차 · 포도 · 피치 — 1 tap jumps straight to that jelly
 function drawSelectFaceBar(ctx, lay, t, cur) {
-  var fb = lay.faceBar, i;
+  var fb = lay.faceBar, i, pvOnly = selPreview();
   ctx.save();
   ctx.fillStyle = 'rgba(6,22,44,0.66)'; roundRect(ctx, fb.x, fb.y, fb.w, fb.h, 28); ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; roundRect(ctx, fb.x + 1, fb.y + 1, fb.w - 2, fb.h - 2, 27); ctx.stroke();
@@ -6194,7 +6212,7 @@ function drawSelectFaceBar(ctx, lay, t, cur) {
     ctx.font = 'bold ' + (curLang() === 'en' ? 10 : 11) + 'px Galmuri11, sans-serif';
     ctx.fillStyle = on ? '#fff6c8' : 'rgba(220,240,255,0.82)';
     ctx.fillText(charName(R.id), f.cx, f.cy + r + 12);
-    var isP1 = G.p1Char === R.id && !selectSlotMasked(0), isP2 = G.p2Char === R.id && !selectSlotMasked(1);
+    var isP1 = !pvOnly && G.p1Char === R.id && !selectSlotMasked(0), isP2 = !pvOnly && G.p2Char === R.id && !selectSlotMasked(1);
     if (isP1) drawSelectPill(ctx, f.cx - r - 14, f.cy - r - 10 + lift, 30, 17, tr('charSlotP1'), '#ffd94a');
     if (isP2) drawSelectPill(ctx, f.cx + r - 16, f.cy - r - 10 + lift, 30, 17, tr('charSlotP2'), '#7ad9f7');
   }
@@ -6217,13 +6235,14 @@ function drawSelectButton(ctx, b, label, primary) {
 function drawCharacterSelect(ctx, t) {
   var lay = selectLayout(G.vw), cx = lay.cx, i;
   var cur = clamp((G.selBrowse | 0), 0, ROSTER.length - 1);
+  var pvOnly = selPreview();          // 2026-12-31: main 캐릭터 card → read-only 도감 (no panels · blind toggle · ▶ 경기 시작)
   ctx.save();
   ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
   ctx.fillStyle = 'rgba(6,22,44,0.82)'; ctx.fillRect(0, 0, G.vw, VH);
-  drawArcadeText(ctx, tr('charTitle'), cx, 20, curLang() === 'en' ? 23 : 27, '#ffe066', 1);
+  drawArcadeText(ctx, tr(pvOnly ? 'charTitlePreview' : 'charTitle'), cx, 20, curLang() === 'en' ? 23 : 27, '#ffe066', 1);
   drawArchLegend(ctx, lay.legend);
-  if (G.mode === '2p') drawBlindToggle(ctx, lay.blind);
-  for (i = 0; i < lay.panels.length; i++) drawSelectPanel(ctx, lay.panels[i], t);
+  if (!pvOnly && G.mode === '2p') drawBlindToggle(ctx, lay.blind);
+  if (!pvOnly) for (i = 0; i < lay.panels.length; i++) drawSelectPanel(ctx, lay.panels[i], t);
   // ◀ / ▶ arrows
   drawSelectArrow(ctx, lay.prev, '◀', cur > 0, t);
   drawSelectArrow(ctx, lay.next, '▶', cur < ROSTER.length - 1, t);
@@ -6245,11 +6264,11 @@ function drawCharacterSelect(ctx, t) {
   }
   // 6-face quick-jump icon bar
   drawSelectFaceBar(ctx, lay, t, cur);
-  drawSelectButton(ctx, lay.back, tr('charBack'), false);
-  drawSelectButton(ctx, lay.go, tr('charGo'), true);
-  // hint line (switches to the blind-pick sequence copy)
+  drawSelectButton(ctx, selectBackRect(lay), tr('charBack'), false);
+  if (!pvOnly) drawSelectButton(ctx, lay.go, tr('charGo'), true);
+  // hint line (switches to the blind-pick sequence copy · the 도감 has its own hint)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  var hint = blindActive() ? tr('blindHint') : tr('charHint');
+  var hint = blindActive() ? tr('blindHint') : (pvOnly ? tr('charHintPreview') : tr('charHint'));
   setFitFont(ctx, hint, G.vw - 24, 12);
   ctx.fillStyle = 'rgba(235,248,255,0.88)';
   ctx.fillText(hint, cx, lay.hintY);
@@ -7551,6 +7570,7 @@ var G = {
   skFlash: 0, reveal: null, matchupFlashT: 0, afterimages: [],   // v3.2: skill flash / VS reveal / matchup badge / leaf decoys
   skFlashCol: '#ffe066', cutin: null,                            // Beta 1.0.1: colored skill flash + top cut-in banner
   blindPref: '', blindStage: 2, blindRevealT: 0,                  // v3.2: local 2P blind pick ('' auto, '1' on, '0' off)
+  selMode: 'start',                                              // 2026-12-31: 'start' = real picker (▶ 시작! · victory 캐릭터 선택) · 'preview' = read-only 캐릭터 도감 (main 캐릭터 card)
   skillPrev: null, skillPrevStart: 0,                            // v3.2.3: [스킬 보기] live preview modal (char id + open time)
   charDetail: null,                                              // Beta 1.0.0: [설명 보기] character detail modal (char id)
   // Beta 1.0.0 UI v2 — STUDIO 314 splash intro (boot 1회) + 우웅~ sound state · main-screen modal ('play' | 'set' | null)
@@ -7644,7 +7664,7 @@ var SFX = {
 };
 var bgmDuck = { active: false, t: 0, dur: BGM_DUCK_TIME, level: BGM_DUCK_LEVEL, scale: 1 };
 var audio = { ctx: null, master: null, bgmGain: null, sfxTone: null, comp: null, bgmSrc: null, bgmBuf: null, bgmLoadTried: false, noise: null, ready: false, tried: false };
-var bgm = { unlocked: false, playing: false, pending: false, fail: 0, src: 'none' };   // src: 'none' | 'audio' | 'webaudio'
+var bgm = { unlocked: false, playing: false, pending: false, fail: 0, src: 'none', priming: false, primed: false };   // src: 'none' | 'audio' | 'webaudio' · priming/primed: silent <audio> unlock inside the TAP TO START gesture
 function initAudio() {
   if (audio.ctx || audio.tried) return;
   audio.tried = true;
@@ -7752,6 +7772,7 @@ function updateBgmDuck(rdt) {
 function startBgm() {
   if (!el || !el.bgm || bgmBlocked()) return;
   var a = el.bgm;
+  bgm.priming = false;               // a real start cancels any pending silent prime-restore
   // The Web Audio fallback is already the active loop → keep it; never layer <audio> on top.
   if (audio.bgmSrc) {
     try { if (audio.bgmGain && audio.bgmGain.gain) audio.bgmGain.gain.value = BGM_GAIN * bgmDuckScale(); } catch (e) {}
@@ -8670,7 +8691,7 @@ function onKeyDown(e) {
       return;
     }
     if (code === 'Escape') { if (e.preventDefault) e.preventDefault(); goTitle(); }
-    else if (code === 'Enter' || code === 'NumpadEnter') { if (e.preventDefault) e.preventDefault(); if (!(blindActive() && G.blindStage < 2)) startMatch(); }
+    else if (code === 'Enter' || code === 'NumpadEnter') { if (e.preventDefault) e.preventDefault(); if (!selPreview() && !(blindActive() && G.blindStage < 2)) startMatch(); }
     else if (code === 'ArrowLeft') { if (e.preventDefault) e.preventDefault(); selectBrowseStep(-1); }
     else if (code === 'ArrowRight') { if (e.preventDefault) e.preventDefault(); selectBrowseStep(1); }
     return;
@@ -9659,7 +9680,9 @@ function tutDoneHome() {
 // ▶ 시작! — a first-time 1P player (no js314_tut_done_v1 flag yet) starts with the 15-second tutorial instead
 function onStartPress() {
   if (G.mode !== '2p' && !tutorialDoneFlag()) { startTutorial('start'); return; }
-  startMatch();
+  // 2026-12-31: ▶ 시작! no longer jumps straight into the match — it opens the character picker (start mode);
+  // the match begins from its ▶ 경기 시작 button (or Enter) through startMatch().
+  openSelect('start');
 }
 function scorePoint(scorer, kind) {
   if (G.tut) { tutOnBallDead(); return; }   // Beta 1.0.8: tutorial never scores — a dead ball just re-feeds
@@ -14191,6 +14214,7 @@ function setCharacter(slot, id) {
 }
 function selectPickSlot(slot) {
   slot = slot === 1 ? 1 : 0;
+  if (selPreview()) return G.pickSlot;             // 도감(preview): P1/P2 panels are hidden — ignore
   if (blindActive()) {
     if (G.blindStage < 2) return G.pickSlot;       // locked while the blind sequence runs
     G.pickSlot = slot;
@@ -14205,6 +14229,7 @@ function selectPickSlot(slot) {
 }
 // v3.2 blind pick toggle (local 2P): ON by default, persisted as jv_blind when toggled
 function toggleBlindPick(force) {
+  if (selPreview()) return false;                  // 도감(preview): blind pick does not exist here
   var to = force === undefined ? !blindActive() : !!force;
   G.blindPref = to ? '1' : '0';
   store.set(KEYS.blind, G.blindPref);
@@ -14217,6 +14242,7 @@ function toggleBlindPick(force) {
 }
 function pickCharInUI(id) {
   if (!ROSTER_BY_ID[id]) return false;
+  if (selPreview()) return false;                  // 도감(preview) is read-only — G.p1Char / G.p2Char never change here
   var _bi = selectBrowseIndex(id);
   if (_bi >= 0 && G.screen === 'select') { G.selPrevBrowse = (G.selBrowse | 0) === _bi ? -1 : (G.selBrowse | 0); G.selBrowse = _bi; G.selSlideT0 = G.uiTime || 0; }
   if (blindActive()) {
@@ -14267,7 +14293,7 @@ function handleSelectTap(vx, vy) {
   if (!hit) return null;
   if (hit.type === 'detail') { openCharDetail(hit.id); return 'detail-open'; }
   if (hit.type === 'preview') { openSkillPreview(hit.id); return 'preview-open'; }
-  if (hit.type === 'pick') { selectPickCurrent(); return 'pick'; }
+  if (hit.type === 'pick') { if (selPreview()) return null; selectPickCurrent(); return 'pick'; }
   if (hit.type === 'prev') { selectBrowseStep(-1); return 'prev'; }
   if (hit.type === 'next') { selectBrowseStep(1); return 'next'; }
   if (hit.type === 'face') { selectBrowseTo(hit.index); return 'face'; }
@@ -14278,13 +14304,17 @@ function handleSelectTap(vx, vy) {
     selectPickSlot(hit.slot); return 'panel';
   }
   if (hit.type === 'go') {
+    if (selPreview()) return null;                                           // 도감(preview): no ▶ 경기 시작
     if (blindActive() && G.blindStage < 2) { sfx('ui'); return 'locked'; }   // both picks must lock first
     sfx('ui'); startMatch(); return 'go';
   }
   if (hit.type === 'back') { sfx('ui'); goTitle(); return 'back'; }
   return null;
 }
-function openSelect() {
+function openSelect(mode) {
+  // 2026-12-31: 'preview' = main-screen 캐릭터 card → read-only 도감 (browse · [설명 보기] · [스킬 보기] only, never writes G.p1Char/G.p2Char)
+  //             'start'   = the real picker (▶ 플레이 → ▶ 시작! · victory 🧬 캐릭터 선택) → ▶ 경기 시작 → startMatch()
+  G.selMode = (mode === 'preview') ? 'preview' : 'start';
   resetCtrlDrawer();          // Beta 1.0.13: close the ⚙ 조작 설정 drawer when opening character select
   resetHudMenu();             // Beta 1.0.14: collapse the ≡ menu when opening character select
   closeTitleModals();         // Beta 1.0.0 UI v2
@@ -15420,6 +15450,69 @@ function splashBootTry() {
     started(); return 'playing';
   } catch (e) { blocked(); return 'wait'; }
 }
+// 2026-12-31: TAP TO START is the player's ONE gesture — unlock the AudioContext AND the BGM <audio> element right
+// here, so the beach BGM starts by itself when the splash (2.65s) + grace (0.55s) end. No second tap on the main screen.
+function splashArmBgm() {
+  initAudio();
+  audioCtxResume();
+  if (!G.bgmOn) return false;               // BGM OFF — never unlock, prime or start
+  bgm.unlocked = true;
+  splashPrimeBgmAudio();                    // silent play()→pause() inside the gesture unlocks <audio> for later play()
+  splashPreloadBgmBuffer();                 // decoded Web Audio fallback ready if <audio>.play() is refused later
+  return true;
+}
+// Silent prime: play muted, then pause the moment the play() promise settles. Inaudible (muted) so the splash cue
+// stays the only sound; afterwards the element may be played without a fresh gesture (iOS / Android WebView unlock).
+function splashPrimeBgmAudio() {
+  if (!el || !el.bgm || !el.bgm.play) return false;
+  var a = el.bgm;
+  if (!G.bgmOn || bgm.primed || bgm.priming || a.paused === false) return false;
+  try {
+    bgm.priming = true;
+    a.muted = true;
+    var restore = function () {
+      if (!bgm.priming) return;             // a real startBgm() took over meanwhile
+      bgm.priming = false; bgm.primed = true;
+      try { if (a.paused === false && a.pause) a.pause(); } catch (e0) {}
+      try { a.currentTime = 0; } catch (e1) {}
+      try { a.muted = !G.bgmOn; } catch (e2) {}
+      if (!audio.bgmSrc) { bgm.playing = false; bgm.pending = false; bgm.src = 'none'; }
+      updateBgmUI();
+    };
+    var reject = function () {
+      if (!bgm.priming) return;
+      bgm.priming = false;                  // refused (not an activation event) → retried on touchend / click / pointerup / keydown
+      try { a.muted = !G.bgmOn; } catch (e3) {}
+      updateBgmUI();
+    };
+    var pr = a.play();
+    if (pr && pr.then) pr.then(restore, reject);
+    else restore();
+    return true;
+  } catch (e) { bgm.priming = false; try { a.muted = !G.bgmOn; } catch (e4) {} return false; }
+}
+// Decode the beach BGM into audio.bgmBuf in the background (never plays by itself): if <audio>.play() is refused at the
+// end of the grace window, bgmWebAudio() starts the decoded loop instantly instead of waiting for a fetch + decode.
+function splashPreloadBgmBuffer() {
+  if (!audio.ctx || audio.bgmBuf || audio.bgmLoadTried) return false;
+  if (typeof fetch !== 'function' || !audio.ctx.decodeAudioData) return false;
+  audio.bgmLoadTried = true;
+  try {
+    fetch('assets/bgm-beach.mp3')
+      .then(function (r) { return r.arrayBuffer(); })
+      .then(function (ab) {
+        var ac = audio.ctx;
+        var done = function (buf) { if (buf && !audio.bgmBuf) audio.bgmBuf = buf; };
+        var fail = function () { audio.bgmLoadTried = false; };
+        try {
+          var ret = ac.decodeAudioData(ab, done, fail);
+          if (ret && ret.then) ret.then(done).catch(fail);
+        } catch (e) { audio.bgmLoadTried = false; }
+      })
+      .catch(function () { audio.bgmLoadTried = false; });
+  } catch (e) { audio.bgmLoadTried = false; return false; }
+  return true;
+}
 // One touch / click / keydown while TAP TO START is showing: at that 0.00s the logo AND the 08 cue start together.
 function splashTapStart() {
   if (!G.splashOn || !G.splashWait) return false;
@@ -15429,6 +15522,7 @@ function splashTapStart() {
   splashSfxWaitT = 0;
   splashStartLogo();
   playSplashSfx();
+  splashArmBgm();     // 2026-12-31: unlock + prime the BGM inside this gesture → auto startBgm() at the end of the grace window
   return true;
 }
 function splashSfxBlocked() {
@@ -15496,7 +15590,12 @@ function finishSplash(skipped) {
 // Logo playback can never be skipped: touches/clicks/keys are ignored while the logo is playing.
 function splashSkip() { return false; }
 function tickSplash(rdt) {
-  if (G.splashGrace > 0) { G.splashGrace -= rdt; if (G.splashGrace < 0) G.splashGrace = 0; }
+  if (G.splashGrace > 0) {
+    G.splashGrace -= rdt; if (G.splashGrace < 0) G.splashGrace = 0;
+    // 2026-12-31: the splash cue tail has rung out → the beach BGM starts by itself (once) when the BGM was unlocked
+    // by the TAP TO START gesture — no extra tap on the main screen.
+    if (G.splashGrace === 0 && bgm.unlocked && !bgmBlocked() && !bgm.playing && !G.splashOn) startBgm();
+  }
   if (splashSfxFadeT > 0) {
     splashSfxFadeT -= rdt;
     var a = splashAudioEl();
@@ -15674,7 +15773,7 @@ function initJelly() {
         try { if (audio.ctx && audio.ctx.suspend) audio.ctx.suspend(); } catch (e) {}
       } else {
         audioCtxResume();
-        if (bgm.unlocked) startBgm();
+        if (bgm.unlocked && !G.splashOn && G.splashGrace <= 0) startBgm();   // 2026-12-31: never under the splash cue
       }
     });
   }
@@ -15682,7 +15781,7 @@ function initJelly() {
     el.bgm.addEventListener('playing', function () { bgm.playing = true; bgm.pending = false; bgm.fail = 0; bgm.src = 'audio'; stopWebAudioBgm(); updateBgmUI(); });
     el.bgm.addEventListener('pause', function () { if (el.bgm.paused !== false && !audio.bgmSrc) { bgm.playing = false; bgm.src = 'none'; } updateBgmUI(); });
     el.bgm.addEventListener('error', function () { bgm.playing = false; bgm.pending = false; bgmWebAudio(); updateBgmUI(); });
-    el.bgm.addEventListener('canplay', function () { if (bgm.unlocked && !bgmBlocked() && el.bgm.paused !== false) startBgm(); });
+    el.bgm.addEventListener('canplay', function () { if (bgm.unlocked && !bgmBlocked() && !G.splashOn && G.splashGrace <= 0 && el.bgm.paused !== false) startBgm(); });   // 2026-12-31: never under the splash cue
   }
   if (el.sfxSplash && el.sfxSplash.addEventListener) {
     el.sfxSplash.addEventListener('ended', function () { G.splashSfxPlaying = false; });   // splash cue tail finished
@@ -15748,11 +15847,11 @@ function initJelly() {
     });
     el.ctrlScale.addEventListener('change', function () { syncCtrlUI(); });
   }
-  bindButton('btnChars', function () { openSelect(); });
+  bindButton('btnChars', function () { openSelect('preview'); });   // 2026-12-31: main 캐릭터 card = read-only 도감
   // v3.0: in an online match 재경기 requests a mutual rematch, and 메인으로 leaves the session
   bindButton('btnRematch', function () { if (G.net && G.net.oppLeftEnd) return; if (isOnline() && G.net.inMatch) onRematchClick(); else startMatch(); });   // Beta 1.0.17 P1-1: disabled after opponent left the ended screen
   // Beta 1.0.2: "캐릭터 선택" on the victory screen — online: leave the session first, then open the picker
-  bindButton('btnEndChars', function () { if (isOnline()) { netLeaveToTitle(); } openSelect(); });
+  bindButton('btnEndChars', function () { if (isOnline()) { netLeaveToTitle(); } openSelect('start'); });
   bindButton('btnHome', function () { if (isOnline()) netLeaveToTitle(); else goTitle(); });
   bindButton('btnQuit', function () { if (isOnline()) netLeaveToTitle(); else goTitle(); });
   bindButton('btnResume', function () { setPaused(false); });
@@ -15839,6 +15938,7 @@ function onUserGesture(ev) {
     initAudio(); audioCtxResume();
     if (G.splashWait) { splashTapStart(); return; }
     if (!G.splashSfxPlayed && G.sfxOn && SPLASH_RETRY_EVENTS[gtype] === 1) playSplashSfx();   // pointerdown refused → retry on the real activation event
+    if (SPLASH_RETRY_EVENTS[gtype] === 1 && bgm.unlocked && G.bgmOn && !bgm.priming && !bgm.primed && el.bgm && el.bgm.paused !== false) splashPrimeBgmAudio();   // same retry for the silent BGM <audio> unlock
     return;
   }
   if (G.splashGrace > 0) { initAudio(); audioCtxResume(); return; }
@@ -15866,6 +15966,7 @@ window.__jv = {
   ROSTER: ROSTER, ROSTER_BY_ID: ROSTER_BY_ID, charMods: charMods, rosterOf: rosterOf, charName: charName, charTag: charTag,
   charNameAiShort: charNameAiShort, charNameAiParen: charNameAiParen, applyChars: applyChars, setCharacter: setCharacter,
   selectPickSlot: selectPickSlot, pickCharInUI: pickCharInUI, handleSelectTap: handleSelectTap, openSelect: openSelect,
+  selPreview: selPreview, selectBackRect: selectBackRect,
   selectLayout: selectLayout, selectHitTest: selectHitTest, updateCharUI: updateCharUI, charMatchupText: charMatchupText,
   selectBrowseTo: selectBrowseTo, selectBrowseStep: selectBrowseStep, selectPickCurrent: selectPickCurrent, selectBrowseIndex: selectBrowseIndex,
   selectPickBtnRect: selectPickBtnRect, selectPickHitRect: selectPickHitRect, selectCardArtRect: selectCardArtRect, selectCardSprite: selectCardSprite,
@@ -16104,7 +16205,7 @@ window.__jv = {
   // Beta 1.0.0 UI v2 — STUDIO 314 splash · 5-element main screen · PLAY/SETTINGS modals · hero card · 6 trait lines
   SPLASH_TOTAL: SPLASH_TOTAL, SPLASH_AUDIO_DUR: SPLASH_AUDIO_DUR, SPLASH_SFX_SRC: SPLASH_SFX_SRC, SPLASH_VOL: SPLASH_VOL,
   SPLASH_SKIP_FADE: SPLASH_SKIP_FADE, SPLASH_CUES: SPLASH_CUES,
-  splashSkip: splashSkip, finishSplash: finishSplash, tickSplash: tickSplash, playSplashSfx: playSplashSfx, splashBootTry: splashBootTry, splashTapStart: splashTapStart, splashNoteAudioStart: splashNoteAudioStart, splashEnterWait: splashEnterWait, splashStartLogo: splashStartLogo, splashSfxHalt: splashSfxHalt, splashSfxFadeOut: splashSfxFadeOut,
+  splashSkip: splashSkip, finishSplash: finishSplash, tickSplash: tickSplash, playSplashSfx: playSplashSfx, splashBootTry: splashBootTry, splashTapStart: splashTapStart, splashArmBgm: splashArmBgm, splashPrimeBgmAudio: splashPrimeBgmAudio, splashPreloadBgmBuffer: splashPreloadBgmBuffer, splashNoteAudioStart: splashNoteAudioStart, splashEnterWait: splashEnterWait, splashStartLogo: splashStartLogo, splashSfxHalt: splashSfxHalt, splashSfxFadeOut: splashSfxFadeOut,
   splashSfxFadeOut: splashSfxFadeOut, splashSfxHalt: splashSfxHalt, stopSplashAudio: stopSplashAudio, splashAudioEl: splashAudioEl,
   splashPreload: splashPreload, splashTryDecodeSplash: splashTryDecodeSplash, splashPlayWebAudio: splashPlayWebAudio, splashTryBackupNow: splashTryBackupNow, splashWa: splashWa, SPLASH_RETRY_EVENTS: SPLASH_RETRY_EVENTS,
   openPlayModal: openPlayModal, openSetModal: openSetModal, closeTitleModals: closeTitleModals,
