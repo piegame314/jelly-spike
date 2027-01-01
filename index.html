@@ -1947,6 +1947,7 @@ var I18N = {
     onErrCode: '4자리 숫자 코드를 입력해 주세요', onErrPeer: '네트워크 오류 — 다시 시도해 주세요',
     onOfflineToast: '웹 링크(piegame314.github.io/jelly-spike)에서 지원됩니다!',
     netVerOld: '상대가 구버전(새로고침 전)이에요! 두 분 다 새로고침하면 렉·위치 어긋남이 사라져요',
+    netBadgeRelay: '중계', netBadgeSafe: '안정', onErrRetrying: '다시 연결 중…',
     onOppLeft: '상대 연결이 끊겼어요', onOppLeftSub: '연결이 끊겨 경기가 일시정지되었어요.', onOppLeftEnd: '상대가 메인으로 돌아갔어요', btnBackTitle: '타이틀로',
     netHostPaused: '호스트가 일시정지했어요', btnCancel: '취소',
     onRematchWait: '상대 대기 중…', onRematchReq: '재경기! (상대 요청)',
@@ -2154,6 +2155,7 @@ var I18N = {
     onErrCode: 'Enter a 4-digit numeric code', onErrPeer: 'Network error — please try again',
     onOfflineToast: 'Available on the web: piegame314.github.io/jelly-spike!',
     netVerOld: 'Opponent is on an old cached build! Refresh the page on both phones to remove the lag / offset',
+    netBadgeRelay: 'relay', netBadgeSafe: 'safe', onErrRetrying: 'Retrying…',
     onOppLeft: 'Opponent disconnected', onOppLeftSub: 'The match is paused because the connection dropped.', onOppLeftEnd: 'Opponent returned to the title', btnBackTitle: 'Back to Title',
     netHostPaused: 'Host paused', btnCancel: 'Cancel',
     onRematchWait: 'Waiting for opponent…', onRematchReq: 'Rematch! (requested)',
@@ -12241,14 +12243,41 @@ var ONLINE_CODE_MIN = 1000, ONLINE_CODE_MAX = 9999;
 var ONLINE_SNAP_DT = 1 / 60;       // host → guest snapshot cadence: 60Hz base, adapts to 30Hz under buffer pressure (hotfix)
 var ONLINE_SNAP_DT_SLOW = 1 / 30;  // hotfix: congested cadence (bufferedAmount high) — halves JSON / DataChannel load
 var ONLINE_IN_DT = 1 / 30;         // hotfix: guest → host input heartbeat 60Hz → 30Hz (s) — edges still go instantly
-var ONLINE_SNAP_BACKLOG_SLOW = 12000;  // bytes queued on the snapshot channel → drop to 30Hz (was 6000: jarring cadence flips on short bursts)
-var ONLINE_SNAP_BACKLOG_FAST = 2400;   // bytes queued → back to 60Hz (was 1200)
-var ONLINE_SNAP_BACKLOG_SKIP = 96000;  // bytes queued → skip this snapshot outright (was 48000: skipped snapshots = seq gaps)
+// 2027-01-01 netcode lag fix: keep the SCTP send queue TINY on the host. Snapshots are full-state and self-superseding,
+// so slowing/dropping early is free. Previously 12KB slow / 96KB skip let ~30–230 snapshots (~0.5–4s of stale state) pile
+// up on a phone uplink, and the guest's pong probes queued behind them → the reported 700ms ping spikes + heavy lag.
+var ONLINE_SNAP_BACKLOG_SLOW = 1500;   // bytes queued (unordered channel) → drop 60Hz → 30Hz
+var ONLINE_SNAP_BACKLOG_FAST = 600;    // bytes queued → back to 60Hz
+var ONLINE_SNAP_BACKLOG_SKIP = 4000;   // bytes queued → skip this snapshot outright (never build a deep queue)
+// reliable fallback (js314-state not open): ordered SCTP head-of-line blocks → hard 30Hz cap + much tighter byte limits
+var ONLINE_SNAP_DT_FALLBACK = 1 / 30;      // 30Hz max snapshot cadence on the reliable control channel
+var ONLINE_SNAP_BACKLOG_SLOW_REL = 220;    // bytes queued (reliable) → 30Hz → 20Hz
+var ONLINE_SNAP_DT_SLOW_REL = 1 / 20;
+var ONLINE_SNAP_BACKLOG_FAST_REL = 80;
+var ONLINE_SNAP_BACKLOG_SKIP_REL = 600;    // reliable ordered channel: never keep more than ~2 snapshots queued (HOL guard)
+var ONLINE_IN_DT_FALLBACK = 1 / 20;        // guest input heartbeat cadence on the reliable fallback channel (30Hz → 20Hz)
+var ONLINE_IN_TIMEOUT = 1.2;           // s of guest-input silence before the host releases a held direction (was 0.5 → 300–600ms mobile spikes zeroed movement)
 var ONLINE_SNAP_LOSS_MS = 320;         // ms without any snapshot while playing → ask the host for a reliable-channel snapshot (self-heal)
 var ONLINE_STATE_RESET_MS = 1000;      // ms of snapshot silence before an OPEN unordered channel is declared dead: brief loss bursts / reliable-channel retransmit stalls only borrow sync snapshots, a truly dead channel is re-opened after 1s
-var GAME_PROTO = 2;                // hotfix: wire protocol revision (v2 adds gy / pv, y normalized to the host's ground)
+var GAME_PROTO = 3;                // 2027-01-01 netcode lag fix: v3 compact snapshots (trailing-zero trim + change/metadata frames); v2 peers get the exact old full payload
 var LEGACY_GROUNDY = 476;          // pre-Beta 1.0.20 host ground line (snapshots without `gy` came from a ground at y=476)
-var ONLINE_WAIT_TIMEOUT = 10;      // seconds to reach signaling / connect
+var ONLINE_WAIT_TIMEOUT = 12;      // s per connect attempt to reach signaling / DataChannel (was 10 → mobile signaling + ICE headroom)
+var ONLINE_JOIN_NOTFOUND_RETRY = 5;   // guest quick retries while the host's room id is not on the signaling server yet (peer-unavailable)
+var ONLINE_JOIN_NOTFOUND_EVERY = 0.9; // s between those quick retries
+var ONLINE_JOIN_ERROR_RETRY = 2;      // guest retries on transient signaling / ICE errors (network, server-error, webrtc …)
+var ONLINE_JOIN_ERROR_BASE = 0.7;     // s backoff base (0.7 · 2^(n-1))
+var ONLINE_JOIN_TIMEOUT_RETRY = 1;    // extra full connect attempts after a silent timeout
+var ONLINE_CODE_RETRY_MAX = 3;        // host fresh-code retries on unavailable-id (shared-cloud room-code collision / stale tab)
+var ONLINE_HOST_ERROR_RETRY = 1;      // host room-open retries on transient signaling errors
+// 2027-01-01: explicit multi-STUN ICE config for every network mix (Wi-Fi↔Wi-Fi · Wi-Fi↔LTE/5G · LTE/5G↔LTE/5G).
+// Public long-lived STUN servers + the relay entries that ship inside PeerJS 1.5.4's own default config (kept as a
+// last-resort TURN relay for carrier CGNAT / symmetric NAT; no invented or paid credentials are hard-coded here).
+var ONLINE_ICE_SERVERS = [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
+];
+function netIceConfig() { return { iceServers: ONLINE_ICE_SERVERS }; }
 var ONLINE_COPY_FEEDBACK = 1.6;    // seconds the "복사됨!" label stays
 var ONLINE_FORCE_CODE = 0;         // test hook (0 = off)
 var ONLINE_CODE_LEN = 4;           // digits in a room code (v3.0.1 built-in keypad)
@@ -12290,6 +12319,14 @@ var ONLINE_RECON_SPD_DEAD = 0.034;        // s — the ack dead-zone grows with 
 var ONLINE_PRED_JUMP_TOL = 56;            // px local jump allowance while the host snapshot still says onGround
 var ONLINE_PRED_JUMP_GRACE = 0.30;        // s local jump stays predicted before a grounded snapshot may cancel it
 var ONLINE_PING_DT = 2.0;                 // s between tiny ping/pong RTT probes (corner `42ms` badge)
+// 2027-01-01 netcode lag fix: real transport RTT (RTCPeerConnection.getStats candidate-pair.currentRoundTripTime) — never
+// queued behind our own snapshot backlog — with the lightweight ping/pong probe kept as the fallback.
+var ONLINE_PING_QUEUE_MAX = 512;          // bytes: a probe rides the unordered channel only while its send queue is nearly empty
+var ONLINE_TR_POLL_DT = 1.0;              // s between getStats() transport-RTT samples
+var ONLINE_TR_RTT_TTL = 3.5;              // s a getStats RTT stays authoritative before falling back to ping/pong
+var ONLINE_SNAP_META_EVERY = 0.8;         // s between forced metadata snapshots (gy/pv/nk/stats/… so one lost frame self-heals)
+var ONLINE_SNAP_ARRAY_MIN_B = 6;          // trailing-zero trim keeps at least 6 ball fields (b[0..5])
+var ONLINE_SNAP_ARRAY_MIN_P = 7;          // ... and 7 player fields (x,y,vx,sq,onGround,diveT,diveDir)
 // Beta 1.0.0 (user: "호스트는 렉 안 걸리는데 게스트로 들어간 사람이 렉이 심해"): guest-side smoothness tuning.
 var ONLINE_GUEST_IN_HIST = 180;           // input packets kept for acknowledge-based reconciliation of the guest's own jelly
 var ONLINE_GUEST_POS_HIST = 240;          // hotfix: per-frame own-jelly prediction ring for time-based reconciliation against legacy hosts (no `ia`)
@@ -12382,6 +12419,10 @@ function netBlank() {
     // hotfix: stall self-heal + legacy-host compatibility + adaptive snapshot cadence
     posHist: [], lastSnapAt: 0, syncReqAt: -9, lastInAt: 0, oppPv: 0, verWarnAt: -99, snapSlow: false,
     snapSkip: 0, snapSent: 0, snapMaxBuf: 0, legacyHost: false,
+    // 2027-01-01 netcode lag fix: transport RTT (getStats) · compact v3 snapshot delta state · join retry state
+    trRtt: -1, trAt: 0, trPath: '', trProto: '', statsBusy: false, statsT: 0,
+    snapPrev: null, snapMetaAt: 0, snapForceMeta: true, hostGy: 0,
+    joinN: 0, joinErrN: 0, joinTimeoutN: 0, joinRetryT: 0, joinRetryMode: '', hostRetryT: 0, codeRetryN: 0, hostErrN: 0,
     // Beta 1.0.0 FINAL ②: 고지연/고손실 자동 보간 버퍼 (스냅샷 2개 lerp)
     snapHist: [], interpOn: false, forceInterp: undefined, interpFrames: 0, interpDelay: ONLINE_INTERP_DELAY,
     lastLossAt: -99, lastHighRttAt: -99, prevArrAt: 0, gapMax: 0,
@@ -12392,7 +12433,7 @@ function netBlank() {
     clkLocal: 0, stateTBase: 0, stateTAt: 0,     // guest-side smooth clock for banners
     copyT: 0, copied: false, rejects: [],
     saved: null,                                 // pre-online title settings (restored on leave)
-    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, stale: 0, late: 0, inDup: 0, go: 0, rm: 0, rmgo: 0, pz: 0, pzq: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0, ping: 0, pong: 0 }
+    rx: { sfx: 0, call: 0, pt: 0, flt: 0, end: 0, snap: 0, stale: 0, late: 0, inDup: 0, go: 0, rm: 0, rmgo: 0, pz: 0, pzq: 0, full: 0, in: 0, sk: 0, lock: 0, pickLock: 0, reveal: 0, toss: 0, ping: 0, pong: 0, retryN: 0, retryE: 0, retryT: 0 }
   };
 }
 G.net = netBlank();
@@ -12457,13 +12498,31 @@ function netGlobalTick(rdt) {
       }
     }
   }
+  // 2027-01-01 netcode lag fix: staged connect timeouts + automatic backoff retries (frame-driven, no timers)
   if (net.tWait > 0 && (net.state === 'hostConnecting' || net.state === 'joining')) {
     net.tWait -= rdt;
     if (net.tWait <= 0) {
       net.tWait = 0;
-      if (net.state === 'hostConnecting') netHostFail('onErrTimeout');
-      else netJoinFail('onErrTimeout');
+      if (net.state === 'hostConnecting') {
+        if ((net.hostErrN | 0) < ONLINE_HOST_ERROR_RETRY) { net.hostErrN = (net.hostErrN | 0) + 1; net.hostRetryT = 0.5; net.rx.retryT = (net.rx.retryT | 0) + 1; }
+        else netHostFail('onErrTimeout');
+      } else if (net.state === 'joining') {
+        if ((net.joinTimeoutN | 0) < ONLINE_JOIN_TIMEOUT_RETRY) {
+          net.joinTimeoutN = (net.joinTimeoutN | 0) + 1;
+          net.joinRetryMode = 'timeout';
+          net.joinRetryT = 0.4;
+          net.rx.retryT = (net.rx.retryT | 0) + 1;
+        } else netJoinFail('onErrTimeout');
+      }
     }
+  }
+  if (net.role === 'guest' && net.state === 'joining' && net.joinRetryT > 0) {
+    net.joinRetryT -= rdt;
+    if (net.joinRetryT <= 0) { net.joinRetryT = 0; net.joinRetryMode = ''; netGuestJoinAttempt(); }
+  }
+  if (net.role === 'host' && net.state === 'hostConnecting' && net.hostRetryT > 0) {
+    net.hostRetryT -= rdt;
+    if (net.hostRetryT <= 0) { net.hostRetryT = 0; netHostOpenPeer(); }
   }
 }
 
@@ -12552,6 +12611,9 @@ function netResetSync() {
   net.snapSlow = false; net.snapSkip = 0; net.snapSent = 0; net.snapMaxBuf = 0; net.legacyHost = false;
   net.snapHist = []; net.interpOn = false; net.interpFrames = 0; net.lastLossAt = -99; net.lastHighRttAt = -99; net.prevArrAt = 0; net.gapMax = 0;
   net.lastHt = undefined; net.htOut = undefined; net.jitMs = -1; net.jitBuf = []; net.inRing = []; net.inAppliedSeq = 0; net.ownCorrX = 0; net.ownCorrY = 0; net.corrSum = 0; net.corrN = 0; net.corrBig = 0; net.corrMax = 0; net.rttEma = -1; net.interpDelay = ONLINE_INTERP_DELAY; net.hostTs = 1; net.hitstopT = 0;
+  net.trRtt = -1; net.trAt = 0; net.trPath = ''; net.trProto = ''; net.statsBusy = false; net.statsT = 0;
+  net.snapPrev = null; net.snapMetaAt = 0; net.snapForceMeta = true; net.hostGy = 0;
+  net.joinN = 0; net.joinErrN = 0; net.joinTimeoutN = 0; net.joinRetryT = 0; net.joinRetryMode = ''; net.hostRetryT = 0; net.codeRetryN = 0; net.hostErrN = 0;
 }
 function netTeardownPeer() {
   var net = G.net;
@@ -12617,6 +12679,7 @@ function netAttachStateConn(conn) {
     if (G.net.stateConn !== conn) return;
     G.net.stateOpen = true; G.net.stateFallback = false; G.net.stateT = 0;
     G.net.stateRetryT = 0; G.net.stateOpenAt = G.uiTime || 0;
+    if (G.net.role === 'host') G.net.snapForceMeta = true;   // next snapshot on the fresh channel carries full metadata
   });
   conn.on('data', function (d) { if (G.net.stateConn !== conn) return; handleNetData(d); });
   conn.on('close', function () { if (G.net.stateConn !== conn) return; netStateConnLost(); });
@@ -12677,9 +12740,14 @@ function netPerfNow() {
 }
 function netPingSend(m) {
   var net = G.net;
-  var c = netSnapshotConn();
-  if (c) { try { c.send(m); return true; } catch (e1) {} }
-  return netSend(m);
+  if (!net) return false;
+  var sc = (net.stateConn && net.stateOpen && net.stateConn.open) ? net.stateConn : null;
+  // 2027-01-01 netcode lag fix: a probe must never sit behind a snapshot backlog — use the unordered channel only while
+  // its send queue is nearly empty, otherwise the low-traffic reliable control channel (so RTT is the real path RTT).
+  if (sc && netChanBuffered(sc) <= ONLINE_PING_QUEUE_MAX) { try { sc.send(m); return true; } catch (e1) {} }
+  if (net.conn && net.conn.open) { try { net.conn.send(m); return true; } catch (e2) {} }
+  if (sc) { try { sc.send(m); return true; } catch (e3) {} }
+  return false;
 }
 function netPingTick(rdt) {
   var net = G.net;
@@ -12689,6 +12757,71 @@ function netPingTick(rdt) {
     net.pingT = ONLINE_PING_DT;
     netPingSend({ t: 'ping', ts: Math.round(netPerfNow() * 10) / 10, pm: 1 });
   }
+}
+// 2027-01-01 netcode lag fix: transport RTT straight from RTCPeerConnection.getStats() (candidate-pair
+// currentRoundTripTime) — measured by the ICE stack, completely independent of any application send queue.
+function netPcOf(conn) {
+  if (!conn) return null;
+  var pc = conn.peerConnection || (conn._negotiator && conn._negotiator.connection && conn._negotiator.connection.peerConnection) || null;
+  return (pc && typeof pc.getStats === 'function') ? pc : null;
+}
+function netPollTransportStats() {
+  var net = G.net;
+  if (!net || net.statsBusy) return false;
+  var pc = netPcOf(net.stateConn) || netPcOf(net.conn);
+  if (!pc) return false;
+  net.statsBusy = true;
+  try {
+    pc.getStats().then(function (rep) {
+      net.statsBusy = false;
+      if (G.net !== net || !rep) return;
+      var pair = null, byId = {}, best = -1;
+      try {
+        rep.forEach(function (st) {
+          byId[st.id] = st;
+          if (st.type === 'candidate-pair' && st.state === 'succeeded' && (st.nominated || st.selected)) {
+            var bs = (st.bytesSent || 0);
+            if (!pair || bs > best) { pair = st; best = bs; }
+          }
+        });
+        if (!pair) rep.forEach(function (st) { if (!pair && st.type === 'candidate-pair' && st.state === 'succeeded') pair = st; });
+        if (!pair) rep.forEach(function (st) { if (!pair && st.type === 'transport' && st.selectedCandidatePairId) pair = byId[st.selectedCandidatePairId] || null; });
+      } catch (eR) { pair = null; }
+      if (!pair) return;
+      var r = (typeof pair.currentRoundTripTime === 'number') ? pair.currentRoundTripTime : 0;
+      if (r > 0 && r < 10) {
+        var ms = r * 1000;
+        net.trRtt = (typeof net.trRtt === 'number' && net.trRtt > 0) ? (net.trRtt * 0.6 + ms * 0.4) : ms;
+        net.trAt = netPerfNow();
+      }
+      var lc = byId[pair.localCandidateId], rc = byId[pair.remoteCandidateId];
+      var lt = lc ? lc.candidateType : '', rt = rc ? rc.candidateType : '';
+      net.trPath = (lt === 'relay' || rt === 'relay') ? 'relay' : ((lt === 'srflx' || lt === 'prflx' || rt === 'srflx' || rt === 'prflx') ? 'srflx' : 'host');
+      net.trProto = (lc && lc.protocol) || pair.protocol || '';
+    }, function () { net.statsBusy = false; });
+  } catch (e) { net.statsBusy = false; return false; }
+  return true;
+}
+function netStatsTick(rdt) {
+  var net = G.net;
+  if (!net || !net.inMatch) return;
+  net.statsT = (net.statsT || 0) - rdt;
+  if (net.statsT > 0) return;
+  net.statsT = ONLINE_TR_POLL_DT;
+  netPollTransportStats();
+}
+// Displayed / gameplay RTT: getStats transport RTT while fresh (never queued behind snapshots), ping/pong EMA otherwise.
+function netEffRtt(net) {
+  net = net || G.net;
+  if (!net) return -1;
+  var fresh = (typeof net.trRtt === 'number' && net.trRtt > 0 && net.trAt && (netPerfNow() - net.trAt) < ONLINE_TR_RTT_TTL * 1000);
+  if (fresh) return Math.min(999, Math.round(net.trRtt));
+  return net.rttMs;
+}
+// true when snapshots are currently riding the reliable ordered control channel (unordered state channel not open)
+function netSnapFallback(net) {
+  net = net || G.net;
+  return !(net && net.stateConn && net.stateOpen && net.stateConn.open);
 }
 // Pure ball extrapolation used by the guest: snapshot position + velocity × age + gravity,
 // clamped inside the walls / ceiling / sand and never through the net below the tape.
@@ -12773,7 +12906,8 @@ function onlineInterpActive(net, now) {
   if ((now - (net.lastLossAt === undefined ? -99 : net.lastLossAt)) < ONLINE_INTERP_HOLD) return true;
   if ((now - (net.lastHighRttAt === undefined ? -99 : net.lastHighRttAt)) < ONLINE_INTERP_HOLD) return true;
   if (typeof net.jitMs === 'number' && net.jitMs >= ONLINE_INTERP_JIT_ON) return true;
-  if (typeof net.rttMs === 'number' && net.rttMs >= ONLINE_INTERP_RTT_ON) return true;
+  var rEff = netEffRtt(net);
+  if (typeof rEff === 'number' && rEff >= ONLINE_INTERP_RTT_ON) return true;
   return false;
 }
 function onlineInterpSample(net, tRender) {
@@ -12836,8 +12970,10 @@ function onlineCreateRoom() {
 }
 function netHostOpenPeer() {
   var net = G.net;
+  var oldP = net.peer;
+  if (oldP) { net.peer = null; try { oldP.destroy(); } catch (eP) {} }
   var peer;
-  try { peer = new Peer(roomPeerId(net.code), { debug: 0 }); }
+  try { peer = new Peer(roomPeerId(net.code), { debug: 0, config: netIceConfig() }); }
   catch (e) { netHostFail('onErrPeer'); return; }
   net.peer = peer; net.state = 'hostConnecting'; net.tWait = ONLINE_WAIT_TIMEOUT;
   peer.on('open', function () {
@@ -12860,12 +12996,15 @@ function netHostOpenPeer() {
 function netHostPeerError(err) {
   var net = G.net, t = err && err.type;
   if (t === 'unavailable-id') {
-    if (!net.retried) {
-      // collision retry ONCE: quietly pick a fresh 4-digit code and try again
+    // shared-cloud code collision (or an old tab still holding js314-XXXX) → quietly pick a fresh code, up to N tries
+    if ((net.codeRetryN | 0) < ONLINE_CODE_RETRY_MAX) {
       net.retried = true;
+      net.codeRetryN = (net.codeRetryN | 0) + 1;
+      net.rx.retryE = (net.rx.retryE | 0) + 1;
       var old = net.peer; net.peer = null;
       if (old) { try { old.destroy(); } catch (e) {} }
-      net.code = String(genRoomCode());
+      var prev = net.code;
+      for (var ci = 0; ci < 8; ci++) { net.code = String(genRoomCode()); if (net.code !== prev) break; }
       netHostOpenPeer();
       netRenderLobby();
       return;
@@ -12873,8 +13012,18 @@ function netHostPeerError(err) {
     netHostFail('onErrPeer');
     return;
   }
+  // a live room / match never dies on a signaling hiccup — PeerJS reconnect() handles the socket
+  if (net.connected && (net.state === 'lobby' || net.state === 'match' || net.inMatch)) return;
   if (net.state === 'hostConnecting') {
-    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' || t === 'webrtc' || t === 'ssl-unavailable' || t === 'invalid-id' || t === 'browser-incompatible') netHostFail('onErrPeer');
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' || t === 'webrtc' || t === 'ssl-unavailable' || t === 'invalid-id' || t === 'browser-incompatible') {
+      if ((net.hostErrN | 0) < ONLINE_HOST_ERROR_RETRY) {
+        net.hostErrN = (net.hostErrN | 0) + 1;
+        net.hostRetryT = 0.8;
+        net.rx.retryE = (net.rx.retryE | 0) + 1;
+        return;
+      }
+      netHostFail('onErrPeer');
+    }
   }
 }
 function netHostFail(key) {
@@ -12930,31 +13079,89 @@ function onlineJoinRoom(codeRaw) {
   net.oppLocked = false; net.oppPick = null; net.pendingStart = false;
   net.nicks = ['', safeNick(G.nick)];
   netResetSync();
-  var peer;
-  try { peer = new Peer({ debug: 0 }); }
-  catch (e) { netJoinFail('onErrPeer'); return false; }
+  netGuestJoinAttempt();
+  netRenderLobby();
+  return true;
+}
+// 2027-01-01 netcode lag fix: one join attempt on a fresh PeerJS peer (explicit STUN/TURN config).
+// Retries re-enter here; a failed/stale peer is always destroyed first so no old js314-XXXX id or socket lingers.
+function netGuestJoinAttempt() {
+  var net = G.net;
+  if (!net || net.role !== 'guest' || net.state !== 'joining' || net.leaving) return false;
+  var oldP = net.peer;
+  net.peer = null; net.conn = null; net.isOpen = false; net.connected = false;
+  if (oldP) { try { oldP.destroy(); } catch (e0) {} }
+  var code = net.code, peer;
+  try { peer = new Peer({ debug: 0, config: netIceConfig() }); }
+  catch (e) { net.peer = null; netJoinFail('onErrPeer'); return false; }
   net.peer = peer;
+  net.tWait = ONLINE_WAIT_TIMEOUT;
+  if (net.joinRetryMode) { net.joinRetryMode = ''; netRenderLobby(); }
   peer.on('open', function () {
-    if (G.net.peer !== peer || G.net.state !== 'joining') return;
+    if (G.net.peer !== peer || G.net.state !== 'joining' || G.net.role !== 'guest') return;
     var conn;
     try { conn = peer.connect(roomPeerId(code), { reliable: true, serialization: 'json', label: ONLINE_CTRL_LABEL }); }
-    catch (e) { netJoinFail('onErrPeer'); return; }
-    if (!conn) { netJoinFail('onErrNotFound'); return; }
+    catch (e) { netJoinPeerError({ type: 'webrtc' }); return; }
+    if (!conn) { netJoinPeerError({ type: 'peer-unavailable' }); return; }
     G.net.conn = conn;
     netAttachConn(conn);
   });
   peer.on('error', function (err) {
     if (G.net.peer !== peer) return;
-    var t = err && err.type;
-    if (t === 'peer-unavailable') { netJoinFail('onErrNotFound'); return; }
-    if (G.net.state === 'joining') netJoinFail('onErrPeer');
-    else if (G.net.state === 'lobby') netLobbyOppLeft();
+    netJoinPeerError(err);
   });
   peer.on('disconnected', function () {
     if (G.net.peer === peer && !G.net.leaving) { try { peer.reconnect(); } catch (e) {} }
   });
-  netRenderLobby();
   return true;
+}
+function netJoinDropPeer() {
+  var net = G.net;
+  var oldP = net.peer;
+  net.peer = null; net.conn = null; net.isOpen = false; net.connected = false;
+  if (oldP) { try { oldP.destroy(); } catch (e) {} }
+}
+// Guest-side error router while joining: peer-unavailable (host not registered yet / typo) → quick automatic retries;
+// transient signaling / ICE errors → destroy + backoff + fresh attempt. Final failure shows the friendly message.
+function netJoinPeerError(err) {
+  var net = G.net;
+  if (!net || net.role !== 'guest') return false;
+  var t = err && err.type;
+  // an already-connected session is never torn down by a signaling-socket error (only the DataChannel close does that)
+  if (net.connected || net.state === 'lobby' || net.state === 'match' || net.inMatch) return false;
+  if (net.state !== 'joining') return false;
+  if (t === 'full') { net.rx.full++; netJoinFail('onErrFull'); return false; }
+  if (t === 'peer-unavailable') {
+    if ((net.joinN | 0) < ONLINE_JOIN_NOTFOUND_RETRY) {
+      net.joinN = (net.joinN | 0) + 1;
+      net.joinRetryMode = 'notfound';
+      net.joinRetryT = ONLINE_JOIN_NOTFOUND_EVERY;
+      net.tWait = ONLINE_WAIT_TIMEOUT;
+      net.rx.retryN = (net.rx.retryN | 0) + 1;
+      netJoinDropPeer();
+      netRenderLobby();
+      return true;
+    }
+    netJoinDropPeer();
+    netJoinFail('onErrNotFound');
+    return false;
+  }
+  if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' || t === 'webrtc' || t === 'ssl-unavailable' || t === 'invalid-id' || t === 'browser-incompatible') {
+    if ((net.joinErrN | 0) < ONLINE_JOIN_ERROR_RETRY) {
+      net.joinErrN = (net.joinErrN | 0) + 1;
+      net.joinRetryMode = 'error';
+      net.joinRetryT = ONLINE_JOIN_ERROR_BASE * Math.pow(2, (net.joinErrN | 0) - 1);
+      net.tWait = ONLINE_WAIT_TIMEOUT;
+      net.rx.retryE = (net.rx.retryE | 0) + 1;
+      netJoinDropPeer();
+      netRenderLobby();
+      return true;
+    }
+    netJoinDropPeer();
+    netJoinFail('onErrPeer');
+    return false;
+  }
+  return false;
 }
 function netJoinFail(key) {
   var net = G.net;
@@ -12980,6 +13187,7 @@ function netOnConnOpen(conn) {
   net.nicks = net.nicks || ['', ''];
   if (net.role === 'host') {
     net.nicks[0] = safeNick(G.nick);
+    net.joinN = 0; net.joinErrN = 0; net.joinTimeoutN = 0; net.joinRetryT = 0; net.joinRetryMode = '';
     // v3.2 BLIND PICK: only match settings cross the wire here — NEVER the character id
     // Beta 1.0.15: nicknames are public lobby metadata (not a character pick) → both sides see real names
     netSend({ t: 'hello', pts: G.pts, lock: net.myLock ? 1 : 0, nick: safeNick(G.nick), pv: GAME_PROTO, gy: GROUNDY });
@@ -13000,7 +13208,8 @@ function netOnConnClose(conn) {
   if (net.oppLeftEnd) return;
   if (net.inMatch && G.screen === 'ended') { netKeepEndedResult(); return; }   // Beta 1.0.17 P1-1: keep the victory screen
   if (net.inMatch) { netDropped(); return; }
-  if (net.state === 'joining') { netJoinFail('onErrNotFound'); return; }
+  // 2027-01-01: a DataChannel that dies while joining (ICE failure / negotiation error) is retried like any transient error
+  if (net.state === 'joining') { netJoinPeerError({ type: 'webrtc' }); return; }
   if (net.role === 'host') {
     // guest left the lobby: keep the room open and wait for another friend
     net.oppRematch = false; net.myRematch = false;
@@ -13182,7 +13391,7 @@ function netRenderLobby() {
   if (el.btnCopyCode) el.btnCopyCode.textContent = net.copied ? tr('btnCopied') : tr('btnCopy');
   // pulsing waiting line
   var wTxt = '', wStill = false;
-  if (net.state === 'hostConnecting' || net.state === 'joining') wTxt = tr('onErrConnecting');
+  if (net.state === 'hostConnecting' || net.state === 'joining') wTxt = tr(net.joinRetryMode ? 'onErrRetrying' : 'onErrConnecting');
   else if (isHost && net.state === 'waiting') wTxt = tr('onWaiting');
   else if (connected) { wTxt = tr('onConnected'); wStill = true; }
   if (el.onWaiting) {
@@ -13267,7 +13476,8 @@ function onlineHostCommitStart() {
   if (net.oppPick) G.p2Char = rosterIdOr(net.oppPick, G.p2Char);
   net.pendingStart = false;
   net.inMatch = true; net.state = 'match'; net.snapT = 0; net.lastInKey = '';
-  net.pingT = 0; net.rttMs = -1;
+  net.pingT = 0; net.rttMs = -1; net.trRtt = -1; net.trAt = 0; net.trPath = ''; net.statsT = 0;
+  netArmSnapMeta();
   net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
   net.inSeqRx = 0; net.inAppliedSeq = 0; net.inRing = []; net.htOut = undefined;
   net.myRematch = false; net.oppRematch = false; net.down = false; net.leaving = false;
@@ -13289,7 +13499,7 @@ function onlineGuestApplyMatch(m) {
   net.inMatch = true; net.snapSeen = false; net.snapT = 0; net.inT = 0; net.lastInKey = '';
   net.myRematch = false; net.oppRematch = false; net.hostVw = 0;
   net.clkLocal = 0; net.stateTBase = 0; net.stateTAt = 0;
-  net.pingT = 0; net.rttMs = -1;
+  net.pingT = 0; net.rttMs = -1; net.trRtt = -1; net.trAt = 0; net.trPath = ''; net.statsT = 0;
   net.inSeq = 0; net.inSeqRx = 0; net.inHist = []; net.hostIa = 0; net.smooth = { tx: 0, ty: 0 };   // Beta 1.0.0 guest reconciliation reset
   net.snapTcap = undefined; net.snapHt = undefined;
   net.snapHist = []; net.interpOn = false; net.interpFrames = 0; net.lastLossAt = -99; net.lastHighRttAt = -99; net.prevArrAt = 0; net.gapMax = 0;
@@ -13373,7 +13583,9 @@ function hostStartRematch() {
   if (!net || net.role !== 'host') return false;
   net.myRematch = false; net.oppRematch = false;
   netSend({ t: 'rmgo' });
-  net.snapT = 0; net.lastInKey = ''; net.pingT = 0; net.rttMs = -1; net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
+  net.snapT = 0; net.lastInKey = ''; net.pingT = 0; net.rttMs = -1; net.trRtt = -1; net.trAt = 0; net.trPath = ''; net.statsT = 0;
+  netArmSnapMeta();
+  net.gin = { l: 0, r: 0, j: 0, s: 0, u: 0, o: 0, aim: 0 };
   net.inSeqRx = 0; net.inAppliedSeq = 0; net.inRing = []; net.htOut = undefined;
   if (el.matchEnd) el.matchEnd.classList.add('hidden');
   startMatch({ reveal: true });
@@ -13427,7 +13639,25 @@ function netPackPlayerSnap(p) {
     r1(p.sg || 0), (p.sk && p.skT > 0) ? 1 : 0, r1(p.skT || 0), (p.skPow || 1) > 1 ? 1 : 0
   ];
 }
-function netBuildSnapshot() {
+// 2027-01-01 netcode lag fix: trailing-zero trim. The positional arrays keep every index meaning; trailing 0s are omitted
+// (the guest reads missing slots with `|| 0`), e.g. p0 [x,y,vx,0,1,0,1,0,0,…] saves ~35% of the snapshot bytes.
+function netTrimSnapArr(a, minLen) {
+  var n = a.length;
+  while (n > minLen && !a[n - 1]) n--;
+  return (n === a.length) ? a : a.slice(0, n);
+}
+// Slow-changing fields (nicknames, victory stats, court line, protocol, target, toss lock …) are sent only when they changed
+// or on the periodic metadata frame (ONLINE_SNAP_META_EVERY / forced first frame / sync) — never 60×/s.
+function netSnapField(o, prev, force, key, val) {
+  var j = (val !== null && typeof val === 'object') ? JSON.stringify(val) : val;
+  if (force || prev[key] !== j) { o[key] = val; prev[key] = j; }
+}
+function netArmSnapMeta() {
+  var net = G.net;
+  if (!net) return;
+  net.snapPrev = null; net.snapMetaAt = 0; net.snapForceMeta = true;
+}
+function netBuildSnapshot(forceMeta) {
   var b = ball, net = G.net;
   // Beta 1.0.7: monotonically increasing sequence number — the guest drops any snapshot with seq <= lastSeq.
   var seq = 0;
@@ -13439,33 +13669,67 @@ function netBuildSnapshot() {
     if (typeof net.htOut === 'number' && htOut <= net.htOut) htOut = net.htOut + 1;
     net.htOut = htOut;
   }
-  // Compact payload: every float is r1-rounded (1 decimal), arrays stay positional, no redundant keys.
-  return {
+  // legacy peer (guest protocol < GAME_PROTO): exact old full payload every frame — zero compatibility risk.
+  var legacyPeer = !net || net.role !== 'host' || ((net.oppPv | 0) < GAME_PROTO);
+  if (legacyPeer) {
+    return {
+      t: 'st', seq: seq, ph: G.phase, sv: G.server, sf: G.servePhase, svA: G.serveActive ? 1 : 0,
+      b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0, SKSHOT_CODES[b.skShot || ''] || 0, b.skDropped ? 1 : 0,
+          r1(b.floatServe || 0), b.floatDropped ? 1 : 0, r1(b.floatT || 0), r1(b.floatBaseVx || 0)],
+      p0: netPackPlayerSnap(P[0]), p1: netPackPlayerSnap(P[1]),
+      sc: [G.score[0], G.score[1]], clk: r1(G.stateT), tl: G.target,
+      sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : (G.lastPointKind === 'overTouch' ? 2 : 0), wn: G.winner,
+      rl: G.rally | 0, w: r1(G.vw),
+      tc: [G.sideTouches[0] | 0, G.sideTouches[1] | 0],
+      srp: G.serveReturnPending ? 1 : 0,
+      tcd: [r1(P[0].tossInputCd || 0), r1(P[1].tossInputCd || 0)],
+      skf: G.skFlash > 0 ? 1 : 0, mf: G.matchupFlashT > 0 ? r1(G.matchupFlashT) : 0,
+      nk: [onlineSideNick(0), onlineSideNick(1)],
+      mr: G.maxRally | 0, sk: [G.skillUses[0] | 0, G.skillUses[1] | 0],
+      ac: [G.aceCount[0] | 0, G.aceCount[1] | 0], br: [G.bestRun[0] | 0, G.bestRun[1] | 0],
+      ia: net ? (net.inAppliedSeq | 0) : 0,
+      ht: htOut,
+      ts: (G.lastTscale === undefined) ? 1 : G.lastTscale, hs: r1(G.hitstop || 0),
+      gy: GROUNDY, pv: 2
+    };
+  }
+  // GAME_PROTO 3 compact frame: always-on gameplay state + change/metadata-gated fields. Every float is r1-rounded.
+  var now = G.uiTime || 0;
+  var prev = net.snapPrev;
+  var force = !!forceMeta || !prev || net.snapForceMeta === true || (now - (net.snapMetaAt || 0)) >= ONLINE_SNAP_META_EVERY;
+  if (!prev) prev = net.snapPrev = {};
+  if (force) net.snapForceMeta = false;
+  var out = {
     t: 'st', seq: seq, ph: G.phase, sv: G.server, sf: G.servePhase, svA: G.serveActive ? 1 : 0,
-    b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0, SKSHOT_CODES[b.skShot || ''] || 0, b.skDropped ? 1 : 0,
-        r1(b.floatServe || 0), b.floatDropped ? 1 : 0, r1(b.floatT || 0), r1(b.floatBaseVx || 0)],   // Beta 1.0.22: jump-floater flutter state (fs/fl/ft/fb — host-authoritative)
-    p0: netPackPlayerSnap(P[0]), p1: netPackPlayerSnap(P[1]),
-    sc: [G.score[0], G.score[1]], clk: r1(G.stateT), tl: G.target,
-    sfl: G.serveFaults, ls: G.lastScorer, lk: G.lastPointKind === 'doubleFault' ? 1 : (G.lastPointKind === 'overTouch' ? 2 : 0), wn: G.winner,
-    rl: G.rally | 0, w: r1(G.vw),
-    tc: [G.sideTouches[0] | 0, G.sideTouches[1] | 0],   // v1.0.1 3-touch counts per side (host-authoritative)
-    srp: G.serveReturnPending ? 1 : 0,   // Beta 1.0.17 P1-3: serve-return guard (guest hides 지금! glow to match host)
-    tcd: [r1(P[0].tossInputCd || 0), r1(P[1].tossInputCd || 0)],   // Beta 1.0.5 TOSS input lock (host-authoritative → guest pad dim)
-    skf: G.skFlash > 0 ? 1 : 0, mf: G.matchupFlashT > 0 ? r1(G.matchupFlashT) : 0,
-    // Beta 1.0.15: per-side nicknames + victory stats (max rally · skills used · aces · best point run)
-    nk: [onlineSideNick(0), onlineSideNick(1)],
-    mr: G.maxRally | 0, sk: [G.skillUses[0] | 0, G.skillUses[1] | 0],
-    ac: [G.aceCount[0] | 0, G.aceCount[1] | 0], br: [G.bestRun[0] | 0, G.bestRun[1] | 0],
-    // Beta 1.0.0: the highest guest input sequence the host has processed (guest reconciles its own jelly against it)
-    ia: net ? (net.inAppliedSeq | 0) : 0,   // Beta 1.0.0 G5: highest guest input seq APPLIED in the host physics step (not just received)
-    // Beta 1.0.0: host capture timestamp (ms) → lets the guest rebuild a jitter-free snapshot timeline (see netSnapTcap)
-    ht: htOut,
-    // Beta 1.0.0 G5: host global time scale + remaining hitstop → the guest's own-jelly prediction runs at the same clock
-    ts: (G.lastTscale === undefined) ? 1 : G.lastTscale, hs: r1(G.hitstop || 0),
-    // hotfix: coordinate space the snapshot's Y values are expressed in (host GROUNDY) + protocol revision.
-    // A guest on another GROUNDY (e.g. a stale pre-1.0.20 host at 476) rescales Y by (GROUNDY-CEIL_Y)/(gy-CEIL_Y).
-    gy: GROUNDY, pv: GAME_PROTO
+    b: netTrimSnapArr([r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.fiery), r1(b.spin), G.lastHitter === 1 ? 1 : 0, SKSHOT_CODES[b.skShot || ''] || 0, b.skDropped ? 1 : 0,
+        r1(b.floatServe || 0), b.floatDropped ? 1 : 0, r1(b.floatT || 0), r1(b.floatBaseVx || 0)], ONLINE_SNAP_ARRAY_MIN_B),
+    p0: netTrimSnapArr(netPackPlayerSnap(P[0]), ONLINE_SNAP_ARRAY_MIN_P), p1: netTrimSnapArr(netPackPlayerSnap(P[1]), ONLINE_SNAP_ARRAY_MIN_P),
+    sc: [G.score[0], G.score[1]], clk: r1(G.stateT), rl: G.rally | 0,
+    tc: [G.sideTouches[0] | 0, G.sideTouches[1] | 0],
+    srp: G.serveReturnPending ? 1 : 0,
+    ia: net.inAppliedSeq | 0,
+    ht: htOut
   };
+  netSnapField(out, prev, force, 'tl', G.target);
+  netSnapField(out, prev, force, 'sfl', G.serveFaults | 0);
+  netSnapField(out, prev, force, 'ls', G.lastScorer | 0);
+  netSnapField(out, prev, force, 'lk', G.lastPointKind === 'doubleFault' ? 1 : (G.lastPointKind === 'overTouch' ? 2 : 0));
+  netSnapField(out, prev, force, 'wn', G.winner);
+  netSnapField(out, prev, force, 'w', r1(G.vw));
+  netSnapField(out, prev, force, 'tcd', [r1(P[0].tossInputCd || 0), r1(P[1].tossInputCd || 0)]);
+  netSnapField(out, prev, force, 'nk', [onlineSideNick(0), onlineSideNick(1)]);
+  netSnapField(out, prev, force, 'mr', G.maxRally | 0);
+  netSnapField(out, prev, force, 'sk', [G.skillUses[0] | 0, G.skillUses[1] | 0]);
+  netSnapField(out, prev, force, 'ac', [G.aceCount[0] | 0, G.aceCount[1] | 0]);
+  netSnapField(out, prev, force, 'br', [G.bestRun[0] | 0, G.bestRun[1] | 0]);
+  netSnapField(out, prev, force, 'gy', GROUNDY);
+  netSnapField(out, prev, force, 'pv', GAME_PROTO);
+  if (G.skFlash > 0) out.skf = 1;
+  if (G.matchupFlashT > 0) out.mf = r1(G.matchupFlashT);
+  if (typeof G.lastTscale === 'number' && G.lastTscale !== 1) out.ts = G.lastTscale;
+  if (G.hitstop > 0) out.hs = r1(G.hitstop);
+  if (force) net.snapMetaAt = now;
+  return out;
 }
 function netChanBuffered(c) {
   if (!c) return 0;
@@ -13492,28 +13756,33 @@ function netHostTick(rdt) {
   if (!net || net.role !== 'host' || !net.inMatch) return;
   if (!net.conn || !net.conn.open) return;
   if (G.screen !== 'playing' && G.screen !== 'ended') return;
-  // hotfix: adaptive snapshot cadence with DataChannel backpressure. The old 60Hz loop serialized + sent a full JSON
-  // snapshot every frame regardless of how much was already queued on the channel — on a phone/LTE link that builds a
-  // multi-second send queue (the ~1s freezes seen in the 8468 capture) and blocks BOTH peers. Now: 60Hz when the link
-  // is clean, 30Hz while bytes are piling up, and a snapshot is dropped outright if the queue is already huge.
+  // 2027-01-01 netcode lag fix: strict DataChannel backpressure. Snapshots are full-state and self-superseding, so the
+  // host slows at ~1.5KB queued and SKIPS outright at 4KB (≈ 14 compact snapshots · ~230ms @60Hz) instead of letting
+  // 12KB–96KB pile up (up to ~4s of stale frames + 700ms ping inflation behind them).
+  // Reliable fallback (unordered js314-state not open) is ordered SCTP (head-of-line blocks) → hard 30Hz cap + tighter bytes.
   var ch = netSnapshotConn();
+  var unrel = !!(net.stateConn && net.stateOpen && net.stateConn.open && ch === net.stateConn);
   var buf = netChanBuffered(ch);
   if (buf > net.snapMaxBuf) net.snapMaxBuf = buf;
-  if (!net.snapSlow && buf > ONLINE_SNAP_BACKLOG_SLOW) net.snapSlow = true;
-  else if (net.snapSlow && buf < ONLINE_SNAP_BACKLOG_FAST) net.snapSlow = false;
-  var dt = net.snapSlow ? ONLINE_SNAP_DT_SLOW : ONLINE_SNAP_DT;
+  var bSlow = unrel ? ONLINE_SNAP_BACKLOG_SLOW : ONLINE_SNAP_BACKLOG_SLOW_REL;
+  var bFast = unrel ? ONLINE_SNAP_BACKLOG_FAST : ONLINE_SNAP_BACKLOG_FAST_REL;
+  var bSkip = unrel ? ONLINE_SNAP_BACKLOG_SKIP : ONLINE_SNAP_BACKLOG_SKIP_REL;
+  if (!net.snapSlow && buf > bSlow) net.snapSlow = true;
+  else if (net.snapSlow && buf < bFast) net.snapSlow = false;
+  var dt = net.snapSlow ? (unrel ? ONLINE_SNAP_DT_SLOW : ONLINE_SNAP_DT_SLOW_REL) : (unrel ? ONLINE_SNAP_DT : ONLINE_SNAP_DT_FALLBACK);
   net.snapT += rdt;
   if (net.snapT >= dt) {
     // keep the fractional remainder, drop backlog on a lag spike (never burst)
     net.snapT -= dt;
-    if (net.snapT > dt * 2) net.snapT = dt;
+    if (net.snapT > dt) net.snapT = dt;
     if (net.snapT < 0) net.snapT = 0;
-    if (buf >= ONLINE_SNAP_BACKLOG_SKIP) { net.snapSkip++; }
+    if (buf >= bSkip) { net.snapSkip++; net.snapT = 0; }
     else if (netSendSnapshot(netBuildSnapshot())) { net.snapSent++; }
   }
   netPingTick(rdt);
+  netStatsTick(rdt);
   // hotfix: if the guest's input stream goes silent (stalled channel / guest app frozen) don't keep a stuck held direction
-  if (net.lastInAt > 0 && (G.uiTime - net.lastInAt) > 0.5 && G.screen === 'playing' && !G.paused) {
+  if (net.lastInAt > 0 && (G.uiTime - net.lastInAt) > ONLINE_IN_TIMEOUT && G.screen === 'playing' && !G.paused) {
     net.gin.l = 0; net.gin.r = 0; net.gin.oh = 0; net.gin.aim = 0;
   }
 }
@@ -13558,7 +13827,9 @@ function netApplySnapPlayer(p, a, kx, first, self, ia, ky) {
   p.hitFlash = a[9] || 0; p.cheerT = a[10] || 0; p.dizzyT = a[11] || 0; p.sweatT = a[12] || 0;
   p.blink = a[13] ? 0.12 : 0;
   // v3.2 skill sync (host-authoritative): gauge, active skill flag, remaining time, power flag
-  if (a.length > 14) {
+  // 2027-01-01: compact v3 arrays are trailing-zero-trimmed (length may be < 18) → missing slots mean 0 for a v3 host.
+  var skillBlock = (a.length > 14) || (net && (net.oppPv | 0) >= GAME_PROTO);
+  if (skillBlock) {
     var prevSg = p.sg || 0;
     p.sg = clamp(a[14] || 0, 0, SKILL_MAX);
     p.sk = a[15] ? p.char : null;
@@ -13742,8 +14013,8 @@ function netApplySnapshot(s) {
       // late snapshot (arrived after a newer one) → timeline only, never touches the live state below
       var lTcap = (typeof net.snapOff === 'number') ? (htMs / 1000 + net.snapOff) : now;
       if (lTcap < now - ONLINE_SNAP_OLD_WIN) { net.rx.stale++; return false; }
-      var lkx = (s.w && s.w > 0) ? (G.vw / s.w) : 1;
-      var lhostGy = (typeof s.gy === 'number' && s.gy > CEIL_Y + 40 && s.gy < VH) ? s.gy : LEGACY_GROUNDY;
+      var lkx = (s.w && s.w > 0) ? (G.vw / s.w) : ((net.hostVw > 0) ? (G.vw / net.hostVw) : 1);
+      var lhostGy = (typeof s.gy === 'number' && s.gy > CEIL_Y + 40 && s.gy < VH) ? s.gy : (net.hostGy > CEIL_Y + 40 ? net.hostGy : LEGACY_GROUNDY);
       var lky = (GROUNDY - CEIL_Y) / (lhostGy - CEIL_Y);
       if (!(lky > 0.5 && lky < 2)) lky = 1;
       netSnapHistInsert(net, htMs, lTcap, s, lkx, lky);
@@ -13757,20 +14028,26 @@ function netApplySnapshot(s) {
     if (s.seq <= (net.lastSeq | 0)) { net.rx.stale++; return false; }
   }
   if (typeof s.seq === 'number' && (s.seq | 0) > (net.lastSeq | 0)) net.lastSeq = s.seq | 0;
-  var kx = (s.w && s.w > 0) ? (G.vw / s.w) : 1;
-  net.hostVw = s.w || G.vw;
-  // hotfix: coordinate-space compatibility. Every Y in a snapshot belongs to the HOST's ground line (`gy`). A guest on another
-  // ground (version mismatch — e.g. a stale cached host still at GROUNDY 476 while this guest is at 424) rescales Y around the
-  // ceiling line so both jellies and the ball stand exactly on THIS court's white line instead of ±52px off (the "상대 캐릭터가
-  // 밑으로 내려가는" bug in the 8468/8470 evidence). Snapshots from pre-hotfix hosts have no `gy` → assume 476 (LEGACY_GROUNDY).
-  var hostGy = (typeof s.gy === 'number' && s.gy > CEIL_Y + 40 && s.gy < VH) ? s.gy : LEGACY_GROUNDY;
+  // 2027-01-01: compact v3 frames omit the constant metadata (w / gy / pv) except on metadata frames → remember the last seen values.
+  if (s.w && s.w > 0) net.hostVw = s.w;
+  var kx = (net.hostVw > 0) ? (G.vw / net.hostVw) : 1;
+  if (typeof s.pv === 'number' && s.pv > 0) net.oppPv = s.pv | 0;
+  var hostPv = net.oppPv | 0;
+  if (typeof s.gy === 'number' && s.gy > CEIL_Y + 40 && s.gy < VH) net.hostGy = s.gy;
+  if (hostPv >= GAME_PROTO) {
+    // v3+ host: gy/pv ride the periodic metadata frames; until the first one arrives assume the same court line
+    if (!(net.hostGy > CEIL_Y + 40 && net.hostGy < VH)) net.hostGy = GROUNDY;
+    net.legacyHost = false;
+  } else {
+    // legacy host (protocol < 3, or no pv at all): every Y belongs to its own ground line (a stale pre-1.0.20 host has no gy → 476)
+    if (!(net.hostGy > CEIL_Y + 40 && net.hostGy < VH)) net.hostGy = LEGACY_GROUNDY;
+    net.legacyHost = true;
+    netOppVersionWarn();
+  }
+  var hostGy = net.hostGy;
   var ky = (GROUNDY - CEIL_Y) / (hostGy - CEIL_Y);
   if (!(ky > 0.5 && ky < 2)) ky = 1;
-  net.hostGy = hostGy; net.ky = ky;
-  if (typeof s.gy !== 'number' || (typeof s.pv === 'number' && s.pv < GAME_PROTO)) {
-    net.legacyHost = true;
-    if (typeof s.pv !== 'number' || s.pv < GAME_PROTO) netOppVersionWarn();
-  }
+  net.ky = ky;
   net.lastSnapAt = now;
   netSnapTcap(net, s, now);   // Beta 1.0.0 jitter-free capture timeline (before any entity reads net.snapTcap)
   // Beta 1.0.0 G2: ht-ordered timeline insert (replaces the plain push — late snapshots slot in before older entries)
@@ -13787,24 +14064,25 @@ function netApplySnapshot(s) {
   }
   net.prevArrAt = now;
   netSnapCheckGaps(net, now);
-  if (net.rttMs >= ONLINE_INTERP_RTT_ON) net.lastHighRttAt = now;
+  if (netEffRtt(net) >= ONLINE_INTERP_RTT_ON) net.lastHighRttAt = now;
   net.interpOn = onlineInterpActive(net, now);
   var first = !net.snapSeen;
   net.snapSeen = true;
-  if (typeof s.ts === 'number' && s.ts > 0 && s.ts <= 1) net.hostTs = s.ts;
+  // compact v3: ts is sent only while the host runs slow-mo (≠1) → absent means full speed (1)
+  net.hostTs = (typeof s.ts === 'number' && s.ts > 0 && s.ts <= 1) ? s.ts : 1;
   if (typeof s.hs === 'number' && s.hs > 0) net.hitstopT = Math.max(net.hitstopT || 0, s.hs);
   if (s.ph) G.phase = s.ph;
   G.servePhase = s.sf || G.servePhase;
   G.serveActive = !!s.svA;
   if (s.srp !== undefined) G.serveReturnPending = !!s.srp;
-  G.serveFaults = s.sfl | 0;
+  if (typeof s.sfl === 'number') G.serveFaults = s.sfl | 0;
   G.server = s.sv | 0;
   G.stateT = s.clk || 0;
   net.stateTBase = G.stateT; net.stateTAt = net.clkLocal;
   if (s.tl) G.target = s.tl;
-  G.lastScorer = s.ls | 0;
-  G.lastPointKind = s.lk === 1 ? 'doubleFault' : (s.lk === 2 ? 'overTouch' : 'normal');
-  G.winner = (s.wn === 0 || s.wn === 1) ? s.wn : -1;
+  if (typeof s.ls === 'number') G.lastScorer = s.ls | 0;
+  if (typeof s.lk === 'number') G.lastPointKind = s.lk === 1 ? 'doubleFault' : (s.lk === 2 ? 'overTouch' : 'normal');
+  if (typeof s.wn === 'number') G.winner = (s.wn === 0 || s.wn === 1) ? s.wn : -1;
   // v1.0.1 3-touch rule sync: mirror the host's sideTouches and flash the small badge when a count grows
   if (s.tc && s.tc.length === 2) {
     for (i = 0; i < 2; i++) {
@@ -13899,9 +14177,14 @@ function netGuestSendInput(rdt) {
   var dir = r - l;
   var aim = -dir * p.side;           // +1 = toward the net, -1 = away, 0 = neutral diagonal
   var key = '' + l + r + j + s + u + o + oh + si;
+  // 2027-01-01: on the reliable fallback channel (unordered js314-state not open) the input heartbeat drops to 20Hz and yields
+  // while the ordered send queue is busy — lost redundancy packets are still covered by the 3-deep hist.
+  var fbIn = !(net.stateConn && net.stateOpen && net.stateConn.open);
+  var inDt = fbIn ? ONLINE_IN_DT_FALLBACK : ONLINE_IN_DT;
   net.inT += rdt;
+  if (fbIn && !(j || s || u || o) && key === net.lastInKey && net.inT < inDt - 0.002) return;
   // Beta 1.0.0: +2ms slack on the heartbeat boundary (float rounding made the 30Hz heartbeat an effective 24Hz on PC)
-  if (j || s || u || o || key !== net.lastInKey || net.inT >= ONLINE_IN_DT - 0.002) {
+  if (j || s || u || o || key !== net.lastInKey || net.inT >= inDt - 0.002) {
     net.inT = 0; net.lastInKey = key;
     // Beta 1.0.0: every input packet carries a sequence number n; the host echoes the last processed n as snapshot `ia`,
     // and the guest stores the predicted jelly state at send time so that ack can be compared apples-to-apples.
@@ -14030,6 +14313,7 @@ function updateGuest(rdt) {
   if (P[1].sendFlashT > 0) { P[1].sendFlashT -= rdt; if (P[1].sendFlashT < 0) P[1].sendFlashT = 0; }
   netGuestSendInput(rdt);
   netPingTick(rdt);
+  netStatsTick(rdt);
   var now = net.clkLocal;
   // hotfix: per-frame prediction ring for time-based reconciliation against old hosts (no `ia` field) + stall self-heal
   if (!net.posHist) net.posHist = [];
@@ -14373,6 +14657,7 @@ function handleNetData(m) {
       // re-opens the unordered channel itself after ONLINE_STATE_RESET_MS of total silence (killing on the first sync caused
       // a close/reopen loop whenever a lossy link stalled the reliable fallback for >320ms).
       net.snapT = 0;
+      net.snapForceMeta = true;
       if (net.conn && net.conn.open && (G.screen === 'playing' || G.screen === 'ended')) netSend(netBuildSnapshot());
       break;
     case 'ev':
@@ -14441,14 +14726,20 @@ function drawNetPing(ctx) {
   var net = G.net;
   if (!net || !net.inMatch || !isOnline()) return;
   if (G.screen !== 'playing') return;
-  if (!(net.rttMs >= 0)) return;
-  var ms = clamp(Math.round(net.rttMs), 0, 999);
+  var eff = netEffRtt(net);
+  if (!(eff >= 0)) return;
+  var ms = clamp(Math.round(eff), 0, 999);
   var txt = ms + 'ms';
+  // 2027-01-01: keep the healthy badge clean (`42ms`); only when the link is relayed or on the reliable fallback add a tiny tag
+  if (net.trPath === 'relay') txt += ' ' + tr('netBadgeRelay');
+  else if (netSnapFallback(net)) txt += ' ' + tr('netBadgeSafe');
   var col = ms <= 80 ? '#8df5a8' : (ms <= 160 ? '#ffe066' : '#ff8f7a');
   var dot = ms <= 80 ? '#3ddc6a' : (ms <= 160 ? '#ffc93c' : '#ff5c4d');
   ctx.save();
   ctx.font = 'bold 11px Galmuri11, sans-serif';
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  // 2027-01-01: measureText is in virtual canvas units (same space the transform draws in) → measured width already matches
+  // the glyphs; +24 leaves room for the 3px dot at x+9 and 7px right padding.
   var tw = ctx.measureText(txt).width || (txt.length * 7);
   var w = tw + 24, h = 20, x = G.vw - 12 - w, y = 74;   // just below the top-right HUD buttons (y 8–68)
   ctx.globalAlpha = 0.86;
@@ -16584,6 +16875,17 @@ window.__jv = {
   GAME_PROTO: GAME_PROTO, LEGACY_GROUNDY: LEGACY_GROUNDY, ONLINE_SNAP_DT_SLOW: ONLINE_SNAP_DT_SLOW,
   ONLINE_SNAP_BACKLOG_SLOW: ONLINE_SNAP_BACKLOG_SLOW, ONLINE_SNAP_BACKLOG_FAST: ONLINE_SNAP_BACKLOG_FAST,
   ONLINE_SNAP_BACKLOG_SKIP: ONLINE_SNAP_BACKLOG_SKIP, ONLINE_SNAP_LOSS_MS: ONLINE_SNAP_LOSS_MS, ONLINE_STATE_RESET_MS: ONLINE_STATE_RESET_MS,
+  ONLINE_SNAP_DT_FALLBACK: ONLINE_SNAP_DT_FALLBACK, ONLINE_SNAP_BACKLOG_SLOW_REL: ONLINE_SNAP_BACKLOG_SLOW_REL, ONLINE_SNAP_DT_SLOW_REL: ONLINE_SNAP_DT_SLOW_REL,
+  ONLINE_SNAP_BACKLOG_FAST_REL: ONLINE_SNAP_BACKLOG_FAST_REL, ONLINE_SNAP_BACKLOG_SKIP_REL: ONLINE_SNAP_BACKLOG_SKIP_REL, ONLINE_IN_TIMEOUT: ONLINE_IN_TIMEOUT,
+  ONLINE_IN_DT_FALLBACK: ONLINE_IN_DT_FALLBACK,
+  ONLINE_PING_QUEUE_MAX: ONLINE_PING_QUEUE_MAX, ONLINE_TR_POLL_DT: ONLINE_TR_POLL_DT, ONLINE_TR_RTT_TTL: ONLINE_TR_RTT_TTL,
+  ONLINE_SNAP_META_EVERY: ONLINE_SNAP_META_EVERY, ONLINE_SNAP_ARRAY_MIN_B: ONLINE_SNAP_ARRAY_MIN_B, ONLINE_SNAP_ARRAY_MIN_P: ONLINE_SNAP_ARRAY_MIN_P,
+  ONLINE_WAIT_TIMEOUT: ONLINE_WAIT_TIMEOUT, ONLINE_JOIN_NOTFOUND_RETRY: ONLINE_JOIN_NOTFOUND_RETRY, ONLINE_JOIN_NOTFOUND_EVERY: ONLINE_JOIN_NOTFOUND_EVERY,
+  ONLINE_JOIN_ERROR_RETRY: ONLINE_JOIN_ERROR_RETRY, ONLINE_JOIN_ERROR_BASE: ONLINE_JOIN_ERROR_BASE, ONLINE_JOIN_TIMEOUT_RETRY: ONLINE_JOIN_TIMEOUT_RETRY,
+  ONLINE_CODE_RETRY_MAX: ONLINE_CODE_RETRY_MAX, ONLINE_HOST_ERROR_RETRY: ONLINE_HOST_ERROR_RETRY, ONLINE_ICE_SERVERS: ONLINE_ICE_SERVERS,
+  netIceConfig: netIceConfig, netEffRtt: netEffRtt, netSnapFallback: netSnapFallback, netPollTransportStats: netPollTransportStats, netStatsTick: netStatsTick,
+  netPcOf: netPcOf, netSnapField: netSnapField, netTrimSnapArr: netTrimSnapArr, netArmSnapMeta: netArmSnapMeta,
+  netGuestJoinAttempt: netGuestJoinAttempt, netJoinPeerError: netJoinPeerError, netJoinDropPeer: netJoinDropPeer,
   ONLINE_GUEST_POS_HIST: ONLINE_GUEST_POS_HIST, netChanBuffered: netChanBuffered, netOppVersionWarn: netOppVersionWarn,
   netApplySnapPlayer: netApplySnapPlayer, netApplySnapshot: netApplySnapshot, netBuildSnapshot: netBuildSnapshot, netHostTick: netHostTick,
   // Beta 1.0.7 netcode additions: dual channel + seq + extrapolation + prediction + RTT ping
