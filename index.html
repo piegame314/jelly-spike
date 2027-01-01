@@ -696,7 +696,7 @@
           </div>
           <!-- 2026-12-31 (mode-first PLAY flow): 모드 버튼 = 한 번 누르면 그 모드의 캐릭터 선택으로 바로 이동! -->
           <div class="playModes" role="group">
-            <button id="m-1p" class="pmBtn on" data-v="1p">1P vs AI</button>
+            <button id="m-1p" class="pmBtn" data-v="1p">1P vs AI</button>
             <button id="m-2p" class="pmBtn" data-v="2p">2P 친구 대전</button>
             <button id="btnOnline" class="pmBtn onlineBtn">🌐 초대코드 대전</button>
           </div>
@@ -15205,7 +15205,9 @@ function updateLandUI() {
 }
 function updateTitleUI() {
   var on = function (id, v) { if (el[id] && el[id].classList) el[id].classList.toggle('on', !!v); };
-  on('m-1p', G.mode === '1p'); on('m-2p', G.mode === '2p');
+  // 2026-12-31: ▶ 플레이의 모드 버튼(1P vs AI · 2P 친구 대전 · 초대코드 대전)은 한 번 누르면 바로 실행되는 버튼이라
+  //   미리 선택된 것처럼 .on(노란 강조)을 두지 않는다 — 모달을 열면 셋 다 중립 상태 (G.mode 로직은 그대로 유지).
+  on('m-1p', false); on('m-2p', false); on('btnOnline', false);
   on('ai-easy', G.ai === 'easy'); on('ai-normal', G.ai === 'normal'); on('ai-hard', G.ai === 'hard');
   on('pt-7', G.pts === 7); on('pt-11', G.pts === 11); on('pt-15', G.pts === 15);
   if (el.rowAi) el.rowAi.classList.toggle('off', G.mode !== '1p' && !(G.modal === 'play' && G.screen === 'title'));   // 2026-12-31: PLAY 모드 선택 모달에서는 AI 난이도 행을 항상 표시
