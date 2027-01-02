@@ -358,9 +358,10 @@
   .onCloseBtn{font-size:16px;min-height:32px;padding:0 11px;border-radius:10px;}
   .onSplit{display:flex;gap:10px;align-items:stretch;}
   .onBox{flex:1;min-width:0;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);border-radius:14px;
-    padding:8px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;}
-  .onBoxTitle{font-family:var(--f-pix);font-size:19px;color:#ffe066;text-shadow:1px 1px 0 var(--ink);}
-  .onBoxSub{font-family:var(--f-read);font-size:13.5px;color:#cfeaff;line-height:1.25;min-height:18px;}
+    padding:8px 10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;}
+  .onBox.onJoinBox{justify-content:flex-start;}
+  .onBoxTitle{font-family:var(--f-pix);font-size:19px;line-height:1.2;color:#ffe066;text-shadow:1px 1px 0 var(--ink);}
+  .onBoxSub{font-family:var(--f-read);font-size:13.5px;color:#cfeaff;line-height:1.2;min-height:16px;}
   .onJoinRow{display:flex;gap:6px;align-items:center;width:100%;justify-content:center;}
   .onCodeInput{width:132px;min-height:44px;border-radius:11px;border:3px solid var(--ink);background:#fff6dc;color:var(--ink);
     font-family:var(--f-arc);font-size:24px;text-align:center;letter-spacing:5px;padding:0 4px 0 9px;outline:none;
@@ -376,8 +377,10 @@
   .onTabs{display:flex;gap:6px;width:100%;}
   .onTab{flex:1;min-height:34px;border-radius:10px;border:3px solid var(--ink);background:rgba(255,255,255,.12);color:#eaf7ff;font-family:var(--f-pix);font-size:16px;font-weight:700;}
   .onTab.on{background:linear-gradient(180deg,#ffe680 0%,#ffb433 100%);color:var(--ink);}
-  .onRooms{width:100%;height:212px;display:flex;flex-direction:column;gap:5px;overflow:hidden;}
-  .onCodePane{width:100%;height:212px;display:flex;flex-direction:column;align-items:center;gap:5px;}
+  /* Beta 1.1.0 hotfix: 방 목록 · 코드 입력 두 탭이 같은 고정 높이(246px)를 써서 탭을 오가도 모달 높이가 출렁이지 않고,
+     코드 입력 탭의 키패드 4행이 박스 밖으로 넘치지 않는다 (내용 ≈ 235px + 여유 11px). */
+  .onRooms{width:100%;height:246px;display:flex;flex-direction:column;gap:5px;overflow:hidden;}
+  .onCodePane{width:100%;height:246px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;}
   .onRoomItem{flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;border-radius:10px;border:3px solid var(--ink);
     background:linear-gradient(180deg,#eaf9ff 0%,#b9e6ff 100%);color:var(--ink);font-family:var(--f-pix);box-shadow:0 2px 0 #1f6c96;}
   .onRoomItem:active{transform:translateY(2px);box-shadow:none;}
@@ -386,10 +389,13 @@
   .onRoomInfo{font-size:12.5px;white-space:nowrap;}
   .onRoomMore{min-height:24px;color:#bfe9ff;font-family:var(--f-pix);font-size:13px;}
   .onRoomsMsg{margin:auto;font-family:var(--f-pix);font-size:15px;line-height:1.5;color:#cfeaff;white-space:pre-line;}
-  .onPubBtn{margin-top:4px;min-height:36px;font-size:15px;}
+  .onPubBtn{margin-top:4px;min-height:36px;font-size:15px;background:rgba(72,20,32,.62);color:#ffd4da;border-color:#903c4e;
+    box-shadow:0 3px 0 rgba(0,0,0,.32), inset 0 0 0 1px rgba(255,130,150,.16);}
+  .onPubBtn.on{background:linear-gradient(180deg,#a6f6bd 0%,#26b866 100%);color:#082214;border-color:#0c3a23;
+    box-shadow:0 3px 0 #0a6a39, 0 0 12px rgba(110,255,170,.45), inset 0 0 0 1.5px rgba(255,255,255,.28);}
   /* v3.0.1 built-in landscape-safe numeric keypad (readonly inputmode=none → no OS keyboard popup) */
-  .onKeypad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;max-width:236px;margin-top:2px;touch-action:manipulation;}
-  .onKey{min-height:34px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(180deg,#eaf9ff 0%,#b9e6ff 100%);
+  .onKeypad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;max-width:236px;margin-top:0px;touch-action:manipulation;}
+  .onKey{min-height:32px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(180deg,#eaf9ff 0%,#b9e6ff 100%);
     color:var(--ink);font-family:var(--f-pix);font-size:18px;font-weight:700;line-height:1;box-shadow:0 3px 0 #1f6c96;
     display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;transition:transform .05s, box-shadow .05s;}
   .onKey:active{transform:translateY(2px);box-shadow:0 1px 0 #1f6c96;}
@@ -636,8 +642,9 @@
   /* online lobby — 목표 점수 (7/11/15) row */
   .onPtsRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto 2px;padding:3px 10px;border-radius:12px;
     background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);width:fit-content;max-width:100%;}
-  .onPtsRow .seg{flex:0 0 auto;}
-  .onPtsRow .seg button{min-height:36px;font-size:15px;padding:0 10px;}
+  .onPtsRow .seg{flex:0 0 auto;gap:6px;}
+  /* 7점 · 11점 · 15점 — 절대 두 줄로 접히지 않는다 (세로 회전 #stage.rotated 의 .seg button 규칙보다 우선) */
+  .onPtsRow .seg button,#stage.rotated .onPtsRow .seg button{flex:0 0 auto;min-height:36px;font-size:15px;padding:0 12px;white-space:nowrap;}
 </style>
 
 </head>
@@ -873,7 +880,7 @@
                 <div class="onBoxTitle" id="onHostTitle">방 만들기</div>
                 <div class="onBoxSub" id="onHostSub">4자리 코드로 친구를 초대해요</div>
                 <button id="btnHost" class="btn-arcade">🏠 방 만들기</button>
-                <button id="btnRoomPub" class="chip onPubBtn">🌍 공개방</button>
+                <button id="btnRoomPub" class="chip onPubBtn on">🌍 공개방</button>
               </div>
               <div class="onBox onJoinBox" id="onJoinBox">
                 <div class="onTabs">
@@ -12778,7 +12785,11 @@ function lobbyTogglePublic() {
   if (LOBBY.mode === 'host') { if (LOBBY.pub) lobbyAnnounce(); else lobbyPubAll('room/' + LOBBY.code, { c: +LOBBY.code, x: 1 }); }
   lobbyPubLabel(); sfx('ui');
 }
-function lobbyPubLabel() { if (el.btnRoomPub) setText('btnRoomPub', tr(LOBBY.pub ? 'onRoomPub' : 'onRoomPriv')); }
+function lobbyPubLabel() {
+  if (!el.btnRoomPub) return;
+  setText('btnRoomPub', tr(LOBBY.pub ? 'onRoomPub' : 'onRoomPriv'));
+  if (el.btnRoomPub.classList) el.btnRoomPub.classList.toggle('on', !!LOBBY.pub);
+}
 function lobbyOnMsg(client, topic, txt) {
   var m, t = topic.slice(LOBBY_NS.length);
   try { m = JSON.parse(txt); } catch (e) { return; }
