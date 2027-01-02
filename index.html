@@ -757,8 +757,8 @@
             <div class="setItem wide"><span class="setLbl" id="setCtrlLbl">조작</span><button id="btnCtrlT" class="chip">⚙ 조작 설정</button></div>
             <div class="setItem wide"><span class="setLbl" id="ctrlQualLabel">그래픽 품질</span>
               <div class="seg" id="segQual">
-                <button id="ctrlQual-auto" class="ctrlOpt" data-v="auto">자동 (DPR 2)</button>
-                <button id="ctrlQual-perf" class="ctrlOpt" data-v="perf">고성능 (DPR 1.5)</button>
+                <button id="ctrlQual-auto" class="ctrlOpt" data-v="auto">고화질 (자동)</button>
+                <button id="ctrlQual-perf" class="ctrlOpt" data-v="perf">부드럽게</button>
               </div>
             </div>
             <div class="setItem wide"><span class="nickTag" id="nickTag">🏷 닉네임</span>
@@ -995,7 +995,7 @@
             <button id="ctrlMove-split" class="ctrlOpt" data-v="split">◀▶ 2분할</button>
           </div>
         </div>
-        <!-- 그래픽 품질(자동 DPR 2 / 고성능 DPR 1.5)은 설정 모달(#setModal)로 이동 -->
+        <!-- 그래픽 품질(고화질 (자동) / 부드럽게)은 설정 모달(#setModal)로 이동 -->
         <div class="ctrlSec">
           <div class="ctrlLabelRow">
             <span class="ctrlLabel" id="ctrlShapeLabel">버튼 모양</span>
@@ -2028,7 +2028,7 @@ var I18N = {
     // Beta 1.0.13 — ⚙ 조작 설정 (control settings drawer) + dynamic 스파이크/슬라이딩 label
     btnCtrlT: '⚙ 조작 설정', ctrlTitle: '⚙ 조작 설정', ctrlAria: '조작 설정', ctrlCloseAria: '닫기',
     ctrlMove: '이동 방식', ctrlMoveJoy: '🕹️ 조이스틱', ctrlMoveSplit: '◀▶ 2분할',
-    ctrlQual: '그래픽 품질', ctrlQualAuto: '자동 (DPR 2)', ctrlQualPerf: '고성능 (DPR 1.5)',
+    ctrlQual: '그래픽 품질', ctrlQualAuto: '고화질 (자동)', ctrlQualPerf: '부드럽게',
     ctrlShape: '버튼 모양', ctrlAllRound: '전체 원형', ctrlAllCustom: '전체 특성형',
     ctrlRound: '⭕ 원형', ctrlCustom: '✨ 특성형',
     ctrlOpacity: '버튼 투명도', ctrlScale: '버튼 크기', ctrlReset: '↺ 기본값 복원',
@@ -2239,7 +2239,7 @@ var I18N = {
     // Beta 1.0.13 — ⚙ Controls drawer + dynamic SPIKE/SLIDE label
     btnCtrlT: '⚙ Controls', ctrlTitle: '⚙ Controls', ctrlAria: 'Control settings', ctrlCloseAria: 'Close',
     ctrlMove: 'Move style', ctrlMoveJoy: '🕹️ Joystick', ctrlMoveSplit: '◀▶ 2-Button',
-    ctrlQual: 'Graphics quality', ctrlQualAuto: 'Auto (DPR 2)', ctrlQualPerf: 'Performance (DPR 1.5)',
+    ctrlQual: 'Graphics quality', ctrlQualAuto: 'High (Auto)', ctrlQualPerf: 'Smooth',
     ctrlShape: 'Button shapes', ctrlAllRound: 'All Round', ctrlAllCustom: 'All Custom',
     ctrlRound: '⭕ Round', ctrlCustom: '✨ Custom',
     ctrlOpacity: 'Button opacity', ctrlScale: 'Button size', ctrlReset: '↺ Reset defaults',
@@ -2451,7 +2451,7 @@ var CTRL_EDIT_IDS = ['move', 'left', 'right', 'jump', 'skill', 'toss', 'spike'];
 var CTRL_CUSTOM_SCALE_MIN = 0.70, CTRL_CUSTOM_SCALE_MAX = 1.30, CTRL_CUSTOM_SCALE_DEF = 1.00;
 function ctrlDefaultOpts() {
   return { moveStyle: 'joystick', shapes: { jump: 'round', toss: 'round', spike: 'round', skill: 'round' }, opacity: CTRL_OPACITY_DEF, scale: CTRL_SCALE_DEF,
-    quality: 'auto',   // Beta 1.0.0 FINAL ① 그래픽 품질: 'auto' = 자동 (DPR 2) · 'perf' = 고성능 (DPR 1.5, 모바일 60fps 근접)
+    quality: 'auto',   // Beta 1.0.0 FINAL ① 그래픽 품질: 'auto' = 고화질 (자동, DPR 2) · 'perf' = 부드럽게 (DPR 1.5, 모바일 60fps 근접)
     customPos: {}, customScale: {}, courtOnly: false };
 }
 var ctrlOpts = ctrlDefaultOpts();
@@ -15840,7 +15840,7 @@ function readInsets() {
    pushing a 2.96MP backing buffer through a full-screen blit every frame (19fps at CPU 4×); DPR 2 keeps the native
    crispness while cutting the pixel count to 45%. */
 var DPR_CAP = 2;                // 자동 (default) — DPR-3 phones cut to 2 (pixel count 45%)
-var DPR_CAP_PERF = 1.5;         // Beta 1.0.0 FINAL ① 고성능 — DPR 1.5 (모바일 게스트 60fps 근접; 선명도와 프레임의 선택권)
+var DPR_CAP_PERF = 1.5;         // Beta 1.0.0 FINAL ① 부드럽게 — DPR 1.5 (모바일 게스트 60fps 근접; 선명도와 프레임의 선택권)
 function effectiveDpr(raw) {
   raw = +raw;
   if (!(raw > 0) || !isFinite(raw)) raw = 1;
